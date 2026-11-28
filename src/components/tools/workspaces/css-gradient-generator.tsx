@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,6 +125,27 @@ export default function CssGradientGenerator() {
     updateStop(id, { position: clampPercent(percent) });
   };
 
+  const handleBarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const percent = clampPercent(Math.round(((event.clientX - rect.left) / rect.width) * 100));
+    const near = sortedStops(stops).find((stop) => Math.abs(stop.position - percent) <= 4);
+    if (near) {
+      if (openStopId === near.id) removeStop(near.id);
+      else setOpenStopId(near.id);
+      return;
+    }
+    if (stops.length >= GRADIENT_MAX_STOPS) {
+      setError(`${tw("css-gradient-generator.errorStops")} ${tw("css-gradient-generator.fixStops")}`);
+      return;
+    }
+    setError("");
+    const id = nextStopId(stops);
+    const left = [...stops].sort((a, b) => a.position - b.position).filter((s) => s.position <= percent).pop();
+    setStops((previous) => [...previous, { ...makeStop(id, percent), color: left?.color ?? previous[0]?.color ?? "#5b4bff" }]);
+    setOpenStopId(id);
+  };
+
   const anglePresets = [45, 90, 135, 180];
 
   return (
@@ -137,15 +158,12 @@ export default function CssGradientGenerator() {
             <span className="tp-tool-subtitle">{tw("css-gradient-generator.shortDesc")}</span>
           </span>
         </div>
-        <div className="tp-meta-pill" aria-live="polite">
-          <span>{tw("css-gradient-generator.stopCountLabel")}</span>
-          <strong dir="ltr">{stops.length}</strong>
-          <span aria-hidden="true">•</span>
-          <span dir="ltr">{clampAngle(options.angle)}°</span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("css-gradient-generator.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -162,11 +180,6 @@ export default function CssGradientGenerator() {
               </h3>
               <p className="tp-tool-hint">{tw("css-gradient-generator.resultHint")}</p>
             </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
-            </div>
           </div>
 
           <div
@@ -177,11 +190,13 @@ export default function CssGradientGenerator() {
             aria-live="polite"
           />
 
+          <div className="px-4">
           <div
             ref={barRef}
-            className="relative h-8 w-full rounded-lg border border-[var(--border)]"
+            className="relative h-8 w-full cursor-copy rounded-lg border border-[var(--border)]"
             style={{ background: gradientValue }}
             aria-label={tw("css-gradient-generator.stopLabel", { number: stops.length })}
+            onPointerDown={handleBarPointerDown}
           >
             {sortedStops(stops).map((stop) => (
               <button
@@ -191,6 +206,7 @@ export default function CssGradientGenerator() {
                 style={{ left: `${clampPercent(stop.position)}%`, background: stop.color }}
                 aria-label={`${tw("css-gradient-generator.stopLabel", { number: stops.findIndex((item) => item.id === stop.id) + 1 })} ${clampPercent(stop.position)}%`}
                 onPointerDown={(event) => {
+                  event.stopPropagation();
                   draggingIdRef.current = stop.id;
                   event.currentTarget.setPointerCapture(event.pointerId);
                   setOpenStopId(stop.id);
@@ -207,6 +223,7 @@ export default function CssGradientGenerator() {
                 }}
               />
             ))}
+          </div>
           </div>
           <p className="tp-tool-hint">{tw("css-gradient-generator.stopHint")}</p>
 

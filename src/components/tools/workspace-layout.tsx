@@ -11,6 +11,7 @@ import { ToolIcon } from "./tool-icon";
  */
 export function WorkspaceLayout({
   title,
+  subtitle,
   icon,
   onReset,
   onSample,
@@ -19,6 +20,7 @@ export function WorkspaceLayout({
   output,
 }: {
   title: string;
+  subtitle?: string;
   icon?: string;
   onReset: () => void;
   onSample?: () => void;
@@ -40,7 +42,10 @@ export function WorkspaceLayout({
               <ToolIcon name={icon} className="tp-icon" />
             </span>
           ) : null}
-          <span className="tp-workspace-name">{title}</span>
+          <span className="tp-tool-identity-text">
+            <span className="tp-workspace-name">{title}</span>
+            {subtitle ? <span className="tp-tool-subtitle">{subtitle}</span> : null}
+          </span>
         </div>
         <div className="tp-workspace-bar-actions">
           {onSample ? (

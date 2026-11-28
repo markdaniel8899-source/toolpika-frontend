@@ -5,7 +5,14 @@ import { useTranslations } from "next-intl";
 import { Check, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceLayout } from "../workspace-layout";
-import { CheckboxRow, CopyButton, OutputEmpty, Stat } from "../workspace-ui";
+import {
+  CheckboxRow,
+  CopyButton,
+  OutputEmpty,
+  SegmentedControl,
+  Stat,
+  selectClassName,
+} from "../workspace-ui";
 import {
   assessPassword,
   BAND_LABEL_KEYS,
@@ -92,6 +99,8 @@ export default function PasswordGenerator() {
   const [useNumbers, setUseNumbers] = useState(true);
   const [useSymbols, setUseSymbols] = useState(true);
   const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"generate" | "check">("generate");
+  const [checkInput, setCheckInput] = useState("");
 
   const options: Options = {
     length,
@@ -113,9 +122,10 @@ export default function PasswordGenerator() {
     Number(useLower) + Number(useUpper) + Number(useNumbers) + Number(useSymbols);
   const noGroups = variety === 0;
 
+  const assessed = mode === "check" ? checkInput : password;
   const assessment = useMemo(
-    () => assessPassword(password, 12),
-    [password],
+    () => assessPassword(assessed, 12),
+    [assessed],
   );
 
   const handleSample = () => {
@@ -139,12 +149,39 @@ export default function PasswordGenerator() {
   return (
     <WorkspaceLayout
       title={tw("password-generator.title")}
+      subtitle={tw("password-generator.shortDesc")}
       icon="Shield"
       onReset={handleReset}
       onSample={handleSample}
-      statusRight={password ? `${password.length} ${t("characters")}` : undefined}
+      statusRight={assessed ? `${assessed.length} ${t("characters")}` : undefined}
       input={
         <div className="tp-password-input">
+          <SegmentedControl<"generate" | "check">
+            label={tw("password-generator.modeLabel")}
+            value={mode}
+            options={[
+              { value: "generate", label: tw("password-generator.modeGenerate") },
+              { value: "check", label: tw("password-generator.modeCheck") },
+            ]}
+            onChange={setMode}
+          />
+
+          {mode === "check" ? (
+            <label className="flex flex-col gap-2" htmlFor="password-check-input">
+              <span className="text-sm font-medium text-[var(--text)]">{tw("password-generator.checkLabel")}</span>
+              <input
+                id="password-check-input"
+                type="text"
+                className={selectClassName}
+                dir="ltr"
+                autoComplete="off"
+                value={checkInput}
+                placeholder={tw("password-generator.checkPlaceholder")}
+                onChange={(event) => setCheckInput(event.target.value)}
+              />
+            </label>
+          ) : (
+          <>
           <div className="tp-password-length">
             <div className="tp-password-length-head">
               <label htmlFor="password-length">{t("passwordLength")}</label>
@@ -203,12 +240,14 @@ export default function PasswordGenerator() {
               {t("error")}
             </p>
           ) : null}
+          </>
+          )}
         </div>
       }
       output={
-        password ? (
+        assessed ? (
           <div className="tp-password-output" aria-live="polite">
-            <code className="tp-password-value">{password}</code>
+            <code className="tp-password-value">{assessed}</code>
 
             <dl className="tp-password-stats">
               <Stat label={t("passwordLength")} value={password.length} />
@@ -236,7 +275,7 @@ export default function PasswordGenerator() {
             </div>
 
             <CopyButton
-              text={password}
+              text={assessed}
               label={t("copy")}
               copiedLabel={t("copied")}
               className="tp-password-copy"

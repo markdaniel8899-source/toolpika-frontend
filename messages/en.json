@@ -341,7 +341,12 @@
         "faqs": "How long should my password be?::Use the longest value the service accepts. The slider starts at 8 characters and goes to 64; 20 or more is a practical choice for new accounts. Length matters more than clever substitutions because each added character expands the search space.\nWhy are some letters missing?::The character sets leave out look-alike characters such as i, l, 1, L, o, 0 and O. That makes a password easier to read aloud or type from a screen. The remaining letters, numbers and symbols still provide plenty of variety.\nWhat does the strength label mean?::It is a simple rule based on length and how many character groups you selected. At least 16 characters with three groups shows Strong; 12 with two groups shows Good. It does not measure how safely you store or share the password.\nDoes every selected group appear?::Yes. The generator picks one character from each selected group, then fills the remaining positions from the combined pool. It shuffles the result so the required characters are not always first. Turn off all groups and generation produces nothing.\nCan I get the same password again?::No. Each click draws fresh values from browser randomness, so the previous password is not repeated on demand. Copy it to a password manager straight away. If you lose it, generate a new one and replace the old secret.\nIs this generator private?::Yes. Passwords are built in your browser with the Web Crypto API and are never transmitted or stored. Nothing is logged, and a refresh starts with an empty result. Generate, copy and save the value wherever you keep your credentials.",
         "trustTitle": "About this tool",
         "trustBody": "Created by the Toolpika team. The four character groups and length range match the tool above. This page was updated on 24 November 2026."
-      }
+      },
+      "modeLabel": "Password mode",
+      "modeGenerate": "Generate",
+      "modeCheck": "Check strength",
+      "checkLabel": "Password to check",
+      "checkPlaceholder": "Type or paste a password to score it locally"
     },
     "url-encoder": {
       "title": "URL Encoder / Decoder",
@@ -7042,7 +7047,9 @@
     "stepUp": "Increase",
     "stepDown": "Decrease",
     "result": "Result",
-    "startTyping": "Start typing or paste your text…"
+    "startTyping": "Start typing or paste your text…",
+    "reset": "Reset",
+    "privacyRibbon": "Runs in your browser. Nothing is uploaded."
   },
   "wishlist": {
     "label": "Wishlist",
