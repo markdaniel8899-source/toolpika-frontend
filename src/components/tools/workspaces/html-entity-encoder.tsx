@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
   CopyButton,
-  SegmentedControl,
   ToolBadge,
   useCopyShortcut,
   usePersistedOptions,
@@ -36,7 +35,7 @@ export default function HtmlEntityEncoder() {
   const tw = useTranslations("tools");
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [input, setInput] = useState("");
-  const { options, update, reset: resetOptions } = usePersistedOptions<EntityOptions>(
+  const { options, reset: resetOptions } = usePersistedOptions<EntityOptions>(
     "tp-html-entity-encoder-options",
     ENTITY_DEFAULTS,
   );
@@ -65,15 +64,6 @@ export default function HtmlEntityEncoder() {
     inputRef.current?.focus();
   };
 
-  const modeOptions: { value: EntityMode; label: string }[] = [
-    { value: "encode", label: t("encode") },
-    { value: "decode", label: t("decode") },
-  ];
-  const styleOptions: { value: EntityStyle; label: string }[] = [
-    { value: "named", label: tw("html-entity-encoder.styleNamed") },
-    { value: "numeric", label: tw("html-entity-encoder.styleNumeric") },
-  ];
-
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
@@ -89,23 +79,6 @@ export default function HtmlEntityEncoder() {
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}
           </Button>
-        </div>
-      </div>
-
-      <div className="tp-tool-options">
-        <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl<EntityMode>
-            label={tw("html-entity-encoder.directionLabel")}
-            value={options.mode}
-            options={modeOptions}
-            onChange={(mode) => update({ mode })}
-          />
-          <SegmentedControl<EntityStyle>
-            label={tw("html-entity-encoder.styleLabel")}
-            value={options.style}
-            options={styleOptions}
-            onChange={(style) => update({ style })}
-          />
         </div>
       </div>
 
