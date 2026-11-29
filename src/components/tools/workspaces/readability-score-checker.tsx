@@ -148,12 +148,11 @@ export default function ReadabilityScoreChecker() {
 
   return (
     <ToolShell
+      slug="readability-score-checker"
       title={tw("readability-score-checker.title")}
-      subtitle={tw("readability-score-checker.subtitle")}
       icon="Gauge"
       sampleLabel={tw("readability-score-checker.trySample")}
       resetLabel={tw("readability-score-checker.reset")}
-      privacyLabel={tw("readability-score-checker.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

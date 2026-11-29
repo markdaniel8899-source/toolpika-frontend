@@ -83,6 +83,7 @@ export default function Base64Encoder() {
 
   return (
     <WorkspaceLayout
+      slug="base64-encoder"
       title={tw("base64-encoder.title")}
       icon="Copy"
       onReset={handleReset}

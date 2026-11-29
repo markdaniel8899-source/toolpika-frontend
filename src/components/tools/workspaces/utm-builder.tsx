@@ -124,11 +124,11 @@ export default function UtmBuilder() {
 
   return (
     <ToolShell
+      slug="utm-builder"
       title={tw("utm-builder.title")}
       icon="Link2"
       sampleLabel={tw("utm-builder.trySample")}
       resetLabel={tw("utm-builder.reset")}
-      privacyLabel={tw("privacyRibbon")}
       onSample={handleSample}
       onReset={handleClear}
       notice={notice}

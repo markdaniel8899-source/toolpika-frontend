@@ -200,11 +200,11 @@ export default function DrinkCaloriesCalculator() {
 
   return (
     <ToolShell
+      slug="drink-calories-calculator"
       title={tw("drink-calories-calculator.title")}
       icon="Droplets"
       sampleLabel={tw("drink-calories-calculator.trySample")}
       resetLabel={tw("drink-calories-calculator.reset")}
-      privacyLabel={tw("drink-calories-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

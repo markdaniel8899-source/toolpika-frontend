@@ -179,6 +179,7 @@ export default function ImageCompressor() {
 
   return (
     <WorkspaceLayout
+      slug="image-compressor"
       title={tw("image-compressor.title")}
       icon="Image"
       onReset={handleReset}

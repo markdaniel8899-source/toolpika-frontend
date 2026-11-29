@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, Plus, X } from "lucide-react";
@@ -106,7 +108,12 @@ export default function UrlParser() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Link" /></span>
+          <span className="tp-tool-name">{tw("url-parser.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="url-parser" title={tw("url-parser.title")} />
           <Button type="button" variant="default" size="sm" onClick={loadSample}>
             {tw("url-parser.sampleAction")}
           </Button>
@@ -310,11 +317,7 @@ export default function UrlParser() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("url-parser.privacyRibbon")}
-        </span>
-        <span className="tp-tool-hint">{tw("url-parser.shortcutHint")}</span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

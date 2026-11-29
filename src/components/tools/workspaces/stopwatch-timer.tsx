@@ -157,11 +157,11 @@ export default function StopwatchTimer() {
 
   return (
     <ToolShell
+      slug="stopwatch-timer"
       title={tw("stopwatch-timer.title")}
       icon="Timer"
       sampleLabel={tw("stopwatch-timer.trySample")}
       resetLabel={tw("stopwatch-timer.reset")}
-      privacyLabel={tw("stopwatch-timer.privacyRibbon")}
       onSample={handleSample}
       onReset={resetClock}
       input={

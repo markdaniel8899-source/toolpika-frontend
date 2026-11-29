@@ -10585,15 +10585,18 @@ details[open] > summary::after {
 }
 
 .tp-tool-hero-lede {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  max-width: 72ch;
+  max-width: 78ch;
+  line-height: 1.45;
 }
 
 .tp-tool-page-workspace {
-  padding-block-start: 12px;
+  padding-block-start: 4px;
+}
+
+.tp-tool-ribbon-note + .tp-tool-ribbon-note::before {
+  content: "•";
+  margin-inline-end: 8px;
+  color: var(--muted);
 }
 
 .tp-ppi-screen {
@@ -10744,5 +10747,84 @@ details[open] > summary::after {
 @media (max-width: 360px) {
   .tp-tool-pane--result .tp-tool-stats {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Final tool card polish ---------- */
+
+/* The lede is written to fit two to two-and-a-half lines, so never clip it. */
+.tp-tool-hero {
+  padding-block: 16px 8px;
+}
+
+.tp-tool-hero-lede {
+  display: block;
+  overflow: visible;
+  margin-block-start: 8px;
+  -webkit-line-clamp: initial;
+}
+
+.tp-tool-subtitle {
+  display: none;
+}
+
+/* Assurance bullets in every tool ribbon. */
+.tp-trust-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.tp-trust-badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tp-trust-badges li::before {
+  color: var(--accent);
+  content: "•";
+  font-size: 12px;
+}
+
+/* Wishlist hearts live in the tool header now, not over the card. */
+.tp-tool-bar .tp-wish-btn,
+.tp-workspace-bar .tp-wish-btn,
+.tp-wc-bar .tp-wish-btn {
+  position: static;
+  inset: auto;
+  width: 32px;
+  height: 32px;
+  opacity: 1;
+}
+
+/* Indigo icon plate in dark mode. */
+[data-theme="dark"] .tp-tool-mark,
+[data-theme="dark"] .tp-wc-mark,
+[data-theme="dark"] .tp-workspace-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+}
+
+@media (max-width: 640px) {
+  .tp-tool-actions,
+  .tp-workspace-bar-actions,
+  .tp-wc-bar-actions {
+    grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+  }
+
+  .tp-tool-actions .tp-wish-btn,
+  .tp-workspace-bar-actions .tp-wish-btn,
+  .tp-wc-bar-actions .tp-wish-btn {
+    width: 32px;
+    height: 32px;
   }
 }

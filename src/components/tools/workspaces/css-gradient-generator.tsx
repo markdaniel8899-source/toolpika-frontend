@@ -1,8 +1,11 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton, NumberStepper, SegmentedControl, ToolField } from "../workspace-ui";
 import {
@@ -150,7 +153,12 @@ export default function CssGradientGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Palette" /></span>
+          <span className="tp-tool-name">{tw("css-gradient-generator.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="css-gradient-generator" title={tw("css-gradient-generator.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("css-gradient-generator.trySample")}
           </Button>
@@ -406,10 +414,7 @@ export default function CssGradientGenerator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("css-gradient-generator.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

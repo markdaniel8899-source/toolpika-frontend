@@ -163,11 +163,11 @@ export default function TipBillSplitCalculator() {
 
   return (
     <ToolShell
+      slug="tip-bill-split-calculator"
       title={tw("tip-bill-split-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("tip-bill-split-calculator.trySample")}
       resetLabel={tw("tip-bill-split-calculator.reset")}
-      privacyLabel={tw("tip-bill-split-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

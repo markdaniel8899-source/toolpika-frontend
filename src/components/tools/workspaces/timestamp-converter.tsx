@@ -223,6 +223,7 @@ export default function TimestampConverter() {
 
   return (
     <WorkspaceLayout
+      slug="timestamp-converter"
       title={t("timestamp-converter.title")}
       icon="Activity"
       onReset={handleReset}

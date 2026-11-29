@@ -155,11 +155,11 @@ export default function FindAndReplaceText() {
 
   return (
     <ToolShell
+      slug="find-and-replace-text"
       title={tw("find-and-replace-text.title")}
       icon="Regex"
       sampleLabel={tw("find-and-replace-text.trySample")}
       resetLabel={tw("find-and-replace-text.reset")}
-      privacyLabel={tw("find-and-replace-text.privacyRibbon")}
       notice={notice}
       onSample={handleSample}
       onReset={handleReset}

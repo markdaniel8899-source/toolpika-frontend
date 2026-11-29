@@ -159,11 +159,11 @@ export default function PomodoroTimer() {
 
   return (
     <ToolShell
+      slug="pomodoro-timer"
       title={tw("pomodoro-timer.title")}
       icon="Clock"
       sampleLabel={tw("pomodoro-timer.trySample")}
       resetLabel={tw("pomodoro-timer.reset")}
-      privacyLabel={tw("pomodoro-timer.privacyRibbon")}
       onSample={loadSample}
       onReset={resetTimer}
       notice={notice}

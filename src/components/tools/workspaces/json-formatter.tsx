@@ -84,12 +84,11 @@ export default function JsonFormatter() {
 
   return (
     <ToolShell
+      slug="json-formatter"
       title={tw("json-formatter.title")}
-      subtitle={tw("json-formatter.shortDesc")}
       icon="Code"
       sampleLabel={tw("trySample")}
       resetLabel={tw("reset")}
-      privacyLabel={tw("privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

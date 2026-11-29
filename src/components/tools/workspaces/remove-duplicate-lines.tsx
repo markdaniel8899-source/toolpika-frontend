@@ -102,12 +102,11 @@ export default function RemoveDuplicateLines() {
 
   return (
     <ToolShell
+      slug="remove-duplicate-lines"
       title={tw("remove-duplicate-lines.title")}
-      subtitle={tw("remove-duplicate-lines.subtitle")}
       icon="Diff"
       sampleLabel={tw("remove-duplicate-lines.trySample")}
       resetLabel={tw("remove-duplicate-lines.reset")}
-      privacyLabel={tw("remove-duplicate-lines.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

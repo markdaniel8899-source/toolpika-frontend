@@ -123,11 +123,11 @@ export default function BreakEvenCalculator() {
 
   return (
     <ToolShell
+      slug="break-even-calculator"
       title={tw("break-even-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("break-even-calculator.trySample")}
       resetLabel={tw("break-even-calculator.reset")}
-      privacyLabel={tw("break-even-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

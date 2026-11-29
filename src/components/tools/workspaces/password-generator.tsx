@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, RefreshCw, X } from "lucide-react";
@@ -148,8 +149,8 @@ export default function PasswordGenerator() {
 
   return (
     <WorkspaceLayout
+      slug="password-generator"
       title={tw("password-generator.title")}
-      subtitle={tw("password-generator.shortDesc")}
       icon="Shield"
       onReset={handleReset}
       onSample={handleSample}

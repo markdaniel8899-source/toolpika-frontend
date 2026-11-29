@@ -191,11 +191,11 @@ export default function CoffeeCaloriesCalculator() {
 
   return (
     <ToolShell
+      slug="coffee-calories-calculator"
       title={tw("coffee-calories-calculator.title")}
       icon="Activity"
       sampleLabel={tw("coffee-calories-calculator.trySample")}
       resetLabel={tw("coffee-calories-calculator.reset")}
-      privacyLabel={tw("coffee-calories-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ThemedSelect } from "@/components/ui/themed-select";
@@ -179,12 +181,17 @@ export default function GpaCalculator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="GraduationCap" /></span>
+          <span className="tp-tool-name">{tw("gpa-calculator.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="gpa-calculator" title={tw("gpa-calculator.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("gpa-calculator.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -405,10 +412,7 @@ export default function GpaCalculator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("gpa-calculator.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

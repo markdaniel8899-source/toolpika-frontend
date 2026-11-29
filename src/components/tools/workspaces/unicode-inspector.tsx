@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
@@ -112,12 +114,17 @@ export default function UnicodeInspector() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="ScanText" /></span>
+          <span className="tp-tool-name">{tw("unicode-inspector.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="unicode-inspector" title={tw("unicode-inspector.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("unicode-inspector.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -300,10 +307,7 @@ export default function UnicodeInspector() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("unicode-inspector.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

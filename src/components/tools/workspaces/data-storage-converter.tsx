@@ -113,6 +113,7 @@ export default function DataStorageConverter() {
 
   return (
     <WorkspaceLayout
+      slug="data-storage-converter"
       title={t("data-storage-converter.title")}
       icon="LayoutGrid"
       onReset={handleReset}

@@ -158,11 +158,11 @@ export default function ProteinTargetCalculator() {
 
   return (
     <ToolShell
+      slug="protein-target-calculator"
       title={tw("protein-target-calculator.title")}
       icon="Gauge"
       sampleLabel={tw("protein-target-calculator.trySample")}
       resetLabel={tw("protein-target-calculator.reset")}
-      privacyLabel={tw("protein-target-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

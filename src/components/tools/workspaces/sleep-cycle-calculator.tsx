@@ -139,11 +139,11 @@ export default function SleepCycleCalculator() {
 
   return (
     <ToolShell
+      slug="sleep-cycle-calculator"
       title={tw("sleep-cycle-calculator.title")}
       icon="Moon"
       sampleLabel={tw("sleep-cycle-calculator.trySample")}
       resetLabel={tw("sleep-cycle-calculator.reset")}
-      privacyLabel={tw("sleep-cycle-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent as ReactDragEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
@@ -201,13 +203,11 @@ export default function ImageToBase64() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("image-to-base64.title")}</span>
-            <span className="tp-tool-subtitle">{tw("image-to-base64.shortDesc")}</span>
-          </span>
+          <span className="tp-tool-name">{tw("image-to-base64.title")}</span>
         </div>
-        <div className="tp-tool-actions">
-          <Button type="button" size="sm" onClick={handleSample}>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="image-to-base64" title={tw("image-to-base64.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("image-to-base64.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
@@ -411,10 +411,7 @@ export default function ImageToBase64() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("image-to-base64.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

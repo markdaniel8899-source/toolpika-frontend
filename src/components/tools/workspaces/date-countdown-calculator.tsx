@@ -183,11 +183,11 @@ export default function DateCountdownCalculator() {
 
   return (
     <ToolShell
+      slug="date-countdown-calculator"
       title={tw("date-countdown-calculator.title")}
       icon="Clock"
       sampleLabel={tw("date-countdown-calculator.trySample")}
       resetLabel={tw("date-countdown-calculator.reset")}
-      privacyLabel={tw("date-countdown-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

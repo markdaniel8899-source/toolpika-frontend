@@ -100,12 +100,11 @@ export default function SqlFormatter() {
 
   return (
     <ToolShell
+      slug="sql-formatter"
       title={tw("sql-formatter.title")}
-      subtitle={tw("sql-formatter.subtitle")}
       icon="Database"
       sampleLabel={tw("sql-formatter.trySample")}
       resetLabel={tw("sql-formatter.reset")}
-      privacyLabel={tw("sql-formatter.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

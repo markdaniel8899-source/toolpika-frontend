@@ -212,12 +212,11 @@ export default function HashGenerator() {
 
   return (
     <ToolShell
+      slug="hash-generator"
       title={tw("hash-generator.title")}
-      subtitle={tw("hash-generator.subtitle")}
       icon="Fingerprint"
       sampleLabel={tw("hash-generator.trySample")}
       resetLabel={tw("hash-generator.reset")}
-      privacyLabel={tw("hash-generator.privacyLabel")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice || undefined}

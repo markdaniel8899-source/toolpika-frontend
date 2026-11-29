@@ -147,11 +147,11 @@ export default function LoanEmiCalculator() {
 
   return (
     <ToolShell
+      slug="loan-emi-calculator"
       title={tw("loan-emi-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("loan-emi-calculator.trySample")}
       resetLabel={tw("loan-emi-calculator.reset")}
-      privacyLabel={tw("loan-emi-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

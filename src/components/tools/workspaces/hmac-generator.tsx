@@ -179,12 +179,11 @@ export default function HmacGenerator() {
 
   return (
     <ToolShell
+      slug="hmac-generator"
       title={tw("hmac-generator.title")}
-      subtitle={tw("hmac-generator.subtitle")}
       icon="Fingerprint"
       sampleLabel={tw("hmac-generator.trySample")}
       resetLabel={tw("hmac-generator.reset")}
-      privacyLabel={tw("hmac-generator.privacyLabel")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

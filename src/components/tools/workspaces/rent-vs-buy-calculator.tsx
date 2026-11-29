@@ -149,11 +149,11 @@ export default function RentVsBuyCalculator() {
 
   return (
     <ToolShell
+      slug="rent-vs-buy-calculator"
       title={tw("rent-vs-buy-calculator.title")}
       icon="TrendingUp"
       sampleLabel={tw("rent-vs-buy-calculator.trySample")}
       resetLabel={tw("rent-vs-buy-calculator.reset")}
-      privacyLabel={tw("rent-vs-buy-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

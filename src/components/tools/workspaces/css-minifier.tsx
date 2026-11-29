@@ -89,12 +89,11 @@ export default function CssMinifier() {
 
   return (
     <ToolShell
+      slug="css-minifier"
       title={tw("css-minifier.title")}
-      subtitle={tw("css-minifier.subtitle")}
       icon="Braces"
       sampleLabel={tw("css-minifier.trySample")}
       resetLabel={tw("css-minifier.reset")}
-      privacyLabel={tw("css-minifier.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

@@ -382,12 +382,11 @@ export default function ImageResizer() {
 
   return (
     <ToolShell
+      slug="image-resizer"
       title={tw("image-resizer.title")}
-      subtitle={tw("image-resizer.subtitle")}
       icon="Maximize2"
       sampleLabel={tw("image-resizer.trySample")}
       resetLabel={tw("image-resizer.reset")}
-      privacyLabel={tw("image-resizer.privacyLabel")}
       onSample={() => void handleSample()}
       onReset={handleReset}
       input={

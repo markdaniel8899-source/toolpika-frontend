@@ -76,11 +76,11 @@ export default function ReverseText() {
 
   return (
     <ToolShell
+      slug="reverse-text"
       title={tw("reverse-text.title")}
       icon="ArrowDownUp"
       sampleLabel={tw("reverse-text.trySample")}
       resetLabel={tw("reverse-text.reset")}
-      privacyLabel={tw("reverse-text.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

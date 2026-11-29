@@ -62,6 +62,7 @@ export default function UrlEncoder() {
 
   return (
     <WorkspaceLayout
+      slug="url-encoder"
       title={tw("url-encoder.title")}
       icon="Link"
       onReset={handleReset}

@@ -176,11 +176,11 @@ export default function TdeeCalculator() {
 
   return (
     <ToolShell
+      slug="tdee-calculator"
       title={tw("tdee-calculator.title")}
       icon="Activity"
       sampleLabel={tw("tdee-calculator.trySample")}
       resetLabel={tw("tdee-calculator.reset")}
-      privacyLabel={tw("tdee-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

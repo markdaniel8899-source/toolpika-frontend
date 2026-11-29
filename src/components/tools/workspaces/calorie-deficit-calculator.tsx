@@ -186,11 +186,11 @@ export default function CalorieDeficitCalculator() {
 
   return (
     <ToolShell
+      slug="calorie-deficit-calculator"
       title={tw("calorie-deficit-calculator.title")}
       icon="TrendingUp"
       sampleLabel={tw("calorie-deficit-calculator.trySample")}
       resetLabel={tw("calorie-deficit-calculator.reset")}
-      privacyLabel={tw("calorie-deficit-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

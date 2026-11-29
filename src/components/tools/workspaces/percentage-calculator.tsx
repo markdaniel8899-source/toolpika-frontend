@@ -112,11 +112,11 @@ export default function PercentageCalculator() {
 
   return (
     <ToolShell
+      slug="percentage-calculator"
       title={tw("percentage-calculator.title")}
       icon="Percent"
       sampleLabel={tw("percentage-calculator.trySample")}
       resetLabel={tw("percentage-calculator.reset")}
-      privacyLabel={tw("percentage-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

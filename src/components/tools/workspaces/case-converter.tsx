@@ -103,6 +103,7 @@ export default function CaseConverter() {
 
   return (
     <WorkspaceLayout
+      slug="case-converter"
       title={tw("case-converter.title")}
       icon="Type"
       onReset={handleReset}

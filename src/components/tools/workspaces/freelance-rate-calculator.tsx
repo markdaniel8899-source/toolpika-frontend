@@ -135,11 +135,11 @@ export default function FreelanceRateCalculator() {
 
   return (
     <ToolShell
+      slug="freelance-rate-calculator"
       title={tw("freelance-rate-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("freelance-rate-calculator.trySample")}
       resetLabel={tw("freelance-rate-calculator.reset")}
-      privacyLabel={tw("freelance-rate-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

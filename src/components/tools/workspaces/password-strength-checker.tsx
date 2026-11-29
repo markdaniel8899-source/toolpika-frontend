@@ -1,19 +1,15 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Shield, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  NumberStepper,
-  ToolBadge,
-  ToolEmpty,
-  selectClassName,
-  usePersistedOptions,
-} from "../workspace-ui";
+import { NumberStepper, ToolEmpty, selectClassName, usePersistedOptions } from "../workspace-ui";
 import {
   assessPassword,
-  BAND_LABEL_KEYS,
   BAND_TONES,
   CHECK_KEYS,
   CHECK_ORDER,
@@ -66,9 +62,13 @@ export default function PasswordStrengthChecker() {
   return (
     <div className="tp-tool w-full">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="ml-auto flex items-center gap-1.5">
-          <ToolBadge tone={BAND_TONES[result.band]}>{tw(BAND_LABEL_KEYS[result.band])}</ToolBadge>
-          <Button type="button" size="sm" onClick={handleSample}>
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Shield" /></span>
+          <span className="tp-tool-name">{tw("password-strength-checker.title")}</span>
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="password-strength-checker" title={tw("password-strength-checker.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("password-strength-checker.generateExample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
@@ -239,10 +239,7 @@ export default function PasswordStrengthChecker() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("password-strength-checker.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

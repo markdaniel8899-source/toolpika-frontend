@@ -1,13 +1,15 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
   CopyButton,
-  SegmentedControl,
   ToolBadge,
   useCopyShortcut,
   usePersistedOptions,
@@ -33,7 +35,7 @@ export default function HtmlEntityEncoder() {
   const tw = useTranslations("tools");
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [input, setInput] = useState("");
-  const { options, update, reset: resetOptions } = usePersistedOptions<EntityOptions>(
+  const { options, reset: resetOptions } = usePersistedOptions<EntityOptions>(
     "tp-html-entity-encoder-options",
     ENTITY_DEFAULTS,
   );
@@ -74,6 +76,22 @@ export default function HtmlEntityEncoder() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
+          <span className="tp-tool-name">{tw("html-entity-encoder.title")}</span>
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="html-entity-encoder" title={tw("html-entity-encoder.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
+            {tw("html-entity-encoder.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            {t("clear")}
+          </Button>
+        </div>
+      </div>
+
+      <div className="tp-tool-options">
         <div className="flex flex-wrap items-center gap-3">
           <SegmentedControl<EntityMode>
             label={tw("html-entity-encoder.directionLabel")}
@@ -87,14 +105,6 @@ export default function HtmlEntityEncoder() {
             options={styleOptions}
             onChange={(style) => update({ style })}
           />
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
-          </Button>
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("html-entity-encoder.trySample")}
-          </Button>
         </div>
       </div>
 
@@ -199,10 +209,7 @@ export default function HtmlEntityEncoder() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("html-entity-encoder.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

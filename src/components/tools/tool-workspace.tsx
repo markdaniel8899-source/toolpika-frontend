@@ -218,6 +218,7 @@ export function ToolWorkspace({ slug }: { slug: string }) {
   if (!Workspace) {
     return (
       <WorkspaceLayout
+        slug={slug}
         title={t("notFound")}
         onReset={() => undefined}
         input={

@@ -90,11 +90,11 @@ export default function TextRepeater() {
 
   return (
     <ToolShell
+      slug="text-repeater"
       title={tw("text-repeater.title")}
       icon="Repeat2"
       sampleLabel={tw("text-repeater.trySample")}
       resetLabel={tw("text-repeater.reset")}
-      privacyLabel={tw("text-repeater.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

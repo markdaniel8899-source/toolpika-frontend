@@ -172,11 +172,11 @@ export default function AspectRatioCalculator() {
 
   return (
     <ToolShell
+      slug="aspect-ratio-calculator"
       title={tw("aspect-ratio-calculator.title")}
       icon="Ruler"
       sampleLabel={tw("aspect-ratio-calculator.trySample")}
       resetLabel={tw("aspect-ratio-calculator.reset")}
-      privacyLabel={tw("privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

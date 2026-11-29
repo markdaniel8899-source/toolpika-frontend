@@ -253,11 +253,11 @@ export default function MealCaloriesCalculator() {
 
   return (
     <ToolShell
+      slug="meal-calories-calculator"
       title={tw("meal-calories-calculator.title")}
       icon="Gauge"
       sampleLabel={tw("meal-calories-calculator.trySample")}
       resetLabel={t("clear")}
-      privacyLabel={tw("meal-calories-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleClear}
       input={

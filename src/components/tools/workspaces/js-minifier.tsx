@@ -91,12 +91,11 @@ export default function JsMinifier() {
 
   return (
     <ToolShell
+      slug="js-minifier"
       title={tw("js-minifier.title")}
-      subtitle={tw("js-minifier.subtitle")}
       icon="Code"
       sampleLabel={tw("js-minifier.trySample")}
       resetLabel={tw("js-minifier.reset")}
-      privacyLabel={tw("js-minifier.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

@@ -169,11 +169,11 @@ export default function CompoundInterestCalculator() {
 
   return (
     <ToolShell
+      slug="compound-interest-calculator"
       title={tw("compound-interest-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("compound-interest-calculator.trySample")}
       resetLabel={tw("compound-interest-calculator.reset")}
-      privacyLabel={tw("compound-interest-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

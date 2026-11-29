@@ -145,11 +145,11 @@ export default function ElectricityBillCalculator() {
 
   return (
     <ToolShell
+      slug="electricity-bill-calculator"
       title={tw("electricity-bill-calculator.title")}
       icon="Zap"
       sampleLabel={tw("electricity-bill-calculator.trySample")}
       resetLabel={tw("electricity-bill-calculator.reset")}
-      privacyLabel={tw("electricity-bill-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

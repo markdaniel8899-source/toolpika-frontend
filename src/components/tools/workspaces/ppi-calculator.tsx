@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
@@ -93,12 +95,17 @@ export default function PpiCalculator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Ruler" /></span>
+          <span className="tp-tool-name">{tw("ppi-calculator.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="ppi-calculator" title={tw("ppi-calculator.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("ppi-calculator.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -281,10 +288,7 @@ export default function PpiCalculator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("ppi-calculator.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

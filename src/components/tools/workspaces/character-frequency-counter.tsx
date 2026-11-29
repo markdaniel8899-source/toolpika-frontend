@@ -155,11 +155,11 @@ export default function CharacterFrequencyCounter() {
 
   return (
     <ToolShell
+      slug="character-frequency-counter"
       title={tw("character-frequency-counter.title")}
       icon="Hash"
       sampleLabel={tw("character-frequency-counter.trySample")}
       resetLabel={tw("character-frequency-counter.reset")}
-      privacyLabel={tw("character-frequency-counter.privacyRibbon")}
       notice={notice}
       onSample={handleSample}
       onReset={handleReset}

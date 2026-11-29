@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
@@ -104,12 +106,17 @@ export default function LinePrefixSuffix() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="ListOrdered" /></span>
+          <span className="tp-tool-name">{tw("line-prefix-suffix.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="line-prefix-suffix" title={tw("line-prefix-suffix.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("line-prefix-suffix.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -311,11 +318,7 @@ export default function LinePrefixSuffix() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("line-prefix-suffix.privacyRibbon")}
-        </span>
-        <span className="tp-tool-hint">{tw("line-prefix-suffix.shortcutHint")}</span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

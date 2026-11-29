@@ -151,11 +151,11 @@ export default function DiscountCalculator() {
 
   return (
     <ToolShell
+      slug="discount-calculator"
       title={tw("discount-calculator.title")}
       icon="Percent"
       sampleLabel={tw("discount-calculator.trySample")}
       resetLabel={tw("discount-calculator.reset")}
-      privacyLabel={tw("discount-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

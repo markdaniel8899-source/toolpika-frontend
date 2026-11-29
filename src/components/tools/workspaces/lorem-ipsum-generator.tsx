@@ -89,12 +89,11 @@ export default function LoremIpsumGenerator() {
 
   return (
     <ToolShell
+      slug="lorem-ipsum-generator"
       title={tw("lorem-ipsum-generator.title")}
-      subtitle={tw("lorem-ipsum-generator.subtitle")}
       icon="Braces"
       sampleLabel={tw("lorem-ipsum-generator.trySample")}
       resetLabel={tw("lorem-ipsum-generator.reset")}
-      privacyLabel={tw("lorem-ipsum-generator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

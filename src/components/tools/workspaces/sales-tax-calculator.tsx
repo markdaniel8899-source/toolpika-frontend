@@ -155,11 +155,11 @@ export default function SalesTaxCalculator() {
 
   return (
     <ToolShell
+      slug="sales-tax-calculator"
       title={tw("sales-tax-calculator.title")}
       icon="Receipt"
       sampleLabel={tw("sales-tax-calculator.trySample")}
       resetLabel={tw("sales-tax-calculator.reset")}
-      privacyLabel={tw("sales-tax-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

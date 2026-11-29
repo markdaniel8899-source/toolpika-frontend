@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download, RotateCcw } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { tokenizeCode, type CodeLanguage } from "@/lib/tools/code-highlight";
 import { filterCurrencies, findCurrency } from "@/lib/tools/currencies";
 import { cn } from "@/lib/utils";
@@ -184,12 +186,11 @@ export function OutputEmpty({
 
 /** Single elevated card: header, two panes, optional options tray, ribbon. */
 export function ToolShell({
+  slug,
   title,
-  subtitle,
   icon,
   sampleLabel,
   resetLabel,
-  privacyLabel,
   onSample,
   onReset,
   notice,
@@ -199,12 +200,11 @@ export function ToolShell({
   options,
   ribbonRight,
 }: {
+  slug: string;
   title: string;
-  subtitle?: string;
   icon: string;
   sampleLabel: string;
   resetLabel: string;
-  privacyLabel: string;
   onSample: () => void;
   onReset: () => void;
   notice?: string;
@@ -221,17 +221,14 @@ export function ToolShell({
           <span className="tp-tool-mark" aria-hidden="true">
             <ToolIcon name={icon} />
           </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{title}</span>
-            {subtitle ? <span className="tp-tool-subtitle">{subtitle}</span> : null}
-          </span>
+          <span className="tp-tool-name">{title}</span>
         </div>
         <div className="tp-tool-actions">
+          <WishlistButton slug={slug} title={title} />
           <Button type="button" size="sm" onClick={onSample}>
             {sampleLabel}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             {resetLabel}
           </Button>
         </div>
@@ -248,10 +245,7 @@ export function ToolShell({
       {options ? <div className="tp-tool-options">{options}</div> : null}
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {privacyLabel}
-        </span>
+        <ToolTrustBadges />
         {ribbonRight}
       </div>
     </div>

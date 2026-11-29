@@ -1,8 +1,11 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent as ReactDragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Code, Upload } from "lucide-react";
+import { AlertCircle, Code, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
@@ -125,15 +128,18 @@ export default function SvgOptimizer() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="ml-auto flex items-center gap-1.5">
-            <Button type="button" size="sm" onClick={handleSample}>
-              {tw("svg-optimizer.trySample")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={handleClear} disabled={!input}>
-              {t("clear")}
-            </Button>
-          </div>
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
+          <span className="tp-tool-name">{tw("svg-optimizer.title")}</span>
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="svg-optimizer" title={tw("svg-optimizer.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
+            {tw("svg-optimizer.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
+          </Button>
         </div>
       </div>
 
@@ -277,10 +283,7 @@ export default function SvgOptimizer() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("svg-optimizer.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

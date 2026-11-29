@@ -421,12 +421,11 @@ export default function YamlToJson() {
 
   return (
     <ToolShell
+      slug="yaml-to-json"
       title={t("yaml-to-json.title")}
-      subtitle={t("yaml-to-json.shortDesc")}
       icon="Code"
       sampleLabel={t("trySample")}
       resetLabel={t("reset")}
-      privacyLabel={t("privacyRibbon")}
       onReset={clearAll}
       onSample={handleSample}
       input={

@@ -134,11 +134,11 @@ export default function ProfitMarginCalculator() {
 
   return (
     <ToolShell
+      slug="profit-margin-calculator"
       title={tw("profit-margin-calculator.title")}
       icon="Calculator"
       sampleLabel={tw("profit-margin-calculator.trySample")}
       resetLabel={tw("profit-margin-calculator.reset")}
-      privacyLabel={tw("profit-margin-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

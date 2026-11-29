@@ -100,12 +100,11 @@ export default function CssFormatter() {
 
   return (
     <ToolShell
+      slug="css-formatter"
       title={tw("css-formatter.title")}
-      subtitle={tw("css-formatter.subtitle")}
       icon="Braces"
       sampleLabel={tw("css-formatter.trySample")}
       resetLabel={tw("css-formatter.reset")}
-      privacyLabel={tw("css-formatter.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

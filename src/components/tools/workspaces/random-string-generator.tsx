@@ -104,12 +104,11 @@ export default function RandomStringGenerator() {
 
   return (
     <ToolShell
+      slug="random-string-generator"
       title={tw("random-string-generator.title")}
-      subtitle={tw("random-string-generator.subtitle")}
       icon="Shuffle"
       sampleLabel={tw("random-string-generator.trySample")}
       resetLabel={tw("random-string-generator.reset")}
-      privacyLabel={tw("random-string-generator.privacyLabel")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

@@ -193,11 +193,11 @@ export default function RegexTester() {
 
   return (
     <ToolShell
+      slug="regex-tester"
       title={tw("regex-tester.title")}
       icon="Regex"
       sampleLabel={tw("regex-tester.trySample")}
       resetLabel={tw("regex-tester.reset")}
-      privacyLabel={tw("regex-tester.privacyRibbon")}
       notice={notice}
       noticeTone="danger"
       onSample={handleSample}

@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Download, Upload } from "lucide-react";
+import { AlertCircle, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { DownloadButton, SegmentedControl, ToolEmpty } from "@/components/tools/workspace-ui";
@@ -249,13 +251,11 @@ export default function ImageFormatConverter() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Image" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("image-format-converter.title")}</span>
-            <span className="tp-tool-subtitle">{tw("image-format-converter.shortDesc")}</span>
-          </span>
+          <span className="tp-tool-name">{tw("image-format-converter.title")}</span>
         </div>
-        <div className="tp-tool-actions">
-          <Button type="button" size="sm" onClick={handleSample}>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="image-format-converter" title={tw("image-format-converter.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("image-format-converter.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
@@ -441,10 +441,7 @@ export default function ImageFormatConverter() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("image-format-converter.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
@@ -110,12 +112,17 @@ export default function RoiCalculator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="TrendingUp" /></span>
+          <span className="tp-tool-name">{tw("roi-calculator.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="roi-calculator" title={tw("roi-calculator.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("roi-calculator.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -253,10 +260,7 @@ export default function RoiCalculator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("roi-calculator.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

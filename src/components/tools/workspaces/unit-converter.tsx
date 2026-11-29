@@ -111,6 +111,7 @@ export default function UnitConverter() {
 
   return (
     <WorkspaceLayout
+      slug="unit-converter"
       title={tw("unit-converter.title")}
       icon="LayoutGrid"
       onReset={handleReset}

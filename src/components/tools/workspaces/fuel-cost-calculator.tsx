@@ -145,11 +145,11 @@ export default function FuelCostCalculator() {
 
   return (
     <ToolShell
+      slug="fuel-cost-calculator"
       title={tw("fuel-cost-calculator.title")}
       icon="Fuel"
       sampleLabel={tw("fuel-cost-calculator.trySample")}
       resetLabel={tw("fuel-cost-calculator.reset")}
-      privacyLabel={tw("fuel-cost-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

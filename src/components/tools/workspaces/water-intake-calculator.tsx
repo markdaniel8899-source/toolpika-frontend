@@ -164,11 +164,11 @@ export default function WaterIntakeCalculator() {
 
   return (
     <ToolShell
+      slug="water-intake-calculator"
       title={tw("water-intake-calculator.title")}
       icon="Activity"
       sampleLabel={tw("water-intake-calculator.trySample")}
       resetLabel={tw("water-intake-calculator.reset")}
-      privacyLabel={tw("water-intake-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

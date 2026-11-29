@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useRef, useState, type DragEvent as ReactDragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { AlertCircle, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemedSelect } from "@/components/ui/themed-select";
 import { ToolIcon } from "@/components/tools/tool-icon";
@@ -454,13 +456,11 @@ export default function ImageCropper() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Crop" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("image-cropper.title")}</span>
-            <span className="tp-tool-subtitle">{tw("image-cropper.shortDesc")}</span>
-          </span>
+          <span className="tp-tool-name">{tw("image-cropper.title")}</span>
         </div>
-        <div className="tp-tool-actions">
-          <Button type="button" size="sm" onClick={() => void handleSample()}>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="image-cropper" title={tw("image-cropper.title")} />
+          <Button type="button" variant="default" size="sm" onClick={() => void handleSample()}>
             {tw("image-cropper.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
@@ -757,10 +757,7 @@ export default function ImageCropper() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("image-cropper.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

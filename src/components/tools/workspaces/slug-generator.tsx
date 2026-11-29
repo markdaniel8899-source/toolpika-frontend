@@ -103,11 +103,11 @@ export default function SlugGenerator() {
 
   return (
     <ToolShell
+      slug="slug-generator"
       title={t("slug-generator.title")}
       icon="Link"
       sampleLabel={t("trySample")}
       resetLabel={t("reset")}
-      privacyLabel={t("privacyRibbon")}
       onReset={handleReset}
       onSample={handleSample}
       input={

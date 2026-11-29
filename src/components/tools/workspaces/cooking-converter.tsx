@@ -171,11 +171,11 @@ export default function CookingConverter() {
 
   return (
     <ToolShell
+      slug="cooking-converter"
       title={tw("cooking-converter.title")}
       icon="ChefHat"
       sampleLabel={tw("cooking-converter.trySample")}
       resetLabel={tw("cooking-converter.reset")}
-      privacyLabel={tw("cooking-converter.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

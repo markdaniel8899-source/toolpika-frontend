@@ -102,12 +102,11 @@ export default function SortTextLines() {
 
   return (
     <ToolShell
+      slug="sort-text-lines"
       title={tw("sort-text-lines.title")}
-      subtitle={tw("sort-text-lines.subtitle")}
       icon="ArrowDownUp"
       sampleLabel={tw("sort-text-lines.trySample")}
       resetLabel={tw("sort-text-lines.reset")}
-      privacyLabel={tw("sort-text-lines.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

@@ -180,11 +180,11 @@ export default function SavingsGoalCalculator() {
 
   return (
     <ToolShell
+      slug="savings-goal-calculator"
       title={tw("savings-goal-calculator.title")}
       icon="PiggyBank"
       sampleLabel={tw("savings-goal-calculator.trySample")}
       resetLabel={tw("savings-goal-calculator.reset")}
-      privacyLabel={tw("savings-goal-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

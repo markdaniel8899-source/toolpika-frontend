@@ -1,8 +1,11 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Eye, EyeOff, Plus, X } from "lucide-react";
+import { Eye, EyeOff, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckboxRow, CopyButton, NumberStepper, ToolField } from "../workspace-ui";
 import {
@@ -94,8 +97,13 @@ export default function CssShadowGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
+        <div className="tp-tool-identity">
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Layers" /></span>
+          <span className="tp-tool-name">{tw("css-shadow-generator.title")}</span>
+        </div>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" size="sm" onClick={handleSample}>
+          <WishlistButton slug="css-shadow-generator" title={tw("css-shadow-generator.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("css-shadow-generator.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
@@ -357,10 +365,7 @@ export default function CssShadowGenerator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("css-shadow-generator.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

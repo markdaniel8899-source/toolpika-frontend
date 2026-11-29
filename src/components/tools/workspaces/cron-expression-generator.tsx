@@ -158,11 +158,11 @@ export default function CronExpressionGenerator() {
 
   return (
     <ToolShell
+      slug="cron-expression-generator"
       title={tw("cron-expression-generator.title")}
       icon="Clock3"
       sampleLabel={tw("cron-expression-generator.trySample")}
       resetLabel={tw("cron-expression-generator.reset")}
-      privacyLabel={tw("cron-expression-generator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

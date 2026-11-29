@@ -135,11 +135,11 @@ export default function AgeCalculator() {
 
   return (
     <ToolShell
+      slug="age-calculator"
       title={tw("age-calculator.title")}
       icon="Cake"
       sampleLabel={tw("age-calculator.trySample")}
       resetLabel={tw("age-calculator.reset")}
-      privacyLabel={tw("age-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

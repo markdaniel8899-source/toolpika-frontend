@@ -106,11 +106,11 @@ export default function KeywordDensityChecker() {
 
   return (
     <ToolShell
+      slug="keyword-density-checker"
       title={tw("keyword-density-checker.title")}
       icon="Hash"
       sampleLabel={tw("keyword-density-checker.trySample")}
       resetLabel={tw("keyword-density-checker.reset")}
-      privacyLabel={tw("keyword-density-checker.privacyRibbon")}
       notice={notice}
       onSample={handleSample}
       onReset={handleReset}

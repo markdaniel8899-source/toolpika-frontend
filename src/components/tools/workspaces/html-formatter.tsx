@@ -102,12 +102,11 @@ export default function HtmlFormatter() {
 
   return (
     <ToolShell
+      slug="html-formatter"
       title={tw("html-formatter.title")}
-      subtitle={tw("html-formatter.subtitle")}
       icon="Code"
       sampleLabel={tw("html-formatter.trySample")}
       resetLabel={tw("html-formatter.reset")}
-      privacyLabel={tw("html-formatter.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

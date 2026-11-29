@@ -132,11 +132,11 @@ export default function RecipeScalerCalculator() {
 
   return (
     <ToolShell
+      slug="recipe-scaler-calculator"
       title={tw("recipe-scaler-calculator.title")}
       icon="Utensils"
       sampleLabel={tw("recipe-scaler-calculator.trySample")}
       resetLabel={tw("recipe-scaler-calculator.reset")}
-      privacyLabel={tw("recipe-scaler-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

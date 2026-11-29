@@ -143,12 +143,11 @@ export default function JwtDecoder() {
 
   return (
     <ToolShell
+      slug="jwt-decoder"
       title={tw("jwt-decoder.title")}
-      subtitle={tw("jwt-decoder.subtitle")}
       icon="KeyRound"
       sampleLabel={tw("jwt-decoder.trySample")}
       resetLabel={tw("jwt-decoder.reset")}
-      privacyLabel={tw("jwt-decoder.privacy")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

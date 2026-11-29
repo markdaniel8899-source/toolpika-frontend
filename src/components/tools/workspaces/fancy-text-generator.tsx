@@ -1,19 +1,13 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
-import {
-  CopyButton,
-  DownloadButton,
-  ToolBadge,
-  ToolEmpty,
-  selectClassName,
-  useCopyFeedback,
-  useCopyShortcut,
-} from "@/components/tools/workspace-ui";
+import { CopyButton, DownloadButton, ToolEmpty, selectClassName, useCopyFeedback, useCopyShortcut } from "@/components/tools/workspace-ui";
 import {
   buildFancyResult,
   buildStylePage,
@@ -124,23 +118,16 @@ export default function FancyTextGenerator() {
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Sparkles" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("fancy-text-generator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("fancy-text-generator.subtitle")}</span>
-          </span>
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Sparkles" /></span>
+          <span className="tp-tool-name">{tw("fancy-text-generator.title")}</span>
         </div>
-        <ToolBadge tone="accent">
-          {tw("fancy-text-generator.styleCountBadge", { count: result.variants.length || 16 })}
-        </ToolBadge>
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
+          <WishlistButton slug="fancy-text-generator" title={tw("fancy-text-generator.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("fancy-text-generator.trySample")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -285,11 +272,7 @@ export default function FancyTextGenerator() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("fancy-text-generator.privacyRibbon")}
-        </span>
-        <span className="tp-tool-hint">{tw("fancy-text-generator.shortcutHint")}</span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

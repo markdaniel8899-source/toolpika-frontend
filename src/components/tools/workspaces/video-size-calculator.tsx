@@ -190,11 +190,11 @@ export default function VideoSizeCalculator() {
 
   return (
     <ToolShell
+      slug="video-size-calculator"
       title={tw("video-size-calculator.title")}
       icon="Database"
       sampleLabel={tw("video-size-calculator.trySample")}
       resetLabel={tw("video-size-calculator.reset")}
-      privacyLabel={tw("video-size-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

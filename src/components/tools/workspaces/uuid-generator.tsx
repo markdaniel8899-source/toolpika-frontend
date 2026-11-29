@@ -119,12 +119,11 @@ export default function UuidGenerator() {
 
   return (
     <ToolShell
+      slug="uuid-generator"
       title={tw("uuid-generator.title")}
-      subtitle={tw("uuid-generator.subtitle")}
       icon="Hash"
       sampleLabel={tw("uuid-generator.trySample")}
       resetLabel={tw("uuid-generator.reset")}
-      privacyLabel={tw("uuid-generator.privacy")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

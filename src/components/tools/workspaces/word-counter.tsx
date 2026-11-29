@@ -9,12 +9,12 @@ import {
   Copy,
   FileText,
   Mic,
-  RotateCcw,
-  ShieldCheck,
   Target,
   Type,
   X,
 } from "lucide-react";
+import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { Button } from "@/components/ui/button";
 import { NumberStepper } from "@/components/tools/workspace-ui";
 import { cn } from "@/lib/utils";
@@ -252,12 +252,12 @@ export default function WordCounter() {
           </div>
         </div>
         <div className="tp-wc-bar-actions">
+          <WishlistButton slug="word-counter" title={tw("word-counter.title")} />
           <Button type="button" size="sm" onClick={handleSample}>
             {tw("word-counter.trySample")}
           </Button>
-          <Button type="button" size="sm" onClick={handleReset}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {tw("word-counter.reset")}
+          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+            {tw("word-counter.clear")}
           </Button>
         </div>
       </div>
@@ -403,10 +403,7 @@ export default function WordCounter() {
       </div>
 
       <div className="tp-wc-ribbon">
-        <span className="tp-wc-ribbon-note">
-          <ShieldCheck aria-hidden="true" />
-          {tw("privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
         <Button
           type="button"
           size="sm"

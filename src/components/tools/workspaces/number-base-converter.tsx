@@ -185,6 +185,7 @@ export default function NumberBaseConverter() {
 
   return (
     <WorkspaceLayout
+      slug="number-base-converter"
       title={t("number-base-converter.title")}
       icon="LayoutGrid"
       onReset={handleReset}

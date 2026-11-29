@@ -160,11 +160,11 @@ export default function DueDateCalculator() {
 
   return (
     <ToolShell
+      slug="due-date-calculator"
       title={tw("due-date-calculator.title")}
       icon="CalendarDays"
       sampleLabel={tw("due-date-calculator.trySample")}
       resetLabel={tw("due-date-calculator.reset")}
-      privacyLabel={tw("due-date-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

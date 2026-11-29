@@ -228,11 +228,11 @@ export default function WalkingCaloriesCalculator() {
 
   return (
     <ToolShell
+      slug="walking-calories-calculator"
       title={tw("walking-calories-calculator.title")}
       icon="Activity"
       sampleLabel={tw("walking-calories-calculator.trySample")}
       resetLabel={tw("walking-calories-calculator.reset")}
-      privacyLabel={tw("walking-calories-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

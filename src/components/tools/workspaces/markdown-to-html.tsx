@@ -262,12 +262,11 @@ export default function MarkdownToHtml() {
 
   return (
     <ToolShell
+      slug="markdown-to-html"
       title={t("markdown-to-html.title")}
-      subtitle={t("markdown-to-html.shortDesc")}
       icon="Code"
       sampleLabel={t("trySample")}
       resetLabel={t("reset")}
-      privacyLabel={t("privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

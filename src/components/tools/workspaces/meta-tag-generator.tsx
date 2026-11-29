@@ -99,11 +99,11 @@ export default function MetaTagGenerator() {
 
   return (
     <ToolShell
+      slug="meta-tag-generator"
       title={tw("meta-tag-generator.title")}
       icon="Code"
       sampleLabel={tw("meta-tag-generator.trySample")}
       resetLabel={tw("meta-tag-generator.reset")}
-      privacyLabel={tw("privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

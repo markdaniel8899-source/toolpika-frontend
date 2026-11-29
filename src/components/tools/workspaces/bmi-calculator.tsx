@@ -157,11 +157,11 @@ export default function BmiCalculator() {
 
   return (
     <ToolShell
+      slug="bmi-calculator"
       title={tw("bmi-calculator.title")}
       icon="Gauge"
       sampleLabel={tw("bmi-calculator.trySample")}
       resetLabel={tw("bmi-calculator.reset")}
-      privacyLabel={tw("bmi-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       input={

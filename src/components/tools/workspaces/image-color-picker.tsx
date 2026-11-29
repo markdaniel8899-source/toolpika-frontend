@@ -1,8 +1,10 @@
 "use client";
 
+import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { AlertCircle, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { CopyButton, NumberStepper, ToolEmpty, ToolField } from "../workspace-ui";
@@ -267,13 +269,11 @@ export default function ImageColorPicker() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Palette" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("image-color-picker.title")}</span>
-            <span className="tp-tool-subtitle">{tw("image-color-picker.shortDesc")}</span>
-          </span>
+          <span className="tp-tool-name">{tw("image-color-picker.title")}</span>
         </div>
-        <div className="tp-tool-actions">
-          <Button type="button" size="sm" onClick={handleSample}>
+        <div className="ml-auto flex items-center gap-1">
+          <WishlistButton slug="image-color-picker" title={tw("image-color-picker.title")} />
+          <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("image-color-picker.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
@@ -446,10 +446,7 @@ export default function ImageColorPicker() {
       </div>
 
       <div className="tp-tool-ribbon">
-        <span className="tp-tool-ribbon-note">
-          <Check className="h-[13px] w-[13px]" aria-hidden="true" />
-          {tw("image-color-picker.privacyRibbon")}
-        </span>
+        <ToolTrustBadges />
       </div>
     </div>
   );

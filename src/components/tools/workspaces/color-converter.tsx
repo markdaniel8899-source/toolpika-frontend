@@ -321,6 +321,7 @@ export default function ColorConverter() {
 
   return (
     <WorkspaceLayout
+      slug="color-converter"
       title={t("color-converter.title")}
       icon="Wand2"
       onReset={handleReset}

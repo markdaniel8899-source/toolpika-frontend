@@ -122,12 +122,11 @@ export default function TextDiffChecker() {
 
   return (
     <ToolShell
+      slug="text-diff-checker"
       title={tw("text-diff-checker.title")}
-      subtitle={tw("text-diff-checker.subtitle")}
       icon="Diff"
       sampleLabel={tw("text-diff-checker.trySample")}
       resetLabel={tw("text-diff-checker.reset")}
-      privacyLabel={tw("text-diff-checker.privacyRibbon")}
       onSample={handleSample}
       onReset={handleReset}
       notice={notice}

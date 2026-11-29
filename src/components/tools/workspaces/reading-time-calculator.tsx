@@ -116,11 +116,11 @@ export default function ReadingTimeCalculator() {
 
   return (
     <ToolShell
+      slug="reading-time-calculator"
       title={tw("reading-time-calculator.title")}
       icon="Clock"
       sampleLabel={tw("reading-time-calculator.trySample")}
       resetLabel={tw("reading-time-calculator.clear")}
-      privacyLabel={tw("reading-time-calculator.privacyRibbon")}
       onSample={handleSample}
       onReset={handleClear}
       input={

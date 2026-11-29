@@ -109,12 +109,11 @@ export default function OpenGraphGenerator() {
 
   return (
     <ToolShell
+      slug="open-graph-generator"
       title={tw("open-graph-generator.title")}
-      subtitle={tw("open-graph-generator.subtitle")}
       icon="Globe"
       sampleLabel={tw("open-graph-generator.trySample")}
       resetLabel={tw("open-graph-generator.reset")}
-      privacyLabel={tw("privacyRibbon")}
       onSample={handleSample}
       onReset={handleClear}
       notice={notice}
