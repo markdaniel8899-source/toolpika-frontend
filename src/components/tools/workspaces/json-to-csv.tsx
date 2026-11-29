@@ -297,7 +297,6 @@ export default function JsonToCsv() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="FileText" /></span>
-          <span className="tp-tool-name">{t("json-to-csv.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="json-to-csv" title={t("json-to-csv.title")} />

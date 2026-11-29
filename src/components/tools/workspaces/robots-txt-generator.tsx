@@ -130,7 +130,6 @@ export default function RobotsTxtGenerator() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="FileText" /></span>
-          <span className="tp-tool-name">{tw("robots-txt-generator.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="robots-txt-generator" title={tw("robots-txt-generator.title")} />

@@ -247,9 +247,6 @@ export default function WordCounter() {
           <span className="tp-wc-mark" aria-hidden="true">
             <FileText />
           </span>
-          <div className="tp-wc-identity-copy">
-            <span className="tp-wc-name">{tw("word-counter.title")}</span>
-          </div>
         </div>
         <div className="tp-wc-bar-actions">
           <WishlistButton slug="word-counter" title={tw("word-counter.title")} />

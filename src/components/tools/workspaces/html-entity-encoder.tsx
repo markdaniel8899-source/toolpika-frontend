@@ -68,9 +68,7 @@ export default function HtmlEntityEncoder() {
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
-          <span className="tp-tool-name">{tw("html-entity-encoder.title")}</span>
-        </div>
+          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>        </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="html-entity-encoder" title={tw("html-entity-encoder.title")} />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>

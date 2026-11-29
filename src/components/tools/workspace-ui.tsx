@@ -279,7 +279,6 @@ export function ToolShell({
           <span className="tp-tool-mark" aria-hidden="true">
             <ToolIcon name={icon} />
           </span>
-          <span className="tp-tool-name">{title}</span>
         </div>
         <div className="tp-tool-actions">
           <WishlistButton slug={slug} title={title} />

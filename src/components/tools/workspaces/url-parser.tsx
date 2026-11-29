@@ -110,7 +110,6 @@ export default function UrlParser() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Link" /></span>
-          <span className="tp-tool-name">{tw("url-parser.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="url-parser" title={tw("url-parser.title")} />

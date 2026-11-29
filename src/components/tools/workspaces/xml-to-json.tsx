@@ -149,7 +149,6 @@ export default function XmlToJson() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Braces" /></span>
-          <span className="tp-tool-name">{tw("xml-to-json.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="xml-to-json" title={tw("xml-to-json.title")} />

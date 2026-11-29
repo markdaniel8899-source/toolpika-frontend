@@ -64,7 +64,6 @@ export default function PasswordStrengthChecker() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Shield" /></span>
-          <span className="tp-tool-name">{tw("password-strength-checker.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="password-strength-checker" title={tw("password-strength-checker.title")} />

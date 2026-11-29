@@ -70,7 +70,6 @@ export default function JsonToTypeScript() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Braces" /></span>
-          <span className="tp-tool-name">{tw("json-to-typescript.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="json-to-typescript" title={tw("json-to-typescript.title")} />

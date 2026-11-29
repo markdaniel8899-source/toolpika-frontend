@@ -456,7 +456,6 @@ export default function ImageCropper() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Crop" /></span>
-          <span className="tp-tool-name">{tw("image-cropper.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="image-cropper" title={tw("image-cropper.title")} />

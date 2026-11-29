@@ -116,7 +116,6 @@ export default function RoiCalculator() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="TrendingUp" /></span>
-          <span className="tp-tool-name">{tw("roi-calculator.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="roi-calculator" title={tw("roi-calculator.title")} />

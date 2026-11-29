@@ -142,7 +142,6 @@ export default function RomanNumeralConverter() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Type" /></span>
-          <span className="tp-tool-name">{tw("roman-numeral-converter.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="roman-numeral-converter" title={tw("roman-numeral-converter.title")} />

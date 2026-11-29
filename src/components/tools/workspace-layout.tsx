@@ -39,7 +39,6 @@ export function WorkspaceLayout({
           <span className="tp-tool-mark" aria-hidden="true">
             <ToolIcon name={icon} />
           </span>
-          <span className="tp-tool-name">{title}</span>
         </div>
         <div className="tp-workspace-bar-actions ml-auto">
           <WishlistButton slug={slug} title={title} />

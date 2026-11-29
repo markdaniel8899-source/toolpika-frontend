@@ -99,7 +99,6 @@ export default function CssShadowGenerator() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Layers" /></span>
-          <span className="tp-tool-name">{tw("css-shadow-generator.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="css-shadow-generator" title={tw("css-shadow-generator.title")} />

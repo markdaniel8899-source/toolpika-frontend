@@ -119,7 +119,6 @@ export default function FancyTextGenerator() {
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Sparkles" /></span>
-          <span className="tp-tool-name">{tw("fancy-text-generator.title")}</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="fancy-text-generator" title={tw("fancy-text-generator.title")} />
