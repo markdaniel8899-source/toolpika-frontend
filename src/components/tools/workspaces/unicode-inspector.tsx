@@ -121,9 +121,6 @@ export default function UnicodeInspector() {
             <span className="tp-tool-subtitle">{tw("unicode-inspector.shortDesc")}</span>
           </span>
         </div>
-        <ToolBadge tone={flagged > 0 ? "warning" : "success"}>
-          {tw("unicode-inspector.hiddenBadge", { count: flagged })}
-        </ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}
@@ -144,7 +141,6 @@ export default function UnicodeInspector() {
               <h3 id="tp-unicode-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("unicode-inspector.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("unicode-inspector.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
@@ -193,7 +189,6 @@ export default function UnicodeInspector() {
                 {tw("unicode-inspector.stripHidden")}
               </Button>
             </div>
-            <p className="tp-tool-hint">{tw("unicode-inspector.stripHint")}</p>
           </div>
 
           <div className="tp-meta-pill" aria-live="polite">
@@ -217,7 +212,6 @@ export default function UnicodeInspector() {
               <h3 id="tp-unicode-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {t("results")}
               </h3>
-              <p className="tp-tool-hint">{tw("unicode-inspector.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={cleaned} label={t("copy")} copiedLabel={t("copied")} />
@@ -250,7 +244,6 @@ export default function UnicodeInspector() {
                     )
                   ))}
                 </div>
-                <p className="tp-tool-hint">{tw("unicode-inspector.tokenHint")}</p>
               </div>
 
               {inspection.issues.length > 0 ? (

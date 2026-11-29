@@ -177,9 +177,7 @@ export default function CssGradientGenerator() {
             <div>
               <h3 id="tp-css-gradient-stage-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("css-gradient-generator.resultTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("css-gradient-generator.resultHint")}</p>
-            </div>
+              </h3>            </div>
           </div>
 
           <div
@@ -248,9 +246,7 @@ export default function CssGradientGenerator() {
             <div>
               <h3 id="tp-css-gradient-controls-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("css-gradient-generator.controlsTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("css-gradient-generator.controlsHint")}</p>
-            </div>
+              </h3>            </div>
             <Button
               type="button"
               variant="secondary"

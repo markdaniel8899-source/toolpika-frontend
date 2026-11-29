@@ -8,7 +8,6 @@ import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   HeroValue,
-  ToolBadge,
   ToolEmpty,
   selectClassName,
   useCopyShortcut,
@@ -148,7 +147,6 @@ export default function RomanNumeralConverter() {
             <span className="tp-tool-subtitle">{tw("roman-numeral-converter.shortDesc")}</span>
           </span>
         </div>
-        <ToolBadge tone="accent">{tw("roman-numeral-converter.heroNote")}</ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}
@@ -175,7 +173,6 @@ export default function RomanNumeralConverter() {
               <h3 id="tp-roman-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("roman-numeral-converter.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("roman-numeral-converter.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
@@ -241,7 +238,6 @@ export default function RomanNumeralConverter() {
                 </Button>
               ))}
             </div>
-            <p className="tp-tool-hint">{tw("roman-numeral-converter.examplesHint")}</p>
           </div>
         </section>
 
@@ -254,7 +250,6 @@ export default function RomanNumeralConverter() {
               <h3 id="tp-roman-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {t("result")}
               </h3>
-              <p className="tp-tool-hint">{tw("roman-numeral-converter.resultHint")}</p>
             </div>
             {ready ? (
               <CopyButton text={resultText} label={t("copy")} copiedLabel={t("copied")} />

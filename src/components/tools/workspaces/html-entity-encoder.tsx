@@ -119,7 +119,6 @@ export default function HtmlEntityEncoder() {
               <h3 id="tp-html-entity-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("html-entity-encoder.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("html-entity-encoder.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
@@ -172,7 +171,6 @@ export default function HtmlEntityEncoder() {
               <h3 id="tp-html-entity-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("html-entity-encoder.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("html-entity-encoder.resultHint")}</p>
             </div>
             <CopyButton text={output} label={t("copy")} copiedLabel={t("copied")} />
           </div>

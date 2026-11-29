@@ -10,7 +10,6 @@ import {
   CopyButton,
   DownloadButton,
   NumberStepper,
-  ToolBadge,
   ToolEmpty,
   selectClassName,
   useCopyShortcut,
@@ -114,7 +113,6 @@ export default function LinePrefixSuffix() {
             <span className="tp-tool-subtitle">{tw("line-prefix-suffix.subtitle")}</span>
           </span>
         </div>
-        <ToolBadge tone="accent">{tw("line-prefix-suffix.liveBadge")}</ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}
@@ -127,7 +125,7 @@ export default function LinePrefixSuffix() {
 
       <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-12"
+          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:order-3 lg:col-span-12"
           aria-label={tw("line-prefix-suffix.optionsTitle")}
         >
           <div className="tp-industrial-bar">
@@ -135,7 +133,6 @@ export default function LinePrefixSuffix() {
               <h3 className="text-sm font-semibold text-[var(--text)]">
                 {tw("line-prefix-suffix.optionsTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("line-prefix-suffix.optionsHint")}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -231,7 +228,7 @@ export default function LinePrefixSuffix() {
         </section>
 
         <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-6"
+          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:order-1 lg:col-span-6"
           aria-labelledby="tp-line-input-title"
         >
           <div className="tp-industrial-bar">
@@ -239,12 +236,6 @@ export default function LinePrefixSuffix() {
               <h3 id="tp-line-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("line-prefix-suffix.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("line-prefix-suffix.inputHint")}</p>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
             </div>
           </div>
 
@@ -274,7 +265,7 @@ export default function LinePrefixSuffix() {
         </section>
 
         <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-6"
+          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:order-2 lg:col-span-6"
           aria-labelledby="tp-line-result-title"
         >
           <div className="tp-industrial-bar">
@@ -282,7 +273,6 @@ export default function LinePrefixSuffix() {
               <h3 id="tp-line-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("line-prefix-suffix.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("line-prefix-suffix.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton

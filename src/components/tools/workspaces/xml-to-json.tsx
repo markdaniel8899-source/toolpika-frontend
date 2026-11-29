@@ -181,7 +181,6 @@ export default function XmlToJson() {
               <h3 id="tp-xml-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("xml-to-json.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("xml-to-json.inputHint")}</p>
             </div>
           </div>
 
@@ -274,7 +273,6 @@ export default function XmlToJson() {
               <h3 id="tp-xml-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("xml-to-json.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("xml-to-json.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={json} label={t("copy")} copiedLabel={t("copied")} />

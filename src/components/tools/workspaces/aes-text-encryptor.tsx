@@ -226,7 +226,6 @@ export default function AesTextEncryptor() {
               <h3 id="tp-aes-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("aes-text-encryptor.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("aes-text-encryptor.inputHint")}</p>
             </div>
           </div>
 
@@ -319,7 +318,6 @@ export default function AesTextEncryptor() {
               <h3 id="tp-aes-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("aes-text-encryptor.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("aes-text-encryptor.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={output} label={t("copy")} copiedLabel={t("copied")} />

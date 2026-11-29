@@ -122,7 +122,6 @@ export default function CssShadowGenerator() {
               <h3 id="tp-css-shadow-stage-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("css-shadow-generator.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("css-shadow-generator.resultHint")}</p>
             </div>
           </div>
 
@@ -203,7 +202,6 @@ export default function CssShadowGenerator() {
               <h3 id="tp-css-shadow-controls-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("css-shadow-generator.controlsTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("css-shadow-generator.controlsHint")}</p>
             </div>
             <Button
               type="button"

@@ -9,7 +9,6 @@ import {
   CopyButton,
   DownloadButton,
   NumberStepper,
-  ToolBadge,
   ToolEmpty,
   ToolField,
   useCopyShortcut,
@@ -120,9 +119,6 @@ export default function RoiCalculator() {
             <span className="tp-tool-subtitle">{tw("roi-calculator.subtitle")}</span>
           </span>
         </div>
-        <ToolBadge tone={positive ? "success" : "danger"}>
-          {positive ? tw("roi-calculator.gainBadge") : tw("roi-calculator.lossBadge")}
-        </ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}
@@ -143,7 +139,6 @@ export default function RoiCalculator() {
               <h3 id="tp-roi-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("roi-calculator.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("roi-calculator.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
@@ -222,7 +217,6 @@ export default function RoiCalculator() {
               <h3 id="tp-roi-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {t("result")}
               </h3>
-              <p className="tp-tool-hint">{tw("roi-calculator.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />

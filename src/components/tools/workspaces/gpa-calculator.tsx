@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
+import { ThemedSelect } from "@/components/ui/themed-select";
 import {
   CheckboxRow,
   CopyButton,
@@ -207,7 +208,6 @@ export default function GpaCalculator() {
               <h3 id="tp-gpa-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("gpa-calculator.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("gpa-calculator.inputHint")}</p>
             </div>
           </div>
 
@@ -260,32 +260,23 @@ export default function GpaCalculator() {
                 </div>
                 <div className="w-[88px]">
                   <ToolField label={tw("gpa-calculator.gradeLabel")} htmlFor={`tp-gpa-grade-${row.id}`}>
-                    <select
-                      id={`tp-gpa-grade-${row.id}`}
-                      className={selectClassName}
+                    <ThemedSelect
                       value={row.grade}
-                      aria-describedby={describedBy}
-                      onChange={(event) => updateRow(row.id, { grade: event.target.value as Grade })}
-                    >
-                      {GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
-                    </select>
+                      ariaLabel={tw("gpa-calculator.gradeLabel")}
+                      options={GRADES.map((grade) => ({ value: grade, label: grade }))}
+                      onValueChange={(value) => updateRow(row.id, { grade: value as Grade })}
+                    />
                   </ToolField>
                 </div>
                 {options.weighted ? (
                   <div className="w-[128px]">
                     <ToolField label={tw("gpa-calculator.weightLabel")} htmlFor={`tp-gpa-weight-${row.id}`}>
-                      <select
-                        id={`tp-gpa-weight-${row.id}`}
-                        className={selectClassName}
+                      <ThemedSelect
                         value={row.weight}
-                        onChange={(event) => updateRow(row.id, { weight: event.target.value as CourseWeight })}
-                      >
-                        {WEIGHTS.map((weight) => (
-                          <option key={weight} value={weight}>
-                            {tw(WEIGHT_LABEL_KEYS[weight])}
-                          </option>
-                        ))}
-                      </select>
+                        ariaLabel={tw("gpa-calculator.weightLabel")}
+                        options={WEIGHTS.map((weight) => ({ value: weight, label: tw(WEIGHT_LABEL_KEYS[weight]) }))}
+                        onValueChange={(value) => updateRow(row.id, { weight: value as CourseWeight })}
+                      />
                     </ToolField>
                   </div>
                 ) : null}
@@ -367,7 +358,6 @@ export default function GpaCalculator() {
               <h3 id="tp-gpa-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {t("result")}
               </h3>
-              <p className="tp-tool-hint">{tw("gpa-calculator.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />

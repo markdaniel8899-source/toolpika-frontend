@@ -10,7 +10,6 @@ import {
   DownloadButton,
   HeroValue,
   NumberStepper,
-  ToolBadge,
   ToolEmpty,
 } from "../workspace-ui";
 import {
@@ -103,7 +102,6 @@ export default function PpiCalculator() {
             <span className="tp-tool-subtitle">{tw("ppi-calculator.shortDesc")}</span>
           </span>
         </div>
-        <ToolBadge tone="accent">{tw("ppi-calculator.heroLabel")}</ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}
@@ -131,7 +129,6 @@ export default function PpiCalculator() {
               <h3 id="tp-ppi-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("ppi-calculator.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("ppi-calculator.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
@@ -230,7 +227,6 @@ export default function PpiCalculator() {
               <h3 id="tp-ppi-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("ppi-calculator.resultTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("ppi-calculator.resultHint")}</p>
             </div>
             <div className="flex items-center gap-2">
               <CopyButton text={summary} label={t("copy")} copiedLabel={t("copied")} />

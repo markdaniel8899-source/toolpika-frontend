@@ -278,9 +278,6 @@ export default function TimezoneConverter() {
             <span className="tp-tool-subtitle">{tw("timezone-converter.subtitle")}</span>
           </span>
         </div>
-        <ToolBadge tone="accent">
-          {tw("timezone-converter.zoneCountBadge", { count: options.selectedZones.length })}
-        </ToolBadge>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
             {t("clear")}
@@ -304,7 +301,6 @@ export default function TimezoneConverter() {
               <h3 id="tp-timezone-input-title" className="text-sm font-semibold text-[var(--text)]">
                 {tw("timezone-converter.inputTitle")}
               </h3>
-              <p className="tp-tool-hint">{tw("timezone-converter.inputHint")}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={handleNow}>
@@ -400,7 +396,6 @@ export default function TimezoneConverter() {
               <h3 id="tp-timezone-result-title" className="text-sm font-semibold text-[var(--text)]">
                 {t("result")}
               </h3>
-              <p className="tp-tool-hint">{tw("timezone-converter.resultHint")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <SegmentedControl<ClockFormat>
