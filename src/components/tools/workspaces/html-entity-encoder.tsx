@@ -4,13 +4,11 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CodeOutput,
   CopyButton,
   SegmentedControl,
   ToolBadge,
-  ToolEmpty,
   useCopyShortcut,
   usePersistedOptions,
 } from "../workspace-ui";
@@ -76,15 +74,6 @@ export default function HtmlEntityEncoder() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Code" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("html-entity-encoder.title")}</span>
-            <span className="tp-tool-subtitle">{tw("html-entity-encoder.shortDesc")}</span>
-          </span>
-        </div>
         <div className="flex flex-wrap items-center gap-3">
           <SegmentedControl<EntityMode>
             label={tw("html-entity-encoder.directionLabel")}
@@ -128,9 +117,6 @@ export default function HtmlEntityEncoder() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="tp-html-entity-source" className="text-sm font-medium text-[var(--text)]">
-              {tw("html-entity-encoder.inputTitle")}
-            </label>
             <textarea
               id="tp-html-entity-source"
               ref={inputRef}
@@ -145,7 +131,6 @@ export default function HtmlEntityEncoder() {
               aria-describedby={unknown ? WARNING_ID : undefined}
               spellCheck={false}
             />
-            <p className="tp-tool-hint">{tw("html-entity-encoder.styleHint")}</p>
           </div>
 
           {unknown ? (
@@ -201,13 +186,14 @@ export default function HtmlEntityEncoder() {
               wrap
             />
           ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="Code" />}
-                title={tw("html-entity-encoder.emptyTitle")}
-                hint={tw("html-entity-encoder.emptyHint")}
-              />
-            </div>
+            <textarea
+              className="tp-tool-editor"
+              value=""
+              readOnly
+              placeholder={tw("html-entity-encoder.emptyHint")}
+              aria-label={tw("html-entity-encoder.resultTitle")}
+              aria-live="polite"
+            />
           )}
         </section>
       </div>

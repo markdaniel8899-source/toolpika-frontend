@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CheckboxRow,
   CopyButton,
@@ -81,15 +80,6 @@ export default function ChmodCalculator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="KeyRound" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("chmod-calculator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("chmod-calculator.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}

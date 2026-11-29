@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Eye, EyeOff, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import { CheckboxRow, CopyButton, NumberStepper, ToolField } from "../workspace-ui";
 import {
   buildBoxShadow,
@@ -95,13 +94,6 @@ export default function CssShadowGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Layers" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("css-shadow-generator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("css-shadow-generator.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" size="sm" onClick={handleSample}>
             {tw("css-shadow-generator.trySample")}

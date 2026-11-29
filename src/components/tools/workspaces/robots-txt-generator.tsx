@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, FileText, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
@@ -126,13 +125,6 @@ export default function RobotsTxtGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="FileText" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("robots-txt-generator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("robots-txt-generator.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}

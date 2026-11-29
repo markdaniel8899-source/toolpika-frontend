@@ -190,15 +190,6 @@ export default function AesTextEncryptor() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Lock" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("aes-text-encryptor.title")}</span>
-            <span className="tp-tool-subtitle">{tw("aes-text-encryptor.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("aes-text-encryptor.sampleAction")}

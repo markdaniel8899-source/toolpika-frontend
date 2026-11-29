@@ -104,15 +104,6 @@ export default function LinePrefixSuffix() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="ListOrdered" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("line-prefix-suffix.title")}</span>
-            <span className="tp-tool-subtitle">{tw("line-prefix-suffix.subtitle")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}

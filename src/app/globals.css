@@ -10572,6 +10572,30 @@ details[open] > summary::after {
   }
 }
 
+/* Compact inline control pills in tool headers. */
+.tp-tool-segment button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* Compact tool page hero and zero-clutter workspace card. */
+.tp-tool-hero {
+  padding-block: 20px 14px;
+}
+
+.tp-tool-hero-lede {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 72ch;
+}
+
+.tp-tool-page-workspace {
+  padding-block-start: 12px;
+}
+
 .tp-ppi-screen {
   border: 2px solid var(--accent);
   background:

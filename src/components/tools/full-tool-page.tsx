@@ -17,7 +17,6 @@ import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Reveal } from "@/components/ui/reveal";
 import { ToolCard } from "@/components/tools/tool-card";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolWorkspace } from "@/components/tools/tool-workspace";
 import { CopyButton } from "@/components/tools/workspace-ui";
 import type { Tool } from "@/lib/tools/registry";
@@ -241,12 +240,7 @@ export function FullToolPage({
       <Reveal>
         <header className="tp-tool-hero">
           <div className="tp-tool-hero-eyebrow">
-            <span className="tp-tool-hero-icon" aria-hidden="true">
-              <ToolIcon name={tool.icon} className="tp-icon" />
-            </span>
             <span className="tp-tool-hero-cat">{categoryLabel}</span>
-            <span className="tp-tool-hero-sep" aria-hidden="true" />
-            <span className="tp-tool-hero-byline">{content.byline}</span>
           </div>
 
           <h1 className="tp-tool-hero-title" aria-label={title}>
@@ -256,20 +250,6 @@ export function FullToolPage({
 
           <p className="tp-tool-hero-lede">{content.directAnswer}</p>
 
-          <div className="tp-tool-hero-chips">
-            <span className="tp-tool-hero-chip">
-              <ShieldCheck aria-hidden="true" />
-              {privacyLabel}
-            </span>
-            <span className="tp-tool-hero-chip">
-              <Zap aria-hidden="true" />
-              {freeLabel}
-            </span>
-            <span className="tp-tool-hero-chip">
-              <UserRoundX aria-hidden="true" />
-              {noSignupLabel}
-            </span>
-          </div>
         </header>
       </Reveal>
 

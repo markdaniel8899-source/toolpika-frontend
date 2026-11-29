@@ -269,15 +269,6 @@ export default function TimezoneConverter() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Clock" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("timezone-converter.title")}</span>
-            <span className="tp-tool-subtitle">{tw("timezone-converter.subtitle")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
             {t("clear")}

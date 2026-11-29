@@ -110,15 +110,6 @@ export default function RoiCalculator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="TrendingUp" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("roi-calculator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("roi-calculator.subtitle")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
             {t("clear")}
@@ -140,18 +131,12 @@ export default function RoiCalculator() {
                 {tw("roi-calculator.inputTitle")}
               </h3>
             </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("roi-calculator.investmentLabel")}
               htmlFor="tp-roi-investment"
-              hint={tw("roi-calculator.investmentHint")}
             >
               <NumberStepper
                 id="tp-roi-investment"
@@ -164,7 +149,6 @@ export default function RoiCalculator() {
             <ToolField
               label={tw("roi-calculator.returnedLabel")}
               htmlFor="tp-roi-returned"
-              hint={tw("roi-calculator.returnedHint")}
             >
               <NumberStepper
                 id="tp-roi-returned"
@@ -177,7 +161,6 @@ export default function RoiCalculator() {
             <ToolField
               label={tw("roi-calculator.yearsLabel")}
               htmlFor="tp-roi-years"
-              hint={tw("roi-calculator.yearsHint")}
             >
               <NumberStepper
                 id="tp-roi-years"
@@ -188,17 +171,6 @@ export default function RoiCalculator() {
                 {...stepperProps}
               />
             </ToolField>
-          </div>
-
-          <div className="tp-meta-pill" aria-live="polite">
-            <span>{tw("roi-calculator.investmentLabel")}</span>
-            <strong dir="ltr">{investment || "0"}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("roi-calculator.returnedLabel")}</span>
-            <strong dir="ltr">{returnedValue || "0"}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("roi-calculator.yearsLabel")}</span>
-            <strong dir="ltr">{years || "0"}</strong>
           </div>
 
           {errorText ? (

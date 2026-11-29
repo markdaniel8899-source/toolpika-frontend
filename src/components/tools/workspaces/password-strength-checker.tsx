@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Shield, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   NumberStepper,
   ToolBadge,
@@ -67,15 +66,6 @@ export default function PasswordStrengthChecker() {
   return (
     <div className="tp-tool w-full">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Shield" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("password-strength-checker.title")}</span>
-            <span className="tp-tool-subtitle">{tw("password-strength-checker.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1.5">
           <ToolBadge tone={BAND_TONES[result.band]}>{tw(BAND_LABEL_KEYS[result.band])}</ToolBadge>
           <Button type="button" size="sm" onClick={handleSample}>

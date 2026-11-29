@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { RotateCcw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "./tool-icon";
 
 /**
  * Two-pane workspace used by every tool. Visual language matches the bespoke
@@ -32,22 +31,14 @@ export function WorkspaceLayout({
   // Status text is intentionally hidden: the workspace already shows errors
   // and results inline, so a separate badge only adds noise.
   void statusRight;
+  void title;
+  void subtitle;
+  void icon;
 
   return (
     <div className="tp-workspace">
       <div className="tp-workspace-bar">
-        <div className="tp-workspace-identity">
-          {icon ? (
-            <span className="tp-workspace-mark" aria-hidden="true">
-              <ToolIcon name={icon} className="tp-icon" />
-            </span>
-          ) : null}
-          <span className="tp-tool-identity-text">
-            <span className="tp-workspace-name">{title}</span>
-            {subtitle ? <span className="tp-tool-subtitle">{subtitle}</span> : null}
-          </span>
-        </div>
-        <div className="tp-workspace-bar-actions">
+        <div className="tp-workspace-bar-actions ml-auto">
           {onSample ? (
             <Button type="button" size="sm" onClick={onSample}>
               {t("trySample")}

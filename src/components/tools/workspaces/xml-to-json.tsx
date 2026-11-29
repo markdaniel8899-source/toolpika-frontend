@@ -145,15 +145,6 @@ export default function XmlToJson() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Braces" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("xml-to-json.title")}</span>
-            <span className="tp-tool-subtitle">{tw("xml-to-json.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}

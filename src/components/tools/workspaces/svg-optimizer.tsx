@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, type ChangeEvent, type DragEvent as ReactDra
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, Code, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CodeOutput,
   CopyButton,
@@ -126,13 +125,6 @@ export default function SvgOptimizer() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("svg-optimizer.title")}</span>
-            <span className="tp-tool-subtitle">{tw("svg-optimizer.shortDesc")}</span>
-          </span>
-        </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="ml-auto flex items-center gap-1.5">
             <Button type="button" size="sm" onClick={handleSample}>

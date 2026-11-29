@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } fro
 import { useTranslations } from "next-intl";
 import { Check, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import { CopyButton, NumberStepper, SegmentedControl, ToolField } from "../workspace-ui";
 import {
   buildGradientValue,
@@ -151,13 +150,6 @@ export default function CssGradientGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Palette" /></span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("css-gradient-generator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("css-gradient-generator.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("css-gradient-generator.trySample")}

@@ -277,15 +277,6 @@ export default function BcryptGenerator() {
   return (
     <div className="tp-tool">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="KeyRound" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("bcrypt-generator.title")}</span>
-            <span className="tp-tool-subtitle">{tw("bcrypt-generator.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" size="sm" onClick={handleSample}>
             {tw("bcrypt-generator.sampleAction")}

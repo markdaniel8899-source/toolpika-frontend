@@ -138,15 +138,6 @@ export default function RomanNumeralConverter() {
   return (
     <div className="tp-tool mx-auto w-full max-w-3xl">
       <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
-            <ToolIcon name="Type" />
-          </span>
-          <span className="tp-tool-identity-text">
-            <span className="tp-tool-name">{tw("roman-numeral-converter.title")}</span>
-            <span className="tp-tool-subtitle">{tw("roman-numeral-converter.shortDesc")}</span>
-          </span>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}
