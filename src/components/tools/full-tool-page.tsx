@@ -263,7 +263,7 @@ export function FullToolPage({
             <h2 className="tp-doc-title">{content.aboutTitle}</h2>
             <div className="tp-doc-quick">
               <p className="tp-doc-quick-label">{quickAnswerLabel}</p>
-              <p className="tp-doc-quick-answer">{content.directAnswer}</p>
+              <p className="tp-doc-quick-answer">{content.quickAnswer}</p>
             </div>
           </header>
 

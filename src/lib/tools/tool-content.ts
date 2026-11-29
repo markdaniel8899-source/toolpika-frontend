@@ -65,9 +65,29 @@ export type ContentSection =
     }
   | { kind: "faq"; id: string; title: string; items: FaqItem[] };
 
+/**
+ * Short, answer-first line for the Quick facts block. Longer than a label,
+ * shorter than the hero lede, so search and answer engines get one clear claim.
+ */
+function quickAnswerFrom(directAnswer: string): string {
+  const firstSentence = directAnswer.split(/\.\s/u)[0] ?? directAnswer;
+  if (firstSentence.length <= 88) {
+    return firstSentence.replace(/[.,;:]$/u, "") + ".";
+  }
+  const clipped = firstSentence.slice(0, 88);
+  const lastComma = clipped.lastIndexOf(",");
+  const base = lastComma > 48
+    ? clipped.slice(0, lastComma)
+    : clipped.replace(/\s+\S*$/u, "");
+  return base.replace(/[.,;:]$/u, "") + ".";
+}
+
 export interface ToolPageContent {
   byline: string;
+  /** Two to two-and-a-half lines under the page heading. */
   directAnswer: string;
+  /** Compact answer-first line used by the Quick facts panel. */
+  quickAnswer: string;
   aboutTitle: string;
   contextualLink: string;
   /** Long-tail intents this page is uniquely allowed to target. */
@@ -469,9 +489,11 @@ export function getToolPageContent(t: Translate, slug: string): ToolPageContent 
     }
   }
 
+  const directAnswer = t(k("directAnswer"));
   const base: Omit<ToolPageContent, "sections"> = {
     byline: t(k("byline")),
-    directAnswer: t(k("directAnswer")),
+    directAnswer,
+    quickAnswer: quickAnswerFrom(directAnswer),
     aboutTitle: t(k("aboutTitle")),
     // Keep a stable token instead of ICU braces: the string is split around
     // the link later, and formatting `{tool}` without a value throws.

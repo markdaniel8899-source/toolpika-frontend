@@ -118,10 +118,10 @@
     },
     "word-counter": {
       "title": "Word Counter",
-      "shortDesc": "Count words, characters, sentences and paragraphs in your text.",
+      "shortDesc": "Count words, characters and sentences as you type.",
       "seo": {
         "title": "Word Counter - Instant, Private Counting",
-        "description": "Count words, characters and sentences with this free word counter as you type. Check a character count against your limit, then copy your stats."
+        "description": "Count words, characters, sentences, paragraphs and lines in pasted text, with live reading and speaking time estimates and a one-click stats summary."
       },
       "trySample": "Try sample",
       "paste": "Paste",
@@ -141,7 +141,7 @@
       "pasteUnavailable": "Clipboard access is blocked. Use Ctrl/Cmd + V instead.",
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Word Counter lets you count words, characters, sentences and paragraphs in your text. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Count words, characters, sentences, paragraphs and lines in pasted text, with live reading and speaking time estimates and a one-click stats summary.",
         "aboutTitle": "About Word Counter",
         "contextualLink": "Need to change the case of the same text? Try {tool}.",
         "whatIsTitle": "What is a Word Counter?",
@@ -170,14 +170,14 @@
     },
     "case-converter": {
       "title": "Case Converter",
-      "shortDesc": "Convert text to UPPERCASE, lowercase, Title Case or camelCase.",
+      "shortDesc": "Switch between seven text and code naming styles.",
       "seo": {
         "title": "Case Converter - Seven Text Styles in One Click",
-        "description": "Change text between uppercase, lowercase and title case with this case converter. Need camelCase or snake_case for code? Paste your text and pick a style."
+        "description": "Convert text between uppercase, lowercase, Title Case, sentence case, camelCase, kebab-case and snake_case, with every style applied instantly."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Case Converter lets you convert text to UPPERCASE, lowercase, Title Case or camelCase. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert text between uppercase, lowercase, Title Case, sentence case, camelCase, kebab-case and snake_case, with every style applied instantly.",
         "aboutTitle": "About Case Converter",
         "contextualLink": "Want a quick count of the converted text before you paste it back? Use {tool}.",
         "whatIsTitle": "What is a Case Converter?",
@@ -205,14 +205,14 @@
     },
     "image-compressor": {
       "title": "Image Compressor",
-      "shortDesc": "Compress JPEG and PNG images locally in your browser.",
+      "shortDesc": "Shrink JPEG and PNG files with adjustable quality.",
       "seo": {
         "title": "Image Compressor - Shrink JPEG and PNG Files",
-        "description": "Shrink photos with this image compressor that runs on your device. Adjust JPEG quality, compare sizes, then download the smaller file."
+        "description": "Shrink JPEG and PNG photos by adjusting encode quality, compare the original and compressed sizes, then download the smaller image."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Image Compressor lets you compress JPEG and PNG images locally in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Shrink JPEG and PNG photos by adjusting encode quality, compare the original and compressed sizes, then download the smaller image.",
         "aboutTitle": "About Image Compressor",
         "contextualLink": "If an image sits beside a long caption, check that caption's length with {tool}.",
         "whatIsTitle": "What is an Image Compressor?",
@@ -240,14 +240,14 @@
     },
     "json-formatter": {
       "title": "JSON Formatter",
-      "shortDesc": "Format, validate and minify JSON in your browser.",
+      "shortDesc": "Check, indent or minify JSON in one pass.",
       "seo": {
         "title": "JSON Formatter - Pretty Print and Validate Fast",
-        "description": "Clean up messy data with this JSON formatter that checks syntax as you work. Minify JSON for smaller payloads or fix errors, then copy the result."
+        "description": "Validate, pretty-print and minify JSON with clear parser errors, two-space or compact output and a copyable result."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "JSON Formatter lets you format, validate and minify JSON in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Validate, pretty-print and minify JSON with clear parser errors, two-space or compact output and a copyable result.",
         "aboutTitle": "About JSON Formatter",
         "contextualLink": "When a JSON field holds a long description, check its length with {tool}.",
         "whatIsTitle": "What is a JSON Formatter?",
@@ -275,14 +275,14 @@
     },
     "unit-converter": {
       "title": "Unit Converter",
-      "shortDesc": "Convert length, weight, temperature and more.",
+      "shortDesc": "Swap metric and imperial units instantly.",
       "seo": {
         "title": "Unit Converter - Length, Weight and Degrees",
-        "description": "Convert lengths, weights and temperatures with this unit converter as you type. Check temperature conversion or swap units, then read the result."
+        "description": "Convert lengths, weights and temperatures across metric and imperial units, with instant results and no preset limits."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Unit Converter lets you convert length, weight, temperature and more. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert lengths, weights and temperatures across metric and imperial units, with instant results and no preset limits.",
         "aboutTitle": "About Unit Converter",
         "contextualLink": "Need to rename the labels in a spreadsheet after converting? Try {tool}.",
         "whatIsTitle": "What is a Unit Converter?",
@@ -310,14 +310,14 @@
     },
     "password-generator": {
       "title": "Password Generator",
-      "shortDesc": "Generate strong, random passwords locally.",
+      "shortDesc": "Create strong secrets with Web Crypto.",
       "seo": {
         "title": "Password Generator - Strong, Random Passwords",
-        "description": "Create strong credentials with this password generator using browser randomness. Set password length and groups, then copy a fresh secret now."
+        "description": "Generate random passwords with browser cryptography, choosing length, character sets and exclusions before copying a fresh secret."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Password Generator lets you generate strong, random passwords locally. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Generate random passwords with browser cryptography, choosing length, character sets and exclusions before copying a fresh secret.",
         "aboutTitle": "About Password Generator",
         "contextualLink": "Turning a memorable phrase into a username? Normalise its spelling with {tool}.",
         "whatIsTitle": "What is a Password Generator?",
@@ -350,14 +350,14 @@
     },
     "url-encoder": {
       "title": "URL Encoder / Decoder",
-      "shortDesc": "Encode or decode URLs and query strings.",
+      "shortDesc": "Escape URLs and query strings, or decode them.",
       "seo": {
         "title": "URL Encoder - Encode and Decode Query Strings",
-        "description": "Prepare safe links with this URL encoder that also decodes escaped text. Encode a query string, check the result, then copy it into your request."
+        "description": "Escape text for URLs or decode percent-encoded values, including full query strings, then copy the exact result."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "URL Encoder / Decoder lets you encode or decode URLs and query strings. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Escape text for URLs or decode percent-encoded values, including full query strings, then copy the exact result.",
         "aboutTitle": "About URL Encoder / Decoder",
         "contextualLink": "Before you encode a slug built from a title, normalise its style with {tool}.",
         "whatIsTitle": "What is a URL Encoder?",
@@ -385,14 +385,14 @@
     },
     "base64-encoder": {
       "title": "Base64 Encoder / Decoder",
-      "shortDesc": "Encode or decode Base64 strings.",
+      "shortDesc": "Encode text to Base64 and decode it back.",
       "seo": {
         "title": "Base64 Encoder - Encode and Decode Any Text",
-        "description": "Turn text into Base64 with this Base64 encoder that also handles decoding. Decode Base64 from an API field or encode your own string, then copy the result."
+        "description": "Encode UTF-8 text into standard Base64 or decode a Base64 string back to readable text, then copy the exact result."
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 24 November 2026",
-        "directAnswer": "Base64 Encoder / Decoder lets you encode or decode Base64 strings. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Encode UTF-8 text into standard Base64 or decode a Base64 string back to readable text, then copy the exact result.",
         "aboutTitle": "About Base64 Encoder / Decoder",
         "contextualLink": "Preparing a text value for encoding? Standardise its style first with {tool}.",
         "whatIsTitle": "What is a Base64 Encoder?",
@@ -442,10 +442,10 @@
     "quickAnswer": "Quick answer",
     "json-to-csv": {
       "title": "JSON to CSV Converter",
-      "shortDesc": "Turn JSON records into spreadsheet-ready CSV.",
+      "shortDesc": "Export JSON arrays as delimiter-ready CSV.",
       "seo": {
         "title": "JSON to CSV Converter - Export Records Instantly",
-        "description": "Convert a JSON array of objects into CSV with headers and your choice of delimiter. Nested values are flattened, and everything runs in your browser."
+        "description": "Convert JSON arrays into spreadsheet-ready CSV with RFC 4180 quoting, chosen delimiters and flattened nested fields."
       },
       "jsonToCsv": "JSON to CSV",
       "csvToJson": "CSV to JSON",
@@ -459,7 +459,7 @@
       "invalidCsv": "That CSV could not be parsed. Check quotes and delimiters.",
       "page": {
         "byline": "Data tools",
-        "directAnswer": "JSON to CSV Converter lets you turn JSON records into spreadsheet-ready CSV. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert JSON arrays into spreadsheet-ready CSV with RFC 4180 quoting, chosen delimiters and flattened nested fields.",
         "aboutTitle": "About JSON to CSV Converter",
         "contextualLink": "If your source needs formatting before export, clean it up with %%TOOL%% first, then paste it here.",
         "whatIsTitle": "What is JSON to CSV conversion?",
@@ -487,16 +487,16 @@
     },
     "markdown-to-html": {
       "title": "Markdown to HTML Converter",
-      "shortDesc": "Convert Markdown into clean, safe HTML.",
+      "shortDesc": "Render Markdown as safe, clean HTML.",
       "seo": {
         "title": "Markdown to HTML Converter - Safe Output Online",
-        "description": "Turn Markdown headings, lists, code blocks and links into HTML. Raw markup is escaped before conversion, so pasted scripts never run."
+        "description": "Turn Markdown headings, lists, links and code blocks into HTML, with raw markup escaped so pasted scripts cannot run."
       },
       "preview": "Preview",
       "unsafeNote": "HTML is escaped. Scripts are never executed.",
       "page": {
         "byline": "Writing tools",
-        "directAnswer": "Markdown to HTML Converter lets you convert Markdown into clean, safe HTML. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Turn Markdown headings, lists, links and code blocks into HTML, with raw markup escaped so pasted scripts cannot run.",
         "aboutTitle": "About Markdown to HTML Converter",
         "contextualLink": "Need a clean address for the finished page? Create one with %%TOOL%% after you publish the HTML.",
         "whatIsTitle": "What does Markdown to HTML conversion do?",
@@ -524,10 +524,10 @@
     },
     "color-converter": {
       "title": "Color Converter",
-      "shortDesc": "Convert between HEX, RGB and HSL colors.",
+      "shortDesc": "Move colors between HEX, RGB and HSL.",
       "seo": {
         "title": "Color Converter - HEX, RGB and HSL Instantly",
-        "description": "Convert colors between HEX, RGB and HSL with a live swatch. Copy any format into CSS or design tokens without leaving your browser."
+        "description": "Translate colors between HEX, RGB and HSL with a live swatch, then copy any value straight into CSS or design tokens."
       },
       "invalidColor": "Enter a valid HEX, RGB or HSL color.",
       "preview": "Preview",
@@ -536,7 +536,7 @@
       "copyHsl": "Copy HSL",
       "page": {
         "byline": "Design tools",
-        "directAnswer": "Color Converter lets you convert between HEX, RGB and HSL colors. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Translate colors between HEX, RGB and HSL with a live swatch, then copy any value straight into CSS or design tokens.",
         "aboutTitle": "About Color Converter",
         "contextualLink": "Working on a layout that needs consistent sizes? Pair this with %%TOOL%% while you tune spacing.",
         "whatIsTitle": "What are HEX, RGB and HSL?",
@@ -564,10 +564,10 @@
     },
     "number-base-converter": {
       "title": "Number Base Converter",
-      "shortDesc": "Convert numbers across binary, octal, decimal and hex.",
+      "shortDesc": "Switch between binary, octal, decimal and hex.",
       "seo": {
         "title": "Number Base Converter - Binary to Hex Online",
-        "description": "Convert whole numbers between bases 2, 8, 10 and 16. Validate digits per base, accept common prefixes and copy each result instantly."
+        "description": "Convert whole numbers between binary, octal, decimal and hexadecimal, accepting common prefixes and preserving precision with BigInt."
       },
       "binary": "Binary",
       "octal": "Octal",
@@ -577,7 +577,7 @@
       "overflow": "This number is too large for exact JavaScript integer conversion.",
       "page": {
         "byline": "Developer tools",
-        "directAnswer": "Number Base Converter lets you convert numbers across binary, octal, decimal and hex. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert whole numbers between binary, octal, decimal and hexadecimal, accepting common prefixes and preserving precision with BigInt.",
         "aboutTitle": "About Number Base Converter",
         "contextualLink": "Encoding text into another representation is a different task; %%TOOL%% handles that cleanly.",
         "whatIsTitle": "What is a number base?",
@@ -605,10 +605,10 @@
     },
     "timestamp-converter": {
       "title": "Timestamp Converter",
-      "shortDesc": "Convert Unix timestamps to dates and back.",
+      "shortDesc": "Read epoch time as dates, or dates as epochs.",
       "seo": {
         "title": "Timestamp Converter - Unix Epoch to Date and ISO",
-        "description": "Translate Unix seconds or milliseconds into UTC and local dates, ISO strings, or a date back into epoch time, all in your browser."
+        "description": "Translate Unix seconds or milliseconds into UTC and local dates, or convert a date back into epoch time with ISO output."
       },
       "seconds": "Seconds",
       "milliseconds": "Milliseconds",
@@ -620,7 +620,7 @@
       "invalidTimestamp": "Enter a valid Unix timestamp or date and time.",
       "page": {
         "byline": "Developer tools",
-        "directAnswer": "Timestamp Converter lets you convert Unix timestamps to dates and back. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Translate Unix seconds or milliseconds into UTC and local dates, or convert a date back into epoch time with ISO output.",
         "aboutTitle": "About Timestamp Converter",
         "contextualLink": "Logs often contain encoded values too. %%TOOL%% can decode them before you read the dates.",
         "whatIsTitle": "What is a Unix timestamp?",
@@ -648,10 +648,10 @@
     },
     "data-storage-converter": {
       "title": "Data Storage Converter",
-      "shortDesc": "Convert between SI and binary storage units.",
+      "shortDesc": "Compare SI and IEC storage units side by side.",
       "seo": {
         "title": "Data Storage Converter - KB, MB, GB and GiB",
-        "description": "Convert storage sizes between decimal SI and binary IEC units. Compare KB, MB and GB instantly, swap direction, and see locale-aware results."
+        "description": "Convert storage sizes between decimal SI and binary IEC units, comparing KB, MB and GB with KiB, MiB and GiB side by side."
       },
       "system": "Unit system",
       "si": "SI · base 1000",
@@ -659,7 +659,7 @@
       "invalidValue": "Enter a non-negative number.",
       "page": {
         "byline": "Measurement tools",
-        "directAnswer": "Data Storage Converter lets you convert between SI and binary storage units. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert storage sizes between decimal SI and binary IEC units, comparing KB, MB and GB with KiB, MiB and GiB side by side.",
         "aboutTitle": "About Data Storage Converter",
         "contextualLink": "Machine-facing values sometimes need another encoding; %%TOOL%% handles that separately.",
         "whatIsTitle": "Why are there two storage unit systems?",
@@ -687,10 +687,10 @@
     },
     "slug-generator": {
       "title": "Text to Slug Generator",
-      "shortDesc": "Turn headings into clean, URL-safe slugs.",
+      "shortDesc": "Make URL-safe slugs from any heading.",
       "seo": {
         "title": "Text to Slug Generator - Clean URL Slugs Fast",
-        "description": "Create URL-safe slugs from headings and titles. Choose a separator, strip accents and punctuation, and copy the result as you type."
+        "description": "Turn headings into URL-safe slugs by lowercasing, stripping accents and punctuation, and choosing a separator."
       },
       "separator": "Separator",
       "hyphen": "Hyphen (-)",
@@ -698,7 +698,7 @@
       "stripDiacritics": "Strip accents",
       "page": {
         "byline": "Writing tools",
-        "directAnswer": "Text to Slug Generator lets you turn headings into clean, URL-safe slugs. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Turn headings into URL-safe slugs by lowercasing, stripping accents and punctuation, and choosing a separator.",
         "aboutTitle": "About Text to Slug Generator",
         "contextualLink": "A good slug starts with clean source text; %%TOOL%% helps tidy the heading first.",
         "whatIsTitle": "What makes a good URL slug?",
@@ -726,10 +726,10 @@
     },
     "yaml-to-json": {
       "title": "YAML to JSON Converter",
-      "shortDesc": "Convert YAML configuration into formatted JSON.",
+      "shortDesc": "Turn YAML config into indented JSON.",
       "seo": {
         "title": "YAML to JSON Converter - Indentation-Safe Output",
-        "description": "Convert common YAML maps and lists into formatted JSON. Clear indentation errors, configurable spacing and local-only processing."
+        "description": "Convert YAML maps and lists into formatted JSON, with indentation checks and configurable spacing for the output."
       },
       "indent": "Indent",
       "spaces": "Spaces",
@@ -737,7 +737,7 @@
       "unsupported": "YAML anchors and custom tags are not supported.",
       "page": {
         "byline": "Developer tools",
-        "directAnswer": "YAML to JSON Converter lets you convert YAML configuration into formatted JSON. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Convert YAML maps and lists into formatted JSON, with indentation checks and configurable spacing for the output.",
         "aboutTitle": "About YAML to JSON Converter",
         "contextualLink": "If you need a structured table from the result, %%TOOL%% can flatten the records.",
         "whatIsTitle": "What is YAML?",
@@ -765,10 +765,10 @@
     },
     "lorem-ipsum-generator": {
       "title": "Lorem Ipsum Generator",
-      "shortDesc": "Generate repeatable placeholder paragraphs, sentences or words for layout drafts.",
+      "shortDesc": "Create seeded filler text for mockups.",
       "seo": {
         "title": "Lorem Ipsum Generator for Wireframe Layouts",
-        "description": "Generate repeatable lorem ipsum text in paragraphs, sentences or words. Set the count and seed, then copy or download filler for your next mockup."
+        "description": "Generate repeatable placeholder paragraphs, sentences or words from a seed, with counts you set and plain-text export."
       },
       "subtitle": "Seeded filler text for layouts that are not written yet",
       "trySample": "Try sample",
@@ -793,7 +793,7 @@
       "copyUnavailable": "Clipboard access is blocked. Select the text and copy it manually.",
       "page": {
         "byline": "Design tools · Reviewed 25 November 2026",
-        "directAnswer": "Lorem Ipsum Generator lets you generate repeatable placeholder paragraphs, sentences or words for layout drafts. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Generate repeatable placeholder paragraphs, sentences or words from a seed, with counts you set and plain-text export.",
         "aboutTitle": "About Lorem Ipsum Generator",
         "contextualLink": "When the placeholder copy is ready to become real markup, convert it with %%TOOL%%.",
         "whatIsTitle": "What is a Lorem Ipsum Generator?",
@@ -818,10 +818,10 @@
     },
     "text-diff-checker": {
       "title": "Text Diff Checker",
-      "shortDesc": "Compare two drafts line by line or word by word and see every change.",
+      "shortDesc": "See line and word changes between drafts.",
       "seo": {
         "title": "Text Diff Checker with Line and Word Views",
-        "description": "Compare two drafts with a line or word diff, see added, removed and unchanged rows plus similarity, then copy or save the plain diff."
+        "description": "Compare two drafts line by line or word by word, highlighting added, removed and unchanged rows with a similarity score."
       },
       "subtitle": "Exact changes between two drafts, with no upload",
       "trySample": "Try sample",
@@ -854,7 +854,7 @@
       "copyUnavailable": "Clipboard access is blocked. Select the rows and copy them manually.",
       "page": {
         "byline": "Editorial tools · Verified 25 November 2026",
-        "directAnswer": "Text Diff Checker lets you compare two drafts line by line or word by word and see every change. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Compare two drafts line by line or word by word, highlighting added, removed and unchanged rows with a similarity score.",
         "aboutTitle": "About Text Diff Checker",
         "contextualLink": "Once the final wording is settled, count the revised passage with %%TOOL%%.",
         "whatIsTitle": "What is a Text Diff Checker?",
@@ -879,10 +879,10 @@
     },
     "uuid-generator": {
       "title": "UUID Generator",
-      "shortDesc": "Create random v4, time-ordered v7 and nil UUIDs in batches of up to 1000.",
+      "shortDesc": "Bulk-generate v4, v7 and nil UUIDs.",
       "seo": {
         "title": "UUID Generator - Free Bulk v4 and v7 UUIDs",
-        "description": "UUID Generator makes bulk identifiers in your browser: v4, time-ordered v7 or nil. Choose 1-1000 values, copy all, and download a plain-text list."
+        "description": "Generate RFC 4122 version 4 and version 7 UUIDs or nil values in batches up to 1000, then copy or export the list."
       },
       "subtitle": "Bulk identifiers, made locally",
       "trySample": "Try sample",
@@ -904,7 +904,7 @@
       "downloadName": "uuids.txt",
       "page": {
         "byline": "Developer tools · Reviewed 25 November 2026",
-        "directAnswer": "UUID Generator lets you create random v4, time-ordered v7 and nil UUIDs in batches of up to 1000. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Generate RFC 4122 version 4 and version 7 UUIDs or nil values in batches up to 1000, then copy or export the list.",
         "aboutTitle": "About UUID Generator",
         "contextualLink": "Working with tokens that carry unique subject IDs? %%TOOL%% shows a JWT header, payload and claims without verifying the signature.",
         "searchIntents": "how to generate 100 uuids at once\ndifference between uuid v4 and v7\nis a nil uuid all zeros\ngenerate uuid online without uploading data",
@@ -926,10 +926,10 @@
     },
     "jwt-decoder": {
       "title": "JWT Decoder",
-      "shortDesc": "Read JWT headers, payloads and claims locally, without verifying the signature.",
+      "shortDesc": "Read JWT headers and claims as JSON.",
       "seo": {
         "title": "JWT Decoder - Read Header, Payload and Claims",
-        "description": "JWT Decoder shows a token's header, payload and claims as readable JSON in your browser. Convert time claims, spot expired tokens, and copy the result."
+        "description": "Decode a JWT header, payload and claims into readable JSON, convert time claims and flag expired tokens without verifying signatures."
       },
       "subtitle": "Inspect tokens in this tab",
       "trySample": "Try sample",
@@ -970,7 +970,7 @@
       "invalidTitle": "That token could not be decoded",
       "page": {
         "byline": "Security tools · Last updated 25 November 2026",
-        "directAnswer": "JWT Decoder lets you read JWT headers, payloads and claims locally, without verifying the signature. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Decode a JWT header, payload and claims into readable JSON, convert time claims and flag expired tokens without verifying signatures.",
         "aboutTitle": "About JWT Decoder",
         "contextualLink": "Need a fresh identifier for a subject or jti claim? %%TOOL%% generates v4 and v7 UUIDs locally.",
         "searchIntents": "decode jwt token online without verification\nhow to read exp and iat claims in a jwt\njwt header payload signature format explained\ncheck if a jwt is expired locally",
@@ -995,10 +995,10 @@
     },
     "regex-tester": {
       "title": "Regex Tester",
-      "shortDesc": "Build a JavaScript pattern, toggle flags and see every match highlighted in your text.",
+      "shortDesc": "Check patterns, flags, groups and offsets.",
       "seo": {
         "title": "Regex Tester - Check Patterns and Flags Live",
-        "description": "Use the Regex Tester to check a JavaScript pattern against your text, toggle g, i, m, s and u, and copy matches with groups and offsets."
+        "description": "Test JavaScript regular expressions against live text, toggle g, i, m, s and u flags, inspect captured groups and match offsets."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -1044,7 +1044,7 @@
       "noGroups": "none",
       "page": {
         "byline": "Developer tools · Reviewed 25 November 2026",
-        "directAnswer": "Regex Tester lets you build a JavaScript pattern, toggle flags and see every match highlighted in your.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Test JavaScript regular expressions against live text, toggle g, i, m, s and u flags, inspect captured groups and match offsets.",
         "aboutTitle": "About Regex Tester",
         "contextualLink": "If the text you search comes from a config file, %%TOOL%% can convert the YAML to JSON first.",
         "searchIntents": "test a JavaScript regex against sample text\ntoggle regex flags g i m s u online\nsee capture groups and match offsets\ncopy regex matches to a text file",
@@ -1071,10 +1071,10 @@
     },
     "percentage-calculator": {
       "title": "Percentage Calculator",
-      "shortDesc": "Five common percentage questions, one hero answer and the formula behind it.",
+      "shortDesc": "Answer five percent questions with formulas.",
       "seo": {
         "title": "Percentage Calculator - Five Modes, One Answer",
-        "description": "Use this Percentage Calculator to find a percent of a number, compare two values or apply a rise or cut. See the answer and its formula."
+        "description": "Solve five common percentage questions, from finding a share of a number to percent change, with the formula shown beneath each answer."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -1103,7 +1103,7 @@
       "formulaLabel": "Formula",
       "page": {
         "byline": "Calculation tools · Updated 25 November 2026",
-        "directAnswer": "Percentage Calculator lets you five common percentage questions, one hero answer and the formula behind it. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Solve five common percentage questions, from finding a share of a number to percent change, with the formula shown beneath each answer.",
         "aboutTitle": "About Percentage Calculator",
         "contextualLink": "If those numbers came from another measuring system, %%TOOL%% can bring them into the units you want first.",
         "searchIntents": "calculate what percent one number is of another\nfind percent change between two values\nincrease or decrease a number by a percent\npercentage calculator with formula and no signup",
@@ -1130,10 +1130,10 @@
     },
     "aspect-ratio-calculator": {
       "title": "Aspect Ratio Calculator",
-      "shortDesc": "Reduce a pixel pair to its simplest ratio, scale one edge and copy the CSS declaration.",
+      "shortDesc": "Reduce ratios and scale dimensions.",
       "seo": {
         "title": "Aspect Ratio Calculator: Scale by Width or Height",
-        "description": "Reduce width and height to a simple ratio, then scale one edge while keeping proportions. Preview the shape and copy the CSS aspect-ratio line."
+        "description": "Reduce pixel dimensions to a simplified ratio, scale one edge while preserving proportions and copy the CSS aspect-ratio value."
       },
       "privacyRibbon": "Ratio maths runs in your browser. Your dimensions are not uploaded.",
       "trySample": "Try sample",
@@ -1170,7 +1170,7 @@
       "copyText": "Aspect ratio: {ratio}\nDimensions: {width} x {height}\nCSS: aspect-ratio: {w} / {h}",
       "page": {
         "byline": "Design tools · Reviewed 25 November 2026",
-        "directAnswer": "Aspect Ratio Calculator lets you reduce a pixel pair to its simplest ratio, scale one edge and copy the CSS.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Reduce pixel dimensions to a simplified ratio, scale one edge while preserving proportions and copy the CSS aspect-ratio value.",
         "aboutTitle": "About Aspect Ratio Calculator",
         "contextualLink": "When the pixel sizes are settled, %%TOOL%% resizes the actual image file to match.",
         "searchIntents": "calculate aspect ratio from width and height\nscale to 1280 x 720 keeping proportions\nreduce 1920x1080 to simplest whole-number ratio\nCSS aspect-ratio preview from pixel dimensions",
@@ -1192,10 +1192,10 @@
     },
     "utm-builder": {
       "title": "UTM Builder",
-      "shortDesc": "Build tracked campaign URLs from a base address and five UTM tags.",
+      "shortDesc": "Add five UTM tags to any campaign link.",
       "seo": {
         "title": "UTM Builder: Create Tracked Campaign Links",
-        "description": "Build tracked campaign URLs with five UTM tags. Existing query parameters survive, values are encoded automatically, and the link is ready to copy."
+        "description": "Build campaign URLs by adding five UTM tags to a base address, preserving existing query parameters and encoding values automatically."
       },
       "privacyRibbon": "Link building runs in your browser. No address or tag is uploaded.",
       "trySample": "Try sample",
@@ -1227,7 +1227,7 @@
       "pasteInvalid": "That clipboard text is not a web address. Copy a URL and try again.",
       "page": {
         "byline": "Marketing tools · Last updated 25 November 2026",
-        "directAnswer": "UTM Builder lets you build tracked campaign URLs from a base address and five UTM tags. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Build campaign URLs by adding five UTM tags to a base address, preserving existing query parameters and encoding values automatically.",
         "aboutTitle": "About UTM Builder",
         "contextualLink": "If a tag value leaves characters that need escaping before you share the link, %%TOOL%% handles that step.",
         "searchIntents": "build a UTM link with source medium and campaign\nadd UTM tags without losing existing query parameters\nutm_term versus utm_content in campaign URLs\nencoded values in a tracked campaign link",
@@ -1254,10 +1254,10 @@
     },
     "hash-generator": {
       "title": "Hash Generator",
-      "shortDesc": "Compute SHA-256, SHA-512 or SHA-1 digests for text and files in your browser.",
+      "shortDesc": "Hash text or files with SHA-1, SHA-256 or SHA-512.",
       "seo": {
         "title": "Hash Generator - SHA-256 and SHA-512 Checksum",
-        "description": "Hash Generator computes SHA-256, SHA-512 and SHA-1 digests for text or files in your browser. Pick an algorithm, then copy or download the private result."
+        "description": "Compute SHA-1, SHA-256 or SHA-512 digests for pasted text or a local file, then copy or download the result as hex."
       },
       "trySample": "Try sample",
       "reset": "Reset tool",
@@ -1290,7 +1290,7 @@
       "errorFailed": "The digest could not be computed. Try different input or reload the page.",
       "page": {
         "byline": "Cryptography tools · Reviewed 25 November 2026",
-        "directAnswer": "Hash Generator lets you compute SHA-256, SHA-512 or SHA-1 digests for text and files in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Compute SHA-1, SHA-256 or SHA-512 digests for pasted text or a local file, then copy or download the result as hex.",
         "aboutTitle": "About Hash Generator",
         "contextualLink": "Hashing verifies data, but it will not create a strong secret. Try %%TOOL%% when you need a random passphrase.",
         "searchIntents": "hash generator for text and files in the browser\nSHA-256 checksum calculator without uploading\nSHA-512 hex digest generator for strings\nlegacy SHA-1 hash checker with warning",
@@ -1315,10 +1315,10 @@
     },
     "image-resizer": {
       "title": "Image Resizer",
-      "shortDesc": "Resize JPEG, PNG and WebP images to exact pixel dimensions without uploading them.",
+      "shortDesc": "Set exact pixel sizes for web images.",
       "seo": {
         "title": "Image Resizer - Exact JPEG PNG WebP Sizing",
-        "description": "Image Resizer sets exact pixel dimensions for JPEG, PNG and WebP files, keeps the aspect ratio and previews the result before you download locally."
+        "description": "Resize JPEG, PNG and WebP images to exact pixel dimensions, with optional aspect-ratio lock and a preview before download."
       },
       "trySample": "Try sample",
       "reset": "Reset tool",
@@ -1357,7 +1357,7 @@
       "errorResize": "The image could not be encoded. Try another format or smaller dimensions.",
       "page": {
         "byline": "Design tools · Updated 25 November 2026",
-        "directAnswer": "Image Resizer lets you resize JPEG, PNG and WebP images to exact pixel dimensions without uploading them. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Resize JPEG, PNG and WebP images to exact pixel dimensions, with optional aspect-ratio lock and a preview before download.",
         "aboutTitle": "About Image Resizer",
         "contextualLink": "Need the right proportions before you resize? Try %%TOOL%% to work out a target ratio first.",
         "searchIntents": "image resizer by exact pixel width and height\nresize JPEG PNG or WebP without uploading\nkeep aspect ratio while resizing a photo\nreduce image dimensions and file size in browser",
@@ -1402,10 +1402,10 @@
     "catCalculator": "Calculators",
     "remove-duplicate-lines": {
       "title": "Remove Duplicate Lines",
-      "shortDesc": "Keep one copy of every line in a list and clean duplicates in seconds.",
+      "shortDesc": "Keep one copy of each repeated line.",
       "seo": {
         "title": "Remove Duplicate Lines from Text Online",
-        "description": "Remove duplicate lines from any list with this free tool. Choose first or last, ignore case or whitespace, then copy or download unique lines."
+        "description": "Remove repeated lines from a list, choosing which copy to keep and whether case or whitespace differences matter."
       },
       "subtitle": "One copy of each line, cleaned in your browser",
       "trySample": "Try sample",
@@ -1435,7 +1435,7 @@
       "sampleText": "apple\nbanana\napple\nCherry\ncherry\nbanana\n\npear\npear\nApple",
       "page": {
         "byline": "Text tools · Reviewed 26 November 2026",
-        "directAnswer": "Remove Duplicate Lines lets you keep one copy of every line in a list and clean duplicates in seconds. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Remove repeated lines from a list, choosing which copy to keep and whether case or whitespace differences matter.",
         "aboutTitle": "About Remove Duplicate Lines",
         "contextualLink": "Once the list is clean, %%TOOL%% puts what remains in order.",
         "whatIsTitle": "What is a Remove Duplicate Lines tool?",
@@ -1460,10 +1460,10 @@
     },
     "sort-text-lines": {
       "title": "Sort Text Lines",
-      "shortDesc": "Arrange any list alphabetically or numerically and keep every line.",
+      "shortDesc": "Order lists alphabetically or numerically.",
       "seo": {
         "title": "Sort Text Lines Alphabetically or Numerically",
-        "description": "Sort text lines in ascending or descending order with this tool. Switch natural sort for item2 and item10, choose case handling, then copy or download."
+        "description": "Sort lines alphabetically or numerically in ascending or descending order, with natural sort for values such as item2 and item10."
       },
       "subtitle": "A tidy list in the order you choose",
       "trySample": "Try sample",
@@ -1491,7 +1491,7 @@
       "sampleText": "item10\nitem2\napple\nCherry\ncherry\nitem1",
       "page": {
         "byline": "Text tools · Checked 26 November 2026",
-        "directAnswer": "Sort Text Lines lets you arrange any list alphabetically or numerically and keep every line. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Sort lines alphabetically or numerically in ascending or descending order, with natural sort for values such as item2 and item10.",
         "aboutTitle": "About Sort Text Lines",
         "contextualLink": "If the same entry appears twice, %%TOOL%% trims the list before you sort it.",
         "whatIsTitle": "What is a Sort Text Lines tool?",
@@ -1516,10 +1516,10 @@
     },
     "find-and-replace-text": {
       "title": "Find and Replace Text",
-      "shortDesc": "Replace words or regex patterns with a live match count, a highlighted preview and instant export.",
+      "shortDesc": "Swap words or regex matches with live previews.",
       "seo": {
         "title": "Find and Replace Text with Live Preview",
-        "description": "Use Find and Replace Text to swap words or regex patterns, with case and whole-word controls. Preview matches live, then copy or download the result."
+        "description": "Replace literal text or regex matches across a draft, with case and whole-word controls, a live match count and a highlighted preview."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -1554,7 +1554,7 @@
       "fixTooLarge": "Shorten the text below 200,000 characters and try again.",
       "page": {
         "byline": "Text editing · Reviewed 26 November 2026",
-        "directAnswer": "Find and Replace Text lets you replace words or regex patterns with a live match count, a highlighted preview.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Replace literal text or regex matches across a draft, with case and whole-word controls, a live match count and a highlighted preview.",
         "aboutTitle": "About Find and Replace Text",
         "contextualLink": "After you finish editing, %%TOOL%% can show which characters occur most often in the final text.",
         "whatIsTitle": "What is Find and Replace Text?",
@@ -1580,10 +1580,10 @@
     },
     "character-frequency-counter": {
       "title": "Character Frequency Counter",
-      "shortDesc": "Rank every character by count and share, with case, space and punctuation rules you control.",
+      "shortDesc": "Rank characters by count and share.",
       "seo": {
         "title": "Character Frequency Counter - Sorted Table",
-        "description": "Use the Character Frequency Counter to rank characters by count and percentage. Ignore case, spaces or punctuation, then copy or download the sorted table."
+        "description": "Rank every character by count and share, with controls for case, spaces and punctuation, then export the sorted table."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -1614,7 +1614,7 @@
       "returnLabel": "Carriage return",
       "page": {
         "byline": "Text analysis · Updated 26 November 2026",
-        "directAnswer": "Character Frequency Counter lets you rank every character by count and share, with case, space and punctuation rules.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Rank every character by count and share, with controls for case, spaces and punctuation, then export the sorted table.",
         "aboutTitle": "About Character Frequency Counter",
         "contextualLink": "When you spot a character you want to change, %%TOOL%% can replace it across the whole passage.",
         "whatIsTitle": "What is a Character Frequency Counter?",
@@ -1635,10 +1635,10 @@
     },
     "readability-score-checker": {
       "title": "Readability Score Checker",
-      "shortDesc": "Estimate reading ease and grade level from your text, with live counts.",
+      "shortDesc": "Score reading ease and grade level.",
       "seo": {
         "title": "Readability Score Checker: Flesch and Grade",
-        "description": "Use the Readability Score Checker to estimate Flesch Reading Ease and grade level from your text, with live word and syllable counts."
+        "description": "Estimate Flesch reading ease and grade level from a passage, backed by live word, sentence and syllable counts."
       },
       "subtitle": "Flesch Reading Ease and grade level, estimated live",
       "trySample": "Try sample",
@@ -1682,7 +1682,7 @@
       "emptyHint": "Paste or type a passage above and the score, band and counts appear here as you type.",
       "page": {
         "byline": "Reading tools · Reviewed 26 November 2026",
-        "directAnswer": "Readability Score Checker lets you estimate reading ease and grade level from your text, with live counts. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate Flesch reading ease and grade level from a passage, backed by live word, sentence and syllable counts.",
         "aboutTitle": "About Readability Score Checker",
         "contextualLink": "When the estimate suggests simpler wording, use %%TOOL%% to swap long phrases across the whole draft.",
         "whatIsTitle": "What is a Readability Score Checker?",
@@ -1703,10 +1703,10 @@
     },
     "html-formatter": {
       "title": "HTML Formatter",
-      "shortDesc": "Pretty print HTML with 2 or 4 space indentation and copy or download the result.",
+      "shortDesc": "Indent HTML and escape markup safely.",
       "seo": {
         "title": "HTML Formatter: Indent and Pretty Print HTML",
-        "description": "Use the HTML Formatter to pretty print HTML with 2 or 4 space indentation, escape markup when needed, and copy or download the result."
+        "description": "Pretty-print HTML with two or four space indentation, escape markup when needed and copy or download the cleaned document."
       },
       "subtitle": "Tidy, predictable HTML indentation in your browser",
       "trySample": "Try sample",
@@ -1733,7 +1733,7 @@
       "emptyHint": "Paste a snippet above and the indented result appears here.",
       "page": {
         "byline": "Markup tools · Updated 26 November 2026",
-        "directAnswer": "HTML Formatter lets you pretty print HTML with 2 or 4 space indentation and copy or download the result. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Pretty-print HTML with two or four space indentation, escape markup when needed and copy or download the cleaned document.",
         "aboutTitle": "About HTML Formatter",
         "contextualLink": "When your queries need the same tidy treatment, %%TOOL%% handles SQL statements.",
         "whatIsTitle": "What is an HTML Formatter?",
@@ -1759,10 +1759,10 @@
     },
     "css-formatter": {
       "title": "CSS Formatter",
-      "shortDesc": "Beautify messy CSS with tuned indentation and readable declaration lines.",
+      "shortDesc": "Beautify CSS, one property per line.",
       "seo": {
         "title": "CSS Formatter: Beautify Stylesheets Instantly",
-        "description": "Use this CSS formatter to pretty print CSS with two or four space indent and one property per line. Count rules and copy or download the clean file."
+        "description": "Beautify CSS by indenting rules and placing one property per line, then copy or download the formatted stylesheet."
       },
       "subtitle": "Readable stylesheets, without changing a single declaration",
       "trySample": "Try sample",
@@ -1788,7 +1788,7 @@
       "copyUnavailable": "Clipboard access is blocked. Select the formatted CSS and copy it manually.",
       "page": {
         "byline": "Code tools · Reviewed 26 November 2026",
-        "directAnswer": "CSS Formatter lets you beautify messy CSS with tuned indentation and readable declaration lines. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Beautify CSS by indenting rules and placing one property per line, then copy or download the formatted stylesheet.",
         "aboutTitle": "About CSS Formatter",
         "contextualLink": "After tidying the styles, shrink the accompanying script with %%TOOL%%.",
         "whatIsTitle": "What is a CSS Formatter?",
@@ -1809,10 +1809,10 @@
     },
     "css-minifier": {
       "title": "CSS Minifier",
-      "shortDesc": "Shrink a stylesheet by removing whitespace, trimming comments and shortening colours.",
+      "shortDesc": "Compact stylesheets and compare bytes.",
       "seo": {
         "title": "CSS Minifier: Compact CSS for Production",
-        "description": "Use this CSS minifier to strip comments, collapse whitespace and compact colours. Compare sizes, then copy or download a .min.css file."
+        "description": "Minify CSS by stripping comments, collapsing whitespace and shortening colors, with a before and after size comparison."
       },
       "subtitle": "Smaller stylesheets, same rendered result",
       "trySample": "Try sample",
@@ -1838,7 +1838,7 @@
       "copyUnavailable": "Clipboard access is blocked. Select the minified CSS and copy it manually.",
       "page": {
         "byline": "Code tools · Updated 26 November 2026",
-        "directAnswer": "CSS Minifier lets you shrink a stylesheet by removing whitespace, trimming comments and shortening.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Minify CSS by stripping comments, collapsing whitespace and shortening colors, with a before and after size comparison.",
         "aboutTitle": "About CSS Minifier",
         "contextualLink": "When you need to edit that stylesheet again, reformat it with %%TOOL%%.",
         "whatIsTitle": "What is a CSS Minifier?",
@@ -1862,10 +1862,10 @@
     },
     "js-minifier": {
       "title": "JS Minifier",
-      "shortDesc": "Minify JavaScript by stripping comments and safe whitespace, with size stats and a .min.js download.",
+      "shortDesc": "Shrink scripts without running them.",
       "seo": {
         "title": "JS Minifier: Compress JavaScript Online",
-        "description": "JS Minifier strips comments and safe whitespace from your JavaScript, reports exactly how many bytes you saved, and exports a compact .min.js file."
+        "description": "Minify JavaScript by removing comments and safe whitespace without executing the input, then export a compact .min.js file."
       },
       "subtitle": "Shrink scripts without running them",
       "trySample": "Try sample",
@@ -1892,7 +1892,7 @@
       "copyFailed": "Clipboard access is blocked. Select the code and copy it manually.",
       "page": {
         "byline": "Code tools · Reviewed 26 November 2026",
-        "directAnswer": "JS Minifier lets you minify JavaScript by stripping comments and safe whitespace, with size stats and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Minify JavaScript by removing comments and safe whitespace without executing the input, then export a compact .min.js file.",
         "aboutTitle": "About JS Minifier",
         "contextualLink": "Once the script is compact, tidy the matching styles with %%TOOL%%.",
         "whatIsTitle": "What is a JS Minifier?",
@@ -1917,10 +1917,10 @@
     },
     "sql-formatter": {
       "title": "SQL Formatter",
-      "shortDesc": "Reformat SQL with clause line breaks, 2 or 4 space indent and optional uppercase keywords, then export it.",
+      "shortDesc": "Lay out queries with clause breaks.",
       "seo": {
         "title": "SQL Formatter: Beautify SQL Queries Online",
-        "description": "SQL Formatter lays out queries with 2 or 4 space indent and optional uppercase keywords, counts statements, and saves the result as a .sql file."
+        "description": "Reformat SQL statements with clause line breaks, two or four space indentation and optional uppercase keywords, then export the query."
       },
       "subtitle": "Readable queries, no database needed",
       "trySample": "Try sample",
@@ -1948,7 +1948,7 @@
       "copyFailed": "Clipboard access is blocked. Select the SQL and copy it manually.",
       "page": {
         "byline": "Query tools · Updated 26 November 2026",
-        "directAnswer": "SQL Formatter lets you reformat SQL with clause line breaks, 2 or 4 space indent and optional uppercase.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Reformat SQL statements with clause line breaks, two or four space indentation and optional uppercase keywords, then export the query.",
         "aboutTitle": "About SQL Formatter",
         "contextualLink": "When the query output is final, tidy the surrounding markup with %%TOOL%%.",
         "whatIsTitle": "What is a SQL Formatter?",
@@ -1974,10 +1974,10 @@
     },
     "cron-expression-generator": {
       "title": "Cron Expression Generator",
-      "shortDesc": "Build a five-field cron schedule with presets, plain English, field checks and a next-run preview.",
+      "shortDesc": "Build and read five-field cron schedules.",
       "seo": {
         "title": "Cron Expression Generator for Five Fields",
-        "description": "Build a five-field cron expression with presets, read a plain-English explanation, check each field and preview upcoming runs. Copy or download the text."
+        "description": "Build a five-field cron schedule from presets, read the expression in plain English, validate every field and preview upcoming runs."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2032,7 +2032,7 @@
       "descCustom": "Runs at minutes {minutes} past hours {hours}, on days {days}, months {months} and weekdays {weekdays}.",
       "page": {
         "byline": "Code tools · Updated 26 November 2026",
-        "directAnswer": "Cron Expression Generator lets you build a five-field cron schedule with presets, plain English, field checks and a.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Build a five-field cron schedule from presets, read the expression in plain English, validate every field and preview upcoming runs.",
         "aboutTitle": "About Cron Expression Generator",
         "contextualLink": "When you are timing focused work instead of scheduled jobs, %%TOOL%% keeps the clock on your side of the screen.",
         "searchIntents": "build a five-field cron expression\ngenerate a cron schedule from fields\ncheck cron minute hour day month weekday values\nplain English cron expression explanation\npreview the next run time of a cron job",
@@ -2067,10 +2067,10 @@
     },
     "hmac-generator": {
       "title": "HMAC Generator",
-      "shortDesc": "Create keyed HMAC tags with SHA-1, SHA-256 or SHA-512 in your browser, with no upload.",
+      "shortDesc": "Sign messages with HMAC SHA keys.",
       "seo": {
         "title": "HMAC Generator: Keyed Hash Calculator Online",
-        "description": "Use this HMAC generator to sign a message with a secret key using SHA-1, SHA-256 or SHA-512. Tags are computed locally, so your inputs are never uploaded."
+        "description": "Sign a message with a secret key using HMAC SHA-1, SHA-256 or SHA-512, then copy the resulting hex or base64 tag."
       },
       "subtitle": "Keyed message tags computed in your tab",
       "trySample": "Try sample",
@@ -2104,7 +2104,7 @@
       "sampleSecret": "toolpika-demo-secret",
       "page": {
         "byline": "Security tools · Reviewed 26 November 2026",
-        "directAnswer": "HMAC Generator lets you create keyed HMAC tags with SHA-1, SHA-256 or SHA-512 in your browser, with no.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Sign a message with a secret key using HMAC SHA-1, SHA-256 or SHA-512, then copy the resulting hex or base64 tag.",
         "aboutTitle": "About HMAC Generator",
         "contextualLink": "Need a strong secret to pair with your next tag? Try %%TOOL%%.",
         "searchIntents": "hmac generator online for message and secret key\nkeyed hash calculator SHA-256 without upload\ncompute HMAC tag in browser with Web Crypto\nSHA-512 HMAC hex digest generator",
@@ -2126,10 +2126,10 @@
     },
     "random-string-generator": {
       "title": "Random String Generator",
-      "shortDesc": "Generate random strings with a chosen length, character sets and batch count, entirely in your browser.",
+      "shortDesc": "Create random strings from chosen sets.",
       "seo": {
         "title": "Random String Generator: Secure Values Online",
-        "description": "Generate random strings from letters, digits and symbols with Web Crypto. Set length and batch count, exclude look alikes, then copy or download them."
+        "description": "Generate random strings from chosen letters, digits and symbols using Web Crypto, with length, batch count and look-alike exclusions."
       },
       "subtitle": "Cryptographic randomness, generated locally",
       "trySample": "Try sample",
@@ -2160,7 +2160,7 @@
       "emptyHint": "Choose your options, then press Generate to create a batch of random strings.",
       "page": {
         "byline": "Random tools · Updated 26 November 2026",
-        "directAnswer": "Random String Generator lets you generate random strings with a chosen length, character sets and batch count,.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Generate random strings from chosen letters, digits and symbols using Web Crypto, with length, batch count and look-alike exclusions.",
         "aboutTitle": "About Random String Generator",
         "contextualLink": "Need a secret key for your next signed message? Try %%TOOL%%.",
         "searchIntents": "random string generator with letters digits and symbols\nsecure random values from crypto.getRandomValues\nbatch random string maker with custom length\nexclude look alike characters from random strings",
@@ -2182,10 +2182,10 @@
     },
     "meta-tag-generator": {
       "title": "Meta Tag Generator",
-      "shortDesc": "Build HTML meta tags for title, description, canonical URL, robots and theme colour in one live snippet.",
+      "shortDesc": "Assemble escaped head tags in one block.",
       "seo": {
         "title": "Meta Tag Generator: Create HTML Meta Tags",
-        "description": "Build HTML meta tags for title, description, canonical URL, robots and theme colour. Values are escaped, and the head block is ready to copy or download."
+        "description": "Assemble escaped meta tags for title, description, canonical URL, robots and theme color in one ready-to-copy head block."
       },
       "subtitle": "Ready to paste head tags, built locally",
       "trySample": "Try sample",
@@ -2219,7 +2219,7 @@
       "sampleThemeColor": "#0f172a",
       "page": {
         "byline": "Code tools · Updated 26 November 2026",
-        "directAnswer": "Meta Tag Generator lets you build HTML meta tags for title, description, canonical URL, robots and theme.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Assemble escaped meta tags for title, description, canonical URL, robots and theme color in one ready-to-copy head block.",
         "aboutTitle": "About Meta Tag Generator",
         "contextualLink": "For the sharing previews that appear when a link is posted, pair these tags with %%TOOL%%.",
         "whatIsTitle": "What is a meta tag generator?",
@@ -2245,10 +2245,10 @@
     },
     "keyword-density-checker": {
       "title": "Keyword Density Checker",
-      "shortDesc": "Rank words by frequency with live counts and percentages, plus length and stopword rules you control.",
+      "shortDesc": "Rank words by count, share and length.",
       "seo": {
         "title": "Keyword Density Checker - Word Frequency",
-        "description": "Use the Keyword Density Checker to rank words by count and share. Set a minimum word length, filter stopwords, then copy or download the report."
+        "description": "Rank words by count and share, with minimum length and stopword filters, plus live text length for on-page copy reviews."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2279,7 +2279,7 @@
       "reportTop": "Top {count} words by frequency",
       "page": {
         "byline": "Content tools · Reviewed 26 November 2026",
-        "directAnswer": "Keyword Density Checker lets you rank words by frequency with live counts and percentages, plus length and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Rank words by count and share, with minimum length and stopword filters, plus live text length for on-page copy reviews.",
         "aboutTitle": "About Keyword Density Checker",
         "contextualLink": "Once your wording is tuned, check your body metrics with %%TOOL%% as part of a wider health routine.",
         "whatIsTitle": "What is a Keyword Density Checker?",
@@ -2300,10 +2300,10 @@
     },
     "open-graph-generator": {
       "title": "Open Graph Generator",
-      "shortDesc": "Create Open Graph and Twitter Card tags for link previews, then copy or download the HTML snippet.",
+      "shortDesc": "Craft link-preview tags for social cards.",
       "seo": {
         "title": "Open Graph Generator: Build OG Meta Tags",
-        "description": "Build Open Graph and Twitter Card tags for title, description, URL, type, image and card style. Values are escaped and the HTML is ready to copy."
+        "description": "Build Open Graph and Twitter Card tags for titles, descriptions, images and card styles, with escaped values ready to paste."
       },
       "subtitle": "Link previews from six simple fields",
       "trySample": "Try sample",
@@ -2344,7 +2344,7 @@
       "sampleImage": "https://example.com/img/half-marathon.png",
       "page": {
         "byline": "Code tools · Verified 26 November 2026",
-        "directAnswer": "Open Graph Generator lets you create Open Graph and Twitter Card tags for link previews, then copy or download.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Build Open Graph and Twitter Card tags for titles, descriptions, images and card styles, with escaped values ready to paste.",
         "aboutTitle": "About Open Graph Generator",
         "contextualLink": "Before writing the preview, use %%TOOL%% to set the page title and description that search engines read.",
         "whatIsTitle": "What is an Open Graph generator?",
@@ -2368,10 +2368,10 @@
     },
     "compound-interest-calculator": {
       "title": "Compound Interest Calculator",
-      "shortDesc": "See how a deposit grows with compound interest, with a live final amount, interest earned and a year by year table you can export.",
+      "shortDesc": "Project growth with a yearly breakdown.",
       "seo": {
         "title": "Compound Interest Calculator With Yearly Table",
-        "description": "Use the Compound Interest Calculator to see your final amount and interest earned yearly. Set the rate and compounding frequency, then export the report."
+        "description": "Project compound growth from principal, rate and compounding frequency, with interest earned and a year-by-year table you can export."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2401,7 +2401,7 @@
       "columnClosing": "Closing",
       "page": {
         "byline": "Savings tools · Reviewed 26 November 2026",
-        "directAnswer": "Compound Interest Calculator lets you see how a deposit grows with compound interest, with a live final amount,.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Project compound growth from principal, rate and compounding frequency, with interest earned and a year-by-year table you can export.",
         "aboutTitle": "About Compound Interest Calculator",
         "contextualLink": "To price the other side of the same rate, %%TOOL%% turns a loan amount into a fixed monthly payment.",
         "whatIsTitle": "What is a Compound Interest Calculator?",
@@ -2444,10 +2444,10 @@
     },
     "loan-emi-calculator": {
       "title": "Loan EMI Calculator",
-      "shortDesc": "Work out a monthly EMI, total interest and total payable from a loan amount, rate and tenure, with an amortisation preview you can export.",
+      "shortDesc": "Find monthly EMI and total interest.",
       "seo": {
         "title": "Loan EMI Calculator With Amortisation Preview",
-        "description": "Use the Loan EMI Calculator to find your monthly payment, total interest and total payable. Preview early amortisation, then copy or download a report."
+        "description": "Work out a monthly EMI, total interest and total payable from principal, rate and tenure, with an amortisation preview."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2478,7 +2478,7 @@
       "roundingNote": "The preview shows six months only. A lender may round the EMI and adjust the last instalment, so your final payment can differ slightly.",
       "page": {
         "byline": "Repayment tools · Updated 26 November 2026",
-        "directAnswer": "Loan EMI Calculator lets you work out a monthly EMI, total interest and total payable from a loan amount, rate.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Work out a monthly EMI, total interest and total payable from principal, rate and tenure, with an amortisation preview.",
         "aboutTitle": "About Loan EMI Calculator",
         "contextualLink": "For the savings side of the same rate, %%TOOL%% shows how compound interest grows a deposit.",
         "whatIsTitle": "What is a Loan EMI Calculator?",
@@ -2514,10 +2514,10 @@
     },
     "bmi-calculator": {
       "title": "BMI Calculator",
-      "shortDesc": "Calculate BMI from weight and height, see your category and a healthy weight range in metric or imperial units.",
+      "shortDesc": "Get BMI, category and a healthy range.",
       "seo": {
         "title": "BMI Calculator - Category and Healthy Range",
-        "description": "Use the BMI Calculator to get a body mass index and category from weight and height. See a healthy weight range in metric or imperial units, then copy it."
+        "description": "Calculate body mass index from weight and height, then read the category and a healthy weight range in metric or imperial units."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2556,7 +2556,7 @@
       "reportNote": "BMI is a screening measure, not a diagnosis.",
       "page": {
         "byline": "Health calculators · Reviewed 26 November 2026",
-        "directAnswer": "BMI Calculator lets you calculate BMI from weight and height, see your category and a healthy weight.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Calculate body mass index from weight and height, then read the category and a healthy weight range in metric or imperial units.",
         "aboutTitle": "About BMI Calculator",
         "contextualLink": "Once you have your health numbers in view, %%TOOL%% can check which words appear most often in your notes.",
         "whatIsTitle": "What is a BMI Calculator?",
@@ -2584,10 +2584,10 @@
     },
     "pomodoro-timer": {
       "title": "Pomodoro Timer",
-      "shortDesc": "Run focus rounds with inline work and break lengths, a live countdown and a round counter.",
+      "shortDesc": "Run focus rounds and timed breaks.",
       "seo": {
         "title": "Pomodoro Timer With Breaks and Rounds Built In",
-        "description": "Set work, short break and long break lengths, then start a focus round with a live countdown, round counter and a written notice when a phase ends. Local."
+        "description": "Run focus and break rounds with custom work, short-break and long-break lengths, a live countdown and a round counter."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2618,7 +2618,7 @@
       "completeBreak": "Break finished. The next focus round is ready.",
       "page": {
         "byline": "Productivity tools · Updated 26 November 2026",
-        "directAnswer": "Pomodoro Timer lets you run focus rounds with inline work and break lengths, a live countdown and a round.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Run focus and break rounds with custom work, short-break and long-break lengths, a live countdown and a round counter.",
         "aboutTitle": "About Pomodoro Timer",
         "contextualLink": "For repeating schedules on a calendar instead of a focus session, %%TOOL%% writes the cron line that triggers them.",
         "searchIntents": "online pomodoro timer with breaks\nset 25 minute focus and 5 minute break timer\nlong break after four pomodoros\npomodoro timer with round counter\nclient side focus timer no account",
@@ -2641,10 +2641,10 @@
     },
     "coffee-calories-calculator": {
       "title": "Coffee Calories Calculator",
-      "shortDesc": "Build a coffee drink and see calories, protein, carbs and fat update instantly.",
+      "shortDesc": "Build a coffee and read its macros.",
       "seo": {
         "title": "Coffee Calories Calculator With Macro Breakdown",
-        "description": "Use the Coffee Calories Calculator to pick a drink base, cup size and milk, then add syrup, sugar and cream. See live calories, macros and full breakdown."
+        "description": "Build a coffee drink from its base, cup size, milk and extras, then read calories and macros as you change each choice."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2696,7 +2696,7 @@
       "reportNote": "Estimates use standard servings and can differ from a cafe recipe.",
       "page": {
         "byline": "Nutrition tools · Reviewed 27 November 2026",
-        "directAnswer": "Coffee Calories Calculator lets you build a coffee drink and see calories, protein, carbs and fat update instantly. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Build a coffee drink from its base, cup size, milk and extras, then read calories and macros as you change each choice.",
         "aboutTitle": "About Coffee Calories Calculator",
         "contextualLink": "Curious what your other drinks add up to? Try %%TOOL%% next.",
         "whatIsTitle": "What is a Coffee Calories Calculator?",
@@ -2722,10 +2722,10 @@
     },
     "meal-calories-calculator": {
       "title": "Meal Calories & Macros Calculator",
-      "shortDesc": "Add everyday foods or your own item, set servings, and watch total calories and macro bars update.",
+      "shortDesc": "Track calories and macros per serving.",
       "seo": {
         "title": "Meal Calories and Macros Calculator Online",
-        "description": "Use the Meal Calories and Macros Calculator to add everyday foods or a custom item, adjust servings, and see live calories, protein, carbs and fat."
+        "description": "Add everyday foods or a custom item with serving sizes, then watch total calories, protein, carbs and fat update instantly."
       },
       "trySample": "Try sample",
       "privacyRibbon": "Your meal is added up in your browser and is never uploaded or saved.",
@@ -2792,7 +2792,7 @@
       "reportNote": "Values are typical servings and can differ by brand and preparation.",
       "page": {
         "byline": "Meal planning tools · Updated 27 November 2026",
-        "directAnswer": "Meal Calories & Macros Calculator lets you add everyday foods or your own item, set servings, and watch total calories and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Add everyday foods or a custom item with serving sizes, then watch total calories, protein, carbs and fat update instantly.",
         "aboutTitle": "About Meal Calories & Macros Calculator",
         "contextualLink": "Once you know your meal total, %%TOOL%% can help you plan a daily target.",
         "whatIsTitle": "What is a Meal Calories & Macros Calculator?",
@@ -2858,10 +2858,10 @@
     },
     "water-intake-calculator": {
       "title": "Daily Water Intake Calculator",
-      "shortDesc": "Estimate daily fluid needs from body weight, activity and optional boosts, with glass and bottle counts.",
+      "shortDesc": "Set a daily fluid target from weight.",
       "seo": {
         "title": "Daily Water Intake Calculator by Weight",
-        "description": "Use the Daily Water Intake Calculator to turn your weight and activity level into a fluid target in ml, then see how many glasses and bottles cover it."
+        "description": "Turn body weight and activity level into a daily fluid target in milliliters, with glass and bottle counts you can copy."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2911,7 +2911,7 @@
       "reportBottles": "Bottles (500 ml)",
       "page": {
         "byline": "By the Toolpika research desk · Updated 27 November 2026",
-        "directAnswer": "Daily Water Intake Calculator lets you estimate daily fluid needs from body weight, activity and optional boosts, with.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn body weight and activity level into a daily fluid target in milliliters, with glass and bottle counts you can copy.",
         "aboutTitle": "About Daily Water Intake Calculator",
         "contextualLink": "Once you have a fluid target, check movement energy with %%TOOL%%.",
         "whatIsTitle": "What is a Daily Water Intake Calculator?",
@@ -2934,10 +2934,10 @@
     },
     "sleep-cycle-calculator": {
       "title": "Sleep Cycle & Wake-Up Time Calculator",
-      "shortDesc": "Find ideal wake times or bedtimes in 90 minute cycles with a fall-asleep buffer.",
+      "shortDesc": "Pick wake times from 90-minute cycles.",
       "seo": {
         "title": "Sleep Cycle Calculator: Bedtime to Wake",
-        "description": "Use the Sleep Cycle Calculator to find ideal wake times from a bedtime, or bedtimes from a wake time, using 90 minute cycles and a fall-asleep buffer."
+        "description": "Find wake times from a bedtime or bedtimes from a wake time using 90-minute cycles and a configurable fall-asleep buffer."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -2974,7 +2974,7 @@
       "reportOptions": "Ideal times",
       "page": {
         "byline": "By the Toolpika sleep desk · Updated 27 November 2026",
-        "directAnswer": "Sleep Cycle & Wake-Up Time Calculator lets you find ideal wake times or bedtimes in 90 minute cycles with a fall-asleep buffer. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Find wake times from a bedtime or bedtimes from a wake time using 90-minute cycles and a configurable fall-asleep buffer.",
         "aboutTitle": "About Sleep Cycle & Wake-Up Time Calculator",
         "contextualLink": "To see how much time sits between two dates, try %%TOOL%%.",
         "whatIsTitle": "What is a Sleep Cycle Calculator?",
@@ -3000,10 +3000,10 @@
     },
     "tdee-calculator": {
       "title": "TDEE Calculator",
-      "shortDesc": "Work out your daily calorie burn with the Mifflin-St Jeor formula, then see maintenance, cut and gain reference numbers.",
+      "shortDesc": "Find daily burn with Mifflin-St Jeor.",
       "seo": {
         "title": "TDEE Calculator - Daily Burn From Your Profile",
-        "description": "Use the TDEE Calculator to find your basal metabolic rate and daily calorie burn with Mifflin-St Jeor, then read maintenance, cut and gain values."
+        "description": "Estimate basal metabolic rate and daily calorie burn with the Mifflin-St Jeor formula, then read maintenance, cut and gain targets."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3049,7 +3049,7 @@
       "reportTitle": "TDEE report",
       "page": {
         "byline": "Energy calculators · Reviewed 26 November 2026",
-        "directAnswer": "TDEE Calculator lets you work out your daily calorie burn with the Mifflin-St Jeor formula, then see.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate basal metabolic rate and daily calorie burn with the Mifflin-St Jeor formula, then read maintenance, cut and gain targets.",
         "aboutTitle": "About TDEE Calculator",
         "contextualLink": "When you know your daily burn, %%TOOL%% turns it into a daily protein range.",
         "whatIsTitle": "What is a TDEE Calculator?",
@@ -3072,10 +3072,10 @@
     },
     "protein-target-calculator": {
       "title": "Protein Target Calculator",
-      "shortDesc": "Turn body weight and a goal into a daily protein range in grams, with a grams per kilogram target you can copy.",
+      "shortDesc": "Set a daily protein range in grams.",
       "seo": {
         "title": "Protein Target Calculator - Grams Per Kilogram",
-        "description": "Use the Protein Target Calculator to set a daily protein range in grams from your weight, goal and activity level, with the grams per kilogram math shown."
+        "description": "Turn body weight, goal and activity level into a daily protein range in grams, with the grams-per-kilogram math shown."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3114,7 +3114,7 @@
       "reportTitle": "Protein target report",
       "page": {
         "byline": "Nutrition calculators · Reviewed 27 November 2026",
-        "directAnswer": "Protein Target Calculator lets you turn body weight and a goal into a daily protein range in grams, with a grams per.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn body weight, goal and activity level into a daily protein range in grams, with the grams-per-kilogram math shown.",
         "aboutTitle": "About Protein Target Calculator",
         "contextualLink": "If you have not worked out your daily calorie burn yet, %%TOOL%% gives you the starting number.",
         "whatIsTitle": "What is a Protein Target Calculator?",
@@ -3137,10 +3137,10 @@
     },
     "tip-bill-split-calculator": {
       "title": "Tip & Bill Split Calculator",
-      "shortDesc": "Calculate the tip, total and per person share from a bill, with optional tax and rounded shares.",
+      "shortDesc": "Split a bill with tip and tax.",
       "seo": {
         "title": "Tip & Bill Split Calculator With Tax and Tip",
-        "description": "Use the Tip & Bill Split Calculator to find the tip, total and per person share from any bill. Add tax and rounding, then copy the split for your group."
+        "description": "Split a bill by adding tip and tax, then round shares per person so the final total always matches the receipt."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3181,7 +3181,7 @@
       "roundedNote": "The share is rounded to the nearest whole unit; the breakdown shows exact figures.",
       "page": {
         "byline": "Money calculators · Reviewed 27 November 2026",
-        "directAnswer": "Tip & Bill Split Calculator lets you calculate the tip, total and per person share from a bill, with optional tax and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Split a bill by adding tip and tax, then round shares per person so the final total always matches the receipt.",
         "aboutTitle": "About Tip & Bill Split Calculator",
         "contextualLink": "To check what a sale price really costs after a markdown, %%TOOL%% works out savings and the final price with the same care.",
         "whatIsTitle": "What is a Tip & Bill Split Calculator?",
@@ -3207,10 +3207,10 @@
     },
     "discount-calculator": {
       "title": "Discount & Final Price Calculator",
-      "shortDesc": "Work out savings and the final price from a percent or amount discount, with an optional coupon and sales tax.",
+      "shortDesc": "Find savings and the final price.",
       "seo": {
         "title": "Discount & Final Price Calculator With Coupon",
-        "description": "Use the Discount & Final Price Calculator to turn a price and a discount into real savings and a checkout total. Add coupon and tax, then copy the result."
+        "description": "Work out savings and the final checkout price from a percent or fixed discount, with an optional coupon and sales tax."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3246,7 +3246,7 @@
       "cappedNote": "Savings were capped at the original price, so the final price before tax is zero.",
       "page": {
         "byline": "Shopping calculators · Updated 27 November 2026",
-        "directAnswer": "Discount & Final Price Calculator lets you work out savings and the final price from a percent or amount discount, with an.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Work out savings and the final checkout price from a percent or fixed discount, with an optional coupon and sales tax.",
         "aboutTitle": "About Discount & Final Price Calculator",
         "contextualLink": "Once you know what you saved at checkout, %%TOOL%% helps split the bill and tip fairly among everyone at the table.",
         "whatIsTitle": "What is a Discount & Final Price Calculator?",
@@ -3272,10 +3272,10 @@
     },
     "profit-margin-calculator": {
       "title": "Profit Margin & Markup Calculator",
-      "shortDesc": "Enter cost, selling price and a target to see net profit, gross margin and markup side by side.",
+      "shortDesc": "Compare margin, markup and profit.",
       "seo": {
         "title": "Profit Margin and Markup Calculator: Net Profit",
-        "description": "Calculate net profit, gross margin and markup from cost and selling price with this profit margin calculator. See the price needed to reach your target."
+        "description": "Calculate net profit, gross margin and markup from cost and selling price, then find the price needed to hit a target margin."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3319,7 +3319,7 @@
       "copyResult": "Copy result",
       "page": {
         "byline": "By the Toolpika team · Calculators desk · Reviewed 26 November 2026",
-        "directAnswer": "Profit Margin & Markup Calculator lets you enter cost, selling price and a target to see net profit, gross margin and markup.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Calculate net profit, gross margin and markup from cost and selling price, then find the price needed to hit a target margin.",
         "aboutTitle": "About Profit Margin & Markup Calculator",
         "contextualLink": "Once you know the margin on each sale, use the %%TOOL%% to see how many units cover your fixed costs.",
         "whatIsTitle": "What is a Profit Margin & Markup Calculator?",
@@ -3345,10 +3345,10 @@
     },
     "reading-time-calculator": {
       "title": "Reading Time & Speaking Time Calculator",
-      "shortDesc": "Paste text, set reading and speaking speeds, and see both times plus word and character counts.",
+      "shortDesc": "Estimate reading and speaking time.",
       "seo": {
         "title": "Reading Time and Speaking Time Calculator",
-        "description": "Estimate reading time and speaking time from any passage. Set words per minute for both, and get word count, character count and a copyable summary."
+        "description": "Estimate reading and speaking time from a passage or word count, with adjustable words per minute and copyable counts."
       },
       "trySample": "Try sample",
       "clear": "Clear",
@@ -3378,7 +3378,7 @@
       "copySummary": "Copy summary",
       "page": {
         "byline": "By the Toolpika team · Text desk · Reviewed 26 November 2026",
-        "directAnswer": "Reading Time & Speaking Time Calculator lets you paste text, set reading and speaking speeds, and see both times plus word and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate reading and speaking time from a passage or word count, with adjustable words per minute and copyable counts.",
         "aboutTitle": "About Reading Time & Speaking Time Calculator",
         "contextualLink": "For a detailed breakdown of the passage itself, try the %%TOOL%%.",
         "whatIsTitle": "What is a Reading Time & Speaking Time Calculator?",
@@ -3401,10 +3401,10 @@
     },
     "calorie-deficit-calculator": {
       "title": "Calorie Deficit Timeline Calculator",
-      "shortDesc": "Turn a current weight, a target and a daily calorie gap into weeks, with a weekly rate and a realistic pacing note.",
+      "shortDesc": "Turn a calorie gap into a timeline.",
       "seo": {
         "title": "Calorie Deficit Calculator and Timeline",
-        "description": "Use the Calorie Deficit Timeline Calculator to enter a current weight, target and daily gap, then read estimated weeks, weekly rate and a pacing note."
+        "description": "Turn a current weight, target and daily calorie gap into an estimated timeline, with weekly rate and a pacing note."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3453,7 +3453,7 @@
       "unitDays": "days",
       "page": {
         "byline": "Weight planning tools · Reviewed 27 November 2026",
-        "directAnswer": "Calorie Deficit Timeline Calculator lets you turn a current weight, a target and a daily calorie gap into weeks, with a weekly.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn a current weight, target and daily calorie gap into an estimated timeline, with weekly rate and a pacing note.",
         "aboutTitle": "About Calorie Deficit Timeline Calculator",
         "contextualLink": "If you do not know your daily burn yet, %%TOOL%% gives you the number to start from.",
         "whatIsTitle": "What is a Calorie Deficit Timeline Calculator?",
@@ -3479,10 +3479,10 @@
     },
     "drink-calories-calculator": {
       "title": "Drink & Beverage Calories Calculator",
-      "shortDesc": "Estimate calories in soft drinks, juices, energy drinks, smoothies and alcoholic drinks from serving size and count.",
+      "shortDesc": "Count calories in common beverages.",
       "seo": {
         "title": "Drink Calories Calculator by Drink Category",
-        "description": "Pick a soft drink, juice, energy drink, smoothie or alcoholic drink in the Drink Calories Calculator, set serving and count, then read live calories."
+        "description": "Estimate calories in soft drinks, juices, energy drinks, smoothies and alcoholic drinks from serving size and count."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3536,7 +3536,7 @@
       "drinkMargarita": "Margarita",
       "page": {
         "byline": "Beverage tools · Reviewed 27 November 2026",
-        "directAnswer": "Drink & Beverage Calories Calculator lets you estimate calories in soft drinks, juices, energy drinks, smoothies and alcoholic.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate calories in soft drinks, juices, energy drinks, smoothies and alcoholic drinks from serving size and count.",
         "aboutTitle": "About Drink & Beverage Calories Calculator",
         "contextualLink": "For a closer look at coffee drinks, %%TOOL%% uses the same serving approach.",
         "whatIsTitle": "What is a Drink & Beverage Calories Calculator?",
@@ -3559,10 +3559,10 @@
     },
     "walking-calories-calculator": {
       "title": "Walking & Running Calories Calculator",
-      "shortDesc": "Estimate calories from weight, pace and distance or time, with a clear note on how rough the number is.",
+      "shortDesc": "Estimate kcal from pace and distance.",
       "seo": {
         "title": "Walking & Running Calories Calculator by Weight",
-        "description": "Use the Walking & Running Calories Calculator to turn pace, distance or time and body weight into an approximate kcal burn, with a clear estimate note."
+        "description": "Estimate energy burned from body weight, pace and distance or time, with a clear note on how rough the figure is."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3623,7 +3623,7 @@
       "reportBurn": "Estimated burn",
       "page": {
         "byline": "Movement and fitness tools · Reviewed 27 November 2026",
-        "directAnswer": "Walking & Running Calories Calculator lets you estimate calories from weight, pace and distance or time, with a clear note on.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate energy burned from body weight, pace and distance or time, with a clear note on how rough the figure is.",
         "aboutTitle": "About Walking & Running Calories Calculator",
         "contextualLink": "After you estimate movement energy, see how fluid needs change with %%TOOL%%.",
         "whatIsTitle": "What is a Walking & Running Calories Calculator?",
@@ -3646,10 +3646,10 @@
     },
     "recipe-scaler-calculator": {
       "title": "Recipe Serving Scaler Calculator",
-      "shortDesc": "Resize ingredient lines by servings or quick multipliers, with clean fractions and decimals.",
+      "shortDesc": "Resize ingredients by servings.",
       "seo": {
         "title": "Recipe Serving Scaler Calculator for Any Batch",
-        "description": "Use the Recipe Serving Scaler Calculator to resize ingredient lines by servings or quick multipliers, with clean fraction and decimal amounts you can copy."
+        "description": "Resize ingredient quantities by servings or quick multipliers, keeping fractions and decimals readable in the output."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3694,7 +3694,7 @@
       "reportFactor": "Scale factor",
       "page": {
         "byline": "Kitchen tools · Reviewed 27 November 2026",
-        "directAnswer": "Recipe Serving Scaler Calculator lets you resize ingredient lines by servings or quick multipliers, with clean fractions.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Resize ingredient quantities by servings or quick multipliers, keeping fractions and decimals readable in the output.",
         "aboutTitle": "About Recipe Serving Scaler Calculator",
         "contextualLink": "Once your portions are set, check nutrition per serving with %%TOOL%%.",
         "whatIsTitle": "What is a Recipe Serving Scaler Calculator?",
@@ -3720,10 +3720,10 @@
     },
     "freelance-rate-calculator": {
       "title": "Freelance Hourly Rate Calculator",
-      "shortDesc": "Turn a target take-home income into hourly, daily and project rates using billable time, expenses and a tax buffer.",
+      "shortDesc": "Price your time from an income goal.",
       "seo": {
         "title": "Freelance Hourly Rate Calculator: Target Income",
-        "description": "Set a freelance hourly rate from your target take-home pay, billable hours, annual expenses and a tax buffer. See hourly, daily and project rates."
+        "description": "Turn a target take-home income into hourly, daily and project rates using billable hours, expenses and a tax buffer."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3766,7 +3766,7 @@
       "copyRate": "Copy rate",
       "page": {
         "byline": "Money calculators · Reviewed 27 November 2026",
-        "directAnswer": "Freelance Hourly Rate Calculator lets you turn a target take-home income into hourly, daily and project rates using.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn a target take-home income into hourly, daily and project rates using billable hours, expenses and a tax buffer.",
         "aboutTitle": "About Freelance Hourly Rate Calculator",
         "contextualLink": "After setting your rate, the %%TOOL%% shows how margin and markup change the price you need to charge.",
         "whatIsTitle": "What is a Freelance Hourly Rate Calculator?",
@@ -3789,10 +3789,10 @@
     },
     "break-even-calculator": {
       "title": "Break-Even Point Calculator",
-      "shortDesc": "Find the units and revenue needed to cover fixed costs from your price and variable cost per unit.",
+      "shortDesc": "Find units needed to cover costs.",
       "seo": {
         "title": "Break-Even Point Calculator: Units and Revenue",
-        "description": "Calculate break-even units and revenue from fixed costs, price and variable cost per unit. Get a clear note when your price cannot cover variable costs."
+        "description": "Find the units and revenue needed to cover fixed costs from unit price and variable cost, with a warning when margins fail."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3828,7 +3828,7 @@
       "copyResult": "Copy result",
       "page": {
         "byline": "Money calculators · Reviewed 27 November 2026",
-        "directAnswer": "Break-Even Point Calculator lets you find the units and revenue needed to cover fixed costs from your price and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Find the units and revenue needed to cover fixed costs from unit price and variable cost, with a warning when margins fail.",
         "aboutTitle": "About Break-Even Point Calculator",
         "contextualLink": "To price each unit with a clear profit goal, the %%TOOL%% shows the margin behind every sale.",
         "whatIsTitle": "What is a Break-Even Point Calculator?",
@@ -3854,10 +3854,10 @@
     },
     "rent-vs-buy-calculator": {
       "title": "Rent vs. Buy Quick Calculator",
-      "shortDesc": "Compare years of rent with the net cost of buying and selling a home, using clear assumptions and a yearly breakdown.",
+      "shortDesc": "Weigh years of rent against owning.",
       "seo": {
         "title": "Rent vs Buy Calculator: Cost Comparison",
-        "description": "Use the Rent vs Buy Calculator to compare years of rent with the net cost of owning and selling. See yearly costs, assumptions and the break-even year."
+        "description": "Compare years of rent with the net cost of buying and selling a home, using stated assumptions and a yearly breakdown."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3908,7 +3908,7 @@
       "reportNote": "Net buying cost subtracts the equity left after selling. Assumptions: thirty year mortgage, 1 percent tax, 0.35 percent insurance, 1 percent maintenance, 2 percent closing, 6 percent selling, 3 percent rent growth and 3 percent home growth.",
       "page": {
         "byline": "Housing calculators · Reviewed 27 November 2026",
-        "directAnswer": "Rent vs. Buy Quick Calculator lets you compare years of rent with the net cost of buying and selling a home, using clear.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Compare years of rent with the net cost of buying and selling a home, using stated assumptions and a yearly breakdown.",
         "aboutTitle": "About Rent vs. Buy Quick Calculator",
         "contextualLink": "Once you know which option costs less over your holding period, the %%TOOL%% shows the volume or price needed to cover a fixed cost.",
         "whatIsTitle": "What is a Rent vs. Buy Quick Calculator?",
@@ -3934,10 +3934,10 @@
     },
     "video-size-calculator": {
       "title": "Video & File Size Estimator",
-      "shortDesc": "Estimate a video's file size from bitrate or data rate and run time, then see how many files fit on common storage devices.",
+      "shortDesc": "Estimate file size from bitrate.",
       "seo": {
         "title": "Video File Size Calculator From Bitrate",
-        "description": "Use the Video File Size Calculator to turn a bitrate or data rate and a run time into an approximate file size. See storage counts and copy the estimate."
+        "description": "Estimate a video file's size from bitrate or data rate and run time, then see how many files fit on common storage devices."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -3987,7 +3987,7 @@
       "reportNote": "Estimate assumes a two percent container allowance and decimal units, with 1000 megabytes per gigabyte. Variable bitrate encoding and separate audio tracks change the real exported size.",
       "page": {
         "byline": "Storage and media tools · Reviewed 27 November 2026",
-        "directAnswer": "Video & File Size Estimator lets you estimate a video's file size from bitrate or data rate and run time, then see how.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate a video file's size from bitrate or data rate and run time, then see how many files fit on common storage devices.",
         "aboutTitle": "About Video & File Size Estimator",
         "contextualLink": "When you need to convert the estimate into other units, the %%TOOL%% handles byte, megabyte and gigabyte conversions in one place.",
         "whatIsTitle": "What is a Video & File Size Estimator?",
@@ -4010,10 +4010,10 @@
     },
     "date-countdown-calculator": {
       "title": "Date Difference & Countdown Calculator",
-      "shortDesc": "Count days, weeks, months or a full countdown between dates, with a live breakdown.",
+      "shortDesc": "Count days, months and full countdowns.",
       "seo": {
         "title": "Date Difference Calculator: Days & Countdown",
-        "description": "Use the Date Difference Calculator to count days, weeks or calendar months between dates, then see a full countdown with inclusive or exclusive counting."
+        "description": "Count days, weeks or calendar months between two dates, then show a full countdown with inclusive or exclusive counting."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4075,7 +4075,7 @@
       "reportComparison": "Days from another date",
       "page": {
         "byline": "By the Toolpika date and time desk · Updated 27 November 2026",
-        "directAnswer": "Date Difference & Countdown Calculator lets you count days, weeks, months or a full countdown between dates, with a live breakdown. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Count days, weeks or calendar months between two dates, then show a full countdown with inclusive or exclusive counting.",
         "aboutTitle": "About Date Difference & Countdown Calculator",
         "contextualLink": "To line up your bedtime with an upcoming date, try %%TOOL%%.",
         "whatIsTitle": "What is a Date Difference Calculator?",
@@ -4101,10 +4101,10 @@
     },
     "age-calculator": {
       "title": "Age Calculator",
-      "shortDesc": "Exact age from a birth date, with day totals, weekdays and a next birthday countdown.",
+      "shortDesc": "Get exact age and birthday countdown.",
       "seo": {
         "title": "Age Calculator - Exact Age in Years, Months and Days | Toolpika",
-        "description": "Use Age Calculator to find your exact age from a birth date and an as of date, with total days, weeks, calendar months, weekdays and the next birthday countdown."
+        "description": "Calculate exact age from a birth date and an as-of date, with day totals, weekdays, calendar months and a birthday countdown."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4146,7 +4146,7 @@
       "note": "Leap day birthdays are clamped to 28 February in common years.",
       "page": {
         "byline": "By the Toolpika calculation desk · Updated 27 November 2026",
-        "directAnswer": "Age Calculator lets you exact age from a birth date, with day totals, weekdays and a next birthday.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Calculate exact age from a birth date and an as-of date, with day totals, weekdays, calendar months and a birthday countdown.",
         "aboutTitle": "About Age Calculator",
         "contextualLink": "To measure the span between any two dates instead, %%TOOL%% handles the same calendar arithmetic.",
         "whatIsTitle": "What is an Age Calculator?",
@@ -4173,10 +4173,10 @@
     },
     "sales-tax-calculator": {
       "title": "Sales Tax Calculator",
-      "shortDesc": "Add tax to a net amount or extract it from a gross total, with per unit figures.",
+      "shortDesc": "Add or extract VAT and sales tax.",
       "seo": {
         "title": "Sales Tax Calculator - Add or Extract Tax | Toolpika",
-        "description": "Use Sales Tax Calculator to add a tax rate to a net amount or extract embedded tax from a gross total, with quantity and currency options."
+        "description": "Add tax to a net amount or extract embedded tax from a gross total, with quantity and per-unit figures in your currency."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4234,7 +4234,7 @@
       "note": "Rates are entered by you and are not looked up automatically.",
       "page": {
         "byline": "By the Toolpika calculation desk · Updated 27 November 2026",
-        "directAnswer": "Sales Tax Calculator lets you add tax to a net amount or extract it from a gross total, with per unit figures. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Add tax to a net amount or extract embedded tax from a gross total, with quantity and per-unit figures in your currency.",
         "aboutTitle": "About Sales Tax Calculator",
         "contextualLink": "When you also need to divide the final bill, %%TOOL%% splits it between people.",
         "whatIsTitle": "What is a Sales Tax Calculator?",
@@ -4261,10 +4261,10 @@
     },
     "savings-goal-calculator": {
       "title": "Savings Goal Calculator",
-      "shortDesc": "See when regular deposits reach a savings target, with months to goal, total contributed, growth and a copyable plan.",
+      "shortDesc": "See when deposits hit your target.",
       "seo": {
         "title": "Savings Goal Calculator With Month by Month Plan",
-        "description": "Use the Savings Goal Calculator to find out when regular deposits reach a target. Set your starting balance, monthly contribution, annual return and compounding frequency, then copy the plan."
+        "description": "Find when regular deposits reach a savings target, with months to goal, total contributed, growth and a copyable plan."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4319,7 +4319,7 @@
       "reportNote": "Contributions are added at month end and growth uses the selected compounding frequency.",
       "page": {
         "byline": "By the Toolpika savings desk · Updated 27 November 2026",
-        "directAnswer": "Savings Goal Calculator lets you see when regular deposits reach a savings target, with months to goal, total.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Find when regular deposits reach a savings target, with months to goal, total contributed, growth and a copyable plan.",
         "aboutTitle": "About Savings Goal Calculator",
         "contextualLink": "To see how a single deposit grows without monthly contributions, %%TOOL%% shows the year by year effect of compounding.",
         "whatIsTitle": "What is a Savings Goal Calculator?",
@@ -4351,10 +4351,10 @@
     },
     "fuel-cost-calculator": {
       "title": "Fuel Cost Calculator",
-      "shortDesc": "Estimate the fuel needed and cost of a trip, with cost per person and per kilometer across metric and MPG units.",
+      "shortDesc": "Price a trip from distance and MPG.",
       "seo": {
         "title": "Fuel Cost Calculator With Cost Per Kilometer",
-        "description": "Use the Fuel Cost Calculator to estimate trip fuel cost from distance, efficiency and local price. Switch units, add a round trip, split the cost and copy the estimate."
+        "description": "Estimate trip fuel use and cost from distance, efficiency and local price, with metric or MPG units and per-person splits."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4409,7 +4409,7 @@
       "reportNote": "Fuel cost only. Tolls, parking and other charges are not included.",
       "page": {
         "byline": "By the Toolpika travel desk · Updated 27 November 2026",
-        "directAnswer": "Fuel Cost Calculator lets you estimate the fuel needed and cost of a trip, with cost per person and per.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate trip fuel use and cost from distance, efficiency and local price, with metric or MPG units and per-person splits.",
         "aboutTitle": "About Fuel Cost Calculator",
         "contextualLink": "To estimate household electricity spend with the same unit switching approach, %%TOOL%% adds up appliance running costs.",
         "whatIsTitle": "What is a Fuel Cost Calculator?",
@@ -4439,10 +4439,10 @@
     },
     "cooking-converter": {
       "title": "Cooking Converter",
-      "shortDesc": "Convert kitchen volumes and weights with ingredient density, then copy the result.",
+      "shortDesc": "Convert cups and grams by ingredient.",
       "seo": {
         "title": "Cooking Converter: Cups to Grams and More | Toolpika",
-        "description": "Convert cups, tablespoons, teaspoons, fluid ounces, grams, kilograms and ounces with ingredient density. See the converted amount, a one unit reference line and the density used."
+        "description": "Convert cups, spoons and kitchen weights using ingredient-aware density, then copy the result with the density used."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4509,7 +4509,7 @@
       "reportType": "Type",
       "page": {
         "byline": "By the Toolpika kitchen desk · Updated 27 November 2026",
-        "directAnswer": "Cooking Converter lets you convert kitchen volumes and weights with ingredient density, then copy the result. Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Convert cups, spoons and kitchen weights using ingredient-aware density, then copy the result with the density used.",
         "aboutTitle": "About Cooking Converter",
         "contextualLink": "Need to resize the recipe behind this measurement first? Try %%TOOL%%.",
         "whatIsTitle": "What is Cooking Converter?",
@@ -4536,10 +4536,10 @@
     },
     "stopwatch-timer": {
       "title": "Stopwatch Timer",
-      "shortDesc": "Time a run with laps, splits and keyboard shortcuts, all inside your browser.",
+      "shortDesc": "Time tasks with laps and splits.",
       "seo": {
         "title": "Stopwatch Timer: Laps, Splits and Copyable Results | Toolpika",
-        "description": "Run a precise browser stopwatch with start, pause, laps and reset. See elapsed time, lap durations, splits and fastest and slowest highlights, then export them."
+        "description": "Time a run with laps, splits and keyboard shortcuts, with live elapsed time and fastest and slowest lap highlights."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4573,7 +4573,7 @@
       "reportElapsed": "Elapsed",
       "page": {
         "byline": "By the Toolpika time desk · Updated 27 November 2026",
-        "directAnswer": "Stopwatch Timer lets you time a run with laps, splits and keyboard shortcuts, all inside your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Time a run with laps, splits and keyboard shortcuts, with live elapsed time and fastest and slowest lap highlights.",
         "aboutTitle": "About Stopwatch Timer",
         "contextualLink": "Want structured work and break intervals instead of a free run? Try %%TOOL%%.",
         "whatIsTitle": "What is Stopwatch Timer?",
@@ -4600,10 +4600,10 @@
     },
     "electricity-bill-calculator": {
       "title": "Electricity Bill Calculator",
-      "shortDesc": "Estimate appliance electricity costs from power, hours and price per kWh, with daily, monthly and yearly totals.",
+      "shortDesc": "Turn watts and hours into kWh cost.",
       "seo": {
         "title": "Electricity Bill Calculator: Appliance Cost Estimator",
-        "description": "Use the Electricity Bill Calculator to turn appliance wattage, daily hours and a price per kWh into daily, monthly and yearly energy use and cost."
+        "description": "Turn appliance wattage, daily hours and a price per kWh into daily, monthly and yearly energy use and cost estimates."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4656,7 +4656,7 @@
       "note": "This is a simple energy estimate. Real bills may also include standing charges, taxes and tiered rates.",
       "page": {
         "byline": "By the Toolpika household finance desk · Updated 27 November 2026",
-        "directAnswer": "Electricity Bill Calculator lets you estimate appliance electricity costs from power, hours and price per kWh, with.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn appliance wattage, daily hours and a price per kWh into daily, monthly and yearly energy use and cost estimates.",
         "aboutTitle": "About Electricity Bill Calculator",
         "contextualLink": "If you are also budgeting travel fuel, try %%TOOL%% for a driving cost estimate.",
         "whatIsTitle": "What is an electricity bill calculator?",
@@ -4685,10 +4685,10 @@
     },
     "due-date-calculator": {
       "title": "Due Date Calculator",
-      "shortDesc": "Estimate a due date from LMP, conception or IVF transfer, then see gestational age, trimester and milestones.",
+      "shortDesc": "Estimate dates from LMP or IVF.",
       "seo": {
         "title": "Due Date Calculator: Pregnancy Due Date Estimator",
-        "description": "Use the Due Date Calculator to estimate a pregnancy due date from an LMP, conception or IVF transfer date, with gestational age, trimester and milestones."
+        "description": "Estimate a pregnancy due date from an LMP, conception or IVF transfer date, with gestational age, trimester and milestones."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4738,7 +4738,7 @@
       "note": "This is a general calendar estimate, not medical advice. Ask a qualified clinician about your own timeline.",
       "page": {
         "byline": "By the Toolpika pregnancy and family desk · Updated 27 November 2026",
-        "directAnswer": "Due Date Calculator lets you estimate a due date from LMP, conception or IVF transfer, then see gestational.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Estimate a pregnancy due date from an LMP, conception or IVF transfer date, with gestational age, trimester and milestones.",
         "aboutTitle": "About Due Date Calculator",
         "contextualLink": "To count the days between two dates on the calendar, try %%TOOL%%.",
         "whatIsTitle": "What is a due date calculator?",
@@ -4765,10 +4765,10 @@
     },
     "text-repeater": {
       "title": "Text Repeater",
-      "shortDesc": "Repeat a word, phrase or emoji a chosen number of times with your separator.",
+      "shortDesc": "Repeat text with separators and numbers.",
       "seo": {
         "title": "Text Repeater - Repeat Text With Custom Separators | Toolpika",
-        "description": "Repeat any text from 1 to 500 times, choose a newline, space, comma or custom separator, add line numbers, then copy or download the result."
+        "description": "Repeat text or emoji up to 500 times with a chosen separator, optional line numbers and a copyable or downloadable result."
       },
       "trySample": "Try sample",
       "reset": "Clear",
@@ -4814,7 +4814,7 @@
       "downloadFileName": "repeated-text.txt",
       "page": {
         "byline": "By the Toolpika text desk · Updated 27 November 2026",
-        "directAnswer": "Text Repeater lets you repeat a word, phrase or emoji a chosen number of times with your separator. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Repeat text or emoji up to 500 times with a chosen separator, optional line numbers and a copyable or downloadable result.",
         "aboutTitle": "About Text Repeater",
         "contextualLink": "When you want to flip that output end to end, open %%TOOL%%.",
         "whatIsTitle": "What is a Text Repeater?",
@@ -4841,10 +4841,10 @@
     },
     "reverse-text": {
       "title": "Reverse Text",
-      "shortDesc": "Reverse characters, words, lines or letters in each word, right in your browser.",
+      "shortDesc": "Flip characters, words or lines.",
       "seo": {
         "title": "Reverse Text - Flip Characters, Words or Lines | Toolpika",
-        "description": "Reverse characters, word order, line order or the letters inside each word. Trim whitespace, preserve case, then copy the result without uploading anything."
+        "description": "Reverse characters, word order, line order or the letters inside each word, with whitespace trimming and case preserved."
       },
       "trySample": "Try sample",
       "reset": "Clear",
@@ -4877,7 +4877,7 @@
       "previewLabel": "Reversed output",
       "page": {
         "byline": "By the Toolpika text desk · Updated 27 November 2026",
-        "directAnswer": "Reverse Text lets you reverse characters, words, lines or letters in each word, right in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Reverse characters, word order, line order or the letters inside each word, with whitespace trimming and case preserved.",
         "aboutTitle": "About Reverse Text",
         "contextualLink": "Need many copies of that flipped text? Open %%TOOL%%.",
         "whatIsTitle": "What is a Reverse Text tool?",
@@ -4904,10 +4904,10 @@
     },
     "image-format-converter": {
       "title": "Image Format Converter",
-      "shortDesc": "Convert images between WebP, JPG, PNG and AVIF locally with quality presets and a clean side by side preview.",
+      "shortDesc": "Switch WebP, JPEG, PNG and AVIF.",
       "seo": {
         "title": "Image Format Converter: WebP, JPG, PNG and AVIF | Toolpika",
-        "description": "Convert a local image to WebP, JPEG, PNG or AVIF in your browser. Set quality presets, fill JPEG transparency, compare sizes and download the result."
+        "description": "Convert local images between WebP, JPEG, PNG and AVIF with quality presets, transparency handling and a side-by-side preview."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -4954,7 +4954,7 @@
       "downloadLabel": "Download image",
       "page": {
         "byline": "By the Toolpika image desk · Updated 28 November 2026",
-        "directAnswer": "Image Format Converter lets you convert images between WebP, JPG, PNG and AVIF locally with quality presets and a.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Convert local images between WebP, JPEG, PNG and AVIF with quality presets, transparency handling and a side-by-side preview.",
         "aboutTitle": "About Image Format Converter",
         "contextualLink": "To resize the picture before changing its type, try %%TOOL%%.",
         "whatIsTitle": "What is an image format converter?",
@@ -4984,10 +4984,10 @@
     },
     "aes-text-encryptor": {
       "title": "AES Text Encryptor",
-      "shortDesc": "Encrypt and decrypt text with AES-GCM using a passphrase, a random IV and a fresh salt, all in your browser.",
+      "shortDesc": "Encrypt messages with AES-GCM.",
       "seo": {
         "title": "AES Text Encryptor: Private AES-GCM | Toolpika",
-        "description": "Encrypt or decrypt text with AES-GCM and a passphrase. Each message gets a random salt and IV, with a base64 payload you can copy."
+        "description": "Encrypt or decrypt text with AES-GCM using a passphrase, a random salt and a fresh IV, then copy the base64 payload."
       },
       "trySample": "Clear",
       "reset": "Reset",
@@ -5026,7 +5026,7 @@
       "emptyHint": "Add text and a passphrase, then run the action to see the result.",
       "page": {
         "byline": "By the Toolpika security desk · Updated 28 November 2026",
-        "directAnswer": "AES Text Encryptor lets you encrypt and decrypt text with AES-GCM using a passphrase, a random IV and a fresh.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Encrypt or decrypt text with AES-GCM using a passphrase, a random salt and a fresh IV, then copy the base64 payload.",
         "aboutTitle": "About AES Text Encryptor",
         "contextualLink": "For a keyed digest of a value, the %%TOOL%% computes an HMAC you can compare later.",
         "whatIsTitle": "What is an AES text encryptor?",
@@ -5058,10 +5058,10 @@
     },
     "bcrypt-generator": {
       "title": "PBKDF2 Hash Generator",
-      "shortDesc": "Derive and verify PBKDF2 SHA-256 hashes with a chosen iteration count, entirely in your browser.",
+      "shortDesc": "Derive and verify PBKDF2 hashes.",
       "seo": {
         "title": "PBKDF2 Hash Generator and Verifier | Toolpika",
-        "description": "Generate and verify PBKDF2 SHA-256 hashes with a random salt and adjustable iterations. Runs locally with Web Crypto; no passphrase is uploaded."
+        "description": "Derive and verify PBKDF2 SHA-256 hashes with a random salt and adjustable iterations, using browser cryptography for each result."
       },
       "trySample": "Clear",
       "reset": "Reset",
@@ -5108,7 +5108,7 @@
       "emptyHint": "Enter a passphrase and generate a PBKDF2 hash to see it here.",
       "page": {
         "byline": "By the Toolpika security desk · Updated 28 November 2026",
-        "directAnswer": "PBKDF2 Hash Generator lets you derive and verify PBKDF2 SHA-256 hashes with a chosen iteration count, entirely.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Derive and verify PBKDF2 SHA-256 hashes with a random salt and adjustable iterations, using browser cryptography for each result.",
         "aboutTitle": "About PBKDF2 Hash Generator",
         "contextualLink": "To check the phrase before hashing it, the %%TOOL%% scores length and variety on your device.",
         "whatIsTitle": "What is a PBKDF2 hash generator?",
@@ -5155,10 +5155,10 @@
     },
     "chmod-calculator": {
       "title": "Chmod Calculator",
-      "shortDesc": "Toggle read, write and execute rights for owner, group and public, then copy the octal mode and chmod command.",
+      "shortDesc": "Toggle permissions and copy chmod.",
       "seo": {
         "title": "Chmod Calculator: Octal and Symbolic Modes | Toolpika",
-        "description": "Convert file permissions between toggles, octal modes such as 0755 and symbolic strings such as rwxr-xr-x. Paste an octal value in reverse and copy the chmod command."
+        "description": "Toggle read, write and execute rights for owner, group and public, then copy the octal mode, symbolic string or chmod command."
       },
       "subtitle": "Permissions in two readable forms",
       "trySample": "Try sample",
@@ -5189,7 +5189,7 @@
       "commandLabel": "Command to copy",
       "page": {
         "byline": "By the Toolpika security desk · Updated 28 November 2026",
-        "directAnswer": "Chmod Calculator lets you toggle read, write and execute rights for owner, group and public, then copy the.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Toggle read, write and execute rights for owner, group and public, then copy the octal mode, symbolic string or chmod command.",
         "aboutTitle": "About Chmod Calculator",
         "contextualLink": "For safer account defaults, continue with %%TOOL%%.",
         "whatIsTitle": "What is a chmod calculator?",
@@ -5217,10 +5217,10 @@
     },
     "css-gradient-generator": {
       "title": "CSS Gradient Generator",
-      "shortDesc": "Design linear and radial CSS gradients with colour stops, a live preview and copyable background CSS.",
+      "shortDesc": "Build gradients with draggable stops.",
       "seo": {
         "title": "CSS Gradient Generator: Linear and Radial | Toolpika",
-        "description": "Build CSS gradients in your browser. Set a linear angle or radial origin, add and move colour stops, preview the result and copy the finished background declaration."
+        "description": "Design linear and radial CSS gradients with draggable color stops, an angle or origin control and copyable background CSS."
       },
       "subtitle": "Colour blends, tuned by eye",
       "trySample": "Try sample",
@@ -5254,7 +5254,7 @@
       "stopCountLabel": "Stops",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "CSS Gradient Generator lets you design linear and radial CSS gradients with colour stops, a live preview and.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Design linear and radial CSS gradients with draggable color stops, an angle or origin control and copyable background CSS.",
         "aboutTitle": "About CSS Gradient Generator",
         "contextualLink": "To add depth above that background, use %%TOOL%%.",
         "whatIsTitle": "What is a CSS gradient generator?",
@@ -5284,10 +5284,10 @@
     },
     "css-shadow-generator": {
       "title": "CSS Shadow Generator",
-      "shortDesc": "Build layered CSS box shadows with live preview, precise offsets, blur, spread, inset and colour controls.",
+      "shortDesc": "Stack box shadows with live preview.",
       "seo": {
         "title": "CSS Shadow Generator: Layered Box Shadows | Toolpika",
-        "description": "Design box-shadow declarations with a live preview. Stack up to eight layers, tune offsets, blur, spread, inset and opacity, then copy the CSS in one click."
+        "description": "Build layered CSS box shadows with a live preview, tuning offsets, blur, spread, inset and opacity for up to eight layers."
       },
       "subtitle": "Layered depth, copied as clean CSS",
       "trySample": "Try sample",
@@ -5315,7 +5315,7 @@
       "layerCountLabel": "Layers",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "CSS Shadow Generator lets you build layered CSS box shadows with live preview, precise offsets, blur, spread,.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Build layered CSS box shadows with a live preview, tuning offsets, blur, spread, inset and opacity for up to eight layers.",
         "aboutTitle": "About CSS Shadow Generator",
         "contextualLink": "For the background behind the card, pair it with %%TOOL%%.",
         "whatIsTitle": "What is a CSS shadow generator?",
@@ -5349,10 +5349,10 @@
     },
     "exif-metadata-remover": {
       "title": "EXIF Metadata Remover",
-      "shortDesc": "Strip embedded metadata by re-encoding a local image in your browser.",
+      "shortDesc": "Strip EXIF from a local image.",
       "seo": {
         "title": "EXIF Metadata Remover - Clean Photo Files | Toolpika",
-        "description": "Inspect file facts, scan for known EXIF signatures and download a clean PNG, JPEG or WebP copy. Image decoding and re-encoding stay in your browser."
+        "description": "Strip embedded EXIF metadata by re-encoding a local image, with signature checks and a clean PNG, JPEG or WebP download."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5399,7 +5399,7 @@
       "errorRender": "The clean copy could not be encoded. Try another output format or a smaller file.",
       "page": {
         "byline": "By the Toolpika image desk · Updated 28 November 2026",
-        "directAnswer": "EXIF Metadata Remover lets you strip embedded metadata by re-encoding a local image in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Strip embedded EXIF metadata by re-encoding a local image, with signature checks and a clean PNG, JPEG or WebP download.",
         "aboutTitle": "About EXIF Metadata Remover",
         "contextualLink": "Want a smaller file after cleaning? Try %%TOOL%%.",
         "whatIsTitle": "What is an EXIF Metadata Remover?",
@@ -5460,7 +5460,7 @@
       "styleScript": "Script",
       "page": {
         "byline": "By the Toolpika text desk · Updated 28 November 2026",
-        "directAnswer": "Fancy Text Generator lets you fancy Text Generator turns ordinary letters into bold, italic, monospace,.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Transform letters into bold, italic, script, monospace or struck-through Unicode styles, with a live preview and one-click copy.",
         "aboutTitle": "About Fancy Text Generator",
         "contextualLink": "Prefer plain lowercase for a form or a search field? Try %%TOOL%% next.",
         "whatIsTitle": "What is a Fancy Text Generator?",
@@ -5484,10 +5484,10 @@
         "trustBody": "Maintained by the Toolpika text desk. The five mappings use code points defined in the Unicode Standard, documented by the Unicode Consortium at https://www.unicode.org/standard/standard.html. Every preview on this page comes from those same tables. Updated 28 November 2026.",
         "searchIntents": "fancy text generator, unicode text styles, bold unicode letters, italic text converter, monospace text generator, strikethrough text maker, script text generator, copy and paste fancy text, social bio text styler, private text styling tool"
       },
-      "shortDesc": "Fancy Text Generator turns ordinary letters into bold, italic, monospace, strikethrough and script Unicode styles. Type once, compare the five live previews, then click any card to copy the exact styled string to your clipboard without an upload or an account.",
+      "shortDesc": "Style text with Unicode alphabets.",
       "seo": {
         "title": "Fancy Text Generator | Toolpika",
-        "description": "Fancy Text Generator turns ordinary letters into bold, italic, monospace, strikethrough and script Unicode styles. Type once, compare the five live previews, then click any card to copy the exact styled string to your clipboard without an upload or an account."
+        "description": "Transform letters into bold, italic, script, monospace or struck-through Unicode styles, with a live preview and one-click copy."
       },
       "styleBoldSerif": "Bold Serif",
       "styleItalicSerif": "Italic Serif",
@@ -5565,7 +5565,7 @@
       "standardNote": "Standard mode uses the usual four point grade scale.",
       "page": {
         "byline": "By the Toolpika calculator desk · Updated 28 November 2026",
-        "directAnswer": "GPA Calculator lets you gPA Calculator turns course credits and letter grades into a semester grade point.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Turn course credits and letter grades into semester and cumulative GPAs, with honors weighting and quality points shown.",
         "aboutTitle": "About GPA Calculator",
         "contextualLink": "Planning the return on a course or certification? Try %%TOOL%% next.",
         "whatIsTitle": "What is a GPA Calculator?",
@@ -5589,10 +5589,10 @@
         "trustBody": "Maintained by the Toolpika calculator desk. The four point conversion follows the grade point average convention described at https://en.wikipedia.org/wiki/Grade_point_average. Schools may use different rules, so confirm the weighting policy with your own institution. Updated 28 November 2026.",
         "searchIntents": "GPA calculator with course rows, semester and cumulative GPA, weighted GPA calculator, grade point average with credits, honors and AP GPA tool, calculate quality points, college GPA estimator, free GPA calculator online, private GPA calculator, add remove courses GPA"
       },
-      "shortDesc": "GPA Calculator turns course credits and letter grades into a semester grade point average and a cumulative average. Add or remove course rows, choose whether honors and advanced placement courses earn extra weight, then copy the result with its quality points.",
+      "shortDesc": "Turn grades and credits into GPA.",
       "seo": {
         "title": "GPA Calculator | Toolpika",
-        "description": "GPA Calculator turns course credits and letter grades into a semester grade point average and a cumulative average. Add or remove course rows, choose whether honors and advanced placement courses earn extra weight, then copy the result with its quality points."
+        "description": "Turn course credits and letter grades into semester and cumulative GPAs, with honors weighting and quality points shown."
       },
       "errorPriorGpaScale": "The prior average is not a number from zero to {max}.",
       "scaleLabel": "{max}.0 scale",
@@ -5603,10 +5603,10 @@
     },
     "html-entity-encoder": {
       "title": "HTML Entity Encoder",
-      "shortDesc": "Encode or decode the five essential HTML entities with named or numeric output, live in your browser.",
+      "shortDesc": "Encode or decode HTML entities.",
       "seo": {
         "title": "HTML Entity Encoder and Decoder | Toolpika",
-        "description": "Encode and decode ampersands, angle brackets, quotes and apostrophes locally. Choose named or numeric HTML entities, read the live output, and copy the result without uploading your text."
+        "description": "Encode or decode ampersands, angle brackets, quotes and apostrophes as named or numeric HTML entities, with live output."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5630,7 +5630,7 @@
       "emptyHint": "Add some text or try the sample to see encoded entities here.",
       "page": {
         "byline": "By the Toolpika converter desk · Updated 28 November 2026",
-        "directAnswer": "HTML Entity Encoder lets you encode or decode the five essential HTML entities with named or numeric output,.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Encode or decode ampersands, angle brackets, quotes and apostrophes as named or numeric HTML entities, with live output.",
         "aboutTitle": "About HTML Entity Encoder",
         "contextualLink": "For encoding complete addresses rather than characters, try %%TOOL%% next.",
         "whatIsTitle": "What is an HTML entity encoder?",
@@ -5657,10 +5657,10 @@
     },
     "image-color-picker": {
       "title": "Image Color Picker",
-      "shortDesc": "Extract a color palette from a local image with HEX, RGB and HSL values.",
+      "shortDesc": "Pull a palette from any image.",
       "seo": {
         "title": "Image Color Picker - Extract Palette Colors | Toolpika",
-        "description": "Find the dominant colors in a JPEG, PNG or WebP image. Copy HEX, RGB and HSL values or a ready CSS custom property block, all in your browser."
+        "description": "Extract a palette from a local image, picking exact pixels for HEX, RGB and HSL values or a CSS custom property block."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5691,7 +5691,7 @@
       "errorSample": "No opaque pixels could be sampled. Try another image with visible color.",
       "page": {
         "byline": "By the Toolpika image desk · Updated 28 November 2026",
-        "directAnswer": "Image Color Picker lets you extract a color palette from a local image with HEX, RGB and HSL values. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Extract a palette from a local image, picking exact pixels for HEX, RGB and HSL values or a CSS custom property block.",
         "aboutTitle": "About Image Color Picker",
         "contextualLink": "Need to convert a color value? Try %%TOOL%%.",
         "whatIsTitle": "What is an Image Color Picker?",
@@ -5724,10 +5724,10 @@
     },
     "image-cropper": {
       "title": "Image Cropper",
-      "shortDesc": "Crop JPEG, PNG and WebP images to a rectangle or circle in your browser.",
+      "shortDesc": "Crop images to shapes or exact pixels.",
       "seo": {
         "title": "Image Cropper - Crop Photos to Any Shape | Toolpika",
-        "description": "Crop images in different shapes in your browser. Choose rectangle, square, circle, rounded, pill or triangle, drag the crop frame, then download PNG, JPEG or WebP variations."
+        "description": "Crop JPEG, PNG and WebP images to a rectangle, circle or preset shape, with drag handles and exact pixel controls."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5773,7 +5773,7 @@
       "defaultFileName": "image",
       "page": {
         "byline": "By the Toolpika image desk · Updated 28 November 2026",
-        "directAnswer": "Image Cropper lets you crop JPEG, PNG and WebP images to a rectangle or circle in your browser. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Crop JPEG, PNG and WebP images to a rectangle, circle or preset shape, with drag handles and exact pixel controls.",
         "aboutTitle": "About Image Cropper",
         "contextualLink": "Need a different size after cropping? Try %%TOOL%%.",
         "whatIsTitle": "What is an Image Cropper?",
@@ -5812,10 +5812,10 @@
     },
     "image-to-base64": {
       "title": "Image to Base64",
-      "shortDesc": "Turn a local image into a Data URL with ready CSS and HTML snippets.",
+      "shortDesc": "Make Data URLs with CSS and HTML.",
       "seo": {
         "title": "Image to Base64 - Data URL Converter | Toolpika",
-        "description": "Convert a JPEG, PNG, WebP or GIF into a base64 Data URL, copy CSS and HTML snippets, or paste a Data URL back to preview and download the image."
+        "description": "Turn a local image into a base64 Data URL, or paste a Data URL back to preview it, with ready CSS and HTML snippets."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5853,7 +5853,7 @@
       "errorDecode": "That does not look like a valid image Data URL. Check the prefix and base64 payload, then try again.",
       "page": {
         "byline": "By the Toolpika image desk · Updated 28 November 2026",
-        "directAnswer": "Image to Base64 lets you turn a local image into a Data URL with ready CSS and HTML snippets. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Turn a local image into a base64 Data URL, or paste a Data URL back to preview it, with ready CSS and HTML snippets.",
         "aboutTitle": "About Image to Base64",
         "contextualLink": "Need to encode plain text instead? Try %%TOOL%%.",
         "whatIsTitle": "What is Image to Base64?",
@@ -5885,10 +5885,10 @@
     },
     "json-to-typescript": {
       "title": "JSON to TypeScript",
-      "shortDesc": "Generate TypeScript interfaces and types from a JSON sample.",
+      "shortDesc": "Generate TS types from JSON samples.",
       "seo": {
         "title": "JSON to TypeScript - Generate Interfaces Online | Toolpika",
-        "description": "Paste JSON and get typed interfaces or type aliases with optional keys, nullable unions and array of object handling. Copy or download the generated TypeScript."
+        "description": "Generate TypeScript interfaces or type aliases from a JSON sample, with optional keys, nullable unions and array handling."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -5917,7 +5917,7 @@
       "errorEmpty": "The JSON root is empty. Add at least one value or array item.",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "JSON to TypeScript lets you generate TypeScript interfaces and types from a JSON sample. Everything runs locally in your browser, with no upload and no sign-up.",
+        "directAnswer": "Generate TypeScript interfaces or type aliases from a JSON sample, with optional keys, nullable unions and array handling.",
         "aboutTitle": "About JSON to TypeScript",
         "contextualLink": "Need to tidy the JSON first? Try %%TOOL%%.",
         "whatIsTitle": "What is JSON to TypeScript?",
@@ -5990,7 +5990,7 @@
       "downloadFileName": "decorated-lines.txt",
       "page": {
         "byline": "By the Toolpika text desk · Updated 28 November 2026",
-        "directAnswer": "Line Prefix Suffix lets you line Prefix Suffix adds text before and after every line, wraps each line in a.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Add prefixes, suffixes, line numbers or wrapping characters to every line, with blank-line control and instant export.",
         "aboutTitle": "About Line Prefix Suffix",
         "contextualLink": "Need several copies of the finished block? Try %%TOOL%% next.",
         "whatIsTitle": "What is a Line Prefix Suffix tool?",
@@ -6014,10 +6014,10 @@
         "trustBody": "Maintained by the Toolpika text desk. Line splitting follows the behaviour of the JavaScript string split method, described in the MDN Web Docs at https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split. The preview on this page uses the same simple line based rules. Updated 28 November 2026.",
         "searchIntents": "line prefix suffix tool, add prefix to every line, add suffix to lines, number lines online, wrap each line in quotes, bulk line editor, blank line filter, text line decorator, copy and download line list, private line formatting tool"
       },
-      "shortDesc": "Line Prefix Suffix adds text before and after every line, wraps each line in a chosen character and numbers the result. Choose whether blank lines are kept, watch the live output update, then copy or download the finished text in one step.",
+      "shortDesc": "Wrap every line with a prefix.",
       "seo": {
         "title": "Line Prefix Suffix | Toolpika",
-        "description": "Line Prefix Suffix adds text before and after every line, wraps each line in a chosen character and numbers the result. Choose whether blank lines are kept, watch the live output update, then copy or download the finished text in one step."
+        "description": "Add prefixes, suffixes, line numbers or wrapping characters to every line, with blank-line control and instant export."
       },
       "liveBadge": "Live output",
       "trimLabel": "Trim whitespace",
@@ -6025,10 +6025,10 @@
     },
     "password-strength-checker": {
       "title": "Password Strength Checker",
-      "shortDesc": "Score a password locally on length, variety and patterns, with an entropy estimate and clear improvement tips.",
+      "shortDesc": "Score strength and get fix hints.",
       "seo": {
         "title": "Password Strength Checker: Local Entropy Score | Toolpika",
-        "description": "Check password strength in your browser. See length, character variety, entropy bits, pattern checks and specific tips, with no upload."
+        "description": "Score a password on length, variety and patterns, with an entropy estimate, specific improvement tips and a clear strength band."
       },
       "trySample": "Clear",
       "reset": "Reset",
@@ -6076,7 +6076,7 @@
       "emptyHint": "Start typing above to see a local strength estimate and useful tips.",
       "page": {
         "byline": "By the Toolpika security desk · Updated 28 November 2026",
-        "directAnswer": "Password Strength Checker lets you score a password locally on length, variety and patterns, with an entropy.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Score a password on length, variety and patterns, with an entropy estimate, specific improvement tips and a clear strength band.",
         "aboutTitle": "About Password Strength Checker",
         "contextualLink": "After improving a weak phrase, the %%TOOL%% can generate a longer random alternative.",
         "whatIsTitle": "What is a password strength checker?",
@@ -6106,10 +6106,10 @@
     },
     "ppi-calculator": {
       "title": "PPI Calculator",
-      "shortDesc": "Work out pixels per inch, megapixels and aspect ratio from pixel dimensions and a diagonal size, with a live preview.",
+      "shortDesc": "Find PPI, megapixels and ratio.",
       "seo": {
         "title": "PPI Calculator: Pixels Per Inch and Screen Density | Toolpika",
-        "description": "Calculate pixels per inch from width, height and diagonal size in inches. See megapixels, the reduced aspect ratio and a scaled preview rectangle, all computed locally."
+        "description": "Calculate pixels per inch from width, height and diagonal size, then read megapixels, the reduced ratio and a scaled preview."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -6139,7 +6139,7 @@
       "emptyHint": "Add a width, a height and a diagonal size, or try the sample.",
       "page": {
         "byline": "By the Toolpika calculator desk · Updated 28 November 2026",
-        "directAnswer": "PPI Calculator lets you work out pixels per inch, megapixels and aspect ratio from pixel dimensions and a.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Calculate pixels per inch from width, height and diagonal size, then read megapixels, the reduced ratio and a scaled preview.",
         "aboutTitle": "About PPI Calculator",
         "contextualLink": "To explore the shape separately, try %%TOOL%% after this calculation.",
         "whatIsTitle": "What is a PPI calculator?",
@@ -6172,10 +6172,10 @@
     },
     "robots-txt-generator": {
       "title": "Robots Txt Generator",
-      "shortDesc": "Write a robots.txt file from user agent groups, allow and disallow paths, crawl delay and a sitemap URL.",
+      "shortDesc": "Draft robots.txt with path rules.",
       "seo": {
         "title": "Robots Txt Generator: Build a Crawler Policy | Toolpika",
-        "description": "Create robots.txt in your browser with user agent groups, allow and disallow paths, crawl delay and a sitemap URL. Validate each field, preview the text and copy or download the file."
+        "description": "Write a robots.txt file from user-agent groups, allow and disallow paths, crawl delay and a sitemap URL, with per-field validation."
       },
       "subtitle": "Crawler rules without syntax guesswork",
       "trySample": "Try sample",
@@ -6220,7 +6220,7 @@
       "directiveCountLabel": "Directives",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "Robots Txt Generator lets you write a robots.txt file from user agent groups, allow and disallow paths, crawl.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Write a robots.txt file from user-agent groups, allow and disallow paths, crawl delay and a sitemap URL, with per-field validation.",
         "aboutTitle": "About Robots Txt Generator",
         "contextualLink": "For page level metadata, continue with %%TOOL%%.",
         "whatIsTitle": "What is a robots.txt generator?",
@@ -6292,7 +6292,7 @@
       "resultHint": "Every figure refreshes as you change the inputs.",
       "page": {
         "byline": "By the Toolpika calculator desk · Updated 28 November 2026",
-        "directAnswer": "ROI Calculator lets you rOI Calculator measures return against the original investment and annualises.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Measure return against the original investment and annualise it across a holding period, showing ROI, multiple and CAGR.",
         "aboutTitle": "About ROI Calculator",
         "contextualLink": "Comparing the cost of a course with your future earnings? Try %%TOOL%% next.",
         "whatIsTitle": "What is an ROI Calculator?",
@@ -6316,10 +6316,10 @@
         "trustBody": "Maintained by the Toolpika calculator desk. The formulas for return on investment and compound growth follow the standard finance reference at https://www.investopedia.com/terms/r/returnoninvestment.asp. Results assume one initial outlay and no intermediate cash flows. Updated 28 November 2026.",
         "searchIntents": "ROI calculator, return on investment calculator, annualised return calculator, money multiple calculator, net profit ROI tool, compound annual growth rate calculator, investment return percentage, free ROI calculator online, private finance calculator, calculate ROI with years"
       },
-      "shortDesc": "ROI Calculator measures return against the original investment and annualises that return across a chosen number of years. Enter the investment, net profit and holding period to see ROI, ending value, money multiple and compound annual growth rate in one result pane.",
+      "shortDesc": "Read ROI, multiple and CAGR.",
       "seo": {
         "title": "ROI Calculator | Toolpika",
-        "description": "ROI Calculator measures return against the original investment and annualises that return across a chosen number of years. Enter the investment, net profit and holding period to see ROI, ending value, money multiple and compound annual growth rate in one result pane."
+        "description": "Measure return against the original investment and annualise it across a holding period, showing ROI, multiple and CAGR."
       },
       "errorEmptyReturned": "Enter the total amount returned.",
       "fixReturned": "Type a number, or zero if nothing came back.",
@@ -6334,10 +6334,10 @@
     },
     "roman-numeral-converter": {
       "title": "Roman Numeral Converter",
-      "shortDesc": "Convert numbers to Roman numerals and back, with validation hints and quick subtractive examples.",
+      "shortDesc": "Convert numerals up to 3999.",
       "seo": {
         "title": "Roman Numeral Converter: Numbers to Roman and Back | Toolpika",
-        "description": "Convert Arabic numbers to Roman numerals and Roman numerals back to numbers locally. Covers 1 to 3999 with clear validation hints and quick examples for subtractive forms."
+        "description": "Convert Arabic numbers to Roman numerals and back across 1 to 3999, with validation hints for subtractive forms."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -6373,7 +6373,7 @@
       "emptyHint": "Enter a number or try the sample to see the conversion here.",
       "page": {
         "byline": "By the Toolpika converter desk · Updated 28 November 2026",
-        "directAnswer": "Roman Numeral Converter lets you convert numbers to Roman numerals and back, with validation hints and quick.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Convert Arabic numbers to Roman numerals and back across 1 to 3999, with validation hints for subtractive forms.",
         "aboutTitle": "About Roman Numeral Converter",
         "contextualLink": "To work in other bases after this conversion, try %%TOOL%% next.",
         "whatIsTitle": "What is a Roman numeral converter?",
@@ -6403,10 +6403,10 @@
     },
     "svg-optimizer": {
       "title": "SVG Optimizer",
-      "shortDesc": "Clean pasted SVG markup by removing comments, editor metadata and redundant whitespace, then copy or download the result.",
+      "shortDesc": "Strip SVG clutter and convert for JSX.",
       "seo": {
         "title": "SVG Optimizer: Clean and Minify SVG Code | Toolpika",
-        "description": "Optimize SVG markup in your browser. Remove comments, metadata and redundant whitespace, convert attributes for JSX, compare byte sizes and copy or download the clean file."
+        "description": "Clean SVG markup by removing comments, editor metadata and redundant whitespace, with JSX attribute conversion and size savings."
       },
       "subtitle": "Cleaner vector markup, same picture",
       "trySample": "Try sample",
@@ -6443,7 +6443,7 @@
       "copyUnavailable": "Clipboard access is blocked. Select the optimized SVG and copy it manually.",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "SVG Optimizer lets you clean pasted SVG markup by removing comments, editor metadata and redundant.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Clean SVG markup by removing comments, editor metadata and redundant whitespace, with JSX attribute conversion and size savings.",
         "aboutTitle": "About SVG Optimizer",
         "contextualLink": "For the matching stylesheet cleanup, open %%TOOL%% after you finish here.",
         "whatIsTitle": "What is an SVG optimizer?",
@@ -6522,7 +6522,7 @@
       "resultHint": "Every row describes the same instant in a different zone.",
       "page": {
         "byline": "By the Toolpika calculator desk · Updated 28 November 2026",
-        "directAnswer": "Timezone Converter lets you timezone Converter takes one base date and time, then shows the same moment in.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Show one date and time across several IANA time zones, with day or night cues, 12 or 24 hour clocks and copyable times.",
         "aboutTitle": "About Timezone Converter",
         "contextualLink": "Counting down to a meeting in another region? Try %%TOOL%% next.",
         "whatIsTitle": "What is a Timezone Converter?",
@@ -6546,10 +6546,10 @@
         "trustBody": "Maintained by the Toolpika calculator desk. Zone names and rules follow the IANA time zone database, described at https://www.iana.org/time-zones. Browser support provides the daylight saving transitions for each chosen date. Updated 28 November 2026.",
         "searchIntents": "timezone converter, convert time between zones, IANA time zone converter, meeting time across cities, daylight saving time converter, UTC to local time converter, multi zone time converter, hour adjustment time tool, free timezone converter online, private time conversion tool"
       },
-      "shortDesc": "Timezone Converter takes one base date and time, then shows the same moment in several IANA time zones. Pick a base zone, choose target cities, adjust by hours with the quick controls and copy the full list of converted times.",
+      "shortDesc": "Compare one moment across zones.",
       "seo": {
         "title": "Timezone Converter | Toolpika",
-        "description": "Timezone Converter takes one base date and time, then shows the same moment in several IANA time zones. Pick a base zone, choose target cities, adjust by hours with the quick controls and copy the full list of converted times."
+        "description": "Show one date and time across several IANA time zones, with day or night cues, 12 or 24 hour clocks and copyable times."
       },
       "format12": "12 hour",
       "format24": "24 hour",
@@ -6566,10 +6566,10 @@
     },
     "unicode-inspector": {
       "title": "Unicode Inspector",
-      "shortDesc": "Find zero width, non breaking and hidden Unicode characters, review each code point, and copy a cleaned version.",
+      "shortDesc": "Spot hidden Unicode characters.",
       "seo": {
         "title": "Unicode Inspector: Find Hidden Characters | Toolpika",
-        "description": "Detect zero width spaces, non breaking spaces, direction marks and control characters in pasted text. Review a code point table and copy a cleaned string, entirely in your browser."
+        "description": "Detect zero-width spaces, non-breaking spaces, direction marks and control characters, then copy a cleaned version of the text."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -6606,7 +6606,7 @@
       "emptyHint": "Paste some text or try the sample to see hidden code points here.",
       "page": {
         "byline": "By the Toolpika text desk · Updated 28 November 2026",
-        "directAnswer": "Unicode Inspector lets you find zero width, non breaking and hidden Unicode characters, review each code.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Detect zero-width spaces, non-breaking spaces, direction marks and control characters, then copy a cleaned version of the text.",
         "aboutTitle": "About Unicode Inspector",
         "contextualLink": "To count visible characters after cleaning, try %%TOOL%% next.",
         "whatIsTitle": "What is a Unicode inspector?",
@@ -6641,10 +6641,10 @@
     },
     "url-parser": {
       "title": "URL Parser",
-      "shortDesc": "Split any URL into scheme, host, path, hash and editable query rows, then rebuild a clean link in your browser.",
+      "shortDesc": "Split, edit and rebuild a URL.",
       "seo": {
         "title": "URL Parser: Inspect and Rebuild Links | Toolpika",
-        "description": "Paste a URL to see its protocol, host, path, fragment and query parameters, edit the rows and copy the rebuilt link. All work happens locally."
+        "description": "Split a URL into scheme, host, path, fragment and query rows, edit individual parameters and copy the rebuilt link."
       },
       "trySample": "Clear",
       "reset": "Reset",
@@ -6684,7 +6684,7 @@
       "emptyHint": "Paste a full URL above to see its parts here.",
       "page": {
         "byline": "By the Toolpika code desk · Updated 28 November 2026",
-        "directAnswer": "URL Parser lets you split any URL into scheme, host, path, hash and editable query rows, then rebuild.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Split a URL into scheme, host, path, fragment and query rows, edit individual parameters and copy the rebuilt link.",
         "aboutTitle": "About URL Parser",
         "contextualLink": "For the reverse task, the %%TOOL%% encodes reserved characters inside each value.",
         "whatIsTitle": "What is a URL parser?",
@@ -6715,10 +6715,10 @@
     },
     "xml-to-json": {
       "title": "XML to JSON",
-      "shortDesc": "Turn a local XML document into formatted JSON with attribute and indentation controls, entirely in your browser.",
+      "shortDesc": "Convert XML to indented JSON.",
       "seo": {
         "title": "XML to JSON Converter: Browser Side, Private | Toolpika",
-        "description": "Convert XML to JSON in your browser. Keep attributes as prefixed keys, group repeated elements into arrays, choose two or four space indentation, and copy or download the result."
+        "description": "Convert XML into formatted JSON with attributes as prefixed keys, repeated elements grouped into arrays and adjustable indentation."
       },
       "trySample": "Try sample",
       "reset": "Reset",
@@ -6747,7 +6747,7 @@
       "fileName": "converted.json",
       "page": {
         "byline": "By the Toolpika converter desk · Updated 28 November 2026",
-        "directAnswer": "XML to JSON lets you turn a local XML document into formatted JSON with attribute and indentation.... Runs in your browser, with no upload or sign-up.",
+        "directAnswer": "Convert XML into formatted JSON with attributes as prefixed keys, repeated elements grouped into arrays and adjustable indentation.",
         "aboutTitle": "About XML to JSON",
         "contextualLink": "If you need to tidy the JSON afterwards, try %%TOOL%% next.",
         "whatIsTitle": "What is an XML to JSON converter?",
