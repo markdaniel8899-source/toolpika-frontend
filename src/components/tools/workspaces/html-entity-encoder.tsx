@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
   CopyButton,
+  SegmentedControl,
   ToolBadge,
   useCopyShortcut,
   usePersistedOptions,
@@ -35,7 +36,7 @@ export default function HtmlEntityEncoder() {
   const tw = useTranslations("tools");
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [input, setInput] = useState("");
-  const { options, reset: resetOptions } = usePersistedOptions<EntityOptions>(
+  const { options, update, reset: resetOptions } = usePersistedOptions<EntityOptions>(
     "tp-html-entity-encoder-options",
     ENTITY_DEFAULTS,
   );
