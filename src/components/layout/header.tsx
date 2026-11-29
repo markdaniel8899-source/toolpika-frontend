@@ -12,6 +12,8 @@ import { Dropdown } from "@/components/ui/dropdown";
 import { PillCta } from "@/components/ui/pill-cta";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useWishlist } from "@/hooks/use-wishlist";
+import { useRecentlyUsed } from "@/hooks/use-recently-used";
+import { HeaderSearch } from "@/components/layout/header-search";
 import {
   categories,
   getLiveTools,
@@ -40,6 +42,7 @@ export function Header() {
   const tTools = useTranslations("tools");
   const tFooter = useTranslations("footer");
   const tWish = useTranslations("wishlist");
+  const tSearch = useTranslations("search");
   const l = useTranslations("language");
   const th = useTranslations("theme");
   const pathname = usePathname();
@@ -66,6 +69,7 @@ export function Header() {
     menuTimer.current = window.setTimeout(() => set(false), 260);
   };
   const { wishlist, count, isLoaded, toggleWishlist } = useWishlist();
+  const { recent, clear: clearRecent, isLoaded: recentLoaded } = useRecentlyUsed();
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
@@ -107,6 +111,13 @@ export function Header() {
         .map((slug) => getTool(slug))
         .filter((tool): tool is NonNullable<ReturnType<typeof getTool>> => Boolean(tool))
     : [];
+  const recentTools = recentLoaded
+    ? recent
+        .map((slug) => getTool(slug))
+        .filter((tool): tool is NonNullable<ReturnType<typeof getTool>> => Boolean(tool))
+    : [];
+  const searchLabel = (key: string, fallback: string) =>
+    tSearch.has(key) ? tSearch(key) : fallback;
 
   const allTools = getLiveTools();
   const popularTools = getPopularTools(5);
@@ -224,6 +235,8 @@ export function Header() {
         </nav>
 
         <div className="tp-header-actions">
+          <HeaderSearch />
+
           <Dropdown
             id="site-language"
             value={locale}
@@ -277,6 +290,26 @@ export function Header() {
                     </div>
                   ))
                 )}
+                {recentTools.length > 0 ? (
+                  <div className="tp-wish-recent">
+                    <div className="tp-wish-recent-head">
+                      <p className="tp-wish-title">{searchLabel("recentTitle", "Recently used")}</p>
+                      <button type="button" className="tp-header-search-clear" onClick={clearRecent}>
+                        {searchLabel("clearRecent", "Clear recently used")}
+                      </button>
+                    </div>
+                    {recentTools.map((tool) => (
+                      <Link
+                        key={tool.slug}
+                        href={`/tools/${tool.slug}`}
+                        className="tp-wish-recent-item"
+                        onClick={() => setWishOpen(false)}
+                      >
+                        {tTools(toolTitleKey(tool))}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             )}
           </div>

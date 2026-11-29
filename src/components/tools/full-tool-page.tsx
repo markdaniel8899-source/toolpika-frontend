@@ -18,6 +18,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Reveal } from "@/components/ui/reveal";
 import { ToolCard } from "@/components/tools/tool-card";
 import { ToolWorkspace } from "@/components/tools/tool-workspace";
+import { ReferenceSection } from "@/components/tools/reference-section";
 import { CopyButton } from "@/components/tools/workspace-ui";
 import type { Tool } from "@/lib/tools/registry";
 import type { ContentSection, ToolPageContent } from "@/lib/tools/tool-content";
@@ -256,6 +257,8 @@ export function FullToolPage({
       <section className="tp-tool-page-workspace" aria-label={workspaceLabel}>
         <ToolWorkspace slug={tool.slug} />
       </section>
+
+      <ReferenceSection tool={tool} related={related} />
 
       <div className="tp-doc-layout">
         <article className="tp-doc-article">

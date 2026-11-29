@@ -4,7 +4,7 @@
     "description": "Free tools for text, images, files and code. No sign-up, no uploads."
   },
   "nav": {
-    "tools": "All tools",
+    "tools": "Tools",
     "popular": "Popular",
     "new": "New",
     "guides": "Blog",
@@ -6782,10 +6782,14 @@
   },
   "search": {
     "placeholder": "Search",
+    "trigger": "Search",
     "clear": "Clear search",
     "go": "Go",
     "noResults": "No tools match your search.",
-    "results": "{count} tools found"
+    "results": "{count} tools found",
+    "recentTitle": "Recently used",
+    "recentEmpty": "Tools you open will appear here.",
+    "clearRecent": "Clear recently used"
   },
   "popular": {
     "eyebrow": "Most used",
@@ -6985,6 +6989,9 @@
     "copied": "Copied",
     "clear": "Clear",
     "download": "Download",
+    "howCalculated": "How it's calculated",
+    "referenceLabel": "Reference",
+    "workedExample": "Worked example",
     "error": "Something went wrong.",
     "characters": "Characters",
     "charactersNoSpaces": "Characters (no spaces)",

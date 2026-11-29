@@ -10,9 +10,11 @@ import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
+  FieldHint,
   NumberStepper,
   ToolEmpty,
   ToolField,
+  ToolFormulaNote,
   useCopyShortcut,
 } from "@/components/tools/workspace-ui";
 import { calculateRoi, type RoiErrorCode } from "./roi-calculator.logic";
@@ -140,6 +142,8 @@ export default function RoiCalculator() {
             </div>
           </div>
 
+          <FieldHint>{tw("roi-calculator.inputHint")}</FieldHint>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("roi-calculator.investmentLabel")}
@@ -258,6 +262,8 @@ export default function RoiCalculator() {
           )}
         </section>
       </div>
+
+      <ToolFormulaNote slug="roi-calculator" />
 
       <div className="tp-tool-ribbon">
         <ToolTrustBadges />

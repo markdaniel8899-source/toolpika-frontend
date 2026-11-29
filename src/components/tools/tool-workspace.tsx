@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { WorkspaceLayout } from "./workspace-layout";
 import { WorkspaceSkeleton } from "@/components/ui/skeleton";
+import { useRecentlyUsed } from "@/hooks/use-recently-used";
 
 /** Each tool workspace is a code-split client island. */
 const loading = () => <WorkspaceSkeleton />;
@@ -213,7 +215,12 @@ const WORKSPACES = {
 
 export function ToolWorkspace({ slug }: { slug: string }) {
   const t = useTranslations("tools");
+  const { record } = useRecentlyUsed();
   const Workspace = WORKSPACES[slug as keyof typeof WORKSPACES];
+
+  useEffect(() => {
+    record(slug);
+  }, [record, slug]);
 
   if (!Workspace) {
     return (

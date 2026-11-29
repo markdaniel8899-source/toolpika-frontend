@@ -10,9 +10,11 @@ import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
+  FieldHint,
   HeroValue,
   NumberStepper,
   ToolEmpty,
+  ToolFormulaNote,
 } from "../workspace-ui";
 import {
   PPI_DEFAULTS,
@@ -134,6 +136,8 @@ export default function PpiCalculator() {
               </Button>
             </div>
           </div>
+
+          <FieldHint>{tw("ppi-calculator.inputHint")}</FieldHint>
 
           <div className="tp-tool-group tp-tool-group--flush">
             <span className="tp-tool-group-title">{tw("ppi-calculator.presetsLabel")}</span>
@@ -286,6 +290,8 @@ export default function PpiCalculator() {
           )}
         </section>
       </div>
+
+      <ToolFormulaNote slug="ppi-calculator" />
 
       <div className="tp-tool-ribbon">
         <ToolTrustBadges />

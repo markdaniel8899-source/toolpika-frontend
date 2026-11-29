@@ -10,11 +10,13 @@ import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
+  FieldHint,
   NumberStepper,
   SegmentedControl,
   ToolBadge,
   ToolEmpty,
   ToolField,
+  ToolFormulaNote,
   selectClassName,
   useCopyShortcut,
   usePersistedOptions,
@@ -310,6 +312,8 @@ export default function TimezoneConverter() {
             </div>
           </div>
 
+          <FieldHint>{tw("timezone-converter.inputHint")}</FieldHint>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField label={tw("timezone-converter.dateLabel")} htmlFor="tp-timezone-date">
               <input
@@ -493,6 +497,8 @@ export default function TimezoneConverter() {
           )}
         </section>
       </div>
+
+      <ToolFormulaNote slug="timezone-converter" />
 
       <div className="tp-tool-ribbon">
         <ToolTrustBadges />

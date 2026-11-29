@@ -12,6 +12,8 @@ import {
   CheckboxRow,
   CopyButton,
   DownloadButton,
+  FieldHint,
+  ToolFormulaNote,
   HeroValue,
   NumberStepper,
   SegmentedControl,
@@ -208,6 +210,8 @@ export default function GpaCalculator() {
               </h3>
             </div>
           </div>
+
+          <FieldHint>{tw("gpa-calculator.inputHint")}</FieldHint>
 
           <div className="tp-tool-group tp-tool-group--flush">
             <SegmentedControl<ScaleChoice>
@@ -410,6 +414,8 @@ export default function GpaCalculator() {
           )}
         </section>
       </div>
+
+      <ToolFormulaNote slug="gpa-calculator" />
 
       <div className="tp-tool-ribbon">
         <ToolTrustBadges />

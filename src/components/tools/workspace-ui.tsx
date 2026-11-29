@@ -7,9 +7,66 @@ import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { REFERENCE_CONTENT } from "@/lib/tools/reference-content";
 import { tokenizeCode, type CodeLanguage } from "@/lib/tools/code-highlight";
 import { filterCurrencies, findCurrency } from "@/lib/tools/currencies";
 import { cn } from "@/lib/utils";
+
+/** Quiet, practical helper note placed directly under a field or pane label. */
+export function FieldHint({ children, id }: { children: React.ReactNode; id?: string }) {
+  return <p className="tp-field-hint" id={id}>{children}</p>;
+}
+
+const FORMULA_SOURCES: Record<string, string> = {
+  "bmi-calculator": "WHO adult BMI classes: below 18.5, 18.5-24.9, 25-29.9 and 30 or above.",
+  "tdee-calculator": "Mifflin-St Jeor equation (1990) with published activity multipliers.",
+  "compound-interest-calculator": "Standard compound interest formula A = P(1 + r/n)^(nt).",
+  "loan-emi-calculator": "Standard amortisation formula for a level monthly payment.",
+  "sales-tax-calculator": "UK standard VAT is 20 percent and German standard VAT is 19 percent.",
+  "ppi-calculator": "Pixels per inch; the diagonal uses the Pythagorean theorem.",
+  "due-date-calculator": "Obstetric convention: 40 weeks from the last menstrual period.",
+};
+
+/** Compact, collapsible formula and reference note for calculator panes. */
+export function FormulaNote({
+  formula,
+  source,
+  example,
+}: {
+  formula: string;
+  source?: string;
+  example?: string;
+}) {
+  const t = useTranslations("toolUi");
+  const label = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
+  return (
+    <details className="tp-formula-note">
+      <summary>{label("howCalculated", "How it's calculated")}</summary>
+      <div className="tp-formula-note-body">
+        <p><code>{formula}</code></p>
+        {source ? <p className="tp-formula-note-source">{label("referenceLabel", "Reference")}: {source}</p> : null}
+        {example ? (
+          <p className="tp-formula-note-example">
+            <strong>{label("workedExample", "Worked example")}:</strong> {example}
+          </p>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
+/** Formula note resolved from a tool's SSR reference data. */
+export function ToolFormulaNote({ slug }: { slug: string }) {
+  const facts = REFERENCE_CONTENT[slug]?.facts;
+  if (facts?.kind !== "formula") return null;
+  return (
+    <FormulaNote
+      formula={facts.formula}
+      example={facts.example}
+      source={FORMULA_SOURCES[slug]}
+    />
+  );
+}
 
 /** A single labelled number in the result pane. */
 export function Stat({ label, value }: { label: string; value: string | number }) {
@@ -214,6 +271,7 @@ export function ToolShell({
   options?: React.ReactNode;
   ribbonRight?: React.ReactNode;
 }) {
+  const facts = REFERENCE_CONTENT[slug]?.facts;
   return (
     <div className="tp-tool">
       <div className="tp-tool-bar">
@@ -242,6 +300,13 @@ export function ToolShell({
       ) : null}
 
       <div className="tp-tool-body">{input}{result}</div>
+      {facts?.kind === "formula" ? (
+        <FormulaNote
+          formula={facts.formula}
+          example={facts.example}
+          source={FORMULA_SOURCES[slug]}
+        />
+      ) : null}
       {options ? <div className="tp-tool-options">{options}</div> : null}
 
       <div className="tp-tool-ribbon">
