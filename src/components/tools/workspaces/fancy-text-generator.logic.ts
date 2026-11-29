@@ -170,6 +170,47 @@ export function transformText(text: string, style: FancyStyleId): StyledText {
   return { text: output, count };
 }
 
+export interface GeneratedStyle {
+  id: string;
+  name: string;
+  text: string;
+}
+
+const DECORATION_MARKS: readonly { name: string; mark: string }[] = [
+  { name: "Plain", mark: "" },
+  { name: "Star", mark: "✦" },
+  { name: "Spark", mark: "✧" },
+  { name: "Diamond", mark: "◆" },
+  { name: "Bullet", mark: "•" },
+  { name: "Arrow", mark: "➤" },
+  { name: "Crown", mark: "♛" },
+  { name: "Wave", mark: "≈" },
+];
+
+export const STYLE_CATEGORY_COUNT = STYLE_IDS.length * DECORATION_MARKS.length * DECORATION_MARKS.length;
+
+function readable(id: string): string {
+  return id.replace(/([A-Z])/gu, " $1").replace(/^./u, (c) => c.toUpperCase());
+}
+
+/** One page of the 1024-style catalogue. Pure and deterministic for an offset. */
+export function buildStylePage(text: string, offset: number, size = 20): GeneratedStyle[] {
+  const clean = text.trim();
+  if (!clean) return [];
+  const total = STYLE_CATEGORY_COUNT;
+  const start = ((offset % total) + total) % total;
+  return Array.from({ length: Math.min(size, total) }, (_, step) => {
+    const index = (start + step) % total;
+    const styleId = STYLE_IDS[index % STYLE_IDS.length];
+    const leading = DECORATION_MARKS[Math.floor(index / STYLE_IDS.length) % DECORATION_MARKS.length];
+    const trailing = DECORATION_MARKS[Math.floor(index / (STYLE_IDS.length * DECORATION_MARKS.length)) % DECORATION_MARKS.length];
+    const name = `${readable(styleId)} ${leading.name} ${trailing.name}`.trim();
+    const core = transformText(clean, styleId).text;
+    const text = `${leading.mark ? `${leading.mark} ` : ""}${core}${trailing.mark ? ` ${trailing.mark}` : ""}`;
+    return { id: `style-${index}`, name, text };
+  });
+}
+
 /** Build every styled variant plus inline diagnostics for the input. */
 export function buildFancyResult(text: string): FancyResult {
   const inputCharacters = Array.from(text).length;

@@ -90,14 +90,10 @@ export default function ChmodCalculator() {
             <span className="tp-tool-subtitle">{tw("chmod-calculator.shortDesc")}</span>
           </span>
         </div>
-        <div className="tp-meta-pill" aria-live="polite">
-          <span>{tw("chmod-calculator.symbolicLabel")}</span>
-          <strong dir="ltr">{symbolic}</strong>
-          <span aria-hidden="true">•</span>
-          <span>{tw("chmod-calculator.numericLabel")}</span>
-          <strong dir="ltr">{numeric}</strong>
-        </div>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("chmod-calculator.trySample")}
           </Button>

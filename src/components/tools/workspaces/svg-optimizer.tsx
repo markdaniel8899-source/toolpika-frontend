@@ -6,6 +6,7 @@ import { AlertCircle, Check, Code, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
+  CodeOutput,
   CopyButton,
   DownloadButton,
   SegmentedControl,
@@ -133,18 +134,6 @@ export default function SvgOptimizer() {
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {result ? (
-            <div className="tp-meta-pill" aria-live="polite">
-              <span>{tw("svg-optimizer.beforeLabel")}</span>
-              <span dir="ltr">{result.inputBytes} B</span>
-              <span aria-hidden="true">•</span>
-              <span>{tw("svg-optimizer.afterLabel")}</span>
-              <span dir="ltr">{result.outputBytes} B</span>
-              <span aria-hidden="true">•</span>
-              <span>{tw("svg-optimizer.savedLabel")}</span>
-              <strong dir="ltr">{result.savedPercent}%</strong>
-            </div>
-          ) : null}
           <div className="ml-auto flex items-center gap-1.5">
             <Button type="button" size="sm" onClick={handleSample}>
               {tw("svg-optimizer.trySample")}
@@ -260,9 +249,14 @@ export default function SvgOptimizer() {
           {result ? (
             <div className="flex min-h-0 flex-1 flex-col" aria-live="polite">
               {tab === "code" ? (
-                <div className="tp-output-viewer" role="region" aria-label={activeLabel}>
-                  <code dir="ltr">{output}</code>
-                </div>
+                <CodeOutput
+                  code={output}
+                  language="html"
+                  label={activeLabel}
+                  fileName="optimized.svg"
+                  mimeType="image/svg+xml;charset=utf-8"
+                  wrap
+                />
               ) : (
                 <div
                   className="tp-stage"

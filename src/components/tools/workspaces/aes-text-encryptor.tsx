@@ -199,18 +199,12 @@ export default function AesTextEncryptor() {
             <span className="tp-tool-subtitle">{tw("aes-text-encryptor.shortDesc")}</span>
           </span>
         </div>
-        <SegmentedControl<AesMode>
-          label={tw("aes-text-encryptor.modeLabel")}
-          value={mode}
-          options={[
-            { value: "encrypt", label: tw("aes-text-encryptor.modeEncrypt") },
-            { value: "decrypt", label: tw("aes-text-encryptor.modeDecrypt") },
-          ]}
-          onChange={handleModeChange}
-        />
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("aes-text-encryptor.sampleAction")}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
           </Button>
         </div>
       </div>
@@ -234,12 +228,17 @@ export default function AesTextEncryptor() {
               </h3>
               <p className="tp-tool-hint">{tw("aes-text-encryptor.inputHint")}</p>
             </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
-            </div>
           </div>
+
+          <SegmentedControl<AesMode>
+            label={tw("aes-text-encryptor.modeLabel")}
+            value={mode}
+            options={[
+              { value: "encrypt", label: tw("aes-text-encryptor.modeEncrypt") },
+              { value: "decrypt", label: tw("aes-text-encryptor.modeDecrypt") },
+            ]}
+            onChange={handleModeChange}
+          />
 
           <div className="flex flex-col gap-2">
             <label htmlFor="tp-aes-text" className="text-sm font-medium text-[var(--text)]">

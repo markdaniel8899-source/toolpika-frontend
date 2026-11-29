@@ -45,7 +45,7 @@ export type GpaErrorCode =
   | "INVALID_PRIOR_CREDITS"
   | "PRIOR_PAIR_INCOMPLETE";
 
-export type GpaScale = 4 | 5;
+export type GpaScale = 4 | 5 | 6 | 10;
 
 export interface CourseRow {
   id: string;
@@ -115,7 +115,9 @@ export function calculateGpa(input: GpaInput): GpaResult {
       return { ...blank, error: { code: "INVALID_GRADE", rowId: course.id } };
     }
 
-    const scaledPoints = input.scale === 5 ? roundPoints(basePoints * 1.25) : basePoints;
+    const scaledPoints = input.scale === 4
+      ? basePoints
+      : roundPoints(basePoints * (input.scale / 4));
     const pointsPerCredit = input.weighted
       ? Math.min(MAX_POINTS_PER_COURSE, scaledPoints + WEIGHT_BONUS[course.weight])
       : scaledPoints;

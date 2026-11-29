@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
+  CodeOutput,
   CopyButton,
   SegmentedControl,
   ToolBadge,
@@ -99,6 +100,9 @@ export default function HtmlEntityEncoder() {
           />
         </div>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("html-entity-encoder.trySample")}
           </Button>
@@ -190,9 +194,14 @@ export default function HtmlEntityEncoder() {
           </div>
 
           {result ? (
-            <div className="tp-output-viewer" role="region" aria-label={tw("html-entity-encoder.resultTitle")} aria-live="polite">
-              <code dir="ltr">{output}</code>
-            </div>
+            <CodeOutput
+              code={output}
+              language="html"
+              label={tw("html-entity-encoder.resultTitle")}
+              fileName="entities.txt"
+              mimeType="text/plain;charset=utf-8"
+              wrap
+            />
           ) : (
             <div aria-live="polite">
               <ToolEmpty

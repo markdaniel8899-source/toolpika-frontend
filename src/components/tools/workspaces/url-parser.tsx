@@ -50,17 +50,14 @@ export default function UrlParser() {
     const parsed = parseUrl(URL_SAMPLE);
     return parsed.ok ? parsed.parts : freshParts();
   });
-  const [pasteBlocked, setPasteBlocked] = useState(false);
 
   const parsed = useMemo(() => parseUrl(raw), [raw]);
   const reason = parsed.ok ? null : parsed.reason;
   const built = buildUrl(parts);
   const ready = !reason && !isPartsEmpty(parts);
-  const errorText = pasteBlocked
-    ? tw("url-parser.pasteFailed")
-    : reason
-      ? `${tw(ERROR_KEYS[reason])} ${tw(FIX_KEYS[reason])}`
-      : "";
+  const errorText = reason
+    ? `${tw(ERROR_KEYS[reason])} ${tw(FIX_KEYS[reason])}`
+    : "";
 
   useCopyShortcut(() => {
     if (ready) void navigator.clipboard.writeText(built);
@@ -70,7 +67,6 @@ export default function UrlParser() {
     const result = parseUrl(value);
     setRaw(value);
     setParts(result.ok ? result.parts : freshParts());
-    setPasteBlocked(false);
   };
 
   const loadSample = () => {
@@ -81,17 +77,6 @@ export default function UrlParser() {
   const clearAll = () => {
     handleRawChange("");
     inputRef.current?.focus();
-  };
-
-  const handlePaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) handleRawChange(text.trim());
-      else inputRef.current?.focus();
-    } catch {
-      setPasteBlocked(true);
-      inputRef.current?.focus();
-    }
   };
 
   const updateField = (field: "protocol" | "host" | "pathname" | "hash", value: string) => {
@@ -130,19 +115,9 @@ export default function UrlParser() {
             <span className="tp-tool-subtitle">{tw("url-parser.shortDesc")}</span>
           </span>
         </div>
-        <div className="tp-meta-pill" aria-live="polite">
-          <span>{tw("url-parser.statHost")}</span>
-          <strong dir="ltr">{parts.host || tw("url-parser.noHost")}</strong>
-          <span aria-hidden="true">•</span>
-          <span>{tw("url-parser.statParams")}</span>
-          <strong dir="ltr">{parts.params.length}</strong>
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <Button type="button" variant="default" size="sm" onClick={loadSample}>
             {tw("url-parser.sampleAction")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => void handlePaste()}>
-            {tw("url-parser.pasteAction")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
             {t("clear")}

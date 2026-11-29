@@ -133,14 +133,10 @@ export default function RobotsTxtGenerator() {
             <span className="tp-tool-subtitle">{tw("robots-txt-generator.shortDesc")}</span>
           </span>
         </div>
-        <div className="tp-meta-pill" aria-live="polite">
-          <span>{tw("robots-txt-generator.groupCountLabel")}</span>
-          <strong dir="ltr">{groups.filter((group) => group.userAgent.trim()).length}</strong>
-          <span aria-hidden="true">•</span>
-          <span>{tw("robots-txt-generator.directiveCountLabel")}</span>
-          <strong dir="ltr">{directiveCount}</strong>
-        </div>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("robots-txt-generator.trySample")}
           </Button>

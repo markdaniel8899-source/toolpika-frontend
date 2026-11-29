@@ -16,14 +16,15 @@ import {
 } from "@/components/tools/workspace-ui";
 import {
   buildFancyResult,
+  buildStylePage,
   MAX_TEXT_LENGTH,
+  STYLE_CATEGORY_COUNT,
   type FancyErrorCode,
-  type FancyStyleId,
 } from "./fancy-text-generator.logic";
 
 const ERROR_ID = "tp-fancy-text-error";
 
-const STYLE_LABEL_KEYS: Record<FancyStyleId, string> = {
+const STYLE_LABEL_KEYS: Record<string, string> = {
   boldSerif: "fancy-text-generator.styleBoldSerif",
   italicSerif: "fancy-text-generator.styleItalicSerif",
   boldItalic: "fancy-text-generator.styleBoldItalic",
@@ -47,8 +48,9 @@ export default function FancyTextGenerator() {
   const tw = useTranslations("tools");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [text, setText] = useState("");
-  const [selected, setSelected] = useState<FancyStyleId>("boldSerif");
-  const [copiedId, setCopiedId] = useState<FancyStyleId | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [selectedStyle, setSelectedStyle] = useState<{ id: string; name: string; text: string } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { copied, copy, reset: resetCopy } = useCopyFeedback();
 
   const result = useMemo(() => buildFancyResult(text), [text]);
@@ -68,12 +70,9 @@ export default function FancyTextGenerator() {
   })();
 
   const ready = result.variants.length > 0 && !errorText;
-  const selectedVariant = result.variants.find((variant) => variant.id === selected)
-    ?? result.variants[0];
-  const selectedText = selectedVariant?.text ?? "";
-  const selectedLabel = selectedVariant
-    ? tw(STYLE_LABEL_KEYS[selectedVariant.id])
-    : "";
+  const pageStyles = useMemo(() => buildStylePage(text, offset, 20), [text, offset]);
+  const selectedText = selectedStyle?.text ?? "";
+  const selectedLabel = selectedStyle?.name ?? "";
 
   const reportText = useMemo(
     () => (ready
@@ -84,13 +83,15 @@ export default function FancyTextGenerator() {
     [ready, result.variants, tw],
   );
 
-  const handleVariant = useCallback(async (id: FancyStyleId, value: string) => {
+  const handleVariant = useCallback(async (id: string, name: string, value: string) => {
     const ok = await copy(value);
     if (ok) {
-      setSelected(id);
+      setSelectedStyle({ id, name, text: value });
       setCopiedId(id);
     }
   }, [copy]);
+
+  const regenerate = () => setOffset((previous) => (previous + 20) % STYLE_CATEGORY_COUNT);
 
   const handleCopyShortcut = useCallback(() => {
     if (selectedText) void copy(selectedText);
@@ -99,7 +100,7 @@ export default function FancyTextGenerator() {
 
   const handleSample = () => {
     setText(tw("fancy-text-generator.sampleText"));
-    setSelected("boldSerif");
+    setSelectedStyle(null);
     setCopiedId(null);
     resetCopy();
     inputRef.current?.focus();
@@ -107,7 +108,7 @@ export default function FancyTextGenerator() {
 
   const handleClear = () => {
     setText("");
-    setSelected("boldSerif");
+    setSelectedStyle(null);
     setCopiedId(null);
     resetCopy();
     inputRef.current?.focus();
@@ -135,6 +136,9 @@ export default function FancyTextGenerator() {
           {tw("fancy-text-generator.styleCountBadge", { count: result.variants.length || 16 })}
         </ToolBadge>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("fancy-text-generator.trySample")}
           </Button>
@@ -210,6 +214,9 @@ export default function FancyTextGenerator() {
               <p className="tp-tool-hint">{tw("fancy-text-generator.stylesHint")}</p>
             </div>
             <div className="flex items-center gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={regenerate}>
+                {tw("fancy-text-generator.regenerate")}
+              </Button>
               <CopyButton
                 text={selectedText}
                 label={t("copy")}
@@ -229,8 +236,8 @@ export default function FancyTextGenerator() {
               className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               aria-live="polite"
             >
-              {result.variants.map((variant) => {
-                const label = tw(STYLE_LABEL_KEYS[variant.id]);
+              {pageStyles.map((variant) => {
+                const label = variant.name;
                 const isCopied = copiedId === variant.id && copied;
                 return (
                   <div
@@ -244,7 +251,7 @@ export default function FancyTextGenerator() {
                         size="sm"
                         variant={isCopied ? "default" : "secondary"}
                         aria-label={`${t("copy")} ${label}`}
-                        onClick={() => void handleVariant(variant.id, variant.text)}
+                        onClick={() => void handleVariant(variant.id, variant.name, variant.text)}
                       >
                         {isCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                         {isCopied ? t("copied") : t("copy")}
@@ -253,7 +260,7 @@ export default function FancyTextGenerator() {
                     <output dir="ltr" className="block min-w-0 break-words font-mono text-sm leading-relaxed text-[var(--text)]">
                       {variant.text}
                     </output>
-                    {selectedVariant?.id === variant.id ? (
+                    {selectedStyle?.id === variant.id ? (
                       <span className="tp-tool-hint">{tw("fancy-text-generator.selectedHint")}</span>
                     ) : null}
                   </div>

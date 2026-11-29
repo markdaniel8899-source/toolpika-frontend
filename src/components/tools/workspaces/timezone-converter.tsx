@@ -281,6 +281,11 @@ export default function TimezoneConverter() {
         <ToolBadge tone="accent">
           {tw("timezone-converter.zoneCountBadge", { count: options.selectedZones.length })}
         </ToolBadge>
+        <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+            {t("clear")}
+          </Button>
+        </div>
       </div>
 
       {errorText ? (

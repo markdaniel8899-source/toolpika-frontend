@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CheckboxRow,
+  CodeOutput,
   CopyButton,
   DownloadButton,
   SegmentedControl,
@@ -153,40 +154,10 @@ export default function XmlToJson() {
             <span className="tp-tool-subtitle">{tw("xml-to-json.shortDesc")}</span>
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <CheckboxRow
-            id="tp-xml-attributes"
-            label={tw("xml-to-json.includeAttributes")}
-            checked={options.attributes === "prefix"}
-            onChange={(checked) => update({ attributes: checked ? "prefix" : "ignore" })}
-          />
-          <SegmentedControl<string>
-            label={tw("xml-to-json.prettyCompactLabel")}
-            value={options.pretty ? "pretty" : "compact"}
-            options={[
-              { value: "pretty", label: tw("xml-to-json.prettyLabel") },
-              { value: "compact", label: tw("xml-to-json.compactLabel") },
-            ]}
-            onChange={(value) => update({ pretty: value === "pretty" })}
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".xml,.xsl,.svg,application/xml,text/xml"
-            className="hidden"
-            aria-label={tw("xml-to-json.uploadXml")}
-            onChange={handleFile}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => fileRef.current?.click()}
-          >
-            {tw("xml-to-json.uploadXml")}
-          </Button>
-        </div>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("xml-to-json.trySample")}
           </Button>
@@ -212,11 +183,35 @@ export default function XmlToJson() {
               </h3>
               <p className="tp-tool-hint">{tw("xml-to-json.inputHint")}</p>
             </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-                {t("clear")}
-              </Button>
-            </div>
+          </div>
+
+          <div className="tp-tool-group tp-tool-group--flush">
+            <CheckboxRow
+              id="tp-xml-attributes"
+              label={tw("xml-to-json.includeAttributes")}
+              checked={options.attributes === "prefix"}
+              onChange={(checked) => update({ attributes: checked ? "prefix" : "ignore" })}
+            />
+            <SegmentedControl<string>
+              label={tw("xml-to-json.prettyCompactLabel")}
+              value={options.pretty ? "pretty" : "compact"}
+              options={[
+                { value: "pretty", label: tw("xml-to-json.prettyLabel") },
+                { value: "compact", label: tw("xml-to-json.compactLabel") },
+              ]}
+              onChange={(value) => update({ pretty: value === "pretty" })}
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".xml,.xsl,.svg,application/xml,text/xml"
+              className="hidden"
+              aria-label={tw("xml-to-json.uploadXml")}
+              onChange={handleFile}
+            />
+            <Button type="button" variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
+              {tw("xml-to-json.uploadXml")}
+            </Button>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -300,9 +295,14 @@ export default function XmlToJson() {
           </div>
 
           {json ? (
-            <div className="tp-output-viewer" role="region" aria-label={tw("xml-to-json.resultTitle")} aria-live="polite">
-              <code dir="ltr">{json}</code>
-            </div>
+            <CodeOutput
+              code={json}
+              language="json"
+              label={tw("xml-to-json.resultTitle")}
+              fileName={tw("xml-to-json.fileName")}
+              mimeType="application/json;charset=utf-8"
+              wrap
+            />
           ) : (
             <div aria-live="polite">
               <ToolEmpty

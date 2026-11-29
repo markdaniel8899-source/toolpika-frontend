@@ -105,6 +105,9 @@ export default function PpiCalculator() {
         </div>
         <ToolBadge tone="accent">{tw("ppi-calculator.heroLabel")}</ToolBadge>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("ppi-calculator.trySample")}
           </Button>
@@ -252,7 +255,7 @@ export default function PpiCalculator() {
                 })}
               >
                 <div
-                  className="tp-tool-preview"
+                  className="tp-tool-preview tp-ppi-screen"
                   style={{ width: preview.width, height: preview.height, maxWidth: "100%" }}
                 />
               </div>

@@ -65,7 +65,7 @@ export default function PasswordStrengthChecker() {
   };
 
   return (
-    <div className="tp-tool mx-auto w-full max-w-3xl">
+    <div className="tp-tool w-full">
       <div className="tp-industrial-bar tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true">

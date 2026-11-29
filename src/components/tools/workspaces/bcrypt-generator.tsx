@@ -553,7 +553,6 @@ export default function BcryptGenerator() {
           <Check className="h-[13px] w-[13px]" aria-hidden="true" />
           {tw("bcrypt-generator.privacyRibbon")}
         </span>
-        <span className="tp-tool-hint">{tw("bcrypt-generator.shortcutHint")}</span>
       </div>
     </div>
   );

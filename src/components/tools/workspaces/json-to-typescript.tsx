@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CheckboxRow,
+  CodeOutput,
   CopyButton,
   DownloadButton,
   SegmentedControl,
@@ -229,13 +230,13 @@ export default function JsonToTypeScript() {
                       : tw("json-to-typescript.kindScalar")}
                 </span>
               </div>
-              <textarea
-                className="tp-tool-editor tp-output-viewer"
-                value={result.code}
-                readOnly
-                spellCheck={false}
-                dir="ltr"
-                aria-label={t("result")}
+              <CodeOutput
+                code={result.code}
+                language="js"
+                label={t("result")}
+                fileName="types.ts"
+                mimeType="text/typescript;charset=utf-8"
+                wrap
               />
             </div>
           ) : (

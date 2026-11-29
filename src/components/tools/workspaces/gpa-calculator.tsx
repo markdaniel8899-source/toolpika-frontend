@@ -39,7 +39,7 @@ const WEIGHT_LABEL_KEYS: Record<CourseWeight, string> = {
   ap: "gpa-calculator.weightAp",
 };
 
-type ScaleChoice = "4" | "5";
+type ScaleChoice = "4" | "5" | "6" | "10";
 
 interface GpaOptions {
   scale: GpaScale;
@@ -171,6 +171,8 @@ export default function GpaCalculator() {
   const scaleOptions: { value: ScaleChoice; label: string }[] = [
     { value: "4", label: tw("gpa-calculator.scaleLabel", { max: 4 }) },
     { value: "5", label: tw("gpa-calculator.scaleLabel", { max: 5 }) },
+    { value: "6", label: tw("gpa-calculator.scaleLabel", { max: 6 }) },
+    { value: "10", label: tw("gpa-calculator.scaleLabel", { max: 10 }) },
   ];
 
   return (
@@ -185,16 +187,10 @@ export default function GpaCalculator() {
             <span className="tp-tool-subtitle">{tw("gpa-calculator.subtitle")}</span>
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl<ScaleChoice>
-            label={tw("gpa-calculator.scaleTitle")}
-            value={String(options.scale) as ScaleChoice}
-            options={scaleOptions}
-            onChange={(value) => update({ scale: Number(value) as GpaScale })}
-          />
-          <ToolBadge tone="accent">{scaleLabel}</ToolBadge>
-        </div>
         <div className="ml-auto flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+            {t("clear")}
+          </Button>
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("gpa-calculator.trySample")}
           </Button>
@@ -213,11 +209,16 @@ export default function GpaCalculator() {
               </h3>
               <p className="tp-tool-hint">{tw("gpa-calculator.inputHint")}</p>
             </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-                {t("clear")}
-              </Button>
-            </div>
+          </div>
+
+          <div className="tp-tool-group tp-tool-group--flush">
+            <SegmentedControl<ScaleChoice>
+              label={tw("gpa-calculator.scaleTitle")}
+              value={String(options.scale) as ScaleChoice}
+              options={scaleOptions}
+              onChange={(value) => update({ scale: Number(value) as GpaScale })}
+            />
+            <ToolBadge tone="accent">{scaleLabel}</ToolBadge>
           </div>
 
           <div className="flex flex-col gap-2">

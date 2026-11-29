@@ -5509,7 +5509,8 @@
       "selectedHint": "Last copied",
       "gridErrorHint": "The message above explains what to change. Previews return as soon as you add a Latin letter or digit.",
       "gridEmptyHint": "Type a word to preview every Unicode style.",
-      "lastStyleHint": "Last copied style:"
+      "lastStyleHint": "Last copied style:",
+      "regenerate": "Regenerate styles"
     },
     "gpa-calculator": {
       "title": "GPA Calculator",
@@ -6099,7 +6100,7 @@
         "trustBody": "Built by the Toolpika security desk. The scoring model takes cues from the NIST SP 800-63 guidance at https://pages.nist.gov/800-63-3/sp800-63b.html and runs entirely in your browser. Updated 28 November 2026.",
         "searchIntents": "password strength checker,check password strength,password entropy estimator,local password score,password pattern check,strong password tips,is my password strong,password security checker offline,password length check,private password tester"
       },
-      "generateExample": "Generate strong example",
+      "generateExample": "Try sample",
       "showAction": "Show",
       "hideAction": "Hide"
     },
