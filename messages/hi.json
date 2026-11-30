@@ -2769,7 +2769,8 @@
     "wordWrap": "पंक्तियाँ लपेटें",
     "fontSize": "फ़ॉन्ट आकार",
     "stepUp": "बढ़ाएँ",
-    "stepDown": "घटाएँ"
+    "stepDown": "घटाएँ",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "विशलिस्ट",

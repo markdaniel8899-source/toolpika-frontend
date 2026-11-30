@@ -2861,7 +2861,8 @@
     "wordWrap": "لف الأسطر",
     "fontSize": "حجم الخط",
     "stepUp": "زيادة",
-    "stepDown": "نقص"
+    "stepDown": "نقص",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "قائمة الرغبات",

@@ -7057,7 +7057,8 @@
     "result": "Result",
     "startTyping": "Start typing or paste your text…",
     "reset": "Reset",
-    "privacyRibbon": "Runs in your browser. Nothing is uploaded."
+    "privacyRibbon": "Runs in your browser. Nothing is uploaded.",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Wishlist",

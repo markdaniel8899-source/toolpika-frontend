@@ -21,6 +21,7 @@ import { ToolWorkspace } from "@/components/tools/tool-workspace";
 import { CopyButton } from "@/components/tools/workspace-ui";
 import type { Tool } from "@/lib/tools/registry";
 import type { ContentSection, ToolPageContent } from "@/lib/tools/tool-content";
+import { cn } from "@/lib/utils";
 
 const FEATURE_ICONS = [Zap, Gauge, CopyIcon, Sparkles, ShieldCheck, Target] as const;
 const POINT_ICONS = [Target, PenLine, ClipboardCheck, Languages] as const;
@@ -253,7 +254,10 @@ export function FullToolPage({
         </header>
       </Reveal>
 
-      <section className="tp-tool-page-workspace" aria-label={workspaceLabel}>
+      <section
+        className={cn("tp-tool-page-workspace", tool.category === "calculator" && "tp-calc-scope")}
+        aria-label={workspaceLabel}
+      >
         <ToolWorkspace slug={tool.slug} />
       </section>
 

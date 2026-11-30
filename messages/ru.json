@@ -2988,7 +2988,8 @@
     "options": "Настройки",
     "lineNumbers": "Номера строк",
     "wordWrap": "Перенос строк",
-    "fontSize": "Размер шрифта"
+    "fontSize": "Размер шрифта",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Избранное",

@@ -2878,7 +2878,8 @@
     "wordWrap": "Ritorno a capo",
     "fontSize": "Dimensione carattere",
     "stepUp": "Aumenta",
-    "stepDown": "Diminuisci"
+    "stepDown": "Diminuisci",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Preferiti",

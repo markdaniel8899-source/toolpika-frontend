@@ -6,6 +6,7 @@ import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download } from "luci
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { useToolChrome } from "@/components/tools/tool-chrome-context";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { REFERENCE_CONTENT } from "@/lib/tools/reference-content";
 import { tokenizeCode, type CodeLanguage } from "@/lib/tools/code-highlight";
@@ -103,7 +104,7 @@ export function ToolField({
       )}
       {children}
       {hint ? (
-        <p className="text-xs leading-[1.5] text-[var(--muted)]">{hint}</p>
+        <p className="tp-field-hint text-xs leading-[1.5] text-[var(--muted)]">{hint}</p>
       ) : null}
     </div>
   );
@@ -272,8 +273,9 @@ export function ToolShell({
   ribbonRight?: React.ReactNode;
 }) {
   const facts = REFERENCE_CONTENT[slug]?.facts;
+  const chrome = useToolChrome();
   return (
-    <div className="tp-tool">
+    <div className={cn("tp-tool", chrome.compactCalculator && "tp-tool--calculator")}>
       <div className="tp-tool-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true">
@@ -286,7 +288,7 @@ export function ToolShell({
             {sampleLabel}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-            {resetLabel}
+            {chrome.compactCalculator ? chrome.clearLabel : resetLabel}
           </Button>
         </div>
       </div>

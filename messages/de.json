@@ -3943,7 +3943,8 @@
     "options": "Optionen",
     "lineNumbers": "Zeilennummern",
     "wordWrap": "Zeilenumbruch",
-    "fontSize": "Schriftgröße"
+    "fontSize": "Schriftgröße",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Merkliste",

@@ -11097,3 +11097,20 @@ details[open] > summary::after {
     margin-inline: 14px;
   }
 }
+
+/* Compact calculator chrome - shared by all tools in the calculator category. */
+:root{--tp-indigo:#4f46e5}
+.tp-calc-scope .tp-tool-mark{background:var(--tp-indigo);border-color:var(--tp-indigo);color:#fff;box-shadow:none}
+.tp-calc-scope .tp-tool-bar .tp-ui-primary,
+.tp-calc-scope .tp-tool-bar button.tp-ui-primary{background:var(--tp-indigo);border-color:var(--tp-indigo);color:#fff}
+.tp-calc-scope .tp-tool-bar .tp-ui-primary:hover{background:color-mix(in srgb,var(--tp-indigo) 88%,#000);border-color:var(--tp-indigo)}
+.tp-calc-scope .tp-tool-pane-hint,
+.tp-calc-scope .tp-tool-hint,
+.tp-calc-scope .tp-field-hint{display:none}
+.tp-calc-scope .tp-tool-segment{background:transparent;border:0;padding:0;gap:8px;flex-wrap:wrap}
+.tp-calc-scope .tp-tool-segment button{background:var(--surface);border:1px solid var(--border)}
+.tp-calc-scope .tp-tool-segment button[aria-selected="true"]{background:var(--tp-indigo);color:#fff;border-color:var(--tp-indigo);box-shadow:0 3px 10px color-mix(in srgb,var(--tp-indigo) 30%,transparent)}
+.tp-calc-ribbon{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto;color:var(--muted);font-size:11px}
+.tp-calc-ribbon-icon{width:15px;height:15px;color:var(--accent)}
+.tp-calc-scope .tp-tool-group--flush{background:transparent;padding:0}
+

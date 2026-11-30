@@ -4059,7 +4059,8 @@
     "options": "Opciones",
     "lineNumbers": "Números de línea",
     "wordWrap": "Ajustar líneas",
-    "fontSize": "Tamaño de fuente"
+    "fontSize": "Tamaño de fuente",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Favoritos",

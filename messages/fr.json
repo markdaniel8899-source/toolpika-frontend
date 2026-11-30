@@ -2869,7 +2869,8 @@
     "options": "Options",
     "lineNumbers": "Numéros de ligne",
     "wordWrap": "Retour à la ligne",
-    "fontSize": "Taille de police"
+    "fontSize": "Taille de police",
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
   },
   "wishlist": {
     "label": "Favoris",

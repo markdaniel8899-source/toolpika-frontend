@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { WorkspaceLayout } from "./workspace-layout";
 import { WorkspaceSkeleton } from "@/components/ui/skeleton";
 import { useRecentlyUsed } from "@/hooks/use-recently-used";
+import { getTool } from "@/lib/tools/registry";
+import { ToolChromeContext, type ToolChrome } from "./tool-chrome-context";
 
 /** Each tool workspace is a code-split client island. */
 const loading = () => <WorkspaceSkeleton />;
@@ -215,32 +217,38 @@ const WORKSPACES = {
 
 export function ToolWorkspace({ slug }: { slug: string }) {
   const t = useTranslations("tools");
+  const tUi = useTranslations("toolUi");
   const { record } = useRecentlyUsed();
   const Workspace = WORKSPACES[slug as keyof typeof WORKSPACES];
+  const chrome: ToolChrome = {
+    compactCalculator: getTool(slug)?.category === "calculator",
+    clearLabel: tUi("clear"),
+    ribbonText: tUi("calculatorRibbon"),
+  };
 
   useEffect(() => {
     record(slug);
   }, [record, slug]);
 
-  if (!Workspace) {
-    return (
-      <WorkspaceLayout
-        slug={slug}
-        title={t("notFound")}
-        onReset={() => undefined}
-        input={
-          <p className="flex min-h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center text-sm text-[var(--muted)]">
-            {t("pasteContent")}
-          </p>
-        }
-        output={
-          <p className="flex min-h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center text-sm text-[var(--muted)]">
-            {t("resultEmpty")}
-          </p>
-        }
-      />
-    );
-  }
+  const content = Workspace ? (
+    <Workspace />
+  ) : (
+    <WorkspaceLayout
+      slug={slug}
+      title={t("notFound")}
+      onReset={() => undefined}
+      input={
+        <p className="flex min-h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center text-sm text-[var(--muted)]">
+          {t("pasteContent")}
+        </p>
+      }
+      output={
+        <p className="flex min-h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[var(--border)] bg-[var(--bg)] p-6 text-center text-sm text-[var(--muted)]">
+          {t("resultEmpty")}
+        </p>
+      }
+    />
+  );
 
-  return <Workspace />;
+  return <ToolChromeContext.Provider value={chrome}>{content}</ToolChromeContext.Provider>;
 }
