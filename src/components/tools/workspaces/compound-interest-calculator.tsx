@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { CalculatorDetailDrawer } from "@/components/tools/calculator-detail-drawer";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
 import { ThemedSelect } from "@/components/ui/themed-select";
@@ -454,6 +455,7 @@ export default function CompoundInterestCalculator() {
           )}
         </ToolPane>
       }
+      options={<CalculatorDetailDrawer slug="compound-interest-calculator" />}
     />
   );
 }

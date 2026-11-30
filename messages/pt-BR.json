@@ -4260,7 +4260,9 @@
     "lineNumbers": "Números de linha",
     "wordWrap": "Quebra de linha",
     "fontSize": "Tamanho da fonte",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Favoritos",

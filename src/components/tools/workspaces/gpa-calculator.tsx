@@ -1,6 +1,7 @@
 "use client";
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
+import { CalculatorDetailDrawer } from "@/components/tools/calculator-detail-drawer";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -416,6 +417,7 @@ export default function GpaCalculator() {
 
       <ToolFormulaNote slug="gpa-calculator" />
 
+      <CalculatorDetailDrawer slug="gpa-calculator" />
       <div className="tp-tool-ribbon">
         <ToolTrustBadges />
       </div>

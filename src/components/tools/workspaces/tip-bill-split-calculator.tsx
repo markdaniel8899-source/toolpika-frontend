@@ -292,7 +292,7 @@ export default function TipBillSplitCalculator() {
               </ToolField>
             ) : null}
 
-            <div className="tp-check-row">
+            <div className="tp-check-row tp-calc-round-pill">
               <ToggleSwitch
                 id="tp-tip-round-toggle"
                 label={tw("tip-bill-split-calculator.roundToggleLabel")}

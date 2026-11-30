@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { useToolChrome } from "@/components/tools/tool-chrome-context";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { REFERENCE_CONTENT } from "@/lib/tools/reference-content";
 import { tokenizeCode, type CodeLanguage } from "@/lib/tools/code-highlight";
@@ -284,6 +285,7 @@ export function ToolShell({
         </div>
         <div className="tp-tool-actions">
           <WishlistButton slug={slug} title={title} />
+          <ShareLinkButton />
           <Button type="button" size="sm" onClick={onSample}>
             {sampleLabel}
           </Button>

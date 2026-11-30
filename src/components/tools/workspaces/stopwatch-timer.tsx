@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Timer as TimerIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CalculatorDetailDrawer } from "@/components/tools/calculator-detail-drawer";
 import {
   CopyButton,
   DownloadButton,
@@ -245,6 +246,7 @@ export default function StopwatchTimer() {
           </div>
         </ToolPane>
       }
+      options={<CalculatorDetailDrawer slug="stopwatch-timer" />}
     />
   );
 }

@@ -11099,7 +11099,7 @@ details[open] > summary::after {
 }
 
 /* Compact calculator chrome - shared by all tools in the calculator category. */
-:root{--tp-indigo:#4f46e5}
+:root{--tp-indigo:var(--accent-fill)}
 .tp-calc-scope .tp-tool-mark{background:var(--tp-indigo);border-color:var(--tp-indigo);color:#fff;box-shadow:none}
 .tp-calc-scope .tp-tool-bar .tp-ui-primary,
 .tp-calc-scope .tp-tool-bar button.tp-ui-primary{background:var(--tp-indigo);border-color:var(--tp-indigo);color:#fff}
@@ -11113,4 +11113,41 @@ details[open] > summary::after {
 .tp-calc-ribbon{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto;color:var(--muted);font-size:11px}
 .tp-calc-ribbon-icon{width:15px;height:15px;color:var(--accent)}
 .tp-calc-scope .tp-tool-group--flush{background:transparent;padding:0}
+
+
+/* Compact calculator interactions. ASCII only, no em or en dashes. */
+.tp-calc-share{position:relative;width:30px;height:30px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.tp-calc-share:hover{color:var(--accent);border-color:var(--accent)}
+.tp-calc-share svg{width:14px;height:14px}
+.tp-calc-share-tip{position:absolute;top:36px;right:0;white-space:nowrap;background:var(--text);color:var(--bg);font-size:10px;font-weight:700;padding:5px 8px;border-radius:6px;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:4}
+.tp-calc-share.is-showing .tp-calc-share-tip{opacity:1;transform:translateY(0)}
+.tp-calc-copyable{position:relative;cursor:pointer;border-radius:10px;padding:2px 6px;margin-inline-start:-6px}
+.tp-calc-copyable:hover{background:var(--accent-wash,var(--soft))}
+.tp-calc-copied-badge{position:absolute;left:0;bottom:-17px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;z-index:3}
+.tp-calc-drawer{margin-top:12px}
+.tp-calc-drawer-toggle{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:8px;padding:7px 11px;font-size:11px;font-weight:600;cursor:pointer}
+.tp-calc-drawer-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.tp-calc-drawer-body{margin-top:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:12px}
+.tp-calc-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tp-calc-drawer-head b{font-size:11px}
+.tp-calc-csv{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:7px;padding:5px 9px;font-size:10px;font-weight:700;cursor:pointer}
+.tp-calc-csv:hover{border-color:var(--accent);color:var(--accent)}
+.tp-calc-ratio{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--border);margin-bottom:8px}
+.tp-calc-ratio-seg{height:100%;display:block}
+.tp-calc-ratio-seg.s0{background:var(--accent)}
+.tp-calc-ratio-seg.s1{background:color-mix(in srgb,var(--accent) 55%,#fff)}
+.tp-calc-ratio-seg.s2{background:color-mix(in srgb,var(--accent) 25%,#fff)}
+.tp-calc-ratio-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:10px;color:var(--muted);margin-bottom:10px}
+.tp-calc-ratio-legend span{display:inline-flex;align-items:center;gap:5px}
+.tp-calc-ratio-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.tp-calc-ratio-legend .s0{background:var(--accent)}
+.tp-calc-ratio-legend .s1{background:color-mix(in srgb,var(--accent) 55%,#fff)}
+.tp-calc-ratio-legend .s2{background:color-mix(in srgb,var(--accent) 25%,#fff)}
+.tp-calc-ratio-legend b{color:var(--text)}
+.tp-calc-drawer-scroll{max-height:130px;overflow:auto}
+.tp-calc-drawer table{width:100%;border-collapse:collapse;font-size:10px}
+.tp-calc-drawer th,.tp-calc-drawer td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--border)}
+.tp-calc-drawer th{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tp-calc-scope .tp-calc-round-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:6px 11px;background:var(--surface);margin-block:8px}
+.tp-calc-scope .tp-calc-round-pill .tp-check-label{font-size:11px;font-weight:600}
 

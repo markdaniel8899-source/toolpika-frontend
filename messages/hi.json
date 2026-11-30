@@ -2770,7 +2770,9 @@
     "fontSize": "फ़ॉन्ट आकार",
     "stepUp": "बढ़ाएँ",
     "stepDown": "घटाएँ",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "विशलिस्ट",

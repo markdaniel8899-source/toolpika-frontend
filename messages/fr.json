@@ -2870,7 +2870,9 @@
     "lineNumbers": "Numéros de ligne",
     "wordWrap": "Retour à la ligne",
     "fontSize": "Taille de police",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Favoris",

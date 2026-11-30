@@ -2989,7 +2989,9 @@
     "lineNumbers": "Номера строк",
     "wordWrap": "Перенос строк",
     "fontSize": "Размер шрифта",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Избранное",

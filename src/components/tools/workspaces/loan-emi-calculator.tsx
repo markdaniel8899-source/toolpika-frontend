@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
+import { CalculatorDetailDrawer } from "@/components/tools/calculator-detail-drawer";
 import {
   CopyButton,
   DownloadButton,
@@ -424,6 +425,7 @@ export default function LoanEmiCalculator() {
           )}
         </ToolPane>
       }
+      options={<CalculatorDetailDrawer slug="loan-emi-calculator" />}
     />
   );
 }

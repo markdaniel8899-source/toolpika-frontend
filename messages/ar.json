@@ -2862,7 +2862,9 @@
     "fontSize": "حجم الخط",
     "stepUp": "زيادة",
     "stepDown": "نقص",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "قائمة الرغبات",

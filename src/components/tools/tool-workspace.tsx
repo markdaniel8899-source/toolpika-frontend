@@ -7,7 +7,9 @@ import { WorkspaceLayout } from "./workspace-layout";
 import { WorkspaceSkeleton } from "@/components/ui/skeleton";
 import { useRecentlyUsed } from "@/hooks/use-recently-used";
 import { getTool } from "@/lib/tools/registry";
+import { CALCULATOR_RIBBON_LINES } from "@/lib/tools/calculator-chrome";
 import { ToolChromeContext, type ToolChrome } from "./tool-chrome-context";
+import { CalculatorInteractions } from "./calculator-interactions";
 
 /** Each tool workspace is a code-split client island. */
 const loading = () => <WorkspaceSkeleton />;
@@ -223,7 +225,9 @@ export function ToolWorkspace({ slug }: { slug: string }) {
   const chrome: ToolChrome = {
     compactCalculator: getTool(slug)?.category === "calculator",
     clearLabel: tUi("clear"),
-    ribbonText: tUi("calculatorRibbon"),
+    ribbonText: CALCULATOR_RIBBON_LINES[slug] ?? tUi("calculatorRibbon"),
+    shareCopiedLabel: tUi("calculatorShareCopied"),
+    copiedLabel: tUi("calculatorCopied"),
   };
 
   useEffect(() => {
@@ -250,5 +254,10 @@ export function ToolWorkspace({ slug }: { slug: string }) {
     />
   );
 
-  return <ToolChromeContext.Provider value={chrome}>{content}</ToolChromeContext.Provider>;
+  return (
+    <ToolChromeContext.Provider value={chrome}>
+      {content}
+      <CalculatorInteractions />
+    </ToolChromeContext.Provider>
+  );
 }

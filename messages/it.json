@@ -2879,7 +2879,9 @@
     "fontSize": "Dimensione carattere",
     "stepUp": "Aumenta",
     "stepDown": "Diminuisci",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Preferiti",

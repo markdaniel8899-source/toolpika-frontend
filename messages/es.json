@@ -4060,7 +4060,9 @@
     "lineNumbers": "Números de línea",
     "wordWrap": "Ajustar líneas",
     "fontSize": "Tamaño de fuente",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Favoritos",

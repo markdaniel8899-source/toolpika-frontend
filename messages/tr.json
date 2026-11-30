@@ -3029,7 +3029,9 @@
     "fontSize": "Yazı boyutu",
     "stepUp": "Artır",
     "stepDown": "Azalt",
-    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded."
+    "calculatorRibbon": "Clean inputs. Clear answer. Nothing uploaded.",
+    "calculatorShareCopied": "Link copied!",
+    "calculatorCopied": "Copied"
   },
   "wishlist": {
     "label": "Favoriler",
