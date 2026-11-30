@@ -289,7 +289,7 @@ export function ToolShell({
           <Button type="button" size="sm" onClick={onSample}>
             {sampleLabel}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onReset}>
+          <Button type="button" variant="ghost" size="sm" className="tp-calc-clear" onClick={onReset}>
             {chrome.compactCalculator ? chrome.clearLabel : resetLabel}
           </Button>
         </div>

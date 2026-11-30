@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Check, Copy, Percent } from "lucide-react";
+import { Check, Copy, Percent } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import {
   DownloadButton,
+  SegmentedControl,
   ToolEmpty,
   ToolField,
   ToolPane,
@@ -91,13 +91,15 @@ export default function PercentageCalculator() {
     reset();
   };
 
-  const swap = () => {
-    setA(b);
-    setB(a);
-    reset();
-  };
-
   const hasValues = a.trim().length > 0 && b.trim().length > 0;
+  const xLabel =
+    mode === "percentOf" ? "Percentage" :
+    mode === "whatPercent" ? "Part value" :
+    mode === "percentChange" ? "Old value" : "Base value";
+  const yLabel =
+    mode === "percentOf" ? "Base value" :
+    mode === "whatPercent" ? "Total value" :
+    mode === "percentChange" ? "New value" : "Percentage";
   const invalid = invalidA || invalidB;
   const error: CalculationError | undefined = calculation?.error;
   const errorText = invalid
@@ -123,39 +125,27 @@ export default function PercentageCalculator() {
         <ToolPane
           id="tp-percentage-input-title"
           title={tw("percentage-calculator.inputTitle")}
-          footer={
-            <Button type="button" variant="outline" size="sm" onClick={swap}>
-              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-              {tw("percentage-calculator.swap")}
-            </Button>
-          }
         >
-          <div>
-            <p className="tp-tool-label">{tw("percentage-calculator.modeLabel")}</p>
-            <ThemedSelect
-              value={mode}
-              ariaLabel={tw("percentage-calculator.modeLabel")}
-              onValueChange={(next) => {
-                setMode(next as Mode);
-                reset();
-              }}
-              options={[
-                { value: "percentOf", label: tw("percentage-calculator.modePercentOf") },
-                { value: "whatPercent", label: tw("percentage-calculator.modeWhatPercent") },
-                { value: "percentChange", label: tw("percentage-calculator.modePercentChange") },
-                { value: "increaseBy", label: tw("percentage-calculator.modeIncreaseBy") },
-                { value: "decreaseBy", label: tw("percentage-calculator.modeDecreaseBy") },
-              ]}
-            />
-          </div>
+          <SegmentedControl<Mode>
+            label={tw("percentage-calculator.modeLabel")}
+            value={mode}
+            options={[
+              { value: "percentOf", label: tw("percentage-calculator.modePercentOf") },
+              { value: "whatPercent", label: tw("percentage-calculator.modeWhatPercent") },
+              { value: "percentChange", label: tw("percentage-calculator.modePercentChange") },
+              { value: "increaseBy", label: tw("percentage-calculator.modeIncreaseBy") },
+              { value: "decreaseBy", label: tw("percentage-calculator.modeDecreaseBy") },
+            ]}
+            onChange={(next) => {
+              setMode(next);
+              reset();
+            }}
+          />
 
-          <ToolField
-            label={tw("percentage-calculator.valueX")}
-            htmlFor="tp-percentage-a"
-          >
+          <ToolField label={xLabel} htmlFor="tp-percentage-a">
             <input
               id="tp-percentage-a"
-              className="tp-tool-field"
+              className="tp-calc-field"
               type="text"
               inputMode="decimal"
               dir="ltr"
@@ -171,13 +161,10 @@ export default function PercentageCalculator() {
             />
           </ToolField>
 
-          <ToolField
-            label={tw("percentage-calculator.valueY")}
-            htmlFor="tp-percentage-b"
-          >
+          <ToolField label={yLabel} htmlFor="tp-percentage-b">
             <input
               id="tp-percentage-b"
-              className="tp-tool-field"
+              className="tp-calc-field"
               type="text"
               inputMode="decimal"
               dir="ltr"
