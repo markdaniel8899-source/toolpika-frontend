@@ -148,7 +148,7 @@ export function ProtoSelect({
   );
 }
 
-/** Plain text field that opens the site's own calendar card on click. */
+/** Editable date field with a themed calendar that picks year, month then day. */
 function ProtoDateInput({
   id,
   value,
@@ -159,23 +159,29 @@ function ProtoDateInput({
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<"year" | "month" | "day">("year");
   const ref = useOutsideClose(open, () => setOpen(false));
   const today = new Date();
+  const parsed = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   const [view, setView] = useState(() => {
-    const parsed = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-    const base = parsed ? new Date(Number(parsed[1]), Number(parsed[2]) - 1, 1) : new Date(today.getFullYear(), today.getMonth(), 1);
+    const base = parsed ? new Date(Number(parsed[1]), Number(parsed[2]) - 1, 1) : today;
     return { year: base.getFullYear(), month: base.getMonth() };
   });
+  const [yearStart, setYearStart] = useState(() =>
+    Math.floor((parsed ? Number(parsed[1]) : today.getFullYear()) / 12) * 12,
+  );
 
   useEffect(() => {
-    const parsed = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-    if (!parsed) return;
-    setView({ year: Number(parsed[1]), month: Number(parsed[2]) - 1 });
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+    if (!match) return;
+    setView({ year: Number(match[1]), month: Number(match[2]) - 1 });
   }, [value]);
 
-  const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(
-    new Date(view.year, view.month, 1),
+  const years = Array.from({ length: 12 }, (_, index) => yearStart + index);
+  const monthNames = Array.from({ length: 12 }, (_, index) =>
+    new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(2020, index, 1)),
   );
+  const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long" }).format(new Date(view.year, view.month, 1));
   const firstDay = (new Date(view.year, view.month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
   const cells: (number | null)[] = [
@@ -184,57 +190,115 @@ function ProtoDateInput({
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const shiftMonth = (delta: number) => {
-    setView((previous) => {
-      const date = new Date(previous.year, previous.month + delta, 1);
-      return { year: date.getFullYear(), month: date.getMonth() };
-    });
+  const pickDay = (day: number) => {
+    onChange(`${view.year}-${String(view.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+    setOpen(false);
+    setStep("year");
   };
 
-  const pick = (day: number) => {
-    const month = String(view.month + 1).padStart(2, "0");
-    const date = String(day).padStart(2, "0");
-    onChange(`${view.year}-${month}-${date}`);
-    setOpen(false);
-  };
+  const title = step === "year"
+    ? `${yearStart} - ${yearStart + 11}`
+    : step === "month"
+      ? String(view.year)
+      : `${monthLabel} ${view.year}`;
 
   return (
-    <div className="tp-pc-select-wrap" ref={ref}>
-      <button
-        id={id}
-        type="button"
-        className={`tp-pc-select tp-pc-date-input${open ? " is-open" : ""}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span>{value || ""}</span>
-        <CalendarDays className="tp-pc-select-arrow" aria-hidden="true" />
-      </button>
+    <div className="tp-pc-select-wrap tp-pc-date-wrap" ref={ref}>
+      <div className="tp-pc-input-wrap">
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          dir="ltr"
+          value={value}
+          placeholder="YYYY-MM-DD"
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete="off"
+        />
+        <button
+          type="button"
+          className="tp-pc-cal-btn"
+          aria-label="Open calendar"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <CalendarDays aria-hidden="true" />
+        </button>
+      </div>
       {open ? (
-        <div className="tp-pc-menu tp-pc-cal" role="dialog" aria-label={monthLabel}>
+        <div className="tp-pc-menu tp-pc-cal" role="dialog" aria-label={title}>
           <div className="tp-pc-cal-head">
-            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month"><ChevronLeft /></button>
-            <b>{monthLabel}</b>
-            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month"><ChevronRight /></button>
+            <button
+              type="button"
+              aria-label="Back"
+              onClick={() => {
+                if (step === "day") setStep("month");
+                else if (step === "month") setStep("year");
+                else setYearStart(yearStart - 12);
+              }}
+            >
+              <ChevronLeft />
+            </button>
+            <b>{title}</b>
+            {step === "year" ? (
+              <button type="button" aria-label="Next years" onClick={() => setYearStart(yearStart + 12)}>
+                <ChevronRight />
+              </button>
+            ) : <span className="tp-pc-cal-spacer" />}
           </div>
-          <div className="tp-pc-cal-grid tp-pc-cal-week">
-            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => <span key={day}>{day}</span>)}
-          </div>
-          <div className="tp-pc-cal-grid">
-            {cells.map((day, index) => (
-              day === null ? <span key={`empty-${index}`} /> : (
+          {step === "year" ? (
+            <div className="tp-pc-cal-years">
+              {years.map((year) => (
                 <button
-                  key={day}
+                  key={year}
                   type="button"
-                  className={value === `${view.year}-${String(view.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` ? "is-selected" : ""}
-                  onClick={() => pick(day)}
+                  className={year === view.year ? "is-selected" : ""}
+                  onClick={() => {
+                    setView((previous) => ({ ...previous, year }));
+                    setStep("month");
+                  }}
                 >
-                  {day}
+                  {year}
                 </button>
-              )
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : step === "month" ? (
+            <div className="tp-pc-cal-months">
+              {monthNames.map((name, index) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={index === view.month ? "is-selected" : ""}
+                  onClick={() => {
+                    setView((previous) => ({ ...previous, month: index }));
+                    setStep("day");
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="tp-pc-cal-grid tp-pc-cal-week">
+                {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => <span key={day}>{day}</span>)}
+              </div>
+              <div className="tp-pc-cal-grid">
+                {cells.map((day, index) => (
+                  day === null ? <span key={`empty-${index}`} /> : (
+                    <button
+                      key={day}
+                      type="button"
+                      className={value === `${view.year}-${String(view.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` ? "is-selected" : ""}
+                      onClick={() => pickDay(day)}
+                    >
+                      {day}
+                    </button>
+                  )
+                ))}
+              </div>
+            </>
+          )}
         </div>
       ) : null}
     </div>
@@ -410,20 +474,24 @@ export function ProtoCalculatorCard({
                       onChange={field.onChange}
                     />
                   ) : (
-                    <input
-                      id={field.id}
-                      value={field.value}
-                      onChange={(event) => field.onChange(event.target.value)}
-                      inputMode={field.inputMode ?? "decimal"}
-                      type={field.type ?? "text"}
-                      dir="ltr"
-                      placeholder={field.placeholder}
-                      readOnly={field.readOnly}
-                      autoComplete="off"
-                      aria-invalid={Boolean(error)}
-                    />
+                    <div className="tp-pc-input-wrap">
+                      <input
+                        id={field.id}
+                        value={field.value}
+                        onChange={(event) => field.onChange(event.target.value)}
+                        inputMode={field.inputMode ?? "decimal"}
+                        type={field.type ?? "text"}
+                        dir="ltr"
+                        placeholder={field.placeholder}
+                        readOnly={field.readOnly}
+                        autoComplete="off"
+                        aria-invalid={Boolean(error)}
+                      />
+                      {field.suffix ? (
+                        <span className="tp-pc-suffix" aria-hidden="true">{field.suffix}</span>
+                      ) : null}
+                    </div>
                   )}
-                  {field.suffix ? <span aria-hidden="true">{field.suffix}</span> : null}
                 </div>
               ))}
             </div>
