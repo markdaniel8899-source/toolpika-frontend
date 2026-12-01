@@ -1,6 +1,6 @@
 "use client";
 
-import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { ProtoCalculatorCard, ProtoSelect } from "@/components/tools/proto-calculator-card";
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -178,9 +178,12 @@ export default function SalesTaxCalculator() {
         <>
         <div className="tp-pc-field tp-pc-extra">
           <label htmlFor="tp-tax-currency">{tw("sales-tax-calculator.currencyLabel")}</label>
-          <select id="tp-tax-currency" className="tp-pc-select" value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyCode)}>
-            {["USD", "EUR", "GBP", "CAD", "AUD", "INR"].map((code) => <option key={code} value={code}>{code}</option>)}
-          </select>
+          <ProtoSelect
+            id="tp-tax-currency"
+            value={currency}
+            options={["USD", "EUR", "GBP", "CAD", "AUD", "INR"].map((code) => ({ value: code, label: code }))}
+            onChange={(value) => setCurrency(value as CurrencyCode)}
+          />
         </div>
         <div className="tp-pc-tabs" role="tablist" aria-label={tw("sales-tax-calculator.rateLabel")}>
           {["0", "5", "10", "20", CUSTOM].map((option) => (

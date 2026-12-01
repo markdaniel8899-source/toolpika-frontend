@@ -1,6 +1,6 @@
 "use client";
 
-import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { ProtoCalculatorCard, ProtoSelect } from "@/components/tools/proto-calculator-card";
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -175,16 +175,12 @@ export default function ProteinTargetCalculator() {
       extraInputs={
         <div className="tp-pc-field tp-pc-extra">
           <label htmlFor="tp-protein-activity">{tw("protein-target-calculator.activityLabel")}</label>
-          <select
+          <ProtoSelect
             id="tp-protein-activity"
-            className="tp-pc-select"
             value={activity}
-            onChange={(event) => update({ activity: event.target.value as Activity })}
-          >
-            {activityOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
+            options={activityOptions}
+            onChange={(value) => update({ activity: value as Activity })}
+          />
         </div>
       }
       resultEyebrow={tw("protein-target-calculator.targetLabel")}

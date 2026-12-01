@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Check, Copy, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, ShieldCheck } from "lucide-react";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useToolChrome } from "@/components/tools/tool-chrome-context";
 import { ShareLinkButton } from "@/components/tools/share-link-button";
@@ -75,6 +75,171 @@ export type ProtoCardProps = {
 };
 
 const SEG_COLORS = ["s0", "s1", "s2"] as const;
+
+function useOutsideClose(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) close();
+    };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+  return ref;
+}
+
+/** Themed dropdown with a soft arrow and a matching option card. */
+export function ProtoSelect({
+  id,
+  value,
+  options,
+  onChange,
+}: {
+  id?: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutsideClose(open, () => setOpen(false));
+  const selected = options.find((option) => option.value === value);
+
+  return (
+    <div className="tp-pc-select-wrap" ref={ref}>
+      <button
+        id={id}
+        type="button"
+        className={`tp-pc-select${open ? " is-open" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{selected?.label ?? value}</span>
+        <ChevronDown className="tp-pc-select-arrow" aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="tp-pc-menu" role="listbox" aria-label={selected?.label}>
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={option.value === value}
+              className={`tp-pc-option${option.value === value ? " is-selected" : ""}`}
+              onClick={() => {
+                onChange(option.value);
+                setOpen(false);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Plain text field that opens the site's own calendar card on click. */
+function ProtoDateInput({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutsideClose(open, () => setOpen(false));
+  const today = new Date();
+  const [view, setView] = useState(() => {
+    const parsed = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+    const base = parsed ? new Date(Number(parsed[1]), Number(parsed[2]) - 1, 1) : new Date(today.getFullYear(), today.getMonth(), 1);
+    return { year: base.getFullYear(), month: base.getMonth() };
+  });
+
+  useEffect(() => {
+    const parsed = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+    if (!parsed) return;
+    setView({ year: Number(parsed[1]), month: Number(parsed[2]) - 1 });
+  }, [value]);
+
+  const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(
+    new Date(view.year, view.month, 1),
+  );
+  const firstDay = (new Date(view.year, view.month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
+  const cells: (number | null)[] = [
+    ...Array.from({ length: firstDay }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const shiftMonth = (delta: number) => {
+    setView((previous) => {
+      const date = new Date(previous.year, previous.month + delta, 1);
+      return { year: date.getFullYear(), month: date.getMonth() };
+    });
+  };
+
+  const pick = (day: number) => {
+    const month = String(view.month + 1).padStart(2, "0");
+    const date = String(day).padStart(2, "0");
+    onChange(`${view.year}-${month}-${date}`);
+    setOpen(false);
+  };
+
+  return (
+    <div className="tp-pc-select-wrap" ref={ref}>
+      <button
+        id={id}
+        type="button"
+        className={`tp-pc-select tp-pc-date-input${open ? " is-open" : ""}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{value || ""}</span>
+        <CalendarDays className="tp-pc-select-arrow" aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="tp-pc-menu tp-pc-cal" role="dialog" aria-label={monthLabel}>
+          <div className="tp-pc-cal-head">
+            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month"><ChevronLeft /></button>
+            <b>{monthLabel}</b>
+            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month"><ChevronRight /></button>
+          </div>
+          <div className="tp-pc-cal-grid tp-pc-cal-week">
+            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => <span key={day}>{day}</span>)}
+          </div>
+          <div className="tp-pc-cal-grid">
+            {cells.map((day, index) => (
+              day === null ? <span key={`empty-${index}`} /> : (
+                <button
+                  key={day}
+                  type="button"
+                  className={value === `${view.year}-${String(view.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` ? "is-selected" : ""}
+                  onClick={() => pick(day)}
+                >
+                  {day}
+                </button>
+              )
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** Exact anatomy from comparison/calculators-comparison.html, shared by all calculators. */
 export function ProtoCalculatorCard({
@@ -235,18 +400,15 @@ export function ProtoCalculatorCard({
               {fields.map((field) => (
                 <div className={`tp-pc-field${field.suffix ? " has-suffix" : ""}`} key={field.id}>
                   <label htmlFor={field.id}>{field.label}</label>
-                  {field.options ? (
-                    <select
+                  {field.type === "date" ? (
+                    <ProtoDateInput id={field.id} value={field.value} onChange={field.onChange} />
+                  ) : field.options ? (
+                    <ProtoSelect
                       id={field.id}
-                      className="tp-pc-select"
                       value={field.value}
-                      onChange={(event) => field.onChange(event.target.value)}
-                      dir="ltr"
-                    >
-                      {field.options.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
+                      options={field.options}
+                      onChange={field.onChange}
+                    />
                   ) : (
                     <input
                       id={field.id}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { ProtoCalculatorCard, ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { CALCULATOR_DRAWERS } from "@/lib/tools/calculator-chrome";
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
@@ -215,9 +215,11 @@ export default function GpaCalculator() {
               <div className="tp-pc-field"><label>{tw("gpa-calculator.creditsLabel")}</label><input value={row.credits} onChange={(event) => updateRow(row.id, { credits: event.target.value })} inputMode="decimal" /></div>
               <div className="tp-pc-field">
                 <label>{tw("gpa-calculator.gradeLabel")}</label>
-                <select className="tp-pc-select" value={row.grade} onChange={(event) => updateRow(row.id, { grade: event.target.value as Grade })}>
-                  {GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
-                </select>
+                <ProtoSelect
+                  value={row.grade}
+                  options={GRADES.map((grade) => ({ value: grade, label: grade }))}
+                  onChange={(value) => updateRow(row.id, { grade: value as Grade })}
+                />
               </div>
             </div>
           ))}

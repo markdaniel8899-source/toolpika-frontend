@@ -1,6 +1,6 @@
 "use client";
 
-import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { ProtoCalculatorCard, ProtoSelect } from "@/components/tools/proto-calculator-card";
 import type { ProtoStat } from "@/components/tools/proto-calculator-card";
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
@@ -304,9 +304,12 @@ export default function TimezoneConverter() {
         <>
           <div className="tp-pc-field tp-pc-extra">
             <label htmlFor="tp-tz-base">{tw("timezone-converter.baseZoneLabel")}</label>
-            <select id="tp-tz-base" className="tp-pc-select" value={options.baseZone} onChange={(event) => update({ baseZone: event.target.value })}>
-              {TIME_ZONES.map((zone) => <option key={zone} value={zone}>{zoneLabel(zone)}</option>)}
-            </select>
+            <ProtoSelect
+              id="tp-tz-base"
+              value={options.baseZone}
+              options={TIME_ZONES.map((zone) => ({ value: zone, label: zoneLabel(zone) }))}
+              onChange={(value) => update({ baseZone: value })}
+            />
           </div>
           <div className="tp-pc-row-list">
             {options.selectedZones.map((zone) => (
