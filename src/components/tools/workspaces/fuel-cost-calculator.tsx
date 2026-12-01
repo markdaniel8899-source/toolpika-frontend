@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fuel as FuelIcon } from "lucide-react";
@@ -142,9 +144,8 @@ export default function FuelCostCalculator() {
     setRoundTrip(false);
     setSplit("");
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="fuel-cost-calculator"
       title={tw("fuel-cost-calculator.title")}
       icon="Fuel"
@@ -152,62 +153,42 @@ export default function FuelCostCalculator() {
       resetLabel={tw("fuel-cost-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane id="tp-fuel-cost-input-title" title={tw("fuel-cost-calculator.inputTitle")} hint={tw("fuel-cost-calculator.inputHint")}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("fuel-cost-calculator.distanceLabel")} htmlFor="tp-fuel-distance" hint={tw("fuel-cost-calculator.distanceHint")}>
-              <NumberStepper id="tp-fuel-distance" value={distance} min={0} step={10} inputMode="decimal" ariaLabel={tw("fuel-cost-calculator.distanceLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setDistance} />
-            </ToolField>
-            <ToolField label={tw("fuel-cost-calculator.efficiencyLabel")} htmlFor="tp-fuel-efficiency" hint={tw("fuel-cost-calculator.efficiencyHint")}>
-              <NumberStepper id="tp-fuel-efficiency" value={efficiency} min={0} step={0.5} inputMode="decimal" ariaLabel={tw("fuel-cost-calculator.efficiencyLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setEfficiency} />
-            </ToolField>
-            <ToolField label={tw("fuel-cost-calculator.priceLabel")} htmlFor="tp-fuel-price" hint={`${tw("fuel-cost-calculator.priceHint")} ${priceUnitLabel}`}>
-              <NumberStepper id="tp-fuel-price" value={price} min={0} step={0.05} inputMode="decimal" ariaLabel={`${tw("fuel-cost-calculator.priceLabel")} ${priceUnitLabel}`} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setPrice} />
-            </ToolField>
-            <ToolField label={tw("fuel-cost-calculator.splitLabel")} htmlFor="tp-fuel-split" hint={tw("fuel-cost-calculator.splitHint")}>
-              <NumberStepper id="tp-fuel-split" value={split} min={1} step={1} inputMode="numeric" ariaLabel={tw("fuel-cost-calculator.splitLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setSplit} />
-            </ToolField>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">{tw("fuel-cost-calculator.distanceLabel")}</p>
-            <SegmentedControl<DistanceUnit> label={tw("fuel-cost-calculator.distanceUnitLabel")} value={distanceUnit} options={distanceOptions} onChange={setDistanceUnit} />
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">{tw("fuel-cost-calculator.efficiencyUnitLabel")}</p>
-            <SegmentedControl<EfficiencyUnit> label={tw("fuel-cost-calculator.efficiencyUnitLabel")} value={efficiencyUnit} options={efficiencyOptions} onChange={setEfficiencyUnit} />
-            <p className="tp-tool-hint">{tw("fuel-cost-calculator.efficiencyUnitHint")}</p>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <CheckboxRow id="tp-fuel-round-trip" label={tw("fuel-cost-calculator.roundTripLabel")} checked={roundTrip} onChange={setRoundTrip} />
-            <p className="tp-tool-hint">{tw("fuel-cost-calculator.roundTripHint")}</p>
-          </div>
-
-          {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
-        </ToolPane>
+      tabs={efficiencyOptions}
+      tabValue={efficiencyUnit}
+      onTabChange={(next) => setEfficiencyUnit(next as EfficiencyUnit)}
+      roundPill={{ label: tw("fuel-cost-calculator.roundTripLabel"), pressed: roundTrip, onChange: () => setRoundTrip(!roundTrip) }}
+      fields={[
+        { id: "tp-fuel-distance", label: tw("fuel-cost-calculator.distanceLabel"), value: distance, onChange: setDistance, suffix: distanceUnitLabel },
+        { id: "tp-fuel-efficiency", label: tw("fuel-cost-calculator.efficiencyLabel"), value: efficiency, onChange: setEfficiency, suffix: efficiencyUnitLabel },
+        { id: "tp-fuel-price", label: tw("fuel-cost-calculator.priceLabel"), value: price, onChange: setPrice, suffix: priceUnitLabel },
+        { id: "tp-fuel-split", label: tw("fuel-cost-calculator.splitLabel"), value: split, onChange: setSplit },
+      ]}
+      extraInputs={
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("fuel-cost-calculator.distanceLabel")}>
+          {distanceOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={distanceUnit === option.value}
+              className={distanceUnit === option.value ? "is-on" : ""}
+              onClick={() => setDistanceUnit(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       }
-      result={
-        <ToolPane id="tp-fuel-cost-result-title" title={t("result")} hint={tw("fuel-cost-calculator.resultHint")} result actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}>
-          {!ready || !estimate ? (
-            <div aria-live="polite">
-              <ToolEmpty icon={<FuelIcon aria-hidden="true" />} title={errorText ? tw("fuel-cost-calculator.errorTitle") : tw("fuel-cost-calculator.emptyTitle")} hint={errorText || tw("fuel-cost-calculator.emptyHint")} />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue label={tw("fuel-cost-calculator.costLabel")} value={money.format(estimate.cost)} note={`${tw("fuel-cost-calculator.fuelLitersLabel")}: ${volume.format(estimate.litersNeeded)} L`} />
-              <dl className="tp-tool-stats">
-                <Stat label={tw("fuel-cost-calculator.fuelGallonsLabel")} value={`${volume.format(estimate.gallonsNeeded)} gal`} />
-                <Stat label={tw("fuel-cost-calculator.costPerPersonLabel")} value={money.format(estimate.costPerPerson)} />
-                <Stat label={tw("fuel-cost-calculator.costPerKmLabel")} value={money.format(estimate.costPerKm)} />
-              </dl>
-              {estimate.roundTrip ? <p className="tp-tool-hint">{tw("fuel-cost-calculator.roundTripNote")}</p> : null}
-              <p className="tp-tool-hint">{tw("fuel-cost-calculator.reportNote")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("fuel-cost-calculator.costLabel")}
+      resultPill={efficiencyUnitLabel}
+      hero={ready && estimate ? money.format(estimate.cost) : ""}
+      stats={[
+        { label: tw("fuel-cost-calculator.fuelLitersLabel"), value: ready && estimate ? `${volume.format(estimate.litersNeeded)} L` : "" },
+        { label: tw("fuel-cost-calculator.costPerPersonLabel"), value: ready && estimate ? money.format(estimate.costPerPerson) : "" },
+        { label: tw("fuel-cost-calculator.costPerKmLabel"), value: ready && estimate ? money.format(estimate.costPerKm) : "" },
+      ]}
+      formula={ready && estimate ? `${distance} x ${efficiency} / 100 x ${price} = ${money.format(estimate.cost)}` : tw("fuel-cost-calculator.reportNote")}
+      note={tw("fuel-cost-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

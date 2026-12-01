@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Zap } from "lucide-react";
@@ -142,9 +144,8 @@ export default function ElectricityBillCalculator() {
     setRate("");
     resetOptions();
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="electricity-bill-calculator"
       title={tw("electricity-bill-calculator.title")}
       icon="Zap"
@@ -152,138 +153,45 @@ export default function ElectricityBillCalculator() {
       resetLabel={tw("electricity-bill-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-electricity-input-title"
-          title={tw("electricity-bill-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("electricity-bill-calculator.settingsTitle")}</span>
-            <SegmentedControl<WattageUnit>
-              label={tw("electricity-bill-calculator.wattageLabel")}
-              value={options.wattageUnit}
-              options={[
-                { value: "W", label: tw("electricity-bill-calculator.wattageW") },
-                { value: "kW", label: tw("electricity-bill-calculator.wattageKw") },
-              ]}
-              onChange={(next) => update({ wattageUnit: next })}
-            />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ToolField label={tw("electricity-bill-calculator.daysMonthLabel")} htmlFor="tp-electricity-days" hint={tw("electricity-bill-calculator.daysMonthHint")}>
-                <NumberStepper id="tp-electricity-days" value={daysPerMonth} min={1} max={31} step={1} ariaLabel={tw("electricity-bill-calculator.daysMonthLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setDaysPerMonth} />
-              </ToolField>
-              <ToolField label={tw("electricity-bill-calculator.rateLabel")} htmlFor="tp-electricity-rate" hint={tw("electricity-bill-calculator.rateHint")}>
-                <NumberStepper id="tp-electricity-rate" value={rate} min={0} step={0.01} inputMode="decimal" ariaLabel={tw("electricity-bill-calculator.rateLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setRate} />
-              </ToolField>
-            </div>
-            <CurrencyPicker
-              id="tp-electricity-currency"
-              label={tw("electricity-bill-calculator.currencyLabel")}
-              value={options.currency}
-              onChange={(next) => update({ currency: next })}
-            />
+      tabs={[
+        { value: "W", label: tw("electricity-bill-calculator.wattageW") },
+        { value: "kW", label: tw("electricity-bill-calculator.wattageKw") },
+      ]}
+      tabValue={options.wattageUnit}
+      onTabChange={(next) => update({ wattageUnit: next as WattageUnit })}
+      fields={[
+        { id: "tp-elec-days", label: tw("electricity-bill-calculator.daysMonthLabel"), value: daysPerMonth, onChange: setDaysPerMonth },
+        { id: "tp-elec-rate", label: tw("electricity-bill-calculator.rateLabel"), value: rate, onChange: setRate, suffix: `/kWh` },
+      ]}
+      extraInputs={
+        <>
+          <div className="tp-pc-row">
+            <div className="tp-pc-field"><label htmlFor="tp-elec-name">{tw("electricity-bill-calculator.nameLabel")}</label><input id="tp-elec-name" value={draft.name} onChange={(event) => updateDraft({ name: event.target.value })} /></div>
+            <div className="tp-pc-field"><label htmlFor="tp-elec-power">{tw("electricity-bill-calculator.powerLabel")}</label><input id="tp-elec-power" value={draft.power} onChange={(event) => updateDraft({ power: event.target.value })} inputMode="decimal" /></div>
+            <div className="tp-pc-field"><label htmlFor="tp-elec-hours">{tw("electricity-bill-calculator.hoursLabel")}</label><input id="tp-elec-hours" value={draft.hours} onChange={(event) => updateDraft({ hours: event.target.value })} inputMode="decimal" /></div>
           </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("electricity-bill-calculator.applianceListTitle")}</span>
-            <p className="tp-tool-hint">{tw("electricity-bill-calculator.maxHint")}</p>
+          <button type="button" className="tp-pc-detail" onClick={addDraft}>{tw("electricity-bill-calculator.addAppliance")}</button>
+          <div className="tp-pc-row-list">
+            {rows.map((row) => (
+              <span key={row.id}>
+                {row.name || tw("electricity-bill-calculator.applianceDefault")} · {row.power}{options.wattageUnit}
+                <button type="button" onClick={() => removeRow(row.id)} aria-label={tw("electricity-bill-calculator.removeAppliance")}>x</button>
+              </span>
+            ))}
           </div>
-
-          <div className="tp-appliance-draft">
-            <span className="tp-tool-group-title">{tw("electricity-bill-calculator.newApplianceTitle")}</span>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ToolField label={tw("electricity-bill-calculator.nameLabel")} htmlFor="tp-electricity-draft-name">
-                <input
-                  id="tp-electricity-draft-name"
-                  type="text"
-                  className="tp-field-input"
-                  value={draft.name}
-                  aria-label={tw("electricity-bill-calculator.nameLabel")}
-                  onChange={(event) => updateDraft({ name: event.target.value })}
-                />
-              </ToolField>
-              <ToolField label={tw("electricity-bill-calculator.powerLabel")} htmlFor="tp-electricity-draft-power">
-                <NumberStepper id="tp-electricity-draft-power" value={draft.power} min={0} step={100} inputMode="decimal" ariaLabel={tw("electricity-bill-calculator.powerLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} onValueChange={(next) => updateDraft({ power: next })} />
-              </ToolField>
-              <ToolField label={tw("electricity-bill-calculator.hoursLabel")} htmlFor="tp-electricity-draft-hours">
-                <NumberStepper id="tp-electricity-draft-hours" value={draft.hours} min={0} max={24} step={0.5} inputMode="decimal" ariaLabel={tw("electricity-bill-calculator.hoursLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} onValueChange={(next) => updateDraft({ hours: next })} />
-              </ToolField>
-              <ToolField label={tw("electricity-bill-calculator.daysOverrideLabel")} htmlFor="tp-electricity-draft-days" hint={tw("electricity-bill-calculator.daysOverrideHint")}>
-                <NumberStepper id="tp-electricity-draft-days" value={draft.days} min={1} max={31} step={1} ariaLabel={tw("electricity-bill-calculator.daysOverrideLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} onValueChange={(next) => updateDraft({ days: next })} />
-              </ToolField>
-            </div>
-            <Button type="button" className="tp-appliance-add" onClick={addDraft} disabled={rows.length >= MAX_APPLIANCES || !draft.name.trim()}>
-              {tw("electricity-bill-calculator.addAppliance")}
-            </Button>
-          </div>
-
-          {rows.length === 0 ? (
-            <p className="tp-tool-hint">{tw("electricity-bill-calculator.emptyListHint")}</p>
-          ) : (
-            <div className="tp-tool-list">
-              {rows.map((row) => (
-                <div className="tp-appliance-row" key={row.id}>
-                  <strong>{row.name || tw("electricity-bill-calculator.applianceDefault")}</strong>
-                  <button type="button" className="tp-appliance-remove" onClick={() => removeRow(row.id)}>
-                    {tw("electricity-bill-calculator.removeAppliance")}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
-        </ToolPane>
+        </>
       }
-      result={
-        <ToolPane
-          id="tp-electricity-result-title"
-          title={t("result")}
-          result
-          actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
-        >
-          {!ready || !value ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Zap aria-hidden="true" />}
-                title={errorText ? tw("electricity-bill-calculator.errorTitle") : tw("electricity-bill-calculator.emptyTitle")}
-                hint={errorText ? tw("electricity-bill-calculator.emptyErrorHint") : tw("electricity-bill-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue
-                label={tw("electricity-bill-calculator.heroLabel")}
-                value={money(value.monthlyCost)}
-                note={`${tw("electricity-bill-calculator.daysMonthLabel")}: ${daysPerMonth}`}
-              />
-
-              <dl className="tp-tool-stats">
-                <Stat label={tw("electricity-bill-calculator.dailyKwhLabel")} value={`${numberFmt.format(value.dailyKwh)} ${tw("electricity-bill-calculator.unitKwh")}`} />
-                <Stat label={tw("electricity-bill-calculator.monthlyKwhLabel")} value={`${numberFmt.format(value.monthlyKwh)} ${tw("electricity-bill-calculator.unitKwh")}`} />
-                <Stat label={tw("electricity-bill-calculator.yearlyKwhLabel")} value={`${numberFmt.format(value.yearlyKwh)} ${tw("electricity-bill-calculator.unitKwh")}`} />
-                <Stat label={tw("electricity-bill-calculator.yearlyCostLabel")} value={money(value.yearlyCost)} />
-              </dl>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-group-title">{tw("electricity-bill-calculator.breakdownTitle")}</span>
-                <div className="tp-tool-list">
-                  {value.appliances.map((item) => (
-                    <div className="tp-tool-row tp-tool-row-plain" key={item.id}>
-                      <span>{item.name || tw("electricity-bill-calculator.applianceDefault")}</span>
-                      <span className="tp-tool-value" dir="ltr">
-                        {`${numberFmt.format(item.monthlyKwh)} ${tw("electricity-bill-calculator.unitKwh")} / ${money(item.monthlyCost)}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="tp-tool-hint">{tw("electricity-bill-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("electricity-bill-calculator.heroLabel")}
+      resultPill={`${daysPerMonth} days`}
+      hero={ready && value ? money(value.monthlyCost) : ""}
+      stats={[
+        { label: tw("electricity-bill-calculator.dailyKwhLabel"), value: ready && value ? numberFmt.format(value.dailyKwh) : "" },
+        { label: tw("electricity-bill-calculator.monthlyKwhLabel"), value: ready && value ? numberFmt.format(value.monthlyKwh) : "" },
+        { label: tw("electricity-bill-calculator.yearlyCostLabel"), value: ready && value ? money(value.yearlyCost) : "" },
+      ]}
+      formula={ready && value ? `${numberFmt.format(value.monthlyKwh)} kWh x ${rate} = ${money(value.monthlyCost)}` : tw("electricity-bill-calculator.note")}
+      note={tw("electricity-bill-calculator.note")}
+      error={errorText}
     />
   );
 }

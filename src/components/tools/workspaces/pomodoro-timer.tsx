@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Timer } from "lucide-react";
@@ -17,6 +19,7 @@ import {
 } from "@/components/tools/workspace-ui";
 import {
   DEFAULTS,
+  LONG_BREAK_EVERY,
   MAX_MINUTES,
   MIN_MINUTES,
   formatClock,
@@ -156,9 +159,8 @@ export default function PomodoroTimer() {
     : tw("pomodoro-timer.statusPaused");
   const badgeTone = phase === "work" ? "accent" : "success";
   const clock = formatClock(remaining);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="pomodoro-timer"
       title={tw("pomodoro-timer.title")}
       icon="Clock"
@@ -166,150 +168,44 @@ export default function PomodoroTimer() {
       resetLabel={tw("pomodoro-timer.reset")}
       onSample={loadSample}
       onReset={resetTimer}
-      notice={notice}
-      input={
-        <ToolPane
-          id="tp-pomodoro-input-title"
-          title={tw("pomodoro-timer.inputTitle")}
-        >
-          <ToolField
-            label={tw("pomodoro-timer.durationWork")}
-            htmlFor="tp-pomodoro-work"
-          >
-            <NumberStepper
-              id="tp-pomodoro-work"
-              value={raw.work}
-              min={MIN_MINUTES}
-              max={MAX_MINUTES}
-              ariaLabel={tw("pomodoro-timer.durationWork")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={firstError ? ERROR_ID : undefined}
-              onValueChange={(value) => changeDuration("work", value)}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("pomodoro-timer.durationShort")}
-            htmlFor="tp-pomodoro-short"
-          >
-            <NumberStepper
-              id="tp-pomodoro-short"
-              value={raw.shortBreak}
-              min={MIN_MINUTES}
-              max={MAX_MINUTES}
-              ariaLabel={tw("pomodoro-timer.durationShort")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={firstError ? ERROR_ID : undefined}
-              onValueChange={(value) => changeDuration("shortBreak", value)}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("pomodoro-timer.durationLong")}
-            htmlFor="tp-pomodoro-long"
-          >
-            <NumberStepper
-              id="tp-pomodoro-long"
-              value={raw.longBreak}
-              min={MIN_MINUTES}
-              max={MAX_MINUTES}
-              ariaLabel={tw("pomodoro-timer.durationLong")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={firstError ? ERROR_ID : undefined}
-              onValueChange={(value) => changeDuration("longBreak", value)}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-pomodoro-auto-start"
-                label={tw("pomodoro-timer.autoStartNext")}
-                checked={autoStartNext}
-                onChange={() => setAutoStartNext((previous) => !previous)}
-              />
-              <label htmlFor="tp-pomodoro-auto-start" className="tp-check-label">
-                {tw("pomodoro-timer.autoStartNext")}
-              </label>
-            </div>
-          </div>
-
-          {firstError ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorMessages[firstError]}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-pomodoro-result-title"
-          title={t("result")}
-          result
-          actions={
-            <Button
-              type="button"
-              size="sm"
-              disabled={Boolean(firstError)}
-              onClick={() => setRunning((previous) => !previous)}
-            >
-              {running ? tw("pomodoro-timer.pause") : tw("pomodoro-timer.start")}
-            </Button>
-          }
-        >
-          <div className="tp-tool-result" aria-live="polite">
-            <div className="flex items-center justify-between gap-2">
-              <ToolBadge tone={badgeTone}>{phaseLabel}</ToolBadge>
-              <span className="tp-tool-hint">{statusLabel}</span>
-            </div>
-
-            <output
-              dir="ltr"
-              aria-live="off"
-              aria-label={`${phaseLabel} ${clock}`}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "18px 16px",
-                border: "1px solid var(--border)",
-                borderRadius: 12,
-                background: "var(--surface)",
-                color: "var(--accent)",
-                textAlign: "center",
-                fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                fontSize: "clamp(42px, 8vw, 68px)",
-                fontWeight: 700,
-                letterSpacing: "-0.04em",
-                lineHeight: 1.05,
-              }}
-            >
-              {clock}
-            </output>
-
-            <dl className="tp-tool-stats">
-              <Stat
-                label={tw("pomodoro-timer.completedRoundsLabel")}
-                value={rounds}
-              />
-              <Stat
-                label={tw("pomodoro-timer.longBreakInLabel")}
-                value={roundsUntilLongBreak(rounds)}
-              />
-            </dl>
-
-            {firstError ? (
-              <ToolEmpty
-                icon={<Timer aria-hidden="true" />}
-                title={tw("pomodoro-timer.errorTitle")}
-                hint={errorMessages[firstError]}
-              />
-            ) : null}
-          </div>
-        </ToolPane>
-      }
+      tabs={[
+        { value: "work", label: tw("pomodoro-timer.phaseWork") },
+        { value: "shortBreak", label: tw("pomodoro-timer.phaseShortBreak") },
+        { value: "longBreak", label: tw("pomodoro-timer.phaseLongBreak") },
+      ]}
+      tabValue={phase}
+      onTabChange={(next) => {
+        setRunning(false);
+        setPhase(next as TimerPhase);
+        setRemaining(phaseSeconds(next as TimerPhase, durations));
+        clearNotice();
+      }}
+      fields={[
+        { id: "tp-pomo-work", label: tw("pomodoro-timer.durationWork"), value: raw.work, onChange: (value) => changeDuration("work", value), suffix: "min" },
+        { id: "tp-pomo-short", label: tw("pomodoro-timer.durationShort"), value: raw.shortBreak, onChange: (value) => changeDuration("shortBreak", value), suffix: "min" },
+        { id: "tp-pomo-long", label: tw("pomodoro-timer.durationLong"), value: raw.longBreak, onChange: (value) => changeDuration("longBreak", value), suffix: "min" },
+        { id: "tp-pomo-rounds", label: tw("pomodoro-timer.longBreakInLabel"), value: String(LONG_BREAK_EVERY), onChange: () => {}, readOnly: true },
+      ]}
+      resultEyebrow={`${phaseLabel.toUpperCase()} · ${tw("pomodoro-timer.completedRoundsLabel")} ${rounds + 1}`}
+      resultPill={running ? tw("pomodoro-timer.statusRunning") : tw("pomodoro-timer.statusPaused")}
+      hero={clock}
+      timer={{
+        primary: running ? tw("pomodoro-timer.pause") : tw("pomodoro-timer.start"),
+        onPrimary: () => { if (firstError) return; setRunning(!running); },
+        running,
+        soft: tw("pomodoro-timer.reset"),
+        onSoft: resetTimer,
+        ghost: "Lap",
+        onGhost: () => showNotice(phaseLabel),
+      }}
+      stats={[
+        { label: tw("pomodoro-timer.completedRoundsLabel"), value: String(rounds) },
+        { label: tw("pomodoro-timer.longBreakInLabel"), value: `${roundsUntilLongBreak(rounds)} rounds` },
+        { label: tw("pomodoro-timer.phaseWork"), value: phaseLabel },
+      ]}
+      formula={`${durations.work} min focus - ${durations.shortBreak} min short break`}
+      note={notice || undefined}
+      error={firstError ? errorMessages[firstError] : undefined}
     />
   );
 }

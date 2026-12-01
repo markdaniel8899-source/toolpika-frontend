@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Cake } from "lucide-react";
@@ -132,9 +134,8 @@ export default function AgeCalculator() {
     setBirth("");
     setAsOf(toDateString(new Date()));
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="age-calculator"
       title={tw("age-calculator.title")}
       icon="Cake"
@@ -142,97 +143,22 @@ export default function AgeCalculator() {
       resetLabel={tw("age-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-age-input-title"
-          title={tw("age-calculator.inputTitle")}
-        >
-          <DatePartsPicker
-            id="tp-age-birth"
-            label={tw("age-calculator.birthLabel")}
-            value={birth}
-            onChange={setBirth}
-            locale={locale}
-            ariaDescribedBy={describedBy}
-            minYear={1900}
-          />
-          <DatePartsPicker
-            id="tp-age-as-of"
-            label={tw("age-calculator.asOfLabel")}
-            value={asOf}
-            onChange={setAsOf}
-            locale={locale}
-            ariaDescribedBy={describedBy}
-            todayLabel={t("today")}
-            onToday={() => setAsOf(toDateString(new Date()))}
-            minYear={1900}
-          />
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-age-result-title"
-          title={t("result")}
-          result
-          actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
-        >
-          {!ready || !value ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Cake aria-hidden="true" />}
-                title={errorText ? tw("age-calculator.errorTitle") : tw("age-calculator.emptyTitle")}
-                hint={errorText || tw("age-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue
-                label={tw("age-calculator.heroLabel")}
-                value={heroText}
-                note={`${tw("age-calculator.birthLabel")}: ${birth}`}
-              />
-
-              <dl className="tp-tool-stats">
-                <Stat label={tw("age-calculator.totalDaysLabel")} value={`${nf.format(value.totalDays)} ${tw("age-calculator.unitDays")}`} />
-                <Stat
-                  label={tw("age-calculator.wholeWeeksLabel")}
-                  value={`${nf.format(value.weeks)} ${tw("age-calculator.unitWeekShort")} ${nf.format(value.weekDays)} ${tw("age-calculator.unitDayShort")}`}
-                />
-                <Stat
-                  label={tw("age-calculator.calendarMonthsLabel")}
-                  value={`${nf.format(value.calendarMonths)} ${tw("age-calculator.unitMonthShort")} ${nf.format(value.monthDays)} ${tw("age-calculator.unitDayShort")}`}
-                />
-                <Stat
-                  label={tw("age-calculator.nextBirthdayDaysLabel")}
-                  value={`${nf.format(value.nextBirthdayDays)} ${tw("age-calculator.unitDays")}`}
-                />
-              </dl>
-
-              <div className="tp-tool-list">
-                <div className="tp-tool-row tp-tool-row-plain">
-                  <span>{tw("age-calculator.birthWeekdayLabel")}</span>
-                  <span className="tp-tool-value" dir="ltr">{weekdayOf(birth)}</span>
-                </div>
-                <div className="tp-tool-row tp-tool-row-plain">
-                  <span>{tw("age-calculator.nextBirthdayLabel")}</span>
-                  <span className="tp-tool-value" dir="ltr">{formatDate(value.nextBirthday)}</span>
-                </div>
-                <div className="tp-tool-row tp-tool-row-plain">
-                  <span>{tw("age-calculator.nextBirthdayWeekdayLabel")}</span>
-                  <span className="tp-tool-value" dir="ltr">{weekdayOf(value.nextBirthday)}</span>
-                </div>
-              </div>
-
-              <p className="tp-tool-hint">{tw("age-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-age-birth", label: tw("age-calculator.birthLabel"), value: birth, onChange: setBirth, type: "date" },
+        { id: "tp-age-asof", label: tw("age-calculator.asOfLabel"), value: asOf, onChange: setAsOf, type: "date" },
+      ]}
+      resultEyebrow={tw("age-calculator.heroLabel")}
+      resultPill={t("today")}
+      hero={ready && value ? nf.format(value.years) : ""}
+      heroUnit={tw("age-calculator.unitYears")}
+      stats={[
+        { label: tw("age-calculator.totalDaysLabel"), value: ready && value ? nf.format(value.totalDays) : "" },
+        { label: tw("age-calculator.birthWeekdayLabel"), value: birth ? weekdayOf(birth) : "" },
+        { label: tw("age-calculator.nextBirthdayDaysLabel"), value: ready && value ? nf.format(value.nextBirthdayDays) : "" },
+      ]}
+      formula={ready && value ? `${asOf} - ${birth}` : tw("age-calculator.reportNote")}
+      note={tw("age-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

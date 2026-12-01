@@ -1,5 +1,8 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { CALCULATOR_DRAWERS } from "@/lib/tools/calculator-chrome";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Timer as TimerIcon } from "lucide-react";
@@ -155,9 +158,8 @@ export default function StopwatchTimer() {
     setElapsedMs(total);
     setLaps(sampleLaps);
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="stopwatch-timer"
       title={tw("stopwatch-timer.title")}
       icon="Timer"
@@ -165,86 +167,48 @@ export default function StopwatchTimer() {
       resetLabel={tw("stopwatch-timer.reset")}
       onSample={handleSample}
       onReset={resetClock}
-      input={
-        <ToolPane
-          id="tp-stopwatch-input-title"
-          title={tw("stopwatch-timer.inputTitle")}
-        >
-          <div className="tp-clock-display">
-            <ToolBadge tone={running ? "success" : "neutral"}>
-              {running ? tw("stopwatch-timer.statusRunning") : tw("stopwatch-timer.statusPaused")}
-            </ToolBadge>
-            <output dir="ltr" aria-live="off" aria-label={`${tw("stopwatch-timer.elapsedLabel")} ${formatElapsed(value.elapsedMs)}`}>
-              {formatElapsed(value.elapsedMs)}
-            </output>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-clock-actions">
-              <Button type="button" onClick={toggle}>
-                {running ? tw("stopwatch-timer.pause") : tw("stopwatch-timer.start")}
-              </Button>
-              <Button type="button" variant="secondary" onClick={recordLap} disabled={!running}>
-                {tw("stopwatch-timer.lap")}
-              </Button>
-            </div>
-            <p className="tp-tool-hint">{tw("stopwatch-timer.keyboardHint")}</p>
-          </div>
-        </ToolPane>
+      tabs={[
+        { value: "stopwatch", label: tw("stopwatch-timer.title") },
+        { value: "laps", label: tw("stopwatch-timer.lapsTitle") },
+      ]}
+      tabValue="stopwatch"
+      onTabChange={() => {}}
+      fields={[]}
+      resultEyebrow={tw("stopwatch-timer.elapsedLabel")}
+      resultPill={running ? tw("stopwatch-timer.statusRunning") : tw("stopwatch-timer.statusPaused")}
+      hero={formatElapsed(elapsedMs)}
+      timer={{
+        primary: running ? tw("stopwatch-timer.pause") : tw("stopwatch-timer.start"),
+        onPrimary: toggle,
+        running,
+        soft: tw("stopwatch-timer.reset"),
+        onSoft: resetClock,
+        ghost: tw("stopwatch-timer.lap"),
+        onGhost: recordLap,
+      }}
+      stats={[
+        { label: tw("stopwatch-timer.lapCountLabel"), value: String(value.laps.length) },
+        { label: tw("stopwatch-timer.fastestLabel"), value: value.fastestIndex !== null ? formatElapsed(value.laps[value.fastestIndex].lapMs) : tw("stopwatch-timer.noneLabel") },
+        { label: tw("stopwatch-timer.slowestLabel"), value: value.slowestIndex !== null ? formatElapsed(value.laps[value.slowestIndex].lapMs) : tw("stopwatch-timer.noneLabel") },
+      ]}
+      formula={value.laps.length ? value.laps.map((lap, index) => `Lap ${index + 1} ${formatElapsed(lap.lapMs)}`).join("  ") : tw("stopwatch-timer.keyboardHint")}
+      drawer={
+        value.laps.length
+          ? {
+              buttonLabel: "View split laps",
+              ...CALCULATOR_DRAWERS["stopwatch-timer"],
+              rows: [
+                ["Lap", "Split", "Best", "Total"],
+                ...value.laps.map((lap, index) => [
+                  String(index + 1),
+                  formatElapsed(lap.lapMs),
+                  value.fastestIndex !== null ? formatElapsed(value.laps[value.fastestIndex].lapMs) : "",
+                  formatElapsed(lap.splitMs),
+                ]),
+              ],
+            }
+          : undefined
       }
-      result={
-        <ToolPane
-          id="tp-stopwatch-result-title"
-          title={t("result")}
-          result
-          actions={
-            <div className="flex flex-wrap items-center gap-2">
-              <CopyButton text={reportText} label={tw("stopwatch-timer.copyLaps")} copiedLabel={t("copied")} />
-              <DownloadButton content={reportText} fileName={tw("stopwatch-timer.fileName")} label={tw("stopwatch-timer.downloadLaps")} />
-            </div>
-          }
-        >
-          <div className="tp-tool-result" aria-live="polite">
-            <HeroValue
-              label={tw("stopwatch-timer.elapsedLabel")}
-              value={formatElapsed(value.elapsedMs)}
-              note={`${tw("stopwatch-timer.lapCountLabel")}: ${nf.format(laps.length)}`}
-            />
-            <dl className="tp-tool-stats">
-              <Stat label={tw("stopwatch-timer.lapCountLabel")} value={nf.format(laps.length)} />
-              <Stat label={tw("stopwatch-timer.fastestLabel")} value={value.fastestIndex === null ? tw("stopwatch-timer.noneLabel") : `${tw("stopwatch-timer.lapWord")} ${nf.format(value.fastestIndex + 1)} (${formatElapsed(laps[value.fastestIndex].lapMs)})`} />
-              <Stat label={tw("stopwatch-timer.slowestLabel")} value={value.slowestIndex === null ? tw("stopwatch-timer.noneLabel") : `${tw("stopwatch-timer.lapWord")} ${nf.format(value.slowestIndex + 1)} (${formatElapsed(laps[value.slowestIndex].lapMs)})`} />
-            </dl>
-
-            {laps.length === 0 ? (
-              <ToolEmpty icon={<TimerIcon aria-hidden="true" />} title={tw("stopwatch-timer.emptyTitle")} hint={tw("stopwatch-timer.emptyHint")} />
-            ) : (
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-group-title">{tw("stopwatch-timer.lapsTitle")}</span>
-                <div className="tp-lap-table">
-                  <div className="tp-lap-head">
-                    <span>{tw("stopwatch-timer.lapWord")}</span>
-                    <span>{tw("stopwatch-timer.elapsedLabel")}</span>
-                    <span>{tw("stopwatch-timer.splitLabel")}</span>
-                  </div>
-                  {laps.map((lap, index) => (
-                    <div
-                      className="tp-lap-row"
-                      key={index}
-                      data-highlight={index === value.fastestIndex ? "fastest" : index === value.slowestIndex ? "slowest" : undefined}
-                    >
-                      <span>{nf.format(index + 1)}</span>
-                      <span dir="ltr">{formatElapsed(lap.lapMs)}</span>
-                      <span dir="ltr">{formatElapsed(lap.splitMs)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </ToolPane>
-      }
-      options={<CalculatorDetailDrawer slug="stopwatch-timer" />}
     />
   );
 }

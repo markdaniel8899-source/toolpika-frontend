@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
@@ -132,189 +134,34 @@ export default function FreelanceRateCalculator() {
     decreaseLabel: t("stepDown"),
     describedBy,
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="freelance-rate-calculator"
       title={tw("freelance-rate-calculator.title")}
-      icon="Calculator"
+      icon="Briefcase"
       sampleLabel={tw("freelance-rate-calculator.trySample")}
       resetLabel={tw("freelance-rate-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-freelance-rate-input-title"
-          title={tw("freelance-rate-calculator.inputTitle")}
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("freelance-rate-calculator.incomeLabel")}
-              htmlFor="tp-freelance-income"
-            >
-              <NumberStepper
-                id="tp-freelance-income"
-                value={income}
-                ariaLabel={tw("freelance-rate-calculator.incomeLabel")}
-                onValueChange={setIncome}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.weeksLabel")}
-              htmlFor="tp-freelance-weeks"
-            >
-              <NumberStepper
-                id="tp-freelance-weeks"
-                value={weeks}
-                ariaLabel={tw("freelance-rate-calculator.weeksLabel")}
-                onValueChange={setWeeks}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.hoursWeekLabel")}
-              htmlFor="tp-freelance-hours-week"
-            >
-              <NumberStepper
-                id="tp-freelance-hours-week"
-                value={hoursWeek}
-                ariaLabel={tw("freelance-rate-calculator.hoursWeekLabel")}
-                onValueChange={setHoursWeek}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.daysWeekLabel")}
-              htmlFor="tp-freelance-days-week"
-            >
-              <NumberStepper
-                id="tp-freelance-days-week"
-                value={daysWeek}
-                ariaLabel={tw("freelance-rate-calculator.daysWeekLabel")}
-                onValueChange={setDaysWeek}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.expensesLabel")}
-              htmlFor="tp-freelance-expenses"
-            >
-              <NumberStepper
-                id="tp-freelance-expenses"
-                value={expenses}
-                ariaLabel={tw("freelance-rate-calculator.expensesLabel")}
-                onValueChange={setExpenses}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.taxLabel")}
-              htmlFor="tp-freelance-tax"
-            >
-              <NumberStepper
-                id="tp-freelance-tax"
-                value={tax}
-                max={TAX_LIMIT - 1}
-                ariaLabel={tw("freelance-rate-calculator.taxLabel")}
-                onValueChange={setTax}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("freelance-rate-calculator.projectHoursLabel")}
-              htmlFor="tp-freelance-project-hours"
-            >
-              <NumberStepper
-                id="tp-freelance-project-hours"
-                value={projectHours}
-                ariaLabel={tw("freelance-rate-calculator.projectHoursLabel")}
-                onValueChange={setProjectHours}
-                {...stepperProps}
-              />
-            </ToolField>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-freelance-rate-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={tw("freelance-rate-calculator.copyRate")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={errorText
-                  ? tw("freelance-rate-calculator.errorTitle")
-                  : tw("freelance-rate-calculator.emptyTitle")}
-                hint={errorText
-                  ? tw("freelance-rate-calculator.errorEmptyHint")
-                  : tw("freelance-rate-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("freelance-rate-calculator.heroLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {money.format(calculation.hourlyRate)}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("freelance-rate-calculator.dailyLabel")}
-                  value={money.format(calculation.dailyRate)}
-                />
-                <Stat
-                  label={tw("freelance-rate-calculator.projectLabel")}
-                  value={money.format(calculation.projectRate)}
-                />
-                <Stat
-                  label={tw("freelance-rate-calculator.grossLabel")}
-                  value={money.format(calculation.grossRevenue)}
-                />
-                <Stat
-                  label={tw("freelance-rate-calculator.hoursLabel")}
-                  value={number.format(calculation.billableHours)}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("freelance-rate-calculator.formulaTitle")}
-                </span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">{tw("freelance-rate-calculator.formula")}</code>
-                </div>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-free-income", label: tw("freelance-rate-calculator.incomeLabel"), value: income, onChange: setIncome },
+        { id: "tp-free-weeks", label: tw("freelance-rate-calculator.weeksLabel"), value: weeks, onChange: setWeeks },
+        { id: "tp-free-hours", label: tw("freelance-rate-calculator.hoursWeekLabel"), value: hoursWeek, onChange: setHoursWeek },
+        { id: "tp-free-days", label: tw("freelance-rate-calculator.daysWeekLabel"), value: daysWeek, onChange: setDaysWeek },
+        { id: "tp-free-expenses", label: tw("freelance-rate-calculator.expensesLabel"), value: expenses, onChange: setExpenses },
+        { id: "tp-free-tax", label: tw("freelance-rate-calculator.taxLabel"), value: tax, onChange: setTax, suffix: "%" },
+        { id: "tp-free-project", label: tw("freelance-rate-calculator.projectHoursLabel"), value: projectHours, onChange: setProjectHours },
+      ]}
+      resultEyebrow={tw("freelance-rate-calculator.heroLabel")}
+      resultPill={`${weeks || 0} weeks`}
+      hero={ready && calculation ? money.format(calculation.hourlyRate) : ""}
+      stats={[
+        { label: tw("freelance-rate-calculator.dailyLabel"), value: ready && calculation ? money.format(calculation.dailyRate) : "" },
+        { label: tw("freelance-rate-calculator.projectLabel"), value: ready && calculation ? money.format(calculation.projectRate) : "" },
+        { label: tw("freelance-rate-calculator.hoursLabel"), value: ready && calculation ? number.format(calculation.billableHours) : "" },
+      ]}
+      formula={tw("freelance-rate-calculator.formula")}
+      error={errorText}
     />
   );
 }

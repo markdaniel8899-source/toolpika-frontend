@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, Percent } from "lucide-react";
@@ -111,9 +113,8 @@ export default function PercentageCalculator() {
   const errorHint = invalid
     ? tw("percentage-calculator.fixInvalid")
     : tw("percentage-calculator.fixDivision");
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="percentage-calculator"
       title={tw("percentage-calculator.title")}
       icon="Percent"
@@ -121,148 +122,43 @@ export default function PercentageCalculator() {
       resetLabel={tw("percentage-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-percentage-input-title"
-          title={tw("percentage-calculator.inputTitle")}
-        >
-          <SegmentedControl<Mode>
-            label={tw("percentage-calculator.modeLabel")}
-            value={mode}
-            options={[
-              { value: "percentOf", label: tw("percentage-calculator.modePercentOf") },
-              { value: "whatPercent", label: tw("percentage-calculator.modeWhatPercent") },
-              { value: "percentChange", label: tw("percentage-calculator.modePercentChange") },
-              { value: "increaseBy", label: tw("percentage-calculator.modeIncreaseBy") },
-              { value: "decreaseBy", label: tw("percentage-calculator.modeDecreaseBy") },
-            ]}
-            onChange={(next) => {
-              setMode(next);
-              reset();
-            }}
-          />
-
-          <ToolField label={xLabel} htmlFor="tp-percentage-a">
-            <input
-              id="tp-percentage-a"
-              className="tp-calc-field"
-              type="text"
-              inputMode="decimal"
-              dir="ltr"
-              value={a}
-              onChange={(event) => {
-                setA(event.target.value);
-                reset();
-              }}
-              placeholder={String(DEFAULTS.a)}
-              aria-invalid={Boolean(errorText)}
-              aria-describedby={describedBy}
-              autoComplete="off"
-            />
-          </ToolField>
-
-          <ToolField label={yLabel} htmlFor="tp-percentage-b">
-            <input
-              id="tp-percentage-b"
-              className="tp-calc-field"
-              type="text"
-              inputMode="decimal"
-              dir="ltr"
-              value={b}
-              onChange={(event) => {
-                setB(event.target.value);
-                reset();
-              }}
-              placeholder={String(DEFAULTS.b)}
-              aria-invalid={Boolean(errorText)}
-              aria-describedby={describedBy}
-              autoComplete="off"
-            />
-          </ToolField>
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-percentage-result-title"
-          title={t("result")}
-          result
-          actions={
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleCopy}
-                disabled={!resultText}
-              >
-                {copied ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {copied ? t("copied") : tw("percentage-calculator.copyResult")}
-              </Button>
-              <DownloadButton
-                content={resultText}
-                fileName="percentage-result.txt"
-                label={tw("percentage-calculator.downloadResult")}
-              />
-            </>
-          }
-        >
-          {!hasValues ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Percent aria-hidden="true" />}
-                title={tw("percentage-calculator.emptyTitle")}
-              />
-            </div>
-          ) : errorText ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p id={ERROR_ID} className="tp-tool-error" role="alert">
-                {errorText}
-              </p>
-              <ToolEmpty
-                icon={<Percent aria-hidden="true" />}
-                title={tw("percentage-calculator.errorTitle")}
-                hint={errorHint}
-              />
-            </div>
-          ) : calculation && formatted ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p className="tp-tool-label">
-                {tw("percentage-calculator.resultLabel")}
-              </p>
-              <output
-                dir="ltr"
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "18px 16px",
-                  border: "1px solid var(--border)",
-                  borderRadius: 12,
-                  background: "var(--surface)",
-                  color: "var(--accent)",
-                  textAlign: "center",
-                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                  fontSize: "clamp(32px, 5vw, 46px)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1.1,
-                }}
-              >
-                {formatted}
-              </output>
-              <pre
-                dir="ltr"
-                className="m-0 overflow-auto whitespace-pre-wrap rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-mono text-[13px] leading-relaxed"
-              >
-                {calculation.formula}
-              </pre>
-            </div>
-          ) : null}
-        </ToolPane>
-      }
+      tabs={[
+        { value: "percentOf", label: tw("percentage-calculator.modePercentOf") },
+        { value: "whatPercent", label: tw("percentage-calculator.modeWhatPercent") },
+        { value: "percentChange", label: tw("percentage-calculator.modePercentChange") },
+        { value: "increaseBy", label: tw("percentage-calculator.modeIncreaseBy") },
+        { value: "decreaseBy", label: tw("percentage-calculator.modeDecreaseBy") },
+      ]}
+      tabValue={mode}
+      onTabChange={(next) => { setMode(next as Mode); reset(); }}
+      fields={[
+        {
+          id: "tp-percentage-a",
+          label: xLabel,
+          value: a,
+          onChange: (value) => { setA(value); reset(); },
+          suffix: mode === "percentOf" ? "%" : undefined,
+          placeholder: String(DEFAULTS.a),
+        },
+        {
+          id: "tp-percentage-b",
+          label: yLabel,
+          value: b,
+          onChange: (value) => { setB(value); reset(); },
+          suffix: mode === "increaseBy" || mode === "decreaseBy" ? "%" : undefined,
+          placeholder: String(DEFAULTS.b),
+        },
+      ]}
+      resultEyebrow={tw("percentage-calculator.resultLabel")}
+      resultPill={t("result")}
+      hero={formatted}
+      stats={[
+        { label: tw("percentage-calculator.modePercentOf"), value: calculation && !calculation.error ? `${formatter.format(parsedA ?? 0)}% x ${formatter.format(parsedB ?? 0)}` : "" },
+        { label: tw("percentage-calculator.modeWhatPercent"), value: calculation && !calculation.error ? `${formatter.format(parsedA ?? 0)} / ${formatter.format(parsedB ?? 0)}` : "" },
+        { label: t("result"), value: formatted },
+      ]}
+      formula={calculation?.formula ?? tw("percentage-calculator.formulaLabel")}
+      error={errorText}
     />
   );
 }

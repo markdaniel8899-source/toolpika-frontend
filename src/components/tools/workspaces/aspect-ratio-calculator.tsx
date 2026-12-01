@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ClipboardPaste, Ruler } from "lucide-react";
@@ -169,9 +171,8 @@ export default function AspectRatioCalculator() {
       height: Math.max(1, Math.round(calculation.ratio.h * scale)),
     };
   }, [calculation]);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="aspect-ratio-calculator"
       title={tw("aspect-ratio-calculator.title")}
       icon="Ruler"
@@ -179,213 +180,29 @@ export default function AspectRatioCalculator() {
       resetLabel={tw("aspect-ratio-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      notice={notice}
-      noticeTone="warning"
-      input={
-        <ToolPane
-          id="tp-arc-input-title"
-          title={tw("aspect-ratio-calculator.inputTitle")}
-          actions={
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void handlePaste()}
-              >
-                <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-                {tw("aspect-ratio-calculator.paste")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleReset}
-                disabled={!width && !height && !target}
-              >
-                {t("clear")}
-              </Button>
-            </>
-          }
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("aspect-ratio-calculator.widthLabel")} htmlFor="tp-arc-width">
-              <NumberStepper
-                id="tp-arc-width"
-                inputRef={widthRef}
-                value={width}
-                min={1}
-                ariaLabel={tw("aspect-ratio-calculator.widthLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={(next) => {
-                  setWidth(next);
-                  setPreset("");
-                }}
-              />
-            </ToolField>
-            <ToolField label={tw("aspect-ratio-calculator.heightLabel")} htmlFor="tp-arc-height">
-              <NumberStepper
-                id="tp-arc-height"
-                value={height}
-                min={1}
-                ariaLabel={tw("aspect-ratio-calculator.heightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={(next) => {
-                  setHeight(next);
-                  setPreset("");
-                }}
-              />
-            </ToolField>
-          </div>
-
-          <ToolField label={tw("aspect-ratio-calculator.presetLabel")}>
-            <ThemedSelect
-              value={preset}
-              onValueChange={handlePreset}
-              ariaLabel={tw("aspect-ratio-calculator.presetLabel")}
-              options={[
-                { value: "", label: tw("aspect-ratio-calculator.presetCustom") },
-                ...commonRatios.map((ratio) => {
-                  const label = `${ratio.w}:${ratio.h}`;
-                  return { value: label, label };
-                }),
-              ]}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<LockMode>
-              label={tw("aspect-ratio-calculator.lockLabel")}
-              value={lock}
-              options={[
-                { value: "width", label: tw("aspect-ratio-calculator.byWidth") },
-                { value: "height", label: tw("aspect-ratio-calculator.byHeight") },
-              ]}
-              onChange={setLock}
-            />
-          </div>
-
-          <ToolField
-            label={
-              lock === "width"
-                ? tw("aspect-ratio-calculator.targetWidthLabel")
-                : tw("aspect-ratio-calculator.targetHeightLabel")
-            }
-            htmlFor="tp-arc-target"
-          >
-            <NumberStepper
-              id="tp-arc-target"
-              value={target}
-              min={1}
-              ariaLabel={
-                lock === "width"
-                  ? tw("aspect-ratio-calculator.targetWidthLabel")
-                  : tw("aspect-ratio-calculator.targetHeightLabel")
-              }
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setTarget}
-            />
-          </ToolField>
-
-          {calculation.status === "error" ? (
-            <p
-              id={ERROR_ID}
-              className="tp-tool-error"
-              role="status"
-              aria-live="polite"
-            >
-              {calculation.message}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-arc-result-title"
-          title={tw("aspect-ratio-calculator.resultTitle")}
-          result
-          actions={
-            <>
-              <CopyButton
-                text={resultText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-              <DownloadButton
-                content={resultText}
-                fileName={tw("aspect-ratio-calculator.fileName")}
-                label={t("download")}
-                disabled={!resultText}
-              />
-            </>
-          }
-        >
-          {calculation.status === "ready" ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("aspect-ratio-calculator.reducedLabel")}
-                </span>
-                <span className="tp-tool-pill">
-                  {`${calculation.ratio.w}:${calculation.ratio.h}`}
-                </span>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("aspect-ratio-calculator.widthStat")}
-                  value={calculation.dimensions.width}
-                />
-                <Stat
-                  label={tw("aspect-ratio-calculator.heightStat")}
-                  value={calculation.dimensions.height}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("aspect-ratio-calculator.cssLabel")}</span>
-                <div className="tp-tool-url">
-                  <code>
-                    {`aspect-ratio: ${calculation.ratio.w} / ${calculation.ratio.h}`}
-                  </code>
-                </div>
-              </div>
-
-              {previewSize ? (
-                <>
-                  <div
-                    className="tp-tool-preview"
-                    style={{
-                      width: previewSize.width,
-                      height: previewSize.height,
-                      maxWidth: "100%",
-                      aspectRatio: `${calculation.ratio.w} / ${calculation.ratio.h}`,
-                    }}
-                    role="img"
-                    aria-label={tw("aspect-ratio-calculator.previewSize", previewSize)}
-                  />
-                  <p className="tp-tool-hint">
-                    {tw("aspect-ratio-calculator.previewSize", previewSize)}
-                  </p>
-                </>
-              ) : null}
-            </div>
-          ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Ruler />}
-                title={tw("aspect-ratio-calculator.emptyTitle")}
-              />
-            </div>
-          )}
-        </ToolPane>
-      }
+      tabs={[
+        { value: "width", label: tw("aspect-ratio-calculator.byWidth") },
+        { value: "height", label: tw("aspect-ratio-calculator.byHeight") },
+      ]}
+      tabValue={lock}
+      onTabChange={(next) => { setLock(next as LockMode); setPreset(""); }}
+      fields={[
+        { id: "tp-ar-width", label: tw("aspect-ratio-calculator.widthLabel"), value: width, onChange: setWidth, suffix: "px" },
+        { id: "tp-ar-height", label: tw("aspect-ratio-calculator.heightLabel"), value: height, onChange: setHeight, suffix: "px" },
+        { id: "tp-ar-target", label: lock === "width" ? tw("aspect-ratio-calculator.targetWidthLabel") : tw("aspect-ratio-calculator.targetHeightLabel"), value: target, onChange: setTarget, suffix: "px" },
+        { id: "tp-ar-preset", label: tw("aspect-ratio-calculator.presetLabel"), value: preset, onChange: handlePreset },
+      ]}
+      resultEyebrow={tw("aspect-ratio-calculator.resultTitle")}
+      resultPill={tw("aspect-ratio-calculator.paste")}
+      hero={calculation.status === "ready" ? `${calculation.ratio.w}:${calculation.ratio.h}` : ""}
+      stats={[
+        { label: tw("aspect-ratio-calculator.reducedLabel"), value: calculation.status === "ready" ? `${calculation.ratio.w}:${calculation.ratio.h}` : "" },
+        { label: tw("aspect-ratio-calculator.previewSize"), value: calculation.status === "ready" ? `${calculation.dimensions.width} x ${calculation.dimensions.height}` : "" },
+        { label: tw("aspect-ratio-calculator.cssLabel"), value: calculation.status === "ready" ? `aspect-ratio: ${calculation.ratio.w}/${calculation.ratio.h}` : "" },
+      ]}
+      formula={calculation.status === "ready" ? `${width} / ${height} = ${calculation.ratio.w} / ${calculation.ratio.h}` : tw("aspect-ratio-calculator.paste")}
+      note={notice || undefined}
+      error={calculation.status === "error" ? calculation.message : undefined}
     />
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Percent } from "lucide-react";
@@ -148,248 +150,46 @@ export default function DiscountCalculator() {
     setIncludeExtras(false);
     reset();
   }, [reset]);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="discount-calculator"
       title={tw("discount-calculator.title")}
-      icon="Percent"
+      icon="BadgePercent"
       sampleLabel={tw("discount-calculator.trySample")}
       resetLabel={tw("discount-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-discount-input-title"
-          title={tw("discount-calculator.inputTitle")}
+      tabs={modeOptions}
+      tabValue={mode}
+      onTabChange={(next) => { setMode(next as DiscountMode); reset(); }}
+      extraInputs={
+        <button
+          type="button"
+          className="tp-pc-round"
+          aria-pressed={includeExtras}
+          onClick={() => { setIncludeExtras(!includeExtras); reset(); }}
         >
-          <ToolField
-            label={tw("discount-calculator.priceLabel")}
-            htmlFor="tp-discount-price"
-          >
-            <NumberStepper
-              id="tp-discount-price"
-              value={price}
-              min={0}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={tw("discount-calculator.priceLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setPrice(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("discount-calculator.modeLabel")}
-            htmlFor="tp-discount-mode"
-          >
-            <SegmentedControl
-              label={tw("discount-calculator.modeLabel")}
-              value={mode}
-              options={modeOptions}
-              onChange={(next) => {
-                setMode(next as DiscountMode);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <ToolField
-            label={
-              mode === "percent"
-                ? tw("discount-calculator.percentLabel")
-                : tw("discount-calculator.amountLabel")
-            }
-            htmlFor="tp-discount-value"
-          >
-            <NumberStepper
-              id="tp-discount-value"
-              value={discount}
-              min={0}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={
-                mode === "percent"
-                  ? tw("discount-calculator.percentLabel")
-                  : tw("discount-calculator.amountLabel")
-              }
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setDiscount(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-discount-extras-toggle"
-                label={tw("discount-calculator.extraToggleLabel")}
-                checked={includeExtras}
-                onChange={() => setIncludeExtras((previous) => !previous)}
-              />
-              <label htmlFor="tp-discount-extras-toggle" className="tp-check-label">
-                {tw("discount-calculator.extraToggleLabel")}
-              </label>
-            </div>
-            {includeExtras ? (
-              <>
-                <ToolField
-                  label={tw("discount-calculator.couponLabel")}
-                  htmlFor="tp-discount-coupon"
-                >
-                  <NumberStepper
-                    id="tp-discount-coupon"
-                    value={coupon}
-                    min={0}
-                    step={1}
-                    inputMode="decimal"
-                    ariaLabel={tw("discount-calculator.couponLabel")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    describedBy={describedBy}
-                    onValueChange={(next) => {
-                      setCoupon(next);
-                      reset();
-                    }}
-                  />
-                </ToolField>
-                <ToolField
-                  label={tw("discount-calculator.taxRateLabel")}
-                  htmlFor="tp-discount-tax"
-                >
-                  <NumberStepper
-                    id="tp-discount-tax"
-                    value={taxRate}
-                    min={0}
-                    step={0.25}
-                    inputMode="decimal"
-                    ariaLabel={tw("discount-calculator.taxRateLabel")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    describedBy={describedBy}
-                    onValueChange={(next) => {
-                      setTaxRate(next);
-                      reset();
-                    }}
-                  />
-                </ToolField>
-              </>
-            ) : null}
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="status" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+          <span className="tp-pc-dot" aria-hidden="true" />
+          {tw("discount-calculator.extraToggleLabel")}
+        </button>
       }
-      result={
-        <ToolPane
-          id="tp-discount-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={tw("discount-calculator.copyResult")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!allFilled ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Percent aria-hidden="true" />}
-                title={tw("discount-calculator.emptyTitle")}
-              />
-            </div>
-          ) : errorText || !result || result.error ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p id={RESULT_ERROR_ID} className="tp-tool-error" role="alert">
-                {errorText ||
-                  `${tw("discount-calculator.errorRange")} ${tw("discount-calculator.fixRange")}`}
-              </p>
-              <ToolEmpty
-                icon={<Percent aria-hidden="true" />}
-                title={tw("discount-calculator.errorTitle")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <p className="tp-tool-label">
-                {tw("discount-calculator.finalLabel")}
-              </p>
-              <output
-                dir="ltr"
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "18px 16px",
-                  border: "1px solid var(--border)",
-                  borderRadius: 12,
-                  background: "var(--surface)",
-                  color: "var(--accent)",
-                  textAlign: "center",
-                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                  fontSize: "clamp(32px, 5vw, 46px)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1.1,
-                }}
-              >
-                {money.format(result.finalPrice)}
-              </output>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("discount-calculator.originalLabel")}
-                  value={money.format(result.price)}
-                />
-                <Stat
-                  label={tw("discount-calculator.discountLabel")}
-                  value={money.format(result.discountAmount)}
-                />
-                <Stat
-                  label={tw("discount-calculator.couponLabel")}
-                  value={money.format(result.couponAmount)}
-                />
-                <Stat
-                  label={tw("discount-calculator.taxLabel")}
-                  value={money.format(result.tax)}
-                />
-                <Stat
-                  label={tw("discount-calculator.savingsLabel")}
-                  value={money.format(result.savings)}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("discount-calculator.formulaTitle")}
-                </span>
-                <div className="tp-tool-url">
-                  <code dir="ltr">{tw("discount-calculator.formula")}</code>
-                </div>
-                {result.capped ? (
-                  <p className="tp-tool-hint">
-                    {tw("discount-calculator.cappedNote")}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-discount-price", label: tw("discount-calculator.priceLabel"), value: price, onChange: setPrice },
+        { id: "tp-discount-value", label: mode === "percent" ? tw("discount-calculator.percentLabel") : tw("discount-calculator.amountLabel"), value: discount, onChange: setDiscount, suffix: mode === "percent" ? "%" : undefined },
+        ...(includeExtras ? [{ id: "tp-discount-coupon", label: tw("discount-calculator.couponLabel"), value: coupon, onChange: setCoupon }] : []),
+        ...(includeExtras ? [{ id: "tp-discount-tax", label: tw("discount-calculator.taxRateLabel"), value: taxRate, onChange: setTaxRate, suffix: "%" }] : []),
+      ]}
+      resultEyebrow={tw("discount-calculator.finalLabel")}
+      resultPill={`${parsedDiscount ?? 0}% off`}
+      hero={result && !result.error && !errorText ? money.format(result.finalPrice) : ""}
+      stats={[
+        { label: tw("discount-calculator.savingsLabel"), value: result && !result.error ? money.format(result.savings) : "" },
+        { label: tw("discount-calculator.taxLabel"), value: result && !result.error ? money.format(result.tax) : "" },
+        { label: tw("discount-calculator.originalLabel"), value: result && !result.error ? money.format(result.price) : "" },
+      ]}
+      formula={result && !result.error ? `${money.format(result.price)} x ${percent.format(100 - (parsedDiscount ?? 0))}% = ${money.format(result.finalPrice)}` : tw("discount-calculator.formulaTitle")}
+      note={result?.capped ? tw("discount-calculator.cappedNote") : undefined}
+      error={errorText}
     />
   );
 }

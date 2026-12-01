@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Receipt } from "lucide-react";
@@ -152,9 +154,8 @@ export default function SalesTaxCalculator() {
     setQuantity(String(DEFAULT_TAX_INPUT.quantity));
     setCurrency(DEFAULT_CURRENCY);
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="sales-tax-calculator"
       title={tw("sales-tax-calculator.title")}
       icon="Receipt"
@@ -162,199 +163,43 @@ export default function SalesTaxCalculator() {
       resetLabel={tw("sales-tax-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-tax-input-title"
-          title={tw("sales-tax-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<TaxMode>
-              label={tw("sales-tax-calculator.modeLabel")}
-              value={mode}
-              options={[
-                { value: "add", label: tw("sales-tax-calculator.modeAdd") },
-                { value: "extract", label: tw("sales-tax-calculator.modeExtract") },
-              ]}
-              onChange={setMode}
-            />
-            <p className="tp-tool-hint">
-              {mode === "add"
-                ? tw("sales-tax-calculator.addHint")
-                : tw("sales-tax-calculator.extractHint")}
-            </p>
-          </div>
-
-          <ToolField
-            label={tw("sales-tax-calculator.amountLabel")}
-            htmlFor="tp-tax-amount"
-            hint={
-              mode === "add"
-                ? tw("sales-tax-calculator.amountHintAdd")
-                : tw("sales-tax-calculator.amountHintExtract")
-            }
-          >
-            <NumberStepper
-              id="tp-tax-amount"
-              value={amount}
-              min={0}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={tw("sales-tax-calculator.amountLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setAmount}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">{tw("sales-tax-calculator.rateLabel")}</p>
-            <SegmentedControl
-              label={tw("sales-tax-calculator.rateLabel")}
-              value={preset}
-              options={[
-                { value: "0", label: tw("sales-tax-calculator.rate0") },
-                { value: "5", label: tw("sales-tax-calculator.rate5") },
-                { value: "10", label: tw("sales-tax-calculator.rate10") },
-                { value: "20", label: tw("sales-tax-calculator.rate20") },
-                { value: CUSTOM, label: tw("sales-tax-calculator.rateCustom") },
-              ]}
-              onChange={setPreset}
-            />
-            {preset === CUSTOM ? (
-              <ToolField
-                label={tw("sales-tax-calculator.customRateLabel")}
-                htmlFor="tp-tax-custom-rate"
-              >
-                <NumberStepper
-                  id="tp-tax-custom-rate"
-                  value={customRate}
-                  min={0}
-                  step={0.25}
-                  inputMode="decimal"
-                  ariaLabel={tw("sales-tax-calculator.customRateLabel")}
-                  increaseLabel={t("stepUp")}
-                  decreaseLabel={t("stepDown")}
-                  describedBy={describedBy}
-                  onValueChange={setCustomRate}
-                />
-              </ToolField>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("sales-tax-calculator.quantityLabel")}
-              htmlFor="tp-tax-quantity"
+      tabs={[
+        { value: "add", label: tw("sales-tax-calculator.modeAdd") },
+        { value: "extract", label: tw("sales-tax-calculator.modeExtract") },
+      ]}
+      tabValue={mode}
+      onTabChange={(next) => setMode(next as TaxMode)}
+      fields={[
+        { id: "tp-tax-amount", label: tw("sales-tax-calculator.amountLabel"), value: amount, onChange: setAmount },
+        { id: "tp-tax-rate", label: tw("sales-tax-calculator.rateLabel"), value: preset === CUSTOM ? customRate : preset, onChange: (value) => { if (preset === CUSTOM) setCustomRate(value); else setPreset(value); }, suffix: "%" },
+        { id: "tp-tax-quantity", label: tw("sales-tax-calculator.quantityLabel"), value: quantity, onChange: setQuantity },
+      ]}
+      extraInputs={
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("sales-tax-calculator.rateLabel")}>
+          {["0", "5", "10", "20", CUSTOM].map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={preset === option}
+              className={preset === option ? "is-on" : ""}
+              onClick={() => setPreset(option)}
             >
-              <NumberStepper
-                id="tp-tax-quantity"
-                value={quantity}
-                min={1}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("sales-tax-calculator.quantityLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setQuantity}
-              />
-            </ToolField>
-
-            <CurrencyPicker
-              id="tp-tax-currency"
-              label={tw("sales-tax-calculator.currencyLabel")}
-              value={currency}
-              onChange={(next) => setCurrency(next as CurrencyCode)}
-            />
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+              {option === CUSTOM ? tw("sales-tax-calculator.rateCustom") : `${option}%`}
+            </button>
+          ))}
+        </div>
       }
-      result={
-        <ToolPane
-          id="tp-tax-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready || !value ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Receipt aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("sales-tax-calculator.errorTitle")
-                    : tw("sales-tax-calculator.emptyTitle")
-                }
-                hint={errorText || tw("sales-tax-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue
-                label={tw("sales-tax-calculator.totalLabel")}
-                value={money.format(value.total)}
-                note={`${tw("sales-tax-calculator.rateLabel")}: ${percent.format(value.rate)}%`}
-              />
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("sales-tax-calculator.taxLabel")}
-                  value={money.format(value.tax)}
-                />
-                <Stat
-                  label={tw("sales-tax-calculator.netLabel")}
-                  value={money.format(value.net)}
-                />
-                <Stat
-                  label={tw("sales-tax-calculator.rateLabel")}
-                  value={`${percent.format(value.rate)}%`}
-                />
-                <Stat
-                  label={tw("sales-tax-calculator.quantityLabel")}
-                  value={String(value.quantity)}
-                />
-              </dl>
-
-              {value.quantity > 1 ? (
-                <div className="flex flex-col gap-2">
-                  <span className="tp-tool-group-title">
-                    {tw("sales-tax-calculator.perUnitTitle")}
-                  </span>
-                  <div className="tp-tool-list">
-                    <div className="tp-tool-row tp-tool-row-plain">
-                      <span>{tw("sales-tax-calculator.perUnitNetLabel")}</span>
-                      <span className="tp-tool-value" dir="ltr">{money.format(value.perUnitNet)}</span>
-                    </div>
-                    <div className="tp-tool-row tp-tool-row-plain">
-                      <span>{tw("sales-tax-calculator.perUnitTaxLabel")}</span>
-                      <span className="tp-tool-value" dir="ltr">{money.format(value.perUnitTax)}</span>
-                    </div>
-                    <div className="tp-tool-row tp-tool-row-plain">
-                      <span>{tw("sales-tax-calculator.perUnitTotalLabel")}</span>
-                      <span className="tp-tool-value" dir="ltr">{money.format(value.perUnitTotal)}</span>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              <p className="tp-tool-hint">{tw("sales-tax-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("sales-tax-calculator.totalLabel")}
+      resultPill={`${percent.format(parsedRate ?? 0)}%`}
+      hero={ready && value ? money.format(value.total) : ""}
+      stats={[
+        { label: tw("sales-tax-calculator.taxLabel"), value: ready && value ? money.format(value.tax) : "" },
+        { label: tw("sales-tax-calculator.netLabel"), value: ready && value ? money.format(value.net) : "" },
+        { label: tw("sales-tax-calculator.perUnitTotalLabel"), value: ready && value ? money.format(value.perUnitTotal) : "" },
+      ]}
+      formula={ready && value ? `${money.format(parsedAmount ?? 0)} x ${quantity} x ${percent.format((100 + (parsedRate ?? 0)) / 100)} = ${money.format(value.total)}` : tw("sales-tax-calculator.reportNote")}
+      note={tw("sales-tax-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

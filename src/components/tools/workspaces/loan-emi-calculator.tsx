@@ -1,5 +1,8 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { CALCULATOR_DRAWERS } from "@/lib/tools/calculator-chrome";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
@@ -145,9 +148,8 @@ export default function LoanEmiCalculator() {
   }, [reset]);
 
   const ready = Boolean(result && !result.error && !errorText && allFilled);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="loan-emi-calculator"
       title={tw("loan-emi-calculator.title")}
       icon="Calculator"
@@ -155,271 +157,45 @@ export default function LoanEmiCalculator() {
       resetLabel={tw("loan-emi-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-emi-input-title"
-          title={tw("loan-emi-calculator.inputTitle")}
-        >
-          <ToolField
-            label={tw("loan-emi-calculator.principalLabel")}
-            htmlFor="tp-emi-principal"
-          >
-            <NumberStepper
-              id="tp-emi-principal"
-              value={principal}
-              min={1}
-              step={1000}
-              inputMode="decimal"
-              ariaLabel={tw("loan-emi-calculator.principalLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setPrincipal(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("loan-emi-calculator.rateLabel")}
-            htmlFor="tp-emi-rate"
-          >
-            <NumberStepper
-              id="tp-emi-rate"
-              value={rate}
-              min={0}
-              step={0.25}
-              inputMode="decimal"
-              ariaLabel={tw("loan-emi-calculator.rateLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setRate(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group">
-            <SegmentedControl<"months" | "years">
-              label={tw("loan-emi-calculator.tenureUnitLabel")}
-              value={tenureUnit}
-              options={[
-                { value: "months", label: tw("loan-emi-calculator.tenureMonths") },
-                { value: "years", label: tw("loan-emi-calculator.tenureYears") },
-              ]}
-              onChange={(next) => {
-                if (next === tenureUnit) return;
-                const current = parseValue(tenure);
-                if (current !== null) {
-                  const converted = next === "years" ? current / 12 : current * 12;
-                  const clean = Number.isFinite(converted)
-                    ? String(Number.isInteger(converted) ? converted : Number(converted.toFixed(2)))
-                    : tenure;
-                  setTenure(clean);
-                }
-                setTenureUnit(next);
-                reset();
-              }}
-            />
-          </div>
-
-          <ToolField
-            label={tw("loan-emi-calculator.tenureLabel")}
-            htmlFor="tp-emi-tenure"
-          >
-            <NumberStepper
-              id="tp-emi-tenure"
-              value={tenure}
-              min={1}
-              max={tenureUnit === "years" ? 50 : 600}
-              step={tenureUnit === "years" ? 1 : 12}
-              inputMode="numeric"
-              ariaLabel={tw("loan-emi-calculator.tenureLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setTenure(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <p className="tp-tool-hint">{tw("loan-emi-calculator.defaultsNote")}</p>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("loan-emi-calculator.displayOptionsTitle")}
-            </p>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-emi-show-amortisation"
-                label={tw("loan-emi-calculator.showAmortisation")}
-                checked={showAmortisation}
-                onChange={() => setShowAmortisation((previous) => !previous)}
-              />
-              <label htmlFor="tp-emi-show-amortisation" className="tp-check-label">
-                {tw("loan-emi-calculator.showAmortisation")}
-              </label>
-            </div>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="status" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+      tabs={[
+        { value: "months", label: tw("loan-emi-calculator.tenureMonths") },
+        { value: "years", label: tw("loan-emi-calculator.tenureYears") },
+      ]}
+      tabValue={tenureUnit}
+      onTabChange={(next) => {
+        const parsed = parseValue(tenure);
+        if (parsed !== null) {
+          setTenure(String(Math.round((next === "years" ? parsed / 12 : parsed * 12) * 100) / 100));
+        }
+        setTenureUnit(next as "months" | "years");
+      }}
+      fields={[
+        { id: "tp-emi-principal", label: tw("loan-emi-calculator.principalLabel"), value: principal, onChange: setPrincipal },
+        { id: "tp-emi-rate", label: tw("loan-emi-calculator.rateLabel"), value: rate, onChange: setRate, suffix: "%" },
+        { id: "tp-emi-tenure", label: tw("loan-emi-calculator.tenureLabel"), value: tenure, onChange: setTenure, suffix: tenureUnit === "years" ? "yr" : "mo" },
+      ]}
+      resultEyebrow={tw("loan-emi-calculator.emiLabel")}
+      resultPill={`${tenure} ${tenureUnit === "years" ? "yr" : "mo"}`}
+      hero={result && !result.error ? fmt.format(result.emi) : ""}
+      stats={[
+        { label: tw("loan-emi-calculator.totalInterestLabel"), value: result && !result.error ? fmt.format(result.totalInterest) : "" },
+        { label: tw("loan-emi-calculator.totalPayableLabel"), value: result && !result.error ? fmt.format(result.totalPayable) : "" },
+        { label: tw("loan-emi-calculator.columnPayment"), value: result && !result.error ? String(Math.round(parseValue(tenure) ?? 0) * (tenureUnit === "years" ? 12 : 1)) : "" },
+      ]}
+      formula={tw("loan-emi-calculator.formula")}
+      error={errorText}
+      drawer={
+        result && !result.error
+          ? {
+              buttonLabel: "View amortisation",
+              ...CALCULATOR_DRAWERS["loan-emi-calculator"],
+              rows: [
+                [tw("loan-emi-calculator.columnMonth"), tw("loan-emi-calculator.columnPrincipal"), tw("loan-emi-calculator.columnInterest"), tw("loan-emi-calculator.columnBalance")],
+                ...result.preview.slice(0, 3).map((row) => [String(row.month), fmt.format(row.principalPaid), fmt.format(row.interest), fmt.format(row.balance)]),
+              ],
+            }
+          : undefined
       }
-      result={
-        <ToolPane
-          id="tp-emi-result-title"
-          title={t("result")}
-          result
-          actions={
-            <>
-              <CopyButton
-                text={reportText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-              <DownloadButton
-                content={reportText}
-                fileName="loan-emi-report.txt"
-                label={t("download")}
-                disabled={!reportText}
-              />
-            </>
-          }
-        >
-          {!allFilled ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("loan-emi-calculator.emptyTitle")}
-              />
-            </div>
-          ) : ready && result ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p className="tp-tool-label">
-                {tw("loan-emi-calculator.summaryLabel")}
-              </p>
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("loan-emi-calculator.emiLabel")}
-                  value={fmt.format(result.emi)}
-                />
-                <Stat
-                  label={tw("loan-emi-calculator.totalInterestLabel")}
-                  value={fmt.format(result.totalInterest)}
-                />
-                <Stat
-                  label={tw("loan-emi-calculator.totalPayableLabel")}
-                  value={fmt.format(result.totalPayable)}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("loan-emi-calculator.formulaTitle")}
-                </span>
-                <div className="tp-tool-url">
-                  <code dir="ltr">{tw("loan-emi-calculator.formula")}</code>
-                </div>
-                <p className="tp-tool-hint">
-                  {tw("loan-emi-calculator.formulaHint")}
-                </p>
-              </div>
-
-              {showAmortisation ? (
-                <div className="flex flex-col gap-1">
-                  <span className="tp-tool-label">
-                    {tw("loan-emi-calculator.tableTitle")}
-                  </span>
-                  <div className="max-h-[260px] overflow-auto rounded-[10px] border border-[var(--border)]">
-                    <table
-                      className="w-full min-w-[520px] border-collapse text-left font-mono text-[12px]"
-                      dir="ltr"
-                    >
-                      <thead className="sticky top-0 bg-[var(--surface)]">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("loan-emi-calculator.columnMonth")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("loan-emi-calculator.columnPayment")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("loan-emi-calculator.columnInterest")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("loan-emi-calculator.columnPrincipal")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("loan-emi-calculator.columnBalance")}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {result.preview.map((row) => (
-                          <tr
-                            key={row.month}
-                            className="border-b border-[var(--border)] last:border-0"
-                          >
-                            <td className="px-3 py-2 text-[var(--text)]">{row.month}</td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.payment)}
-                            </td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.interest)}
-                            </td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.principalPaid)}
-                            </td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.balance)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="tp-tool-hint">
-                    {tw("loan-emi-calculator.roundingNote")}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("loan-emi-calculator.emptyTitle")}
-                hint={errorText || tw("loan-emi-calculator.emptyHint")}
-              />
-            </div>
-          )}
-        </ToolPane>
-      }
-      options={<CalculatorDetailDrawer slug="loan-emi-calculator" />}
     />
   );
 }

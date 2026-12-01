@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Activity } from "lucide-react";
@@ -174,194 +176,58 @@ export default function TdeeCalculator() {
     setWeight("");
   };
 
+  const [unitSystem, setUnitSystem] = useState<"metric" | "imperial">("metric");
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="tdee-calculator"
       title={tw("tdee-calculator.title")}
-      icon="Activity"
+      icon="Calculator"
       sampleLabel={tw("tdee-calculator.trySample")}
       resetLabel={tw("tdee-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-tdee-input-title"
-          title={tw("tdee-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<Profile>
-              label={tw("tdee-calculator.profileLabel")}
-              value={profile}
-              options={[
-                { value: "female", label: tw("tdee-calculator.profileFemale") },
-                { value: "male", label: tw("tdee-calculator.profileMale") },
-              ]}
-              onChange={(next) => update({ profile: next })}
-            />
-            <p className="tp-tool-hint">{tw("tdee-calculator.profileHint")}</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <ToolField
-              label={tw("tdee-calculator.ageLabel")}
-              htmlFor="tp-tdee-age"
-            >
-              <NumberStepper
-                id="tp-tdee-age"
-                value={age}
-                min={16}
-                max={120}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("tdee-calculator.ageLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setAge}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("tdee-calculator.heightLabel")}
-              htmlFor="tp-tdee-height"
-            >
-              <NumberStepper
-                id="tp-tdee-height"
-                value={height}
-                min={120}
-                max={250}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("tdee-calculator.heightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setHeight}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("tdee-calculator.weightLabel")}
-              htmlFor="tp-tdee-weight"
-            >
-              <NumberStepper
-                id="tp-tdee-weight"
-                value={weight}
-                min={30}
-                max={500}
-                step={0.5}
-                inputMode="decimal"
-                ariaLabel={tw("tdee-calculator.weightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setWeight}
-              />
-            </ToolField>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("tdee-calculator.activityLabel")}
-              htmlFor="tp-tdee-activity"
-            >
-              <ThemedSelect
-                value={activity}
-                ariaLabel={tw("tdee-calculator.activityLabel")}
-                options={activityOptions}
-                onValueChange={(next) => update({ activity: next as ActivityLevel })}
-              />
-            </ToolField>
-          </div>
-
-          <p className="tp-tool-hint">{tw("tdee-calculator.referenceNote")}</p>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-tdee-result-title"
-          title={t("result")}
-          actions={
-            <>
-              {ready && calculation ? (
-                <ToolBadge tone="accent">{activityLabel(activity)}</ToolBadge>
-              ) : null}
-              <CopyButton
-                text={reportText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-            </>
+      unitSwitch={{
+        metricLabel: tw("bmi-calculator.metric"),
+        imperialLabel: tw("bmi-calculator.imperial"),
+        value: unitSystem,
+        onChange: (next) => {
+          if (next === unitSystem) return;
+          if (next === "imperial") {
+            if (weight) setWeight(String(Math.round(Number(weight) * 2.20462)));
+            if (height) setHeight(String(Math.round(Number(height) / 2.54)));
+          } else {
+            if (weight) setWeight(String(Math.round(Number(weight) / 2.20462)));
+            if (height) setHeight(String(Math.round(Number(height) * 2.54)));
           }
-          result
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Activity aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("tdee-calculator.errorTitle")
-                    : tw("tdee-calculator.emptyTitle")
-                }
-                hint={
-                  errorText
-                    ? tw("tdee-calculator.emptyErrorHint")
-                    : tw("tdee-calculator.emptyHint")
-                }
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("tdee-calculator.tdeeLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {whole.format(Math.round(calculation.tdee))} {tw("tdee-calculator.unitKcal")}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("tdee-calculator.bmrLabel")}
-                  value={`${whole.format(Math.round(calculation.bmr))} ${tw("tdee-calculator.unitKcal")}`}
-                />
-                <Stat
-                  label={tw("tdee-calculator.factorLabel")}
-                  value={factorFormat.format(calculation.factor)}
-                />
-                <Stat
-                  label={tw("tdee-calculator.maintenanceLabel")}
-                  value={`${whole.format(Math.round(calculation.maintenance))} ${tw("tdee-calculator.unitKcal")}`}
-                />
-                <Stat
-                  label={tw("tdee-calculator.cutLabel")}
-                  value={`${whole.format(Math.round(calculation.cut))} ${tw("tdee-calculator.unitKcal")}`}
-                />
-                <Stat
-                  label={tw("tdee-calculator.gainLabel")}
-                  value={`${whole.format(Math.round(calculation.gain))} ${tw("tdee-calculator.unitKcal")}`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("tdee-calculator.formulaTitle")}</span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">
-                    {`${calculation.bmrFormula}\n${calculation.tdeeFormula}`}
-                  </code>
-                </div>
-                <p className="tp-tool-hint">{tw("tdee-calculator.formulaHint")}</p>
-              </div>
-
-              <p className="tp-tool-hint">{tw("tdee-calculator.footnote")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+          setUnitSystem(next as "metric" | "imperial");
+        },
+      }}
+      tabs={[
+        { value: "male", label: tw("tdee-calculator.profileMale") },
+        { value: "female", label: tw("tdee-calculator.profileFemale") },
+      ]}
+      tabValue={profile}
+      onTabChange={(next) => update({ profile: next as Profile })}
+      fields={[
+        { id: "tp-tdee-weight", label: tw("tdee-calculator.weightLabel"), value: weight, onChange: setWeight, suffix: unitSystem === "metric" ? "kg" : "lb" },
+        { id: "tp-tdee-height", label: tw("tdee-calculator.heightLabel"), value: height, onChange: setHeight, suffix: unitSystem === "metric" ? "cm" : "in" },
+        { id: "tp-tdee-age", label: tw("tdee-calculator.ageLabel"), value: age, onChange: setAge, suffix: "yr" },
+        { id: "tp-tdee-activity", label: tw("tdee-calculator.activityLabel"), value: activityLabel(activity), onChange: (value) => {
+          const match = activityOptions.find((option) => option.label === value);
+          if (match) update({ activity: match.value });
+        } },
+      ]}
+      resultEyebrow={tw("tdee-calculator.tdeeLabel")}
+      resultPill={tw("tdee-calculator.referenceNote")}
+      hero={ready && calculation ? whole.format(calculation.tdee) : ""}
+      heroUnit={tw("tdee-calculator.unitKcal")}
+      stats={[
+        { label: tw("tdee-calculator.bmrLabel"), value: ready && calculation ? whole.format(calculation.bmr) : "" },
+        { label: tw("tdee-calculator.maintenanceLabel"), value: ready && calculation ? whole.format(calculation.maintenance) : "" },
+        { label: tw("tdee-calculator.cutLabel"), value: ready && calculation ? whole.format(calculation.cut) : "" },
+      ]}
+      formula={ready && calculation ? calculation.bmrFormula : tw("tdee-calculator.formulaTitle")}
+      error={errorText}
     />
   );
 }

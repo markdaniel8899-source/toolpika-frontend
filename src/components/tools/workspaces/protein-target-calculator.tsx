@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Gauge } from "lucide-react";
@@ -155,133 +157,47 @@ export default function ProteinTargetCalculator() {
     resetOptions();
     setWeight("");
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="protein-target-calculator"
       title={tw("protein-target-calculator.title")}
-      icon="Gauge"
+      icon="Dumbbell"
       sampleLabel={tw("protein-target-calculator.trySample")}
       resetLabel={tw("protein-target-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-protein-input-title"
-          title={tw("protein-target-calculator.inputTitle")}
-        >
-          <ToolField
-            label={tw("protein-target-calculator.weightLabel")}
-            htmlFor="tp-protein-weight"
+      tabs={goalOptions}
+      tabValue={goal}
+      onTabChange={(next) => update({ goal: next as Goal })}
+      fields={[
+        { id: "tp-protein-weight", label: tw("protein-target-calculator.weightLabel"), value: weight, onChange: setWeight, suffix: "kg" },
+      ]}
+      extraInputs={
+        <div className="tp-pc-field tp-pc-extra">
+          <label htmlFor="tp-protein-activity">{tw("protein-target-calculator.activityLabel")}</label>
+          <select
+            id="tp-protein-activity"
+            className="tp-pc-select"
+            value={activity}
+            onChange={(event) => update({ activity: event.target.value as Activity })}
           >
-            <NumberStepper
-              id="tp-protein-weight"
-              value={weight}
-              min={30}
-              max={500}
-              step={0.5}
-              inputMode="decimal"
-              ariaLabel={tw("protein-target-calculator.weightLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setWeight}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<Goal>
-              label={tw("protein-target-calculator.goalLabel")}
-              value={goal}
-              options={goalOptions}
-              onChange={(next) => update({ goal: next })}
-            />
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<Activity>
-              label={tw("protein-target-calculator.activityLabel")}
-              value={activity}
-              options={activityOptions}
-              onChange={(next) => update({ activity: next })}
-            />
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+            {activityOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
       }
-      result={
-        <ToolPane
-          id="tp-protein-result-title"
-          title={t("result")}
-          actions={
-            <>
-              {ready && calculation ? (
-                <ToolBadge tone="accent">{goalLabel(goal)}</ToolBadge>
-              ) : null}
-              <CopyButton
-                text={reportText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-            </>
-          }
-          result
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Gauge aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("protein-target-calculator.errorTitle")
-                    : tw("protein-target-calculator.emptyTitle")
-                }
-                hint={
-                  errorText
-                    ? tw("protein-target-calculator.emptyErrorHint")
-                    : tw("protein-target-calculator.emptyHint")
-                }
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("protein-target-calculator.targetLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {whole.format(calculation.target)} {tw("protein-target-calculator.unitGram")}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("protein-target-calculator.perKgLabel")}
-                  value={`${decimal.format(calculation.perKg.min)} - ${decimal.format(calculation.perKg.max)} g/kg`}
-                />
-                <Stat
-                  label={tw("protein-target-calculator.lowerLabel")}
-                  value={`${whole.format(Math.round(calculation.perDay.min))} ${tw("protein-target-calculator.unitGram")}`}
-                />
-                <Stat
-                  label={tw("protein-target-calculator.upperLabel")}
-                  value={`${whole.format(Math.round(calculation.perDay.max))} ${tw("protein-target-calculator.unitGram")}`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("protein-target-calculator.formulaTitle")}</span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">{calculation.formula}</code>
-                </div>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("protein-target-calculator.targetLabel")}
+      resultPill={goalLabel(goal)}
+      hero={ready && calculation ? `${whole.format(calculation.perDay.min)} - ${whole.format(calculation.perDay.max)}` : ""}
+      heroUnit={tw("protein-target-calculator.unitGram")}
+      stats={[
+        { label: tw("protein-target-calculator.perKgLabel"), value: ready && calculation ? `${decimal.format(calculation.perKg.min)} - ${decimal.format(calculation.perKg.max)} g` : "" },
+        { label: tw("protein-target-calculator.targetLabel"), value: ready && calculation ? whole.format(calculation.target) : "" },
+        { label: tw("protein-target-calculator.footnote"), value: activityLabel(activity) },
+      ]}
+      formula={ready && calculation ? calculation.formula : tw("protein-target-calculator.formulaTitle")}
+      error={errorText}
     />
   );
 }

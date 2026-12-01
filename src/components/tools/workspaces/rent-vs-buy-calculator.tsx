@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
@@ -146,275 +148,33 @@ export default function RentVsBuyCalculator() {
     setAnnualRate("");
     setYears("");
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="rent-vs-buy-calculator"
       title={tw("rent-vs-buy-calculator.title")}
-      icon="TrendingUp"
+      icon="House"
       sampleLabel={tw("rent-vs-buy-calculator.trySample")}
       resetLabel={tw("rent-vs-buy-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-rent-buy-input-title"
-          title={tw("rent-vs-buy-calculator.inputTitle")}
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("rent-vs-buy-calculator.rentLabel")}
-              htmlFor="tp-rent-buy-rent"
-            >
-              <NumberStepper
-                id="tp-rent-buy-rent"
-                value={monthlyRent}
-                min={1}
-                step={100}
-                ariaLabel={tw("rent-vs-buy-calculator.rentLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={errorText ? ERROR_ID : undefined}
-                onValueChange={setMonthlyRent}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("rent-vs-buy-calculator.priceLabel")}
-              htmlFor="tp-rent-buy-price"
-            >
-              <NumberStepper
-                id="tp-rent-buy-price"
-                value={homePrice}
-                min={1000}
-                step={5000}
-                ariaLabel={tw("rent-vs-buy-calculator.priceLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={errorText ? ERROR_ID : undefined}
-                onValueChange={setHomePrice}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("rent-vs-buy-calculator.downLabel")}
-              htmlFor="tp-rent-buy-down"
-            >
-              <NumberStepper
-                id="tp-rent-buy-down"
-                value={downPayment}
-                min={0}
-                step={5000}
-                ariaLabel={tw("rent-vs-buy-calculator.downLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={errorText ? ERROR_ID : undefined}
-                onValueChange={setDownPayment}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("rent-vs-buy-calculator.rateLabel")}
-              htmlFor="tp-rent-buy-rate"
-            >
-              <NumberStepper
-                id="tp-rent-buy-rate"
-                value={annualRate}
-                min={0}
-                max={50}
-                step={0.25}
-                inputMode="decimal"
-                ariaLabel={tw("rent-vs-buy-calculator.rateLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={errorText ? ERROR_ID : undefined}
-                onValueChange={setAnnualRate}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("rent-vs-buy-calculator.yearsLabel")}
-              htmlFor="tp-rent-buy-years"
-            >
-              <NumberStepper
-                id="tp-rent-buy-years"
-                value={years}
-                min={1}
-                max={60}
-                step={1}
-                ariaLabel={tw("rent-vs-buy-calculator.yearsLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={errorText ? ERROR_ID : undefined}
-                onValueChange={setYears}
-              />
-            </ToolField>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("rent-vs-buy-calculator.assumptionsTitle")}
-            </p>
-            <p className="tp-tool-hint">
-              {tw("rent-vs-buy-calculator.assumptionsNote")}
-            </p>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-rent-buy-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<TrendingUp aria-hidden="true" />}
-                title={tw("rent-vs-buy-calculator.emptyTitle")}
-                hint={errorText || tw("rent-vs-buy-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("rent-vs-buy-calculator.heroLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {formatMoney(Math.abs(result.difference))}
-                </output>
-                <ToolBadge tone="success">
-                  {result.cheaper === "buy"
-                    ? tw("rent-vs-buy-calculator.cheaperBuy")
-                    : tw("rent-vs-buy-calculator.cheaperRent")}
-                </ToolBadge>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("rent-vs-buy-calculator.rentTotalLabel")}
-                  value={formatMoney(result.rentTotal)}
-                />
-                <Stat
-                  label={tw("rent-vs-buy-calculator.buyTotalLabel")}
-                  value={formatMoney(result.buyTotal)}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-2">
-                <span className="tp-tool-group-title">
-                  {tw("rent-vs-buy-calculator.breakdownTitle")}
-                </span>
-                <div className="tp-tool-list">
-                  <div className="tp-tool-row">
-                    <span>{tw("rent-vs-buy-calculator.monthlyPILabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {formatPrecise(result.monthlyPI)}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("rent-vs-buy-calculator.loanLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {formatMoney(result.loanAmount)}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("rent-vs-buy-calculator.closingLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {formatMoney(result.closingCost)}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("rent-vs-buy-calculator.carryingLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {formatMoney(result.carryingPerYear)}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("rent-vs-buy-calculator.breakEvenLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {result.breakEvenYear
-                        ? tw("rent-vs-buy-calculator.breakEvenReached").replace(
-                            "{year}",
-                            String(result.breakEvenYear),
-                          )
-                        : tw("rent-vs-buy-calculator.breakEvenNone")}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("rent-vs-buy-calculator.tableTitle")}
-                </span>
-                <div className="max-h-[260px] overflow-auto rounded-[10px] border border-[var(--border)]">
-                  <table
-                    className="w-full min-w-[420px] border-collapse text-left font-mono text-[12px]"
-                    dir="ltr"
-                  >
-                    <thead className="sticky top-0 bg-[var(--surface)]">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                        >
-                          {tw("rent-vs-buy-calculator.columnYear")}
-                        </th>
-                        <th
-                          scope="col"
-                          className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                        >
-                          {tw("rent-vs-buy-calculator.columnRent")}
-                        </th>
-                        <th
-                          scope="col"
-                          className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                        >
-                          {tw("rent-vs-buy-calculator.columnBuy")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.years.map((row) => (
-                        <tr
-                          key={row.year}
-                          className="border-b border-[var(--border)] last:border-0"
-                        >
-                          <td className="px-3 py-2 text-[var(--text)]">{row.year}</td>
-                          <td className="px-3 py-2 text-[var(--text)]">
-                            {formatMoney(row.rentCost)}
-                          </td>
-                          <td className="px-3 py-2 text-[var(--text)]">
-                            {formatMoney(row.buyCost)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="tp-tool-hint">
-                  {tw("rent-vs-buy-calculator.tableHint")}
-                </p>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-rb-rent", label: tw("rent-vs-buy-calculator.rentLabel"), value: monthlyRent, onChange: setMonthlyRent },
+        { id: "tp-rb-price", label: tw("rent-vs-buy-calculator.priceLabel"), value: homePrice, onChange: setHomePrice },
+        { id: "tp-rb-down", label: tw("rent-vs-buy-calculator.downLabel"), value: downPayment, onChange: setDownPayment },
+        { id: "tp-rb-rate", label: tw("rent-vs-buy-calculator.rateLabel"), value: annualRate, onChange: setAnnualRate, suffix: "%" },
+        { id: "tp-rb-years", label: tw("rent-vs-buy-calculator.yearsLabel"), value: years, onChange: setYears, suffix: "yr" },
+      ]}
+      resultEyebrow={tw("rent-vs-buy-calculator.rentTotalLabel")}
+      resultPill={`${years || 0} yr`}
+      hero={ready ? formatMoney(result.rentTotal) : ""}
+      stats={[
+        { label: tw("rent-vs-buy-calculator.buyTotalLabel"), value: ready ? formatMoney(result.buyTotal) : "" },
+        { label: tw("rent-vs-buy-calculator.heroLabel"), value: ready ? formatMoney(result.difference) : "" },
+        { label: tw("rent-vs-buy-calculator.breakEvenLabel"), value: ready && result.breakEvenYear !== null ? tw("rent-vs-buy-calculator.breakEvenReached", { year: result.breakEvenYear }) : tw("rent-vs-buy-calculator.breakEvenNone") },
+      ]}
+      formula={ready ? `${formatMoney(parseValue(monthlyRent))} x 12 x ${years} = ${formatMoney(result.rentTotal)}` : tw("rent-vs-buy-calculator.reportNote")}
+      note={tw("rent-vs-buy-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

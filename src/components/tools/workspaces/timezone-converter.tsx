@@ -1,5 +1,8 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import type { ProtoStat } from "@/components/tools/proto-calculator-card";
+
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -269,237 +272,69 @@ export default function TimezoneConverter() {
     { value: "12", label: tw("timezone-converter.format12") },
     { value: "24", label: tw("timezone-converter.format24") },
   ];
-
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Clock" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="timezone-converter" title={tw("timezone-converter.title")} />
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      {errorText ? (
-        <p id={ERROR_ID} className="tp-tool-notice" data-tone="danger" role="alert" aria-live="polite">
-          {errorText}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-12"
-          aria-labelledby="tp-timezone-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-timezone-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("timezone-converter.inputTitle")}
-              </h3>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleNow}>
-                {tw("timezone-converter.resetToNow")}
-              </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-                {t("clear")}
-              </Button>
-            </div>
+    <ProtoCalculatorCard
+      slug="timezone-converter"
+      title={tw("timezone-converter.title")}
+      icon="Clock"
+      sampleLabel={tw("timezone-converter.resetToNow")}
+      resetLabel={tw("timezone-converter.reset")}
+      onSample={handleNow}
+      onReset={handleReset}
+      tabs={[
+        { value: "America/New_York", label: tw("timezone-converter.zoneNewYork") },
+        { value: "Europe/London", label: tw("timezone-converter.zoneLondon") },
+        { value: "Asia/Tokyo", label: tw("timezone-converter.zoneTokyo") },
+      ]}
+      tabValue={options.baseZone}
+      onTabChange={(next) => update({ baseZone: next })}
+      cityAdd={{
+        label: tw("timezone-converter.addZone"),
+        cities: availableZones.map(zoneLabel),
+        onCity: (city) => {
+          const zone = TIME_ZONES.find((item) => zoneLabel(item) === city);
+          if (zone) addTargetZone(zone);
+        },
+      }}
+      fields={[
+        { id: "tp-tz-date", label: tw("timezone-converter.dateLabel"), value: date, onChange: setDate, type: "date" },
+        { id: "tp-tz-time", label: tw("timezone-converter.timeLabel"), value: time, onChange: setTime, type: "time" },
+      ]}
+      extraInputs={
+        <>
+          <div className="tp-pc-row-list">
+            {options.selectedZones.map((zone) => (
+              <span key={zone}>
+                {zoneLabel(zone)}
+                <button type="button" onClick={() => removeTargetZone(zone)} aria-label={tw("timezone-converter.removeZone", { zone: zoneLabel(zone) })}>x</button>
+              </span>
+            ))}
           </div>
-
-          <FieldHint>{tw("timezone-converter.inputHint")}</FieldHint>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("timezone-converter.dateLabel")} htmlFor="tp-timezone-date">
-              <input
-                id="tp-timezone-date"
-                type="date"
-                className={selectClassName}
-                value={date}
-                aria-describedby={describedBy}
-                onChange={(event) => setDate(event.target.value)}
-              />
-            </ToolField>
-            <ToolField label={tw("timezone-converter.timeLabel")} htmlFor="tp-timezone-time">
-              <input
-                id="tp-timezone-time"
-                type="time"
-                className={selectClassName}
-                value={time}
-                aria-describedby={describedBy}
-                onChange={(event) => setTime(event.target.value)}
-              />
-            </ToolField>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ZoneCombobox
-              id="tp-timezone-base"
-              label={tw("timezone-converter.baseZoneLabel")}
-              value={options.baseZone}
-              options={TIME_ZONES}
-              placeholder={tw("timezone-converter.searchPlaceholder")}
-              emptyLabel={tw("timezone-converter.noZoneResults")}
-              onChange={(zone) => update({ baseZone: zone })}
-            />
-            <div className="flex flex-col gap-3">
-              <details className="tp-tool-group tp-tool-group--flush">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-                  {tw("timezone-converter.advancedTitle")}
-                </summary>
-                <div className="mt-3 flex flex-col gap-3">
-                  <ToolField
-                    label={tw("timezone-converter.shiftLabelField")}
-                    htmlFor="tp-timezone-shift"
-                  >
-                    <NumberStepper
-                      id="tp-timezone-shift"
-                      value={String(options.hourShift)}
-                      ariaLabel={tw("timezone-converter.shiftLabelField")}
-                      increaseLabel={t("stepUp")}
-                      decreaseLabel={t("stepDown")}
-                      describedBy={describedBy}
-                      min={-MAX_HOUR_SHIFT}
-                      max={MAX_HOUR_SHIFT}
-                      onValueChange={(value) => update({ hourShift: value === "" ? 0 : Number(value) })}
-                    />
-                  </ToolField>
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_SHIFTS.map((hours) => (
-                      <Button
-                        key={hours}
-                        type="button"
-                        size="sm"
-                        variant={options.hourShift === hours ? "default" : "secondary"}
-                        onClick={() => update({ hourShift: hours })}
-                      >
-                        {shiftLabel(hours)}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              </details>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-12"
-          aria-labelledby="tp-timezone-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-timezone-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {t("result")}
-              </h3>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <SegmentedControl<ClockFormat>
-                label={tw("timezone-converter.formatLabel")}
-                value={clockFormat}
-                options={formatOptions}
-                onChange={setClockFormat}
-              />
-              <Button
+          <div className="tp-pc-tabs" role="tablist" aria-label={tw("timezone-converter.formatLabel")}>
+            {formatOptions.map((option) => (
+              <button
+                key={option.value}
                 type="button"
-                size="sm"
-                variant="secondary"
-                disabled={availableZones.length === 0}
-                onClick={() => setAddingTarget((previous) => !previous)}
+                aria-pressed={clockFormat === option.value}
+                className={clockFormat === option.value ? "is-on" : ""}
+                onClick={() => setClockFormat(option.value)}
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                {tw("timezone-converter.addZone")}
-              </Button>
-              <CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />
-              <DownloadButton
-                content={reportText || null}
-                fileName={tw("timezone-converter.downloadFileName")}
-                label={t("download")}
-                variant="default"
-              />
-            </div>
+                {option.label}
+              </button>
+            ))}
           </div>
-
-          {addingTarget ? (
-            <ZoneCombobox
-              id="tp-timezone-add-zone"
-              label={tw("timezone-converter.addZone")}
-              value=""
-              options={availableZones}
-              placeholder={tw("timezone-converter.searchPlaceholder")}
-              emptyLabel={tw("timezone-converter.noZoneResults")}
-              onChange={addTargetZone}
-            />
-          ) : null}
-
-          {ready ? (
-            <div
-              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
-              aria-live="polite"
-            >
-              {conversion.zones.map((zone) => {
-                const hour = Number(zone.timeLabel.split(":")[0]);
-                const isDay = hour >= 6 && hour < 18;
-                return (
-                  <div
-                    key={zone.zone}
-                    className="flex min-w-0 flex-col gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-3"
-                  >
-                    <div className="tp-industrial-bar">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                        {isDay
-                          ? <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                          : <Moon className="h-3.5 w-3.5" aria-hidden="true" />}
-                        {zoneLabel(zone.zone)}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={tw("timezone-converter.removeZone", { zone: zoneLabel(zone.zone) })}
-                        onClick={() => removeTargetZone(zone.zone)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Button>
-                    </div>
-                    <output dir="ltr" className="font-mono text-base font-semibold text-[var(--text)]">
-                      {formatClock(zone.timeLabel, clockFormat)}
-                    </output>
-                    <span className="tp-tool-hint" dir="ltr">{zone.dateLabel}</span>
-                    <div className="tp-industrial-bar">
-                      <ToolBadge tone={zone.offsetHours > 0 ? "accent" : zone.offsetHours < 0 ? "warning" : "success"}>
-                        {offsetText(zone.offsetHours)}
-                      </ToolBadge>
-                      <CopyButton
-                        text={formatClock(zone.timeLabel, clockFormat)}
-                        label={tw("timezone-converter.copyTime")}
-                        copiedLabel={t("copied")}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="Clock" />}
-                title={tw("timezone-converter.emptyTitle")}
-              />
-            </div>
-          )}
-        </section>
-      </div>
-
-      <ToolFormulaNote slug="timezone-converter" />
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </>
+      }
+      resultEyebrow={tw("timezone-converter.reportTitle")}
+      resultPill={formatOptions.find((option) => option.value === clockFormat)?.label}
+      hero={ready ? formatClock(conversion.zones[0].timeLabel, clockFormat) : ""}
+      heroUnit={ready ? zoneLabel(conversion.zones[0].zone) : ""}
+      stats={conversion.zones.slice(0, 3).map((zone) => ({
+        label: zoneLabel(zone.zone),
+        value: `${formatClock(zone.timeLabel, clockFormat)} (${offsetText(zone.offsetHours)})`,
+      })) as [ProtoStat, ProtoStat, ProtoStat]}
+      formula={ready ? `${date} ${time} ${zoneLabel(options.baseZone)} - ${shiftLabel(options.hourShift)}` : tw("timezone-converter.reportTitle")}
+      error={errorText}
+    />
   );
 }

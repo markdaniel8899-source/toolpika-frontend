@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
@@ -131,173 +133,37 @@ export default function ProfitMarginCalculator() {
   const targetHint = mode === "margin"
     ? tw("profit-margin-calculator.targetMarginHint")
     : tw("profit-margin-calculator.targetMarkupHint");
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="profit-margin-calculator"
       title={tw("profit-margin-calculator.title")}
-      icon="Calculator"
+      icon="TrendingUp"
       sampleLabel={tw("profit-margin-calculator.trySample")}
       resetLabel={tw("profit-margin-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-profit-input-title"
-          title={tw("profit-margin-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<ProfitMode>
-              label={tw("profit-margin-calculator.modeLabel")}
-              value={mode}
-              options={[
-                { value: "margin", label: tw("profit-margin-calculator.modeMargin") },
-                { value: "markup", label: tw("profit-margin-calculator.modeMarkup") },
-              ]}
-              onChange={modeChanged}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("profit-margin-calculator.costLabel")}
-              htmlFor="tp-profit-cost"
-            >
-              <NumberStepper
-                id="tp-profit-cost"
-                value={cost}
-                min={0}
-                step={1}
-                inputMode="decimal"
-                ariaLabel={tw("profit-margin-calculator.costLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setCost}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("profit-margin-calculator.priceLabel")}
-              htmlFor="tp-profit-price"
-            >
-              <NumberStepper
-                id="tp-profit-price"
-                value={sellingPrice}
-                min={0}
-                step={1}
-                inputMode="decimal"
-                ariaLabel={tw("profit-margin-calculator.priceLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setSellingPrice}
-              />
-            </ToolField>
-          </div>
-
-          <ToolField
-            label={targetLabel}
-            htmlFor="tp-profit-target"
-            hint={targetHint}
-          >
-            <NumberStepper
-              id="tp-profit-target"
-              value={target}
-              min={0}
-              max={TARGET_LIMITS[mode]}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={targetLabel}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setTarget}
-            />
-          </ToolField>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-profit-result-title"
-          title={t("result")}
-          result
-          actions={
-            <>
-              {ready && calculation ? (
-                <ToolBadge tone={calculation.netProfit >= 0 ? "success" : "danger"}>
-                  {calculation.netProfit >= 0
-                    ? tw("profit-margin-calculator.profitLabel")
-                    : tw("profit-margin-calculator.lossLabel")}
-                </ToolBadge>
-              ) : null}
-              <CopyButton
-                text={reportText}
-                label={tw("profit-margin-calculator.copyResult")}
-                copiedLabel={t("copied")}
-              />
-            </>
-          }
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={errorText
-                  ? tw("profit-margin-calculator.errorTitle")
-                  : tw("profit-margin-calculator.emptyTitle")}
-                hint={errorText
-                  ? tw("profit-margin-calculator.errorEmptyHint")
-                  : tw("profit-margin-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("profit-margin-calculator.heroLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {money.format(calculation.netProfit)}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("profit-margin-calculator.marginLabel")}
-                  value={`${percent.format(calculation.grossMargin)}%`}
-                />
-                <Stat
-                  label={tw("profit-margin-calculator.markupLabel")}
-                  value={`${percent.format(calculation.markup)}%`}
-                />
-                <Stat
-                  label={tw("profit-margin-calculator.targetPriceLabel")}
-                  value={money.format(calculation.targetPrice)}
-                />
-                <Stat
-                  label={tw("profit-margin-calculator.gapLabel")}
-                  value={money.format(calculation.gap)}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("profit-margin-calculator.formulaTitle")}</span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">
-                    {`${tw("profit-margin-calculator.marginFormula")}\n${tw("profit-margin-calculator.markupFormula")}`}
-                  </code>
-                </div>
-                <p className="tp-tool-hint">{tw("profit-margin-calculator.marginVsMarkup")}</p>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      tabs={[
+        { value: "margin", label: tw("profit-margin-calculator.modeMargin") },
+        { value: "markup", label: tw("profit-margin-calculator.modeMarkup") },
+      ]}
+      tabValue={mode}
+      onTabChange={(next) => modeChanged(next as ProfitMode)}
+      fields={[
+        { id: "tp-profit-cost", label: tw("profit-margin-calculator.costLabel"), value: cost, onChange: setCost },
+        { id: "tp-profit-price", label: tw("profit-margin-calculator.priceLabel"), value: sellingPrice, onChange: setSellingPrice },
+        { id: "tp-profit-target", label: targetLabel, value: target, onChange: setTarget, suffix: "%" },
+      ]}
+      extraInputs={<p className="tp-pc-note">{targetHint}</p>}
+      resultEyebrow={tw("profit-margin-calculator.heroLabel")}
+      resultPill={tw("profit-margin-calculator.summaryLabel")}
+      hero={ready && calculation ? money.format(calculation.netProfit) : ""}
+      stats={[
+        { label: tw("profit-margin-calculator.marginLabel"), value: ready && calculation ? `${percent.format(calculation.grossMargin)}%` : "" },
+        { label: tw("profit-margin-calculator.markupLabel"), value: ready && calculation ? `${percent.format(calculation.markup)}%` : "" },
+        { label: tw("profit-margin-calculator.targetPriceLabel"), value: ready && calculation ? money.format(calculation.targetPrice) : "" },
+      ]}
+      formula={mode === "margin" ? tw("profit-margin-calculator.marginFormula") : tw("profit-margin-calculator.markupFormula")}
+      error={errorText}
     />
   );
 }

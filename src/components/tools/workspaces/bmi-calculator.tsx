@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Gauge, X } from "lucide-react";
@@ -150,9 +152,8 @@ export default function BmiCalculator() {
   const heightLabel = system === "metric"
     ? tw("bmi-calculator.heightCmLabel")
     : tw("bmi-calculator.heightInLabel");
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="bmi-calculator"
       title={tw("bmi-calculator.title")}
       icon="Gauge"
@@ -160,157 +161,45 @@ export default function BmiCalculator() {
       resetLabel={tw("bmi-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-bmi-input-title"
-          title={tw("bmi-calculator.inputTitle")}
-          actions={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setWeight("");
-                setHeight("");
-              }}
-              disabled={!weight && !height}
-              aria-label={t("clear")}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          }
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<UnitSystem>
-              label={tw("bmi-calculator.unitLabel")}
-              value={system}
-              options={[
-                { value: "metric", label: tw("bmi-calculator.metric") },
-                { value: "imperial", label: tw("bmi-calculator.imperial") },
-              ]}
-              onChange={(next) => {
-                update({ system: next });
-                setWeight("");
-                setHeight("");
-              }}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={weightLabel}
-              htmlFor="tp-bmi-weight"
-            >
-              <NumberStepper
-                id="tp-bmi-weight"
-                value={weight}
-                min={0}
-                step={system === "metric" ? 0.5 : 1}
-                inputMode="decimal"
-                ariaLabel={weightLabel}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setWeight}
-              />
-            </ToolField>
-            <ToolField
-              label={heightLabel}
-              htmlFor="tp-bmi-height"
-            >
-              <NumberStepper
-                id="tp-bmi-height"
-                value={height}
-                min={0}
-                step={1}
-                inputMode="decimal"
-                ariaLabel={heightLabel}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setHeight}
-              />
-            </ToolField>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-bmi-result-title"
-          title={t("result")}
-          result
-          actions={
-            <>
-              {ready && calculation ? (
-                <ToolBadge tone={BADGE_TONE[calculation.category]}>
-                  {categoryLabel(calculation.category)}
-                </ToolBadge>
-              ) : null}
-              <CopyButton
-                text={reportText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-              <DownloadButton
-                content={reportText}
-                fileName="bmi-report.txt"
-                label={t("download")}
-              />
-            </>
-          }
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Gauge aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("bmi-calculator.errorTitle")
-                    : tw("bmi-calculator.emptyTitle")
-                }
-                hint={
-                  errorText
-                    ? tw("bmi-calculator.emptyErrorHint")
-                    : tw("bmi-calculator.emptyHint")
-                }
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("bmi-calculator.bmiLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {formatter.format(calculation.bmi)}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("bmi-calculator.healthyRangeLabel")}
-                  value={`${formatter.format(calculation.healthyWeight.min)} - ${formatter.format(calculation.healthyWeight.max)} ${system === "metric" ? tw("bmi-calculator.unitKg") : tw("bmi-calculator.unitLb")}`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">{tw("bmi-calculator.formulaTitle")}</span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">
-                    {`${system === "metric" ? tw("bmi-calculator.formulaRuleMetric") : tw("bmi-calculator.formulaRuleImperial")}\n${calculation.formula}`}
-                  </code>
-                </div>
-              </div>
-
-              <p className="tp-tool-hint">{tw("bmi-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      unitSwitch={{
+        metricLabel: tw("bmi-calculator.metric"),
+        imperialLabel: tw("bmi-calculator.imperial"),
+        value: system,
+        onChange: (next) => {
+          const systemNext = next as UnitSystem;
+          update({ system: systemNext });
+          const values = systemNext === "metric" ? INITIAL.metric : INITIAL.imperial;
+          setWeight(String(values.weight));
+          setHeight(String(values.height));
+        },
+      }}
+      fields={[
+        {
+          id: "tp-bmi-weight",
+          label: weightLabel,
+          value: weight,
+          onChange: setWeight,
+          suffix: system === "metric" ? tw("bmi-calculator.unitKg") : tw("bmi-calculator.unitLb"),
+        },
+        {
+          id: "tp-bmi-height",
+          label: heightLabel,
+          value: height,
+          onChange: setHeight,
+          suffix: system === "metric" ? "cm" : "in",
+        },
+      ]}
+      resultEyebrow={tw("bmi-calculator.bmiLabel")}
+      resultPill={calculation && !calculation.error ? categoryLabel(calculation.category) : ""}
+      hero={ready && calculation ? formatter.format(calculation.bmi) : ""}
+      stats={[
+        { label: tw("bmi-calculator.healthyRangeLabel"), value: calculation && !calculation.error ? `${formatter.format(calculation.healthyWeight.min)} - ${formatter.format(calculation.healthyWeight.max)} ${system === "metric" ? tw("bmi-calculator.unitKg") : tw("bmi-calculator.unitLb")}` : "" },
+        { label: tw("bmi-calculator.reportCategory"), value: calculation && !calculation.error ? categoryLabel(calculation.category) : "" },
+        { label: tw("bmi-calculator.formulaTitle"), value: system === "metric" ? tw("bmi-calculator.formulaRuleMetric") : tw("bmi-calculator.formulaRuleImperial") },
+      ]}
+      formula={calculation?.formula ?? ""}
+      note={tw("bmi-calculator.note")}
+      error={errorText}
     />
   );
 }

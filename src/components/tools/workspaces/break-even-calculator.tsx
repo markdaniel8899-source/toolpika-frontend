@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
@@ -120,139 +122,30 @@ export default function BreakEvenCalculator() {
     decreaseLabel: t("stepDown"),
     describedBy,
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="break-even-calculator"
       title={tw("break-even-calculator.title")}
-      icon="Calculator"
+      icon="Scale"
       sampleLabel={tw("break-even-calculator.trySample")}
       resetLabel={tw("break-even-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-break-even-input-title"
-          title={tw("break-even-calculator.inputTitle")}
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("break-even-calculator.fixedLabel")}
-              htmlFor="tp-break-even-fixed"
-            >
-              <NumberStepper
-                id="tp-break-even-fixed"
-                value={fixed}
-                ariaLabel={tw("break-even-calculator.fixedLabel")}
-                onValueChange={setFixed}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("break-even-calculator.priceLabel")}
-              htmlFor="tp-break-even-price"
-            >
-              <NumberStepper
-                id="tp-break-even-price"
-                value={price}
-                ariaLabel={tw("break-even-calculator.priceLabel")}
-                onValueChange={setPrice}
-                {...stepperProps}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("break-even-calculator.variableLabel")}
-              htmlFor="tp-break-even-variable"
-            >
-              <NumberStepper
-                id="tp-break-even-variable"
-                value={variable}
-                ariaLabel={tw("break-even-calculator.variableLabel")}
-                onValueChange={setVariable}
-                {...stepperProps}
-              />
-            </ToolField>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-break-even-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={tw("break-even-calculator.copyResult")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={errorText
-                  ? tw("break-even-calculator.errorTitle")
-                  : tw("break-even-calculator.emptyTitle")}
-                hint={errorText
-                  ? tw("break-even-calculator.errorEmptyHint")
-                  : tw("break-even-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("break-even-calculator.heroLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {number.format(calculation.units)}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("break-even-calculator.revenueLabel")}
-                  value={money.format(calculation.revenue)}
-                />
-                <Stat
-                  label={tw("break-even-calculator.exactLabel")}
-                  value={number.format(calculation.exactUnits)}
-                />
-                <Stat
-                  label={tw("break-even-calculator.contributionLabel")}
-                  value={money.format(calculation.contribution)}
-                />
-                <Stat
-                  label={tw("break-even-calculator.ratioLabel")}
-                  value={`${percent.format(calculation.ratio)}%`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("break-even-calculator.formulaTitle")}
-                </span>
-                <div className="tp-tool-url whitespace-pre-line">
-                  <code dir="ltr">{tw("break-even-calculator.formula")}</code>
-                </div>
-                <p className="tp-tool-hint">
-                  {tw("break-even-calculator.marginNote")}
-                </p>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-be-fixed", label: tw("break-even-calculator.fixedLabel"), value: fixed, onChange: setFixed },
+        { id: "tp-be-price", label: tw("break-even-calculator.priceLabel"), value: price, onChange: setPrice },
+        { id: "tp-be-variable", label: tw("break-even-calculator.variableLabel"), value: variable, onChange: setVariable },
+      ]}
+      resultEyebrow={tw("break-even-calculator.heroLabel")}
+      resultPill={ready && calculation ? `${percent.format(calculation.ratio)}% margin` : ""}
+      hero={ready && calculation ? number.format(calculation.units) : ""}
+      stats={[
+        { label: tw("break-even-calculator.revenueLabel"), value: ready && calculation ? money.format(calculation.revenue) : "" },
+        { label: tw("break-even-calculator.contributionLabel"), value: ready && calculation ? money.format(calculation.contribution) : "" },
+        { label: tw("break-even-calculator.exactLabel"), value: ready && calculation ? number.format(calculation.exactUnits) : "" },
+      ]}
+      formula={tw("break-even-calculator.formula")}
+      error={errorText}
     />
   );
 }

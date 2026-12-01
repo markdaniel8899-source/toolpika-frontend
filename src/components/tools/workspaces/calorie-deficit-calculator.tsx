@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
@@ -183,171 +185,35 @@ export default function CalorieDeficitCalculator() {
     setMode(DEFAULT_DEFICIT_INPUT.mode);
     setDailyKcal("");
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="calorie-deficit-calculator"
       title={tw("calorie-deficit-calculator.title")}
-      icon="TrendingUp"
+      icon="Flame"
       sampleLabel={tw("calorie-deficit-calculator.trySample")}
       resetLabel={tw("calorie-deficit-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-deficit-input-title"
-          title={tw("calorie-deficit-calculator.inputTitle")}
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("calorie-deficit-calculator.currentWeightLabel")}
-              htmlFor="tp-deficit-current"
-            >
-              <NumberStepper
-                id="tp-deficit-current"
-                value={currentWeight}
-                min={30}
-                max={500}
-                step={0.5}
-                inputMode="decimal"
-                ariaLabel={tw("calorie-deficit-calculator.currentWeightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setCurrentWeight}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("calorie-deficit-calculator.targetWeightLabel")}
-              htmlFor="tp-deficit-target"
-            >
-              <NumberStepper
-                id="tp-deficit-target"
-                value={targetWeight}
-                min={30}
-                max={500}
-                step={0.5}
-                inputMode="decimal"
-                ariaLabel={tw("calorie-deficit-calculator.targetWeightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setTargetWeight}
-              />
-            </ToolField>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("calorie-deficit-calculator.modeLabel")}
-            </p>
-            <SegmentedControl<DeficitMode>
-              label={tw("calorie-deficit-calculator.modeLabel")}
-              value={mode}
-              options={modeOptions}
-              onChange={setMode}
-            />
-          </div>
-
-          <ToolField
-            label={tw("calorie-deficit-calculator.dailyLabel")}
-            htmlFor="tp-deficit-daily"
-          >
-            <NumberStepper
-              id="tp-deficit-daily"
-              value={dailyKcal}
-              min={0}
-              max={10000}
-              step={50}
-              inputMode="numeric"
-              ariaLabel={tw("calorie-deficit-calculator.dailyLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setDailyKcal}
-            />
-          </ToolField>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-deficit-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready || !calculation ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<TrendingUp aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("calorie-deficit-calculator.errorTitle")
-                    : tw("calorie-deficit-calculator.emptyTitle")
-                }
-                hint={errorText || tw("calorie-deficit-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("calorie-deficit-calculator.weeksLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {oneDecimal.format(calculation.weeks)} {tw("calorie-deficit-calculator.unitWeeks")}
-                </output>
-              </div>
-
-              <ToolBadge tone="accent">
-                {directionLabels[calculation.direction]}
-              </ToolBadge>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("calorie-deficit-calculator.weightChangeLabel")}
-                  value={`${oneDecimal.format(calculation.weightChangeKg)} ${tw("calorie-deficit-calculator.unitKg")}`}
-                />
-                <Stat
-                  label={tw("calorie-deficit-calculator.totalLabel")}
-                  value={`${whole.format(Math.round(calculation.totalKcal))} ${tw("calorie-deficit-calculator.unitKcal")}`}
-                />
-                <Stat
-                  label={tw("calorie-deficit-calculator.daysLabel")}
-                  value={`${whole.format(Math.round(calculation.days))} ${tw("calorie-deficit-calculator.unitDays")}`}
-                />
-                <Stat
-                  label={tw("calorie-deficit-calculator.weeklyLabel")}
-                  value={`${twoDecimals.format(calculation.weeklyKg)} ${tw("calorie-deficit-calculator.unitKg")}`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-2">
-                <span className="tp-tool-group-title">
-                  {tw("calorie-deficit-calculator.paceTitle")}
-                </span>
-                <p className="tp-tool-hint">{paceLabels[calculation.pace]}</p>
-              </div>
-
-              <p className="tp-tool-hint">
-                {tw("calorie-deficit-calculator.reportNote")}
-              </p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      tabs={modeOptions}
+      tabValue={mode}
+      onTabChange={(next) => setMode(next as DeficitMode)}
+      fields={[
+        { id: "tp-deficit-current", label: tw("calorie-deficit-calculator.currentWeightLabel"), value: currentWeight, onChange: setCurrentWeight, suffix: tw("calorie-deficit-calculator.unitKg") },
+        { id: "tp-deficit-target", label: tw("calorie-deficit-calculator.targetWeightLabel"), value: targetWeight, onChange: setTargetWeight, suffix: tw("calorie-deficit-calculator.unitKg") },
+        { id: "tp-deficit-daily", label: tw("calorie-deficit-calculator.dailyLabel"), value: dailyKcal, onChange: setDailyKcal, suffix: tw("calorie-deficit-calculator.unitKcal") },
+      ]}
+      resultEyebrow={tw("calorie-deficit-calculator.weeklyLabel")}
+      resultPill={ready && calculation ? paceLabels[calculation.pace] : ""}
+      hero={ready && calculation ? oneDecimal.format(Math.abs(calculation.weeklyKg)) : ""}
+      heroUnit={tw("calorie-deficit-calculator.unitKg")}
+      stats={[
+        { label: tw("calorie-deficit-calculator.weeksLabel"), value: ready && calculation ? whole.format(calculation.weeks) : "" },
+        { label: tw("calorie-deficit-calculator.weightChangeLabel"), value: ready && calculation ? `${oneDecimal.format(Math.abs(calculation.weightChangeKg))} kg` : "" },
+        { label: tw("calorie-deficit-calculator.paceTitle"), value: ready && calculation ? paceLabels[calculation.pace] : "" },
+      ]}
+      formula={ready && calculation ? `${whole.format(parsedDaily ?? 0)} x 7 / 7,700 = ${oneDecimal.format(Math.abs(calculation.weeklyKg))} kg` : tw("calorie-deficit-calculator.reportNote")}
+      note={tw("calorie-deficit-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

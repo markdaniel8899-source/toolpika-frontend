@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
@@ -160,248 +162,51 @@ export default function TipBillSplitCalculator() {
     setRoundPerPerson(false);
     reset();
   }, [reset]);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="tip-bill-split-calculator"
       title={tw("tip-bill-split-calculator.title")}
-      icon="Calculator"
+      icon="Receipt"
       sampleLabel={tw("tip-bill-split-calculator.trySample")}
       resetLabel={tw("tip-bill-split-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-tip-split-input-title"
-          title={tw("tip-bill-split-calculator.inputTitle")}
+      tabs={tipOptions}
+      tabValue={preset}
+      onTabChange={(next) => {
+        setPreset(next);
+        if (next !== CUSTOM) setCustomTip("");
+        reset();
+      }}
+      roundPill={{ label: tw("tip-bill-split-calculator.roundToggleLabel"), pressed: roundPerPerson, onChange: () => setRoundPerPerson(!roundPerPerson) }}
+      extraInputs={
+        <button
+          type="button"
+          className="tp-pc-round"
+          aria-pressed={includeTax}
+          onClick={() => { setIncludeTax(!includeTax); reset(); }}
         >
-          <ToolField
-            label={tw("tip-bill-split-calculator.billLabel")}
-            htmlFor="tp-tip-bill"
-          >
-            <NumberStepper
-              id="tp-tip-bill"
-              value={bill}
-              min={0}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={tw("tip-bill-split-calculator.billLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setBill(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("tip-bill-split-calculator.tipPresetLabel")}
-            </p>
-            <SegmentedControl
-              label={tw("tip-bill-split-calculator.tipPresetLabel")}
-              value={preset}
-              options={tipOptions}
-              onChange={(next) => {
-                setPreset(next);
-                reset();
-              }}
-            />
-            {preset === CUSTOM ? (
-              <ToolField
-                label={tw("tip-bill-split-calculator.customTipLabel")}
-                htmlFor="tp-tip-custom"
-              >
-                <NumberStepper
-                  id="tp-tip-custom"
-                  value={customTip}
-                  min={0}
-                  step={1}
-                  inputMode="decimal"
-                  ariaLabel={tw("tip-bill-split-calculator.customTipLabel")}
-                  increaseLabel={t("stepUp")}
-                  decreaseLabel={t("stepDown")}
-                  describedBy={describedBy}
-                  onValueChange={(next) => {
-                    setCustomTip(next);
-                    reset();
-                  }}
-                />
-              </ToolField>
-            ) : null}
-          </div>
-
-          <ToolField
-            label={tw("tip-bill-split-calculator.splitLabel")}
-            htmlFor="tp-tip-split-count"
-          >
-            <NumberStepper
-              id="tp-tip-split-count"
-              value={split}
-              min={1}
-              max={MAX_PEOPLE}
-              step={1}
-              inputMode="numeric"
-              ariaLabel={tw("tip-bill-split-calculator.splitLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setSplit(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-tip-tax-toggle"
-                label={tw("tip-bill-split-calculator.taxToggleLabel")}
-                checked={includeTax}
-                onChange={() => setIncludeTax((previous) => !previous)}
-              />
-              <label htmlFor="tp-tip-tax-toggle" className="tp-check-label">
-                {tw("tip-bill-split-calculator.taxToggleLabel")}
-              </label>
-            </div>
-            {includeTax ? (
-              <ToolField
-                label={tw("tip-bill-split-calculator.taxRateLabel")}
-                htmlFor="tp-tip-tax"
-              >
-                <NumberStepper
-                  id="tp-tip-tax"
-                  value={taxRate}
-                  min={0}
-                  step={0.25}
-                  inputMode="decimal"
-                  ariaLabel={tw("tip-bill-split-calculator.taxRateLabel")}
-                  increaseLabel={t("stepUp")}
-                  decreaseLabel={t("stepDown")}
-                  describedBy={describedBy}
-                  onValueChange={(next) => {
-                    setTaxRate(next);
-                    reset();
-                  }}
-                />
-              </ToolField>
-            ) : null}
-
-            <div className="tp-check-row tp-calc-round-pill">
-              <ToggleSwitch
-                id="tp-tip-round-toggle"
-                label={tw("tip-bill-split-calculator.roundToggleLabel")}
-                checked={roundPerPerson}
-                onChange={() => setRoundPerPerson((previous) => !previous)}
-              />
-              <label htmlFor="tp-tip-round-toggle" className="tp-check-label">
-                {tw("tip-bill-split-calculator.roundToggleLabel")}
-              </label>
-            </div>
-            <p className="tp-tool-hint">
-              {tw("tip-bill-split-calculator.roundHint")}
-            </p>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="status" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+          <span className="tp-pc-dot" aria-hidden="true" />
+          {tw("tip-bill-split-calculator.taxToggleLabel")}
+        </button>
       }
-      result={
-        <ToolPane
-          id="tp-tip-split-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={tw("tip-bill-split-calculator.copySplit")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!allFilled ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("tip-bill-split-calculator.emptyTitle")}
-              />
-            </div>
-          ) : errorText || !result || result.error ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p id={RESULT_ERROR_ID} className="tp-tool-error" role="alert">
-                {errorText ||
-                  `${tw("tip-bill-split-calculator.errorRange")} ${tw("tip-bill-split-calculator.fixRange")}`}
-              </p>
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("tip-bill-split-calculator.errorTitle")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <p className="tp-tool-label">
-                {tw("tip-bill-split-calculator.perPersonLabel")}
-              </p>
-              <output
-                dir="ltr"
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "18px 16px",
-                  border: "1px solid var(--border)",
-                  borderRadius: 12,
-                  background: "var(--surface)",
-                  color: "var(--accent)",
-                  textAlign: "center",
-                  fontFamily: "var(--font-mono, ui-monospace, monospace)",
-                  fontSize: "clamp(32px, 5vw, 46px)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1.1,
-                }}
-              >
-                {money.format(result.perPerson)}
-              </output>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("tip-bill-split-calculator.billLabel")}
-                  value={money.format(result.bill)}
-                />
-                <Stat
-                  label={tw("tip-bill-split-calculator.taxLabel")}
-                  value={money.format(result.tax)}
-                />
-                <Stat
-                  label={tw("tip-bill-split-calculator.tipLabel")}
-                  value={money.format(result.tip)}
-                />
-                <Stat
-                  label={tw("tip-bill-split-calculator.totalLabel")}
-                  value={money.format(result.total)}
-                />
-                <Stat
-                  label={tw("tip-bill-split-calculator.splitLabel")}
-                  value={String(result.splitCount)}
-                />
-              </dl>
-
-              {result.rounded ? (
-                <p className="tp-tool-hint">
-                  {tw("tip-bill-split-calculator.roundedNote")}
-                </p>
-              ) : null}
-            </div>
-          )}
-        </ToolPane>
-      }
+      fields={[
+        { id: "tp-tip-bill", label: tw("tip-bill-split-calculator.billLabel"), value: bill, onChange: setBill },
+        ...(preset === CUSTOM ? [{ id: "tp-tip-custom", label: tw("tip-bill-split-calculator.customTipLabel"), value: customTip, onChange: setCustomTip, suffix: "%" }] : []),
+        { id: "tp-tip-split", label: tw("tip-bill-split-calculator.splitLabel"), value: split, onChange: setSplit },
+        ...(includeTax ? [{ id: "tp-tip-tax", label: tw("tip-bill-split-calculator.taxRateLabel"), value: taxRate, onChange: setTaxRate, suffix: "%" }] : []),
+      ]}
+      resultEyebrow={tw("tip-bill-split-calculator.perPersonLabel")}
+      resultPill={`${split || 0} people`}
+      hero={result && !result.error && !errorText ? money.format(result.perPerson) : ""}
+      stats={[
+        { label: tw("tip-bill-split-calculator.tipLabel"), value: result && !result.error ? money.format(result.tip) : "" },
+        { label: tw("tip-bill-split-calculator.totalLabel"), value: result && !result.error ? money.format(result.total) : "" },
+        { label: tw("tip-bill-split-calculator.taxLabel"), value: result && !result.error ? money.format(result.tax) : "" },
+      ]}
+      formula={result && !result.error ? `${money.format(result.bill)} x ${percent.format(parsedTip ?? 0)}% / ${result.splitCount} = ${money.format(result.perPerson)}` : tw("tip-bill-split-calculator.copyTitle")}
+      note={result?.rounded ? tw("tip-bill-split-calculator.roundedNote") : undefined}
+      error={errorText}
     />
   );
 }

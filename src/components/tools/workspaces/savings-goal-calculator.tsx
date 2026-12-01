@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PiggyBank as PiggyBankIcon } from "lucide-react";
@@ -177,9 +179,8 @@ export default function SavingsGoalCalculator() {
       ? `${tw("savings-goal-calculator.shortfallLabel")}: ${money.format(error.shortfall)}`
       : tw("savings-goal-calculator.fixGeneric")
     : tw("savings-goal-calculator.emptyHint");
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="savings-goal-calculator"
       title={tw("savings-goal-calculator.title")}
       icon="PiggyBank"
@@ -187,93 +188,42 @@ export default function SavingsGoalCalculator() {
       resetLabel={tw("savings-goal-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-savings-goal-input-title"
-          title={tw("savings-goal-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("savings-goal-calculator.saveFrequencyLabel")}</span>
-            <SegmentedControl<SaveFrequency>
-              label={tw("savings-goal-calculator.saveFrequencyLabel")}
-              value={frequency}
-              options={[
-                { value: "daily", label: tw("savings-goal-calculator.saveDaily") },
-                { value: "weekly", label: tw("savings-goal-calculator.saveWeekly") },
-                { value: "monthly", label: tw("savings-goal-calculator.saveMonthly") },
-              ]}
-              onChange={setFrequency}
-            />
-            <p className="tp-tool-hint">{tw("savings-goal-calculator.saveFrequencyHint")}</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("savings-goal-calculator.goalLabel")} htmlFor="tp-savings-goal" hint={tw("savings-goal-calculator.goalHint")}>
-              <NumberStepper id="tp-savings-goal" value={goal} min={0} step={100} inputMode="decimal" ariaLabel={tw("savings-goal-calculator.goalLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setGoal} />
-            </ToolField>
-            <ToolField label={tw("savings-goal-calculator.startingLabel")} htmlFor="tp-savings-start" hint={tw("savings-goal-calculator.startingHint")}>
-              <NumberStepper id="tp-savings-start" value={startingSavings} min={0} step={100} inputMode="decimal" ariaLabel={tw("savings-goal-calculator.startingLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setStartingSavings} />
-            </ToolField>
-            <ToolField label={`${tw("savings-goal-calculator.contributionLabel")} (${frequencyLabel})`} htmlFor="tp-savings-contribution" hint={tw("savings-goal-calculator.contributionHint")}>
-              <NumberStepper id="tp-savings-contribution" value={contribution} min={0} step={frequency === "monthly" ? 25 : 5} inputMode="decimal" ariaLabel={tw("savings-goal-calculator.contributionLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setContribution} />
-            </ToolField>
-            <ToolField label={tw("savings-goal-calculator.rateLabel")} htmlFor="tp-savings-rate" hint={tw("savings-goal-calculator.rateHint")}>
-              <NumberStepper id="tp-savings-rate" value={annualRate} min={0} step={0.5} inputMode="decimal" ariaLabel={tw("savings-goal-calculator.rateLabel")} increaseLabel={t("stepUp")} decreaseLabel={t("stepDown")} describedBy={describedBy} onValueChange={setAnnualRate} />
-            </ToolField>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("savings-goal-calculator.frequencyLabel")}</span>
-            <SegmentedControl<CompoundingFrequency> label={tw("savings-goal-calculator.frequencyLabel")} value={compounding} options={compoundingOptions} onChange={setCompounding} />
-            <p className="tp-tool-hint">{tw("savings-goal-calculator.frequencyHint")}</p>
-          </div>
-
-          {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
-        </ToolPane>
+      tabs={compoundingOptions}
+      tabValue={compounding}
+      onTabChange={(next) => setCompounding(next as CompoundingFrequency)}
+      fields={[
+        { id: "tp-save-goal", label: tw("savings-goal-calculator.goalLabel"), value: goal, onChange: setGoal },
+        { id: "tp-save-start", label: tw("savings-goal-calculator.startingLabel"), value: startingSavings, onChange: setStartingSavings },
+        { id: "tp-save-contribution", label: frequencyLabel, value: contribution, onChange: setContribution },
+        { id: "tp-save-rate", label: tw("savings-goal-calculator.rateLabel"), value: annualRate, onChange: setAnnualRate, suffix: "%" },
+      ]}
+      extraInputs={
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("savings-goal-calculator.saveFrequencyLabel")}>
+          {(["daily", "weekly", "monthly"] as SaveFrequency[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={frequency === option}
+              className={frequency === option ? "is-on" : ""}
+              onClick={() => setFrequency(option)}
+            >
+              {option === "daily" ? tw("savings-goal-calculator.saveDaily") : option === "weekly" ? tw("savings-goal-calculator.saveWeekly") : tw("savings-goal-calculator.saveMonthly")}
+            </button>
+          ))}
+        </div>
       }
-      result={
-        <ToolPane
-          id="tp-savings-goal-result-title"
-          title={t("result")}
-          result
-          actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
-        >
-          {!ready || !plan ? (
-            <div aria-live="polite">
-              <ToolEmpty icon={<PiggyBankIcon aria-hidden="true" />} title={emptyTitle} hint={emptyHint} />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue
-                label={tw("savings-goal-calculator.monthsLabel")}
-                value={`${whole.format(plan.months)} ${tw("savings-goal-calculator.unitMonths")}`}
-                note={timelineText}
-              />
-
-              <dl className="tp-tool-stats">
-                <Stat label={tw("savings-goal-calculator.totalContributedLabel")} value={money.format(plan.totalContributed)} />
-                <Stat label={tw("savings-goal-calculator.growthLabel")} value={money.format(plan.growth)} />
-                <Stat label={tw("savings-goal-calculator.finalBalanceLabel")} value={money.format(plan.finalBalance)} />
-                <Stat label={tw("savings-goal-calculator.startingLabel")} value={money.format(plan.startingSavings)} />
-              </dl>
-
-              <p className="tp-tool-hint">{tw("savings-goal-calculator.contributedHint")}</p>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-group-title">{tw("savings-goal-calculator.checkpointsTitle")}</span>
-                <div className="tp-tool-list">
-                  {plan.checkpoints.map((checkpoint) => (
-                    <div className="tp-tool-row tp-tool-row-plain" key={checkpoint.month}>
-                      <span>{tw("savings-goal-calculator.checkpointPrefix")} {whole.format(checkpoint.month)}</span>
-                      <span className="tp-tool-value">{money.format(checkpoint.balance)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("savings-goal-calculator.monthsLabel")}
+      resultPill={compoundingLabel}
+      hero={ready && plan ? whole.format(plan.months) : ""}
+      heroUnit={tw("savings-goal-calculator.unitMonths")}
+      stats={[
+        { label: tw("savings-goal-calculator.growthLabel"), value: ready && plan ? money.format(plan.growth) : "" },
+        { label: tw("savings-goal-calculator.totalContributedLabel"), value: ready && plan ? money.format(plan.totalContributed) : "" },
+        { label: tw("savings-goal-calculator.timelineLabel"), value: timelineText },
+      ]}
+      formula={ready && plan ? `${money.format(plan.finalBalance)} = ${money.format(plan.totalContributed)} + ${money.format(plan.growth)}` : tw("savings-goal-calculator.reportNote")}
+      note={ready ? tw("savings-goal-calculator.reportNote") : emptyHint}
+      error={errorText}
     />
   );
 }

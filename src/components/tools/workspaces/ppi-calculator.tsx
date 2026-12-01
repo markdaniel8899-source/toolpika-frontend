@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useMemo, useState } from "react";
@@ -93,207 +95,45 @@ export default function PpiCalculator() {
     setHeight("");
     setDiagonal("");
   };
-
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Ruler" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="ppi-calculator" title={tw("ppi-calculator.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("ppi-calculator.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      {errorText ? (
-        <p className="tp-tool-notice" id={ERROR_ID} data-tone="danger" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorText}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-6"
-          aria-labelledby="tp-ppi-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-ppi-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("ppi-calculator.inputTitle")}
-              </h3>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-                {t("clear")}
-              </Button>
-            </div>
-          </div>
-
-          <FieldHint>{tw("ppi-calculator.inputHint")}</FieldHint>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("ppi-calculator.presetsLabel")}</span>
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((preset) => (
-                <Button
-                  key={preset.key}
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => applyPreset(preset.width, preset.height, preset.diagonal)}
-                >
-                  {tw(`ppi-calculator.${preset.key}`)}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="tp-ppi-width" className="text-sm font-medium text-[var(--text)]">
-                {tw("ppi-calculator.widthLabel")}
-              </label>
-              <NumberStepper
-                id="tp-ppi-width"
-                value={width}
-                min={1}
-                ariaLabel={tw("ppi-calculator.widthLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={code ? ERROR_ID : undefined}
-                onValueChange={setWidth}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="tp-ppi-height" className="text-sm font-medium text-[var(--text)]">
-                {tw("ppi-calculator.heightLabel")}
-              </label>
-              <NumberStepper
-                id="tp-ppi-height"
-                value={height}
-                min={1}
-                ariaLabel={tw("ppi-calculator.heightLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={code ? ERROR_ID : undefined}
-                onValueChange={setHeight}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="tp-ppi-diagonal" className="text-sm font-medium text-[var(--text)]">
-              {tw("ppi-calculator.diagonalLabel")}
-            </label>
-            <NumberStepper
-              id="tp-ppi-diagonal"
-              value={diagonal}
-              min={0.1}
-              step={0.1}
-              inputMode="decimal"
-              ariaLabel={tw("ppi-calculator.diagonalLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={code ? ERROR_ID : undefined}
-              onValueChange={setDiagonal}
-            />
-            <p className="tp-tool-hint">{tw("ppi-calculator.diagonalHint")}</p>
-          </div>
-
-          <div className="tp-meta-pill" aria-live="polite">
-            <span>{tw("ppi-calculator.widthLabel")}</span>
-            <strong dir="ltr">{width || "0"}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("ppi-calculator.heightLabel")}</span>
-            <strong dir="ltr">{height || "0"}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("ppi-calculator.diagonalLabel")}</span>
-            <strong dir="ltr">{diagonal || "0"}</strong>
-          </div>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 self-start lg:col-span-6 lg:sticky lg:top-4"
-          aria-labelledby="tp-ppi-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-ppi-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("ppi-calculator.resultTitle")}
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <CopyButton text={summary} label={t("copy")} copiedLabel={t("copied")} />
-              <DownloadButton
-                content={summary}
-                fileName={tw("ppi-calculator.fileName")}
-                label={t("download")}
-                variant="default"
-              />
-            </div>
-          </div>
-
-          {ready && preview ? (
-            <div className="flex flex-col gap-3" aria-live="polite">
-              <div
-                className="tp-stage"
-                style={{ minHeight: 140 }}
-                role="img"
-                aria-label={tw("ppi-calculator.previewLabel", {
-                  width: Number(width),
-                  height: Number(height),
-                })}
-              >
-                <div
-                  className="tp-tool-preview tp-ppi-screen"
-                  style={{ width: preview.width, height: preview.height, maxWidth: "100%" }}
-                />
-              </div>
-
-              <HeroValue
-                label={tw("ppi-calculator.heroLabel")}
-                value={ready.ppi.toFixed(1)}
-                note={tw("ppi-calculator.heroNote")}
-              />
-
-              <div className="flex flex-wrap gap-2">
-                <div className="tp-meta-pill">
-                  <span>{tw("ppi-calculator.statAspect")}</span>
-                  <strong dir="ltr">{`${ready.ratio.w}:${ready.ratio.h}`}</strong>
-                </div>
-                <div className="tp-meta-pill">
-                  <span>{tw("ppi-calculator.statMegapixels")}</span>
-                  <strong dir="ltr">{ready.megapixels.toFixed(2)}</strong>
-                </div>
-                <div className="tp-meta-pill">
-                  <span>{tw("ppi-calculator.badgeDotPitch")}</span>
-                  <strong dir="ltr">{(25.4 / ready.ppi).toFixed(3)} mm</strong>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="Ruler" />}
-                title={tw("ppi-calculator.emptyTitle")}
-              />
-            </div>
-          )}
-        </section>
-      </div>
-
-      <ToolFormulaNote slug="ppi-calculator" />
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+    <ProtoCalculatorCard
+      slug="ppi-calculator"
+      title={tw("ppi-calculator.title")}
+      icon="Ruler"
+      sampleLabel={tw("ppi-calculator.trySample")}
+      resetLabel={tw("ppi-calculator.reset")}
+      onSample={handleSample}
+      onReset={clearAll}
+      tabs={[
+        { value: "1080p", label: tw("ppi-calculator.preset1080p") },
+        { value: "1440p", label: tw("ppi-calculator.preset1440p") },
+        { value: "4k", label: tw("ppi-calculator.preset4k") },
+        { value: "macbook", label: tw("ppi-calculator.presetMacbook") },
+      ]}
+      tabValue=""
+      onTabChange={(next) => {
+        if (next === "1080p") applyPreset(1920, 1080, 24);
+        if (next === "1440p") applyPreset(2560, 1440, 27);
+        if (next === "4k") applyPreset(3840, 2160, 27);
+        if (next === "macbook") applyPreset(3024, 1964, 14);
+      }}
+      fields={[
+        { id: "tp-ppi-width", label: tw("ppi-calculator.widthLabel"), value: width, onChange: setWidth, suffix: "px" },
+        { id: "tp-ppi-height", label: tw("ppi-calculator.heightLabel"), value: height, onChange: setHeight, suffix: "px" },
+        { id: "tp-ppi-diagonal", label: tw("ppi-calculator.diagonalLabel"), value: diagonal, onChange: setDiagonal, suffix: "in" },
+      ]}
+      resultEyebrow={tw("ppi-calculator.heroLabel")}
+      resultPill={ready ? `${ready.ratio.w}:${ready.ratio.h}` : ""}
+      hero={ready ? ready.ppi.toFixed(1) : ""}
+      heroUnit="PPI"
+      stats={[
+        { label: tw("ppi-calculator.statMegapixels"), value: ready ? ready.megapixels.toFixed(1) : "" },
+        { label: tw("ppi-calculator.statAspect"), value: ready ? `${ready.ratio.w}:${ready.ratio.h}` : "" },
+        { label: tw("ppi-calculator.badgeDotPitch"), value: ready ? `${(25.4 / ready.ppi).toFixed(3)} mm` : "" },
+      ]}
+      formula={ready ? `sqrt(${width}^2 + ${height}^2) / ${diagonal} = ${ready.ppi.toFixed(1)}` : tw("ppi-calculator.heroNote")}
+      note={tw("ppi-calculator.heroNote")}
+      error={errorText}
+    />
   );
 }

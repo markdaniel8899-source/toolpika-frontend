@@ -1,5 +1,8 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+import { CALCULATOR_DRAWERS } from "@/lib/tools/calculator-chrome";
+
 import { useCallback, useMemo, useState } from "react";
 import { CalculatorDetailDrawer } from "@/components/tools/calculator-detail-drawer";
 import { useLocale, useTranslations } from "next-intl";
@@ -167,9 +170,8 @@ export default function CompoundInterestCalculator() {
   }, [reset]);
 
   const ready = Boolean(result && !result.error && !errorText && allFilled);
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="compound-interest-calculator"
       title={tw("compound-interest-calculator.title")}
       icon="Calculator"
@@ -177,277 +179,54 @@ export default function CompoundInterestCalculator() {
       resetLabel={tw("compound-interest-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-ci-input-title"
-          title={tw("compound-interest-calculator.inputTitle")}
-        >
-          <ToolField
-            label={tw("compound-interest-calculator.principalLabel")}
-            htmlFor="tp-ci-principal"
-          >
-            <NumberStepper
-              id="tp-ci-principal"
-              value={principal}
-              min={0}
-              step={100}
-              inputMode="decimal"
-              ariaLabel={tw("compound-interest-calculator.principalLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setPrincipal(next);
+      fields={[
+        { id: "tp-ci-principal", label: tw("compound-interest-calculator.principalLabel"), value: principal, onChange: setPrincipal, placeholder: String(INITIAL.principal) },
+        { id: "tp-ci-rate", label: tw("compound-interest-calculator.rateLabel"), value: rate, onChange: setRate, suffix: "%" },
+        { id: "tp-ci-years", label: tw("compound-interest-calculator.yearsLabel"), value: years, onChange: setYears, suffix: "yr" },
+        { id: "tp-ci-compounds", label: tw("compound-interest-calculator.compoundsLabel"), value: compounds, onChange: setCompounds },
+      ]}
+      extraInputs={
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("compound-interest-calculator.frequencyLabel")}>
+          {frequencyOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={frequency === option.value}
+              className={frequency === option.value ? "is-on" : ""}
+              onClick={() => {
+                setFrequency(option.value);
+                if (option.value !== "custom") setCompounds(option.value);
                 reset();
               }}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("compound-interest-calculator.rateLabel")}
-            htmlFor="tp-ci-rate"
-          >
-            <NumberStepper
-              id="tp-ci-rate"
-              value={rate}
-              min={0}
-              step={0.25}
-              inputMode="decimal"
-              ariaLabel={tw("compound-interest-calculator.rateLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={(next) => {
-                setRate(next);
-                reset();
-              }}
-            />
-          </ToolField>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("compound-interest-calculator.yearsLabel")}
-              htmlFor="tp-ci-years"
             >
-              <NumberStepper
-                id="tp-ci-years"
-                value={years}
-                min={1}
-                max={100}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("compound-interest-calculator.yearsLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={(next) => {
-                  setYears(next);
-                  reset();
-                }}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("compound-interest-calculator.frequencyLabel")}
-              htmlFor="tp-ci-frequency"
-            >
-              <ThemedSelect
-                value={frequency}
-                ariaLabel={tw("compound-interest-calculator.frequencyLabel")}
-                options={frequencyOptions}
-                onValueChange={(next) => {
-                  setFrequency(next);
-                  if (next !== "custom") setCompounds(next);
-                  reset();
-                }}
-              />
-            </ToolField>
-
-            <ToolField
-              label={tw("compound-interest-calculator.compoundsLabel")}
-              htmlFor="tp-ci-compounds"
-            >
-              <NumberStepper
-                id="tp-ci-compounds"
-                value={compounds}
-                min={1}
-                max={365}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("compound-interest-calculator.compoundsLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={(next) => {
-                  setCompounds(next);
-                  const preset = ["1", "2", "4", "12", "52", "365"].includes(next) ? next : "custom";
-                  setFrequency(preset);
-                  reset();
-                }}
-              />
-            </ToolField>
-          </div>
-
-          <p className="tp-tool-hint">{tw("compound-interest-calculator.defaultsNote")}</p>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("compound-interest-calculator.displayOptionsTitle")}
-            </p>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-ci-show-schedule"
-                label={tw("compound-interest-calculator.showSchedule")}
-                checked={showSchedule}
-                onChange={() => setShowSchedule((previous) => !previous)}
-              />
-              <label htmlFor="tp-ci-show-schedule" className="tp-check-label">
-                {tw("compound-interest-calculator.showSchedule")}
-              </label>
-            </div>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="status" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+              {option.label}
+            </button>
+          ))}
+        </div>
       }
-      result={
-        <ToolPane
-          id="tp-ci-result-title"
-          title={t("result")}
-          result
-          actions={
-            <>
-              <CopyButton
-                text={reportText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
-              <DownloadButton
-                content={reportText}
-                fileName="compound-interest-report.txt"
-                label={t("download")}
-                disabled={!reportText}
-              />
-            </>
-          }
-        >
-          {!allFilled ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("compound-interest-calculator.emptyTitle")}
-              />
-            </div>
-          ) : ready && result ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <p className="tp-tool-label">
-                {tw("compound-interest-calculator.summaryLabel")}
-              </p>
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("compound-interest-calculator.finalAmountLabel")}
-                  value={fmt.format(result.finalAmount)}
-                />
-                <Stat
-                  label={tw("compound-interest-calculator.interestLabel")}
-                  value={fmt.format(result.interestEarned)}
-                />
-                <Stat
-                  label={tw("compound-interest-calculator.effectiveRateLabel")}
-                  value={`${fmt.format(result.effectiveAnnualRate)}%`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("compound-interest-calculator.formulaTitle")}
-                </span>
-                <div className="tp-tool-url">
-                  <code dir="ltr">{tw("compound-interest-calculator.formula")}</code>
-                </div>
-                <p className="tp-tool-hint">
-                  {tw("compound-interest-calculator.formulaHint")}
-                </p>
-              </div>
-
-              {showSchedule ? (
-                <div className="flex flex-col gap-1">
-                  <span className="tp-tool-label">
-                    {tw("compound-interest-calculator.tableTitle")}
-                  </span>
-                  <div className="max-h-[260px] overflow-auto rounded-[10px] border border-[var(--border)]">
-                    <table
-                      className="w-full border-collapse text-left font-mono text-[12px]"
-                      dir="ltr"
-                    >
-                      <thead className="sticky top-0 bg-[var(--surface)]">
-                        <tr>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("compound-interest-calculator.columnYear")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("compound-interest-calculator.columnOpening")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("compound-interest-calculator.columnInterest")}
-                          </th>
-                          <th
-                            scope="col"
-                            className="border-b border-[var(--border)] px-3 py-2 font-semibold text-[var(--muted)]"
-                          >
-                            {tw("compound-interest-calculator.columnClosing")}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {result.years.map((row) => (
-                          <tr
-                            key={row.year}
-                            className="border-b border-[var(--border)] last:border-0"
-                          >
-                            <td className="px-3 py-2 text-[var(--text)]">{row.year}</td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.opening)}
-                            </td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.interest)}
-                            </td>
-                            <td className="px-3 py-2 text-[var(--text)]">
-                              {fmt.format(row.closing)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <ToolEmpty
-                icon={<Calculator aria-hidden="true" />}
-                title={tw("compound-interest-calculator.emptyTitle")}
-                hint={errorText || tw("compound-interest-calculator.emptyHint")}
-              />
-            </div>
-          )}
-        </ToolPane>
+      resultEyebrow={tw("compound-interest-calculator.finalAmountLabel")}
+      resultPill={`${rate}%`}
+      hero={result && !result.error ? fmt.format(result.finalAmount) : ""}
+      stats={[
+        { label: tw("compound-interest-calculator.interestLabel"), value: result && !result.error ? fmt.format(result.interestEarned) : "" },
+        { label: tw("compound-interest-calculator.effectiveRateLabel"), value: result && !result.error ? `${fmt.format(result.effectiveAnnualRate)}%` : "" },
+        { label: "Growth", value: result && !result.error && parseValue(principal) ? `${(result.finalAmount / parseValue(principal)!).toFixed(2)}x` : "" },
+      ]}
+      formula={tw("compound-interest-calculator.formula")}
+      error={errorText}
+      drawer={
+        result && !result.error
+          ? {
+              buttonLabel: "View full year-by-year schedule",
+              ...CALCULATOR_DRAWERS["compound-interest-calculator"],
+              rows: [
+                [tw("compound-interest-calculator.columnYear"), tw("compound-interest-calculator.columnOpening"), tw("compound-interest-calculator.columnInterest"), tw("compound-interest-calculator.columnClosing")],
+                ...result.years.slice(0, 3).map((row) => [String(row.year), fmt.format(row.opening), fmt.format(row.interest), fmt.format(row.closing)]),
+              ],
+            }
+          : undefined
       }
-      options={<CalculatorDetailDrawer slug="compound-interest-calculator" />}
     />
   );
 }

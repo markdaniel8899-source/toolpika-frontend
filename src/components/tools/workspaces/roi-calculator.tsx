@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useMemo, useState } from "react";
@@ -110,163 +112,32 @@ export default function RoiCalculator() {
     decreaseLabel: t("stepDown"),
     describedBy,
   };
-
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="TrendingUp" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="roi-calculator" title={tw("roi-calculator.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("roi-calculator.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-6"
-          aria-labelledby="tp-roi-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-roi-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("roi-calculator.inputTitle")}
-              </h3>
-            </div>
-          </div>
-
-          <FieldHint>{tw("roi-calculator.inputHint")}</FieldHint>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("roi-calculator.investmentLabel")}
-              htmlFor="tp-roi-investment"
-            >
-              <NumberStepper
-                id="tp-roi-investment"
-                value={investment}
-                ariaLabel={tw("roi-calculator.investmentLabel")}
-                onValueChange={setInvestment}
-                {...stepperProps}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("roi-calculator.returnedLabel")}
-              htmlFor="tp-roi-returned"
-            >
-              <NumberStepper
-                id="tp-roi-returned"
-                value={returnedValue}
-                ariaLabel={tw("roi-calculator.returnedLabel")}
-                onValueChange={setReturnedValue}
-                {...stepperProps}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("roi-calculator.yearsLabel")}
-              htmlFor="tp-roi-years"
-            >
-              <NumberStepper
-                id="tp-roi-years"
-                value={years}
-                ariaLabel={tw("roi-calculator.yearsLabel")}
-                onValueChange={setYears}
-                max={100}
-                {...stepperProps}
-              />
-            </ToolField>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-notice" data-tone="danger" role="alert" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 self-start overflow-auto lg:col-span-6 lg:sticky lg:top-4"
-          aria-labelledby="tp-roi-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-roi-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {t("result")}
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />
-              <DownloadButton
-                content={reportText || null}
-                fileName={tw("roi-calculator.downloadFileName")}
-                label={t("download")}
-                variant="default"
-              />
-            </div>
-          </div>
-
-          {ready ? (
-            <div className="flex flex-col gap-3" aria-live="polite">
-              <div className="tp-hero-value">
-                <span className="tp-tool-label">{tw("roi-calculator.heroLabel")}</span>
-                <output
-                  dir="ltr"
-                  className="tp-hero-value-text"
-                  style={{ color: positive ? "var(--success)" : "var(--danger)" }}
-                >
-                  {`${number.format(roi)}%`}
-                </output>
-                <span className="tp-hero-value-note">{tw("roi-calculator.heroNote")}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="tp-meta-pill">
-                  <span>{tw("roi-calculator.netProfitLabel")}</span>
-                  <strong dir="ltr">{nf.format(calculation.netGain ?? 0)}</strong>
-                </div>
-                <div className="tp-meta-pill">
-                  <span>{tw("roi-calculator.cagrLabel")}</span>
-                  <strong dir="ltr">
-                    {calculation.cagr === null
-                      ? tw("roi-calculator.notAvailable")
-                      : `${number.format(calculation.cagr)}%`}
-                  </strong>
-                </div>
-                <div className="tp-meta-pill">
-                  <span>{tw("roi-calculator.multipleLabel")}</span>
-                  <strong dir="ltr">{`${number.format(calculation.multiple ?? 0)}x`}</strong>
-                </div>
-              </div>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-label">{tw("roi-calculator.formulaTitle")}</span>
-                <div className="tp-output-viewer whitespace-pre-line" role="region" aria-label={tw("roi-calculator.formulaTitle")}>
-                  <code dir="ltr">{tw("roi-calculator.formulaReturned")}</code>
-                </div>
-                <p className="tp-tool-hint">{tw("roi-calculator.formulaNote")}</p>
-              </div>
-            </div>
-          ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="TrendingUp" />}
-                title={errorText ? tw("roi-calculator.errorTitle") : tw("roi-calculator.emptyTitle")}
-                hint={errorText ? tw("roi-calculator.errorEmptyHint") : tw("roi-calculator.emptyHint")}
-              />
-            </div>
-          )}
-        </section>
-      </div>
-
-      <ToolFormulaNote slug="roi-calculator" />
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+    <ProtoCalculatorCard
+      slug="roi-calculator"
+      title={tw("roi-calculator.title")}
+      icon="TrendingUp"
+      sampleLabel={tw("roi-calculator.trySample")}
+      resetLabel={tw("roi-calculator.reset")}
+      onSample={handleSample}
+      onReset={handleClear}
+      fields={[
+        { id: "tp-roi-investment", label: tw("roi-calculator.investmentLabel"), value: investment, onChange: setInvestment },
+        { id: "tp-roi-returned", label: tw("roi-calculator.returnedLabel"), value: returnedValue, onChange: setReturnedValue },
+        { id: "tp-roi-years", label: tw("roi-calculator.yearsLabel"), value: years, onChange: setYears, suffix: "yr" },
+      ]}
+      resultEyebrow={tw("roi-calculator.heroLabel")}
+      resultPill={`${years || 0} yr`}
+      hero={ready ? number.format(roi) : ""}
+      heroUnit="%"
+      stats={[
+        { label: tw("roi-calculator.netProfitLabel"), value: ready && calculation.netGain !== null ? nf.format(calculation.netGain) : tw("roi-calculator.notAvailable") },
+        { label: tw("roi-calculator.endingLabel"), value: ready && calculation.endingValue !== null ? nf.format(calculation.endingValue) : tw("roi-calculator.notAvailable") },
+        { label: tw("roi-calculator.cagrLabel"), value: calculation.cagr === null ? tw("roi-calculator.notAvailable") : `${number.format(calculation.cagr)}%` },
+      ]}
+      formula={ready ? `${nf.format(calculation.endingValue ?? 0)} - ${nf.format(Number(investment) || 0)} = ${number.format(roi)}%` : tw("roi-calculator.formulaReturned")}
+      note={tw("roi-calculator.formulaNote")}
+      error={errorText}
+    />
   );
 }

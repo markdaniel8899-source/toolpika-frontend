@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Droplets } from "lucide-react";
@@ -197,189 +199,35 @@ export default function DrinkCaloriesCalculator() {
     setServingMl("");
     setCount("");
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="drink-calories-calculator"
       title={tw("drink-calories-calculator.title")}
-      icon="Droplets"
+      icon="Wine"
       sampleLabel={tw("drink-calories-calculator.trySample")}
       resetLabel={tw("drink-calories-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-drink-input-title"
-          title={tw("drink-calories-calculator.inputTitle")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("drink-calories-calculator.categoryLabel")}
-            </p>
-            <SegmentedControl<DrinkCategory>
-              label={tw("drink-calories-calculator.categoryLabel")}
-              value={category}
-              options={categoryOptions}
-              onChange={handleCategory}
-            />
-          </div>
-
-          <ToolField label={tw("drink-calories-calculator.drinkLabel")} hint={tw("drink-calories-calculator.drinkHint")}>
-            <ThemedSelect
-              value={drinkId}
-              ariaLabel={tw("drink-calories-calculator.drinkLabel")}
-              options={drinkOptions}
-              onValueChange={handleDrink}
-            />
-          </ToolField>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("drink-calories-calculator.servingLabel")}
-              htmlFor="tp-drink-serving"
-            >
-              <NumberStepper
-                id="tp-drink-serving"
-                value={servingMl}
-                min={50}
-                max={2000}
-                step={50}
-                inputMode="numeric"
-                ariaLabel={tw("drink-calories-calculator.servingLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setServingMl}
-              />
-            </ToolField>
-            <ToolField
-              label={tw("drink-calories-calculator.countLabel")}
-              htmlFor="tp-drink-count"
-            >
-              <NumberStepper
-                id="tp-drink-count"
-                value={count}
-                min={1}
-                max={50}
-                step={1}
-                inputMode="numeric"
-                ariaLabel={tw("drink-calories-calculator.countLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setCount}
-              />
-            </ToolField>
-          </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert" aria-live="polite">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-drink-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Droplets aria-hidden="true" />}
-                title={
-                  errorText
-                    ? tw("drink-calories-calculator.errorTitle")
-                    : tw("drink-calories-calculator.emptyTitle")
-                }
-                hint={errorText || tw("drink-calories-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("drink-calories-calculator.totalLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {whole.format(Math.round(calculation.totalKcal))} {tw("drink-calories-calculator.unitKcal")}
-                </output>
-              </div>
-
-              <ToolBadge tone="accent">{drinkName}</ToolBadge>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("drink-calories-calculator.perServingLabel")}
-                  value={`${whole.format(Math.round(calculation.kcalPerServing))} ${tw("drink-calories-calculator.unitKcal")}`}
-                />
-                <Stat
-                  label={tw("drink-calories-calculator.servingLabel")}
-                  value={`${whole.format(parsedServing ?? 0)} ${tw("drink-calories-calculator.unitMl")}`}
-                />
-                <Stat
-                  label={tw("drink-calories-calculator.countLabel")}
-                  value={whole.format(parsedCount ?? 0)}
-                />
-                <Stat
-                  label={tw("drink-calories-calculator.per100Label")}
-                  value={`${calculation.drink.kcalPer100Ml} ${tw("drink-calories-calculator.unitKcal")}`}
-                />
-              </dl>
-
-              <div className="flex flex-col gap-2">
-                <span className="tp-tool-group-title">
-                  {tw("drink-calories-calculator.breakdownTitle")}
-                </span>
-                <div className="tp-tool-list">
-                  <div className="tp-tool-row">
-                    <span>{tw("drink-calories-calculator.per100Label")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {calculation.drink.kcalPer100Ml} {tw("drink-calories-calculator.unitKcal")}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("drink-calories-calculator.servingLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {whole.format(parsedServing ?? 0)} {tw("drink-calories-calculator.unitMl")}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("drink-calories-calculator.countLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {whole.format(parsedCount ?? 0)}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("drink-calories-calculator.perServingLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {whole.format(Math.round(calculation.kcalPerServing))} {tw("drink-calories-calculator.unitKcal")}
-                    </span>
-                  </div>
-                  <div className="tp-tool-row">
-                    <span>{tw("drink-calories-calculator.totalLabel")}</span>
-                    <span className="tp-tool-pill" dir="ltr">
-                      {whole.format(Math.round(calculation.totalKcal))} {tw("drink-calories-calculator.unitKcal")}
-                    </span>
-                  </div>
-                </div>
-                <p className="tp-tool-hint">
-                  {tw("drink-calories-calculator.reportNote")}
-                </p>
-              </div>
-            </div>
-          )}
-        </ToolPane>
-      }
+      tabs={categoryOptions}
+      tabValue={category}
+      onTabChange={(next) => handleCategory(next as DrinkCategory)}
+      fields={[
+        { id: "tp-drink-drink", label: tw("drink-calories-calculator.drinkLabel"), value: drinkId, onChange: handleDrink },
+        { id: "tp-drink-serving", label: tw("drink-calories-calculator.servingLabel"), value: servingMl, onChange: setServingMl, suffix: tw("drink-calories-calculator.unitMl") },
+        { id: "tp-drink-count", label: tw("drink-calories-calculator.countLabel"), value: count, onChange: setCount },
+      ]}
+      resultEyebrow={tw("drink-calories-calculator.totalLabel")}
+      resultPill={categoryLabels[category]}
+      hero={ready ? whole.format(calculation.totalKcal) : ""}
+      heroUnit={tw("drink-calories-calculator.unitKcal")}
+      stats={[
+        { label: tw("drink-calories-calculator.perServingLabel"), value: ready ? whole.format(calculation.kcalPerServing) : "" },
+        { label: tw("drink-calories-calculator.per100Label"), value: ready ? whole.format(calculation.drink.kcalPer100Ml) : "" },
+        { label: tw("drink-calories-calculator.countLabel"), value: count },
+      ]}
+      formula={ready ? `${whole.format(calculation.kcalPerServing)} x ${count} = ${whole.format(calculation.totalKcal)}` : tw("drink-calories-calculator.reportNote")}
+      note={tw("drink-calories-calculator.reportNote")}
+      error={errorText}
     />
   );
 }

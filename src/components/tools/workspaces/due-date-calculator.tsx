@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays } from "lucide-react";
@@ -157,9 +159,8 @@ export default function DueDateCalculator() {
     setReference("");
     setAsOf(toDateString(new Date()));
   };
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="due-date-calculator"
       title={tw("due-date-calculator.title")}
       icon="CalendarDays"
@@ -167,128 +168,43 @@ export default function DueDateCalculator() {
       resetLabel={tw("due-date-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-due-date-input-title"
-          title={tw("due-date-calculator.inputTitle")}
-        >
-          <SegmentedControl<DueDateMethod>
-            label={tw("due-date-calculator.methodLabel")}
-            value={options.method}
-            options={[
-              { value: "lmp", label: tw("due-date-calculator.methodLmp") },
-              { value: "conception", label: tw("due-date-calculator.methodConception") },
-              { value: "ivf", label: tw("due-date-calculator.methodIvf") },
-            ]}
-            onChange={(next) => update({ method: next })}
-          />
-
-          <DatePartsPicker
-            id="tp-due-date-reference"
-            label={`${tw("due-date-calculator.referenceLabel")} (${methodLabel(options.method)})`}
-            value={reference}
-            onChange={setReference}
-            locale={locale}
-            ariaDescribedBy={describedBy}
-            minYear={2000}
-            maxYear={2100}
-          />
-          <DatePartsPicker
-            id="tp-due-date-as-of"
-            label={tw("due-date-calculator.asOfLabel")}
-            value={asOf}
-            onChange={setAsOf}
-            locale={locale}
-            ariaDescribedBy={describedBy}
-            todayLabel={t("today")}
-            onToday={() => setAsOf(toDateString(new Date()))}
-            minYear={2000}
-            maxYear={2100}
-          />
-
-          {options.method === "ivf" ? (
-            <div className="tp-tool-group tp-tool-group--flush">
-              <SegmentedControl<string>
-                label={tw("due-date-calculator.transferDayLabel")}
-                value={options.transferDay}
-                options={[
-                  { value: "2", label: tw("due-date-calculator.transferDay2") },
-                  { value: "3", label: tw("due-date-calculator.transferDay3") },
-                  { value: "5", label: tw("due-date-calculator.transferDay5") },
-                ]}
-                onChange={(next) => update({ transferDay: next })}
-              />
-              <p className="tp-tool-hint">{tw("due-date-calculator.transferDayHint")}</p>
-            </div>
-          ) : null}
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="tp-due-date-result-title"
-          title={t("result")}
-          result
-          actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
-        >
-          {!ready || !value ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<CalendarDays aria-hidden="true" />}
-                title={errorText ? tw("due-date-calculator.errorTitle") : tw("due-date-calculator.emptyTitle")}
-                hint={errorText ? tw("due-date-calculator.emptyErrorHint") : tw("due-date-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <HeroValue
-                label={tw("due-date-calculator.heroLabel")}
-                value={formatDate(value.dueDate)}
-                note={`${tw("due-date-calculator.methodLabel")}: ${methodLabel(input.method)}`}
-              />
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("due-date-calculator.gestationalLabel")}
-                  value={`${numberFmt.format(value.gestationalWeeks)} ${tw("due-date-calculator.unitWeeks")} ${numberFmt.format(value.gestationalDays)} ${tw("due-date-calculator.unitDays")}`}
-                />
-                <Stat
-                  label={tw("due-date-calculator.daysUntilLabel")}
-                  value={`${numberFmt.format(value.daysUntilDue)} ${tw("due-date-calculator.unitDays")}`}
-                />
-                <Stat
-                  label={tw("due-date-calculator.lmpEquivalentLabel")}
-                  value={formatDate(value.lmpEquivalent)}
-                />
-              </dl>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-group-title">{tw("due-date-calculator.trimesterLabel")}</span>
-                <ToolBadge tone={trimesterTone}>{trimesterLabel}</ToolBadge>
-              </div>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-group-title">{tw("due-date-calculator.milestoneTitle")}</span>
-                <div className="tp-tool-list">
-                  {value.milestones.map((milestone) => (
-                    <div className="tp-tool-row tp-tool-row-plain" key={milestone.key}>
-                      <span>{milestoneLabels[milestone.key]}</span>
-                      <span className="tp-tool-value" dir="ltr">{formatDate(milestone.date)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="tp-tool-hint">{tw("due-date-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      tabs={[
+        { value: "lmp", label: tw("due-date-calculator.methodLmp") },
+        { value: "conception", label: tw("due-date-calculator.methodConception") },
+        { value: "ivf", label: tw("due-date-calculator.methodIvf") },
+      ]}
+      tabValue={options.method}
+      onTabChange={(next) => update({ method: next as DueDateMethod })}
+      fields={[
+        { id: "tp-due-reference", label: tw("due-date-calculator.referenceLabel"), value: reference, onChange: setReference, type: "date" },
+        { id: "tp-due-asof", label: tw("due-date-calculator.asOfLabel"), value: asOf, onChange: setAsOf, type: "date" },
+      ]}
+      extraInputs={options.method === "ivf" ? (
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("due-date-calculator.transferDayLabel")}>
+          {(["2", "3", "5"] as const).map((day) => (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={options.transferDay === day}
+              className={options.transferDay === day ? "is-on" : ""}
+              onClick={() => update({ transferDay: day })}
+            >
+              {tw(`due-date-calculator.transferDay${day}`)}
+            </button>
+          ))}
+        </div>
+      ) : undefined}
+      resultEyebrow={tw("due-date-calculator.heroLabel")}
+      resultPill={trimesterLabel}
+      hero={ready && value ? formatDate(value.dueDate) : ""}
+      stats={[
+        { label: tw("due-date-calculator.gestationalLabel"), value: ready && value ? `${value.gestationalWeeks} wk ${value.gestationalDays} d` : "" },
+        { label: tw("due-date-calculator.trimesterLabel"), value: trimesterLabel },
+        { label: tw("due-date-calculator.daysUntilLabel"), value: ready && value ? numberFmt.format(value.daysUntilDue) : "" },
+      ]}
+      formula={ready && value ? `${methodLabel(options.method)} + 280 days = ${formatDate(value.dueDate)}` : tw("due-date-calculator.note")}
+      note={tw("due-date-calculator.note")}
+      error={errorText}
     />
   );
 }

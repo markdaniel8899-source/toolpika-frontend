@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtoCalculatorCard } from "@/components/tools/proto-calculator-card";
+
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Activity, X } from "lucide-react";
@@ -225,227 +227,70 @@ export default function WalkingCaloriesCalculator() {
   const paceLabel = distanceUnit === "km"
     ? tw("walking-calories-calculator.paceKmLabel")
     : tw("walking-calories-calculator.paceMiLabel");
-
   return (
-    <ToolShell
+    <ProtoCalculatorCard
       slug="walking-calories-calculator"
       title={tw("walking-calories-calculator.title")}
-      icon="Activity"
+      icon="Footprints"
       sampleLabel={tw("walking-calories-calculator.trySample")}
       resetLabel={tw("walking-calories-calculator.reset")}
       onSample={handleSample}
       onReset={handleReset}
-      input={
-        <ToolPane
-          id="tp-walking-input-title"
-          title={tw("walking-calories-calculator.inputTitle")}
-          actions={
-            <Button
+      unitSwitch={{
+        metricLabel: tw("walking-calories-calculator.kg"),
+        imperialLabel: tw("walking-calories-calculator.lb"),
+        value: weightUnit === "kg" ? "metric" : "imperial",
+        onChange: (next) => handleWeightUnit(next === "imperial" ? "lb" : "kg"),
+      }}
+      tabs={activityOptions}
+      tabValue={activity}
+      onTabChange={(next) => update({ activity: next as ActivityMode })}
+      fields={[
+        { id: "tp-walk-weight", label: weightLabel, value: weight, onChange: setWeight, suffix: weightUnit },
+        ...(mode === "distance"
+          ? [{ id: "tp-walk-distance", label: distanceLabel, value: distance, onChange: setDistance, suffix: distanceUnit }]
+          : [{ id: "tp-walk-minutes", label: tw("walking-calories-calculator.durationLabel"), value: minutes, onChange: setMinutes, suffix: tw("walking-calories-calculator.unitMin") }]),
+        { id: "tp-walk-pace", label: paceLabel, value: pace, onChange: setPace, suffix: `${tw("walking-calories-calculator.unitMin")}/${distanceUnit}` },
+      ]}
+      extraInputs={
+        <div className="tp-pc-tabs" role="tablist" aria-label={tw("walking-calories-calculator.modeLabel")}>
+          {modeOptions.map((option) => (
+            <button
+              key={option.value}
               type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setWeight("");
-                setDistance("");
-                setPace("");
-                setMinutes("");
-              }}
-              disabled={!weight && !distance && !pace && !minutes}
-              aria-label={t("clear")}
+              role="tab"
+              aria-selected={mode === option.value}
+              className={mode === option.value ? "is-on" : ""}
+              onClick={() => update({ mode: option.value })}
             >
-              <X aria-hidden="true" />
-            </Button>
-          }
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<ActivityMode>
-              label={tw("walking-calories-calculator.activityLabel")}
-              value={activity}
-              options={activityOptions}
-              onChange={(next) => update({ activity: next })}
-            />
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<InputMode>
-              label={tw("walking-calories-calculator.modeLabel")}
-              value={mode}
-              options={modeOptions}
-              onChange={(next) => update({ mode: next })}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={weightLabel}
-              htmlFor="tp-walking-weight"
+              {option.label}
+            </button>
+          ))}
+          {distanceUnitOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={distanceUnit === option.value}
+              className={distanceUnit === option.value ? "is-on" : ""}
+              onClick={() => handleDistanceUnit(option.value)}
             >
-              <NumberStepper
-                id="tp-walking-weight"
-                value={weight}
-                min={0}
-                step={1}
-                inputMode="decimal"
-                ariaLabel={weightLabel}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setWeight}
-              />
-            </ToolField>
-            <div className="tp-tool-group tp-tool-group--flush">
-              <p className="tp-tool-group-title">
-                {tw("walking-calories-calculator.weightUnitLabel")}
-              </p>
-              <SegmentedControl<WeightUnit>
-                label={tw("walking-calories-calculator.weightUnitLabel")}
-                value={weightUnit}
-                options={weightUnitOptions}
-                onChange={handleWeightUnit}
-              />
-            </div>
-          </div>
-
-          {mode === "distance" ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ToolField
-                label={distanceLabel}
-                htmlFor="tp-walking-distance"
-              >
-                <NumberStepper
-                  id="tp-walking-distance"
-                  value={distance}
-                  min={0}
-                  step={1}
-                  inputMode="decimal"
-                  ariaLabel={distanceLabel}
-                  increaseLabel={t("stepUp")}
-                  decreaseLabel={t("stepDown")}
-                  describedBy={describedBy}
-                  onValueChange={setDistance}
-                />
-              </ToolField>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <p className="tp-tool-group-title">
-                  {tw("walking-calories-calculator.distanceUnitLabel")}
-                </p>
-                <SegmentedControl<DistanceUnit>
-                  label={tw("walking-calories-calculator.distanceUnitLabel")}
-                  value={distanceUnit}
-                  options={distanceUnitOptions}
-                  onChange={handleDistanceUnit}
-                />
-              </div>
-            </div>
-          ) : (
-            <ToolField
-              label={tw("walking-calories-calculator.durationLabel")}
-              htmlFor="tp-walking-minutes"
-            >
-              <NumberStepper
-                id="tp-walking-minutes"
-                value={minutes}
-                min={0}
-                step={5}
-                inputMode="numeric"
-                ariaLabel={tw("walking-calories-calculator.durationLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setMinutes}
-              />
-            </ToolField>
-          )}
-
-          <ToolField
-            label={paceLabel}
-            htmlFor="tp-walking-pace"
-          >
-            <NumberStepper
-              id="tp-walking-pace"
-              value={pace}
-              min={0}
-              step={1}
-              inputMode="decimal"
-              ariaLabel={paceLabel}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setPace}
-            />
-          </ToolField>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
-        </ToolPane>
+              {option.label}
+            </button>
+          ))}
+        </div>
       }
-      result={
-        <ToolPane
-          id="tp-walking-result-title"
-          title={t("result")}
-          result
-          actions={
-            <CopyButton
-              text={reportText}
-              label={t("copy")}
-              copiedLabel={t("copied")}
-            />
-          }
-        >
-          {!ready || !result ? (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<Activity aria-hidden="true" />}
-                title={errorText
-                  ? tw("walking-calories-calculator.errorTitle")
-                  : tw("walking-calories-calculator.emptyTitle")}
-                hint={errorText
-                  ? tw("walking-calories-calculator.emptyErrorHint")
-                  : tw("walking-calories-calculator.emptyHint")}
-              />
-            </div>
-          ) : (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="flex flex-col gap-1">
-                <span className="tp-tool-label">
-                  {tw("walking-calories-calculator.kcalLabel")}
-                </span>
-                <output dir="ltr" className="tp-tool-pill">
-                  {whole.format(result.kcal)} {tw("walking-calories-calculator.unitKcal")}
-                </output>
-              </div>
-
-              <dl className="tp-tool-stats">
-                <Stat
-                  label={tw("walking-calories-calculator.statTime")}
-                  value={`${whole.format(result.minutes)} ${tw("walking-calories-calculator.unitMin")}`}
-                />
-                <Stat
-                  label={tw("walking-calories-calculator.statDistance")}
-                  value={`${formatter.format(convertDistance(result.distanceKm, "km", distanceUnit))} ${distanceUnit}`}
-                />
-                <Stat
-                  label={tw("walking-calories-calculator.statSpeed")}
-                  value={`${formatter.format(result.speedKmh)} ${tw("walking-calories-calculator.unitSpeed")}`}
-                />
-                <Stat
-                  label={tw("walking-calories-calculator.statMet")}
-                  value={`${formatter.format(result.met)} ${tw("walking-calories-calculator.unitMet")}`}
-                />
-                <Stat
-                  label={tw("walking-calories-calculator.statWeight")}
-                  value={`${formatter.format(result.weightKg)} ${tw("walking-calories-calculator.kg")}`}
-                />
-              </dl>
-
-              <p className="tp-tool-hint">{tw("walking-calories-calculator.note")}</p>
-            </div>
-          )}
-        </ToolPane>
-      }
+      resultEyebrow={tw("walking-calories-calculator.kcalLabel")}
+      resultPill={activityOptions.find((option) => option.value === activity)?.label ?? ""}
+      hero={ready && result ? whole.format(result.kcal) : ""}
+      heroUnit={tw("walking-calories-calculator.unitKcal")}
+      stats={[
+        { label: tw("walking-calories-calculator.statTime"), value: ready && result ? `${whole.format(result.minutes)} min` : "" },
+        { label: tw("walking-calories-calculator.statDistance"), value: ready && result ? `${formatter.format(result.distanceKm)} km` : "" },
+        { label: tw("walking-calories-calculator.statMet"), value: ready && result ? formatter.format(result.met) : "" },
+      ]}
+      formula={ready && result ? `${weight} x ${formatter.format(result.distanceKm)} x ${formatter.format(result.met)} = ${whole.format(result.kcal)}` : tw("walking-calories-calculator.note")}
+      note={tw("walking-calories-calculator.note")}
+      error={errorText}
     />
   );
 }
