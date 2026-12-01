@@ -146,13 +146,11 @@ export default function FreelanceRateCalculator() {
         <ToolPane
           id="tp-freelance-rate-input-title"
           title={tw("freelance-rate-calculator.inputTitle")}
-          hint={tw("freelance-rate-calculator.inputHint")}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("freelance-rate-calculator.incomeLabel")}
               htmlFor="tp-freelance-income"
-              hint={tw("freelance-rate-calculator.incomeHint")}
             >
               <NumberStepper
                 id="tp-freelance-income"
@@ -166,7 +164,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.weeksLabel")}
               htmlFor="tp-freelance-weeks"
-              hint={tw("freelance-rate-calculator.weeksHint")}
             >
               <NumberStepper
                 id="tp-freelance-weeks"
@@ -180,7 +177,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.hoursWeekLabel")}
               htmlFor="tp-freelance-hours-week"
-              hint={tw("freelance-rate-calculator.hoursWeekHint")}
             >
               <NumberStepper
                 id="tp-freelance-hours-week"
@@ -194,7 +190,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.daysWeekLabel")}
               htmlFor="tp-freelance-days-week"
-              hint={tw("freelance-rate-calculator.daysWeekHint")}
             >
               <NumberStepper
                 id="tp-freelance-days-week"
@@ -208,7 +203,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.expensesLabel")}
               htmlFor="tp-freelance-expenses"
-              hint={tw("freelance-rate-calculator.expensesHint")}
             >
               <NumberStepper
                 id="tp-freelance-expenses"
@@ -222,7 +216,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.taxLabel")}
               htmlFor="tp-freelance-tax"
-              hint={tw("freelance-rate-calculator.taxHint")}
             >
               <NumberStepper
                 id="tp-freelance-tax"
@@ -237,7 +230,6 @@ export default function FreelanceRateCalculator() {
             <ToolField
               label={tw("freelance-rate-calculator.projectHoursLabel")}
               htmlFor="tp-freelance-project-hours"
-              hint={tw("freelance-rate-calculator.projectHoursHint")}
             >
               <NumberStepper
                 id="tp-freelance-project-hours"
@@ -260,7 +252,6 @@ export default function FreelanceRateCalculator() {
         <ToolPane
           id="tp-freelance-rate-result-title"
           title={t("result")}
-          hint={tw("freelance-rate-calculator.resultHint")}
           result
           actions={
             <CopyButton

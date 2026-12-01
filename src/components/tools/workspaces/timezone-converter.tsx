@@ -355,7 +355,6 @@ export default function TimezoneConverter() {
                   <ToolField
                     label={tw("timezone-converter.shiftLabelField")}
                     htmlFor="tp-timezone-shift"
-                    hint={tw("timezone-converter.shiftHint")}
                   >
                     <NumberStepper
                       id="tp-timezone-shift"
@@ -490,7 +489,6 @@ export default function TimezoneConverter() {
               <ToolEmpty
                 icon={<ToolIcon name="Clock" />}
                 title={tw("timezone-converter.emptyTitle")}
-                hint={tw("timezone-converter.emptyHint")}
               />
             </div>
           )}

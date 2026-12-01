@@ -236,7 +236,6 @@ export default function TipBillSplitCalculator() {
           <ToolField
             label={tw("tip-bill-split-calculator.splitLabel")}
             htmlFor="tp-tip-split-count"
-            hint={tw("tip-bill-split-calculator.splitHint")}
           >
             <NumberStepper
               id="tp-tip-split-count"
@@ -272,7 +271,6 @@ export default function TipBillSplitCalculator() {
               <ToolField
                 label={tw("tip-bill-split-calculator.taxRateLabel")}
                 htmlFor="tp-tip-tax"
-                hint={tw("tip-bill-split-calculator.taxHint")}
               >
                 <NumberStepper
                   id="tp-tip-tax"
@@ -333,7 +331,6 @@ export default function TipBillSplitCalculator() {
               <ToolEmpty
                 icon={<Calculator aria-hidden="true" />}
                 title={tw("tip-bill-split-calculator.emptyTitle")}
-                hint={tw("tip-bill-split-calculator.emptyHint")}
               />
             </div>
           ) : errorText || !result || result.error ? (
@@ -345,7 +342,6 @@ export default function TipBillSplitCalculator() {
               <ToolEmpty
                 icon={<Calculator aria-hidden="true" />}
                 title={tw("tip-bill-split-calculator.errorTitle")}
-                hint={tw("tip-bill-split-calculator.fixRange")}
               />
             </div>
           ) : (

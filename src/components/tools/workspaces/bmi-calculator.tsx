@@ -10,7 +10,6 @@ import {
   NumberStepper,
   SegmentedControl,
   Stat,
-  ToggleSwitch,
   ToolBadge,
   ToolEmpty,
   ToolField,
@@ -62,7 +61,6 @@ export default function BmiCalculator() {
   const starting = system === "metric" ? INITIAL.metric : INITIAL.imperial;
   const [weight, setWeight] = useState(() => String(starting.weight));
   const [height, setHeight] = useState(() => String(starting.height));
-  const [showHealthyRange, setShowHealthyRange] = useState(true);
 
   const parsedWeight = parseValue(weight);
   const parsedHeight = parseValue(height);
@@ -138,14 +136,12 @@ export default function BmiCalculator() {
     update({ system: DEFAULTS.system });
     setWeight(String(INITIAL.metric.weight));
     setHeight(String(INITIAL.metric.height));
-    setShowHealthyRange(true);
   };
 
   const handleReset = () => {
     resetOptions();
     setWeight("");
     setHeight("");
-    setShowHealthyRange(true);
   };
 
   const weightLabel = system === "metric"
@@ -204,7 +200,6 @@ export default function BmiCalculator() {
             <ToolField
               label={weightLabel}
               htmlFor="tp-bmi-weight"
-              hint={tw("bmi-calculator.weightHint")}
             >
               <NumberStepper
                 id="tp-bmi-weight"
@@ -222,7 +217,6 @@ export default function BmiCalculator() {
             <ToolField
               label={heightLabel}
               htmlFor="tp-bmi-height"
-              hint={tw("bmi-calculator.heightHint")}
             >
               <NumberStepper
                 id="tp-bmi-height"
@@ -237,25 +231,6 @@ export default function BmiCalculator() {
                 onValueChange={setHeight}
               />
             </ToolField>
-          </div>
-
-          <p className="tp-tool-hint">{tw("bmi-calculator.defaultsNote")}</p>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">
-              {tw("bmi-calculator.displayOptionsTitle")}
-            </p>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-bmi-show-healthy-range"
-                label={tw("bmi-calculator.showHealthyRange")}
-                checked={showHealthyRange}
-                onChange={() => setShowHealthyRange((previous) => !previous)}
-              />
-              <label htmlFor="tp-bmi-show-healthy-range" className="tp-check-label">
-                {tw("bmi-calculator.showHealthyRange")}
-              </label>
-            </div>
           </div>
 
           {errorText ? (
@@ -315,14 +290,12 @@ export default function BmiCalculator() {
                 </output>
               </div>
 
-              {showHealthyRange ? (
-                <dl className="tp-tool-stats">
-                  <Stat
-                    label={tw("bmi-calculator.healthyRangeLabel")}
-                    value={`${formatter.format(calculation.healthyWeight.min)} - ${formatter.format(calculation.healthyWeight.max)} ${system === "metric" ? tw("bmi-calculator.unitKg") : tw("bmi-calculator.unitLb")}`}
-                  />
-                </dl>
-              ) : null}
+              <dl className="tp-tool-stats">
+                <Stat
+                  label={tw("bmi-calculator.healthyRangeLabel")}
+                  value={`${formatter.format(calculation.healthyWeight.min)} - ${formatter.format(calculation.healthyWeight.max)} ${system === "metric" ? tw("bmi-calculator.unitKg") : tw("bmi-calculator.unitLb")}`}
+                />
+              </dl>
 
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("bmi-calculator.formulaTitle")}</span>

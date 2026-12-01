@@ -309,7 +309,6 @@ export default function GpaCalculator() {
               <ToolField
                 label={tw("gpa-calculator.priorGpaLabel")}
                 htmlFor="tp-gpa-prior-gpa"
-                hint={tw("gpa-calculator.priorHint")}
               >
                 <NumberStepper
                   id="tp-gpa-prior-gpa"
@@ -322,7 +321,6 @@ export default function GpaCalculator() {
               <ToolField
                 label={tw("gpa-calculator.priorCreditsLabel")}
                 htmlFor="tp-gpa-prior-credits"
-                hint={tw("gpa-calculator.priorHint")}
               >
                 <NumberStepper
                   id="tp-gpa-prior-credits"

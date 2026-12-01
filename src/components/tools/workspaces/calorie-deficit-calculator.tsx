@@ -197,13 +197,11 @@ export default function CalorieDeficitCalculator() {
         <ToolPane
           id="tp-deficit-input-title"
           title={tw("calorie-deficit-calculator.inputTitle")}
-          hint={tw("calorie-deficit-calculator.inputHint")}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("calorie-deficit-calculator.currentWeightLabel")}
               htmlFor="tp-deficit-current"
-              hint={tw("calorie-deficit-calculator.weightHint")}
             >
               <NumberStepper
                 id="tp-deficit-current"
@@ -222,7 +220,6 @@ export default function CalorieDeficitCalculator() {
             <ToolField
               label={tw("calorie-deficit-calculator.targetWeightLabel")}
               htmlFor="tp-deficit-target"
-              hint={tw("calorie-deficit-calculator.weightHint")}
             >
               <NumberStepper
                 id="tp-deficit-target"
@@ -255,7 +252,6 @@ export default function CalorieDeficitCalculator() {
           <ToolField
             label={tw("calorie-deficit-calculator.dailyLabel")}
             htmlFor="tp-deficit-daily"
-            hint={tw("calorie-deficit-calculator.dailyHint")}
           >
             <NumberStepper
               id="tp-deficit-daily"
@@ -283,7 +279,6 @@ export default function CalorieDeficitCalculator() {
         <ToolPane
           id="tp-deficit-result-title"
           title={t("result")}
-          hint={tw("calorie-deficit-calculator.resultHint")}
           result
           actions={
             <CopyButton

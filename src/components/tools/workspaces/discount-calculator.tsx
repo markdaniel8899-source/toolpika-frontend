@@ -265,7 +265,6 @@ export default function DiscountCalculator() {
                 <ToolField
                   label={tw("discount-calculator.taxRateLabel")}
                   htmlFor="tp-discount-tax"
-                  hint={tw("discount-calculator.taxHint")}
                 >
                   <NumberStepper
                     id="tp-discount-tax"
@@ -298,7 +297,6 @@ export default function DiscountCalculator() {
         <ToolPane
           id="tp-discount-result-title"
           title={t("result")}
-          hint={tw("discount-calculator.resultHint")}
           result
           actions={
             <CopyButton
@@ -313,7 +311,6 @@ export default function DiscountCalculator() {
               <ToolEmpty
                 icon={<Percent aria-hidden="true" />}
                 title={tw("discount-calculator.emptyTitle")}
-                hint={tw("discount-calculator.emptyHint")}
               />
             </div>
           ) : errorText || !result || result.error ? (
@@ -325,7 +322,6 @@ export default function DiscountCalculator() {
               <ToolEmpty
                 icon={<Percent aria-hidden="true" />}
                 title={tw("discount-calculator.errorTitle")}
-                hint={tw("discount-calculator.fixRange")}
               />
             </div>
           ) : (

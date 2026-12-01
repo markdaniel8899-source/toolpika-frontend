@@ -239,7 +239,6 @@ export default function WalkingCaloriesCalculator() {
         <ToolPane
           id="tp-walking-input-title"
           title={tw("walking-calories-calculator.inputTitle")}
-          hint={tw("walking-calories-calculator.inputHint")}
           actions={
             <Button
               type="button"
@@ -280,7 +279,6 @@ export default function WalkingCaloriesCalculator() {
             <ToolField
               label={weightLabel}
               htmlFor="tp-walking-weight"
-              hint={tw("walking-calories-calculator.weightHint")}
             >
               <NumberStepper
                 id="tp-walking-weight"
@@ -313,7 +311,6 @@ export default function WalkingCaloriesCalculator() {
               <ToolField
                 label={distanceLabel}
                 htmlFor="tp-walking-distance"
-                hint={tw("walking-calories-calculator.distanceHint")}
               >
                 <NumberStepper
                   id="tp-walking-distance"
@@ -344,7 +341,6 @@ export default function WalkingCaloriesCalculator() {
             <ToolField
               label={tw("walking-calories-calculator.durationLabel")}
               htmlFor="tp-walking-minutes"
-              hint={tw("walking-calories-calculator.durationHint")}
             >
               <NumberStepper
                 id="tp-walking-minutes"
@@ -364,7 +360,6 @@ export default function WalkingCaloriesCalculator() {
           <ToolField
             label={paceLabel}
             htmlFor="tp-walking-pace"
-            hint={tw("walking-calories-calculator.paceHint")}
           >
             <NumberStepper
               id="tp-walking-pace"
@@ -391,7 +386,6 @@ export default function WalkingCaloriesCalculator() {
         <ToolPane
           id="tp-walking-result-title"
           title={t("result")}
-          hint={tw("walking-calories-calculator.resultHint")}
           result
           actions={
             <CopyButton

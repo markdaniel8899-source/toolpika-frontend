@@ -211,7 +211,6 @@ export default function DrinkCaloriesCalculator() {
         <ToolPane
           id="tp-drink-input-title"
           title={tw("drink-calories-calculator.inputTitle")}
-          hint={tw("drink-calories-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <p className="tp-tool-group-title">
@@ -238,7 +237,6 @@ export default function DrinkCaloriesCalculator() {
             <ToolField
               label={tw("drink-calories-calculator.servingLabel")}
               htmlFor="tp-drink-serving"
-              hint={tw("drink-calories-calculator.servingHint")}
             >
               <NumberStepper
                 id="tp-drink-serving"
@@ -257,7 +255,6 @@ export default function DrinkCaloriesCalculator() {
             <ToolField
               label={tw("drink-calories-calculator.countLabel")}
               htmlFor="tp-drink-count"
-              hint={tw("drink-calories-calculator.countHint")}
             >
               <NumberStepper
                 id="tp-drink-count"
@@ -286,7 +283,6 @@ export default function DrinkCaloriesCalculator() {
         <ToolPane
           id="tp-drink-result-title"
           title={t("result")}
-          hint={tw("drink-calories-calculator.resultHint")}
           result
           actions={
             <CopyButton

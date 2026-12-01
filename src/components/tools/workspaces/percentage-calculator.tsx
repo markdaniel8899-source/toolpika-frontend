@@ -215,7 +215,6 @@ export default function PercentageCalculator() {
               <ToolEmpty
                 icon={<Percent aria-hidden="true" />}
                 title={tw("percentage-calculator.emptyTitle")}
-                hint={tw("percentage-calculator.emptyHint")}
               />
             </div>
           ) : errorText ? (

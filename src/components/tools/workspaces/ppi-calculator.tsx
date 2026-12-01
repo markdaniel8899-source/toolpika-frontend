@@ -283,7 +283,6 @@ export default function PpiCalculator() {
               <ToolEmpty
                 icon={<ToolIcon name="Ruler" />}
                 title={tw("ppi-calculator.emptyTitle")}
-                hint={tw("ppi-calculator.emptyHint")}
               />
             </div>
           )}

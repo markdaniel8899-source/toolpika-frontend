@@ -191,7 +191,6 @@ export default function SavingsGoalCalculator() {
         <ToolPane
           id="tp-savings-goal-input-title"
           title={tw("savings-goal-calculator.inputTitle")}
-          hint={tw("savings-goal-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <span className="tp-tool-group-title">{tw("savings-goal-calculator.saveFrequencyLabel")}</span>
@@ -236,7 +235,6 @@ export default function SavingsGoalCalculator() {
         <ToolPane
           id="tp-savings-goal-result-title"
           title={t("result")}
-          hint={tw("savings-goal-calculator.resultHint")}
           result
           actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
         >

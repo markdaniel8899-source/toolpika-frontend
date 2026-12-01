@@ -145,7 +145,6 @@ export default function ProfitMarginCalculator() {
         <ToolPane
           id="tp-profit-input-title"
           title={tw("profit-margin-calculator.inputTitle")}
-          hint={tw("profit-margin-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <SegmentedControl<ProfitMode>
@@ -163,7 +162,6 @@ export default function ProfitMarginCalculator() {
             <ToolField
               label={tw("profit-margin-calculator.costLabel")}
               htmlFor="tp-profit-cost"
-              hint={tw("profit-margin-calculator.costHint")}
             >
               <NumberStepper
                 id="tp-profit-cost"
@@ -182,7 +180,6 @@ export default function ProfitMarginCalculator() {
             <ToolField
               label={tw("profit-margin-calculator.priceLabel")}
               htmlFor="tp-profit-price"
-              hint={tw("profit-margin-calculator.priceHint")}
             >
               <NumberStepper
                 id="tp-profit-price"
@@ -230,7 +227,6 @@ export default function ProfitMarginCalculator() {
         <ToolPane
           id="tp-profit-result-title"
           title={t("result")}
-          hint={tw("profit-margin-calculator.resultHint")}
           result
           actions={
             <>

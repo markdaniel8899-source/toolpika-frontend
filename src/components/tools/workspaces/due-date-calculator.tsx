@@ -171,7 +171,6 @@ export default function DueDateCalculator() {
         <ToolPane
           id="tp-due-date-input-title"
           title={tw("due-date-calculator.inputTitle")}
-          hint={tw("due-date-calculator.inputHint")}
         >
           <SegmentedControl<DueDateMethod>
             label={tw("due-date-calculator.methodLabel")}
@@ -190,7 +189,6 @@ export default function DueDateCalculator() {
             value={reference}
             onChange={setReference}
             locale={locale}
-            hint={tw("due-date-calculator.referenceHint")}
             ariaDescribedBy={describedBy}
             minYear={2000}
             maxYear={2100}
@@ -201,7 +199,6 @@ export default function DueDateCalculator() {
             value={asOf}
             onChange={setAsOf}
             locale={locale}
-            hint={tw("due-date-calculator.asOfHint")}
             ariaDescribedBy={describedBy}
             todayLabel={t("today")}
             onToday={() => setAsOf(toDateString(new Date()))}

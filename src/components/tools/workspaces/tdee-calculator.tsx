@@ -187,7 +187,6 @@ export default function TdeeCalculator() {
         <ToolPane
           id="tp-tdee-input-title"
           title={tw("tdee-calculator.inputTitle")}
-          hint={tw("tdee-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <SegmentedControl<Profile>
@@ -206,7 +205,6 @@ export default function TdeeCalculator() {
             <ToolField
               label={tw("tdee-calculator.ageLabel")}
               htmlFor="tp-tdee-age"
-              hint={tw("tdee-calculator.ageHint")}
             >
               <NumberStepper
                 id="tp-tdee-age"
@@ -225,7 +223,6 @@ export default function TdeeCalculator() {
             <ToolField
               label={tw("tdee-calculator.heightLabel")}
               htmlFor="tp-tdee-height"
-              hint={tw("tdee-calculator.heightHint")}
             >
               <NumberStepper
                 id="tp-tdee-height"
@@ -244,7 +241,6 @@ export default function TdeeCalculator() {
             <ToolField
               label={tw("tdee-calculator.weightLabel")}
               htmlFor="tp-tdee-weight"
-              hint={tw("tdee-calculator.weightHint")}
             >
               <NumberStepper
                 id="tp-tdee-weight"
@@ -266,7 +262,6 @@ export default function TdeeCalculator() {
             <ToolField
               label={tw("tdee-calculator.activityLabel")}
               htmlFor="tp-tdee-activity"
-              hint={tw("tdee-calculator.activityHint")}
             >
               <ThemedSelect
                 value={activity}

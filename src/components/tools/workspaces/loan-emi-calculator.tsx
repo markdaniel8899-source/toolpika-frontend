@@ -159,12 +159,10 @@ export default function LoanEmiCalculator() {
         <ToolPane
           id="tp-emi-input-title"
           title={tw("loan-emi-calculator.inputTitle")}
-          hint={tw("loan-emi-calculator.inputHint")}
         >
           <ToolField
             label={tw("loan-emi-calculator.principalLabel")}
             htmlFor="tp-emi-principal"
-            hint={tw("loan-emi-calculator.principalHint")}
           >
             <NumberStepper
               id="tp-emi-principal"
@@ -186,7 +184,6 @@ export default function LoanEmiCalculator() {
           <ToolField
             label={tw("loan-emi-calculator.rateLabel")}
             htmlFor="tp-emi-rate"
-            hint={tw("loan-emi-calculator.rateHint")}
           >
             <NumberStepper
               id="tp-emi-rate"
@@ -232,7 +229,6 @@ export default function LoanEmiCalculator() {
           <ToolField
             label={tw("loan-emi-calculator.tenureLabel")}
             htmlFor="tp-emi-tenure"
-            hint={tw("loan-emi-calculator.tenureHint")}
           >
             <NumberStepper
               id="tp-emi-tenure"
@@ -282,7 +278,6 @@ export default function LoanEmiCalculator() {
         <ToolPane
           id="tp-emi-result-title"
           title={t("result")}
-          hint={tw("loan-emi-calculator.resultHint")}
           result
           actions={
             <>
@@ -305,7 +300,6 @@ export default function LoanEmiCalculator() {
               <ToolEmpty
                 icon={<Calculator aria-hidden="true" />}
                 title={tw("loan-emi-calculator.emptyTitle")}
-                hint={tw("loan-emi-calculator.emptyHint")}
               />
             </div>
           ) : ready && result ? (

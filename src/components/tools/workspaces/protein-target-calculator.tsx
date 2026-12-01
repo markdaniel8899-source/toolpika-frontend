@@ -169,12 +169,10 @@ export default function ProteinTargetCalculator() {
         <ToolPane
           id="tp-protein-input-title"
           title={tw("protein-target-calculator.inputTitle")}
-          hint={tw("protein-target-calculator.inputHint")}
         >
           <ToolField
             label={tw("protein-target-calculator.weightLabel")}
             htmlFor="tp-protein-weight"
-            hint={tw("protein-target-calculator.weightHint")}
           >
             <NumberStepper
               id="tp-protein-weight"

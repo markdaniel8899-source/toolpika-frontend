@@ -169,7 +169,6 @@ export default function StopwatchTimer() {
         <ToolPane
           id="tp-stopwatch-input-title"
           title={tw("stopwatch-timer.inputTitle")}
-          hint={tw("stopwatch-timer.inputHint")}
         >
           <div className="tp-clock-display">
             <ToolBadge tone={running ? "success" : "neutral"}>
@@ -197,7 +196,6 @@ export default function StopwatchTimer() {
         <ToolPane
           id="tp-stopwatch-result-title"
           title={t("result")}
-          hint={tw("stopwatch-timer.resultHint")}
           result
           actions={
             <div className="flex flex-wrap items-center gap-2">

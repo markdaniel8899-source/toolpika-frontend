@@ -171,12 +171,10 @@ export default function PomodoroTimer() {
         <ToolPane
           id="tp-pomodoro-input-title"
           title={tw("pomodoro-timer.inputTitle")}
-          hint={tw("pomodoro-timer.inputHint")}
         >
           <ToolField
             label={tw("pomodoro-timer.durationWork")}
             htmlFor="tp-pomodoro-work"
-            hint={tw("pomodoro-timer.hintWork")}
           >
             <NumberStepper
               id="tp-pomodoro-work"
@@ -194,7 +192,6 @@ export default function PomodoroTimer() {
           <ToolField
             label={tw("pomodoro-timer.durationShort")}
             htmlFor="tp-pomodoro-short"
-            hint={tw("pomodoro-timer.hintShort")}
           >
             <NumberStepper
               id="tp-pomodoro-short"
@@ -212,7 +209,6 @@ export default function PomodoroTimer() {
           <ToolField
             label={tw("pomodoro-timer.durationLong")}
             htmlFor="tp-pomodoro-long"
-            hint={tw("pomodoro-timer.hintLong")}
           >
             <NumberStepper
               id="tp-pomodoro-long"

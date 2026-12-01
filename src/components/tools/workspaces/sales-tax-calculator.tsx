@@ -166,7 +166,6 @@ export default function SalesTaxCalculator() {
         <ToolPane
           id="tp-tax-input-title"
           title={tw("sales-tax-calculator.inputTitle")}
-          hint={tw("sales-tax-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <SegmentedControl<TaxMode>
@@ -226,7 +225,6 @@ export default function SalesTaxCalculator() {
               <ToolField
                 label={tw("sales-tax-calculator.customRateLabel")}
                 htmlFor="tp-tax-custom-rate"
-                hint={tw("sales-tax-calculator.rateHint")}
               >
                 <NumberStepper
                   id="tp-tax-custom-rate"
@@ -248,7 +246,6 @@ export default function SalesTaxCalculator() {
             <ToolField
               label={tw("sales-tax-calculator.quantityLabel")}
               htmlFor="tp-tax-quantity"
-              hint={tw("sales-tax-calculator.quantityHint")}
             >
               <NumberStepper
                 id="tp-tax-quantity"
@@ -283,7 +280,6 @@ export default function SalesTaxCalculator() {
         <ToolPane
           id="tp-tax-result-title"
           title={t("result")}
-          hint={tw("sales-tax-calculator.resultHint")}
           result
           actions={
             <CopyButton

@@ -134,13 +134,11 @@ export default function BreakEvenCalculator() {
         <ToolPane
           id="tp-break-even-input-title"
           title={tw("break-even-calculator.inputTitle")}
-          hint={tw("break-even-calculator.inputHint")}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("break-even-calculator.fixedLabel")}
               htmlFor="tp-break-even-fixed"
-              hint={tw("break-even-calculator.fixedHint")}
             >
               <NumberStepper
                 id="tp-break-even-fixed"
@@ -154,7 +152,6 @@ export default function BreakEvenCalculator() {
             <ToolField
               label={tw("break-even-calculator.priceLabel")}
               htmlFor="tp-break-even-price"
-              hint={tw("break-even-calculator.priceHint")}
             >
               <NumberStepper
                 id="tp-break-even-price"
@@ -168,7 +165,6 @@ export default function BreakEvenCalculator() {
             <ToolField
               label={tw("break-even-calculator.variableLabel")}
               htmlFor="tp-break-even-variable"
-              hint={tw("break-even-calculator.variableHint")}
             >
               <NumberStepper
                 id="tp-break-even-variable"
@@ -191,7 +187,6 @@ export default function BreakEvenCalculator() {
         <ToolPane
           id="tp-break-even-result-title"
           title={t("result")}
-          hint={tw("break-even-calculator.resultHint")}
           result
           actions={
             <CopyButton

@@ -185,7 +185,6 @@ export default function AspectRatioCalculator() {
         <ToolPane
           id="tp-arc-input-title"
           title={tw("aspect-ratio-calculator.inputTitle")}
-          hint={tw("aspect-ratio-calculator.inputHint")}
           actions={
             <>
               <Button
@@ -310,7 +309,6 @@ export default function AspectRatioCalculator() {
         <ToolPane
           id="tp-arc-result-title"
           title={tw("aspect-ratio-calculator.resultTitle")}
-          hint={tw("aspect-ratio-calculator.resultHint")}
           result
           actions={
             <>
@@ -383,7 +381,6 @@ export default function AspectRatioCalculator() {
               <ToolEmpty
                 icon={<Ruler />}
                 title={tw("aspect-ratio-calculator.emptyTitle")}
-                hint={tw("aspect-ratio-calculator.emptyHint")}
               />
             </div>
           )}

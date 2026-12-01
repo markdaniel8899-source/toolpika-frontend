@@ -146,7 +146,6 @@ export default function AgeCalculator() {
         <ToolPane
           id="tp-age-input-title"
           title={tw("age-calculator.inputTitle")}
-          hint={tw("age-calculator.inputHint")}
         >
           <DatePartsPicker
             id="tp-age-birth"
@@ -154,7 +153,6 @@ export default function AgeCalculator() {
             value={birth}
             onChange={setBirth}
             locale={locale}
-            hint={tw("age-calculator.birthHint")}
             ariaDescribedBy={describedBy}
             minYear={1900}
           />
@@ -164,7 +162,6 @@ export default function AgeCalculator() {
             value={asOf}
             onChange={setAsOf}
             locale={locale}
-            hint={tw("age-calculator.asOfHint")}
             ariaDescribedBy={describedBy}
             todayLabel={t("today")}
             onToday={() => setAsOf(toDateString(new Date()))}
@@ -181,7 +178,6 @@ export default function AgeCalculator() {
         <ToolPane
           id="tp-age-result-title"
           title={t("result")}
-          hint={tw("age-calculator.resultHint")}
           result
           actions={<CopyButton text={reportText} label={t("copy")} copiedLabel={t("copied")} />}
         >

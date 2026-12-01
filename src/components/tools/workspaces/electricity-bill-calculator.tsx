@@ -156,7 +156,6 @@ export default function ElectricityBillCalculator() {
         <ToolPane
           id="tp-electricity-input-title"
           title={tw("electricity-bill-calculator.inputTitle")}
-          hint={tw("electricity-bill-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <span className="tp-tool-group-title">{tw("electricity-bill-calculator.settingsTitle")}</span>

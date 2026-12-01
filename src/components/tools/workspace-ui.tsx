@@ -366,13 +366,13 @@ export function ToolEmpty({
 }: {
   icon: React.ReactNode;
   title: string;
-  hint: string;
+  hint?: string;
 }) {
   return (
     <div className="tp-tool-empty">
       <span className="tp-tool-empty-icon" aria-hidden="true">{icon}</span>
       <span className="tp-tool-empty-title">{title}</span>
-      <p className="tp-tool-empty-hint">{hint}</p>
+      {hint ? <p className="tp-tool-empty-hint">{hint}</p> : null}
     </div>
   );
 }

@@ -181,12 +181,10 @@ export default function CompoundInterestCalculator() {
         <ToolPane
           id="tp-ci-input-title"
           title={tw("compound-interest-calculator.inputTitle")}
-          hint={tw("compound-interest-calculator.inputHint")}
         >
           <ToolField
             label={tw("compound-interest-calculator.principalLabel")}
             htmlFor="tp-ci-principal"
-            hint={tw("compound-interest-calculator.principalHint")}
           >
             <NumberStepper
               id="tp-ci-principal"
@@ -208,7 +206,6 @@ export default function CompoundInterestCalculator() {
           <ToolField
             label={tw("compound-interest-calculator.rateLabel")}
             htmlFor="tp-ci-rate"
-            hint={tw("compound-interest-calculator.rateHint")}
           >
             <NumberStepper
               id="tp-ci-rate"
@@ -231,7 +228,6 @@ export default function CompoundInterestCalculator() {
             <ToolField
               label={tw("compound-interest-calculator.yearsLabel")}
               htmlFor="tp-ci-years"
-              hint={tw("compound-interest-calculator.yearsHint")}
             >
               <NumberStepper
                 id="tp-ci-years"
@@ -254,7 +250,6 @@ export default function CompoundInterestCalculator() {
             <ToolField
               label={tw("compound-interest-calculator.frequencyLabel")}
               htmlFor="tp-ci-frequency"
-              hint={tw("compound-interest-calculator.frequencyHint")}
             >
               <ThemedSelect
                 value={frequency}
@@ -271,7 +266,6 @@ export default function CompoundInterestCalculator() {
             <ToolField
               label={tw("compound-interest-calculator.compoundsLabel")}
               htmlFor="tp-ci-compounds"
-              hint={tw("compound-interest-calculator.compoundsHint")}
             >
               <NumberStepper
                 id="tp-ci-compounds"
@@ -324,7 +318,6 @@ export default function CompoundInterestCalculator() {
         <ToolPane
           id="tp-ci-result-title"
           title={t("result")}
-          hint={tw("compound-interest-calculator.resultHint")}
           result
           actions={
             <>
@@ -347,7 +340,6 @@ export default function CompoundInterestCalculator() {
               <ToolEmpty
                 icon={<Calculator aria-hidden="true" />}
                 title={tw("compound-interest-calculator.emptyTitle")}
-                hint={tw("compound-interest-calculator.emptyHint")}
               />
             </div>
           ) : ready && result ? (

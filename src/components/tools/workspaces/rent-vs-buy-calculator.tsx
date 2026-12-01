@@ -160,13 +160,11 @@ export default function RentVsBuyCalculator() {
         <ToolPane
           id="tp-rent-buy-input-title"
           title={tw("rent-vs-buy-calculator.inputTitle")}
-          hint={tw("rent-vs-buy-calculator.inputHint")}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ToolField
               label={tw("rent-vs-buy-calculator.rentLabel")}
               htmlFor="tp-rent-buy-rent"
-              hint={tw("rent-vs-buy-calculator.rentHint")}
             >
               <NumberStepper
                 id="tp-rent-buy-rent"
@@ -184,7 +182,6 @@ export default function RentVsBuyCalculator() {
             <ToolField
               label={tw("rent-vs-buy-calculator.priceLabel")}
               htmlFor="tp-rent-buy-price"
-              hint={tw("rent-vs-buy-calculator.priceHint")}
             >
               <NumberStepper
                 id="tp-rent-buy-price"
@@ -202,7 +199,6 @@ export default function RentVsBuyCalculator() {
             <ToolField
               label={tw("rent-vs-buy-calculator.downLabel")}
               htmlFor="tp-rent-buy-down"
-              hint={tw("rent-vs-buy-calculator.downHint")}
             >
               <NumberStepper
                 id="tp-rent-buy-down"
@@ -220,7 +216,6 @@ export default function RentVsBuyCalculator() {
             <ToolField
               label={tw("rent-vs-buy-calculator.rateLabel")}
               htmlFor="tp-rent-buy-rate"
-              hint={tw("rent-vs-buy-calculator.rateHint")}
             >
               <NumberStepper
                 id="tp-rent-buy-rate"
@@ -240,7 +235,6 @@ export default function RentVsBuyCalculator() {
             <ToolField
               label={tw("rent-vs-buy-calculator.yearsLabel")}
               htmlFor="tp-rent-buy-years"
-              hint={tw("rent-vs-buy-calculator.yearsHint")}
             >
               <NumberStepper
                 id="tp-rent-buy-years"
@@ -277,7 +271,6 @@ export default function RentVsBuyCalculator() {
         <ToolPane
           id="tp-rent-buy-result-title"
           title={t("result")}
-          hint={tw("rent-vs-buy-calculator.resultHint")}
           result
           actions={
             <CopyButton
