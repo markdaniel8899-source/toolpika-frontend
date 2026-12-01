@@ -1,25 +1,23 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
   SegmentedControl,
   ToolBadge,
   ToolEmpty,
+  ToolPane,
+  ToolShell,
   selectClassName,
   useCopyShortcut,
 } from "../workspace-ui";
 import {
   AES_ITERATIONS,
   AES_IV_BYTES,
-  AES_KEY_BITS,
   AES_SALT_BYTES,
   AES_SAMPLE,
   base64ToBytes,
@@ -32,6 +30,8 @@ import {
 } from "./aes-text-encryptor.logic";
 
 const ERROR_ID = "tp-aes-error";
+type KeySize = "256" | "128";
+const KEY_SIZES: KeySize[] = ["256", "128"];
 
 const ERROR_KEYS: Record<AesIssue, string> = {
   emptyText: "aes-text-encryptor.errorEmptyText",
@@ -49,14 +49,25 @@ const FIX_KEYS: Record<AesIssue, string> = {
 };
 
 type Status = "idle" | "encrypted" | "decrypted" | "error";
+type AesView = "combined" | "json";
 
 interface RunInput {
   mode: AesMode;
   text: string;
   passphrase: string;
+  keyBits: number;
 }
 
-async function deriveAesKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+const keySizeValue = (size: KeySize): number => Number(size);
+
+interface RunOutput {
+  status: Status;
+  issue: AesIssue | null;
+  combined: string;
+  json: string;
+}
+
+async function deriveAesKey(passphrase: string, salt: Uint8Array, keyBits: number): Promise<CryptoKey> {
   const material = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(passphrase),
@@ -67,7 +78,7 @@ async function deriveAesKey(passphrase: string, salt: Uint8Array): Promise<Crypt
   return crypto.subtle.deriveKey(
     { name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt), iterations: AES_ITERATIONS },
     material,
-    { name: "AES-GCM", length: AES_KEY_BITS },
+    { name: "AES-GCM", length: keyBits },
     false,
     ["encrypt", "decrypt"],
   );
@@ -82,7 +93,11 @@ export default function AesTextEncryptor() {
   const [text, setText] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const [showPassphrase, setShowPassphrase] = useState(false);
-  const [output, setOutput] = useState("");
+  const [keySize, setKeySize] = useState<KeySize>("256");
+  const keyBits = keySizeValue(keySize);
+  const [view, setView] = useState<AesView>("combined");
+  const [combined, setCombined] = useState("");
+  const [jsonView, setJsonView] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [issue, setIssue] = useState<AesIssue | null>(null);
 
@@ -97,6 +112,11 @@ export default function AesTextEncryptor() {
         : status === "error"
           ? t("error")
           : "";
+  const output = view === "json" ? jsonView : combined;
+  const emptyHint =
+    mode === "encrypt"
+      ? tw("aes-text-encryptor.readyToEncrypt")
+      : tw("aes-text-encryptor.readyToDecrypt");
 
   useCopyShortcut(() => {
     if (output) void navigator.clipboard.writeText(output);
@@ -105,16 +125,17 @@ export default function AesTextEncryptor() {
   const run = useCallback(async (input: RunInput) => {
     const id = runCounter.current + 1;
     runCounter.current = id;
-    const commit = (next: { status: Status; issue: AesIssue | null; output: string }) => {
+    const commit = (next: RunOutput) => {
       if (id !== runCounter.current) return;
       setStatus(next.status);
       setIssue(next.issue);
-      setOutput(next.output);
+      setCombined(next.combined);
+      setJsonView(next.json);
     };
 
     const problem = checkAesInput(input.mode, input.text, input.passphrase);
     if (problem) {
-      commit({ status: "error", issue: problem, output: "" });
+      commit({ status: "error", issue: problem, combined: "", json: "" });
       return;
     }
 
@@ -122,20 +143,20 @@ export default function AesTextEncryptor() {
       if (input.mode === "encrypt") {
         const salt = crypto.getRandomValues(new Uint8Array(AES_SALT_BYTES));
         const iv = crypto.getRandomValues(new Uint8Array(AES_IV_BYTES));
-        const key = await deriveAesKey(input.passphrase, salt);
+        const key = await deriveAesKey(input.passphrase, salt, input.keyBits);
         const cipher = await crypto.subtle.encrypt(
           { name: "AES-GCM", iv: new Uint8Array(iv) },
           key,
           new TextEncoder().encode(input.text),
         );
+        const saltText = bytesToBase64(salt);
+        const ivText = bytesToBase64(iv);
+        const cipherText = bytesToBase64(new Uint8Array(cipher));
         commit({
           status: "encrypted",
           issue: null,
-          output: formatAesPayload({
-            salt: bytesToBase64(salt),
-            iv: bytesToBase64(iv),
-            cipher: bytesToBase64(new Uint8Array(cipher)),
-          }),
+          combined: formatAesPayload({ salt: saltText, iv: ivText, cipher: cipherText }),
+          json: JSON.stringify({ v: 1, salt: saltText, iv: ivText, data: cipherText }, null, 2),
         });
         return;
       }
@@ -145,28 +166,36 @@ export default function AesTextEncryptor() {
       const iv = payload ? base64ToBytes(payload.iv) : null;
       const cipher = payload ? base64ToBytes(payload.cipher) : null;
       if (!payload || !salt || !iv || !cipher) {
-        commit({ status: "error", issue: "format", output: "" });
+        commit({ status: "error", issue: "format", combined: "", json: "" });
         return;
       }
-      const key = await deriveAesKey(input.passphrase, salt);
+      const key = await deriveAesKey(input.passphrase, salt, input.keyBits);
       const plain = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: new Uint8Array(iv) },
         key,
         new Uint8Array(cipher),
       );
-      commit({ status: "decrypted", issue: null, output: new TextDecoder().decode(plain) });
+      const plainText = new TextDecoder().decode(plain);
+      commit({ status: "decrypted", issue: null, combined: plainText, json: plainText });
     } catch {
-      commit({ status: "error", issue: "failed", output: "" });
+      commit({ status: "error", issue: "failed", combined: "", json: "" });
     }
   }, []);
 
-  const current = (patch: Partial<RunInput> = {}): RunInput => ({ mode, text, passphrase, ...patch });
+  const current = (patch: Partial<RunInput> = {}): RunInput => ({
+    mode,
+    text,
+    passphrase,
+    keyBits,
+    ...patch,
+  });
 
   const handleClear = () => {
     runCounter.current += 1;
     setText("");
     setPassphrase("");
-    setOutput("");
+    setCombined("");
+    setJsonView("");
     setStatus("idle");
     setIssue(null);
     textRef.current?.focus();
@@ -177,69 +206,54 @@ export default function AesTextEncryptor() {
     setText(AES_SAMPLE);
     const samplePassphrase = tw("aes-text-encryptor.samplePassphrase");
     setPassphrase(samplePassphrase);
-    void run({ mode: "encrypt", text: AES_SAMPLE, passphrase: samplePassphrase });
+    setKeySize("256");
+    setView("combined");
+    void run({ mode: "encrypt", text: AES_SAMPLE, passphrase: samplePassphrase, keyBits: 256 });
     textRef.current?.focus();
   };
 
   const handleModeChange = (next: AesMode) => {
     setMode(next);
-    setOutput("");
+    setCombined("");
+    setJsonView("");
     setStatus("idle");
     setIssue(null);
-    if (text.trim() && passphrase) void run({ mode: next, text, passphrase });
+    if (text.trim() && passphrase) void run(current({ mode: next }));
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Lock" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="aes-text-encryptor" title={tw("aes-text-encryptor.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("aes-text-encryptor.sampleAction")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      {errorText ? (
-        <p className="tp-tool-notice" id={ERROR_ID} data-tone="danger" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorText}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-6"
-          aria-labelledby="tp-aes-input-title"
+    <ToolShell
+      slug="aes-text-encryptor"
+      title={tw("aes-text-encryptor.title")}
+      icon="Lock"
+      sampleLabel={tw("aes-text-encryptor.sampleAction")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("aes-text-encryptor.ribbonNote")}
+      notice={errorText || undefined}
+      noticeTone="danger"
+      input={
+        <ToolPane
+          id="tp-aes-input-title"
+          title={mode === "encrypt"
+            ? tw("aes-text-encryptor.plaintextLabel")
+            : tw("aes-text-encryptor.cipherTextLabel")}
+          hint={tw("aes-text-encryptor.inputHint")}
         >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-aes-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("aes-text-encryptor.inputTitle")}
-              </h3>
-            </div>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <SegmentedControl<AesMode>
+              label={tw("aes-text-encryptor.modeLabel")}
+              value={mode}
+              options={[
+                { value: "encrypt", label: tw("aes-text-encryptor.modeEncrypt") },
+                { value: "decrypt", label: tw("aes-text-encryptor.modeDecrypt") },
+              ]}
+              onChange={handleModeChange}
+            />
           </div>
 
-          <SegmentedControl<AesMode>
-            label={tw("aes-text-encryptor.modeLabel")}
-            value={mode}
-            options={[
-              { value: "encrypt", label: tw("aes-text-encryptor.modeEncrypt") },
-              { value: "decrypt", label: tw("aes-text-encryptor.modeDecrypt") },
-            ]}
-            onChange={handleModeChange}
-          />
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="tp-aes-text" className="text-sm font-medium text-[var(--text)]">
-              {tw("aes-text-encryptor.textLabel")}
-            </label>
+          <div className="tp-tool-group tp-tool-group--flush">
             <textarea
               id="tp-aes-text"
               ref={textRef}
@@ -257,21 +271,17 @@ export default function AesTextEncryptor() {
                 void run(current({ text: value }));
               }}
             />
-            <p className="tp-tool-hint">{tw("aes-text-encryptor.textHint")}</p>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <div className="tp-industrial-bar">
-              <label htmlFor="tp-aes-passphrase" className="text-sm font-medium text-[var(--text)]">
-                {tw("aes-text-encryptor.passphraseLabel")}
-              </label>
-              <ToolBadge tone="accent">{tw("aes-text-encryptor.aesGcmBadge")}</ToolBadge>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="tp-tool-group tp-tool-group--flush">
+            <label htmlFor="tp-aes-passphrase" className="text-sm font-medium text-[var(--text)]">
+              {tw("aes-text-encryptor.passphraseLabel")}
+            </label>
+            <div className="relative">
               <input
                 id="tp-aes-passphrase"
                 type={showPassphrase ? "text" : "password"}
-                className={`${selectClassName} min-w-0 flex-1`}
+                className={`${selectClassName} pr-12`}
                 dir="ltr"
                 autoComplete="new-password"
                 value={passphrase}
@@ -286,83 +296,105 @@ export default function AesTextEncryptor() {
               />
               <Button
                 type="button"
-                variant="secondary"
-                size="sm"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2"
                 aria-label={showPassphrase
                   ? tw("aes-text-encryptor.hideAction")
                   : tw("aes-text-encryptor.showAction")}
                 onClick={() => setShowPassphrase((previous) => !previous)}
               >
-                {showPassphrase
-                  ? tw("aes-text-encryptor.hideAction")
-                  : tw("aes-text-encryptor.showAction")}
+                {showPassphrase ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
               </Button>
             </div>
             <p className="tp-tool-hint">{tw("aes-text-encryptor.passphraseHint")}</p>
           </div>
 
-          <div className="tp-meta-pill">
-            <span>{tw("aes-text-encryptor.algorithmNote")}</span>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <SegmentedControl<KeySize>
+              label={tw("aes-text-encryptor.keySizeLabel")}
+              value={keySize}
+              options={KEY_SIZES.map((size) => ({
+                value: size,
+                label: tw(size === "256" ? "aes-text-encryptor.aes256Label" : "aes-text-encryptor.aes128Label"),
+              }))}
+              onChange={(size) => {
+                setKeySize(size);
+                void run(current({ keyBits: keySizeValue(size) }));
+              }}
+            />
+            <p className="tp-tool-hint">{tw("aes-text-encryptor.algorithmNote")}</p>
           </div>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-6"
-          aria-labelledby="tp-aes-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-aes-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("aes-text-encryptor.resultTitle")}
-              </h3>
-            </div>
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="tp-aes-result-title"
+          title={tw("aes-text-encryptor.resultTitle")}
+          hint={tw("aes-text-encryptor.resultHint")}
+          result
+          actions={
             <div className="flex items-center gap-2">
               <CopyButton text={output} label={t("copy")} copiedLabel={t("copied")} />
               <DownloadButton
                 content={output}
-                fileName={mode === "encrypt" ? "encrypted.txt" : "decrypted.txt"}
+                fileName={mode === "encrypt" ? "encrypted-payload.txt" : "decrypted-text.txt"}
                 label={t("download")}
-                variant="default"
               />
             </div>
+          }
+          footer={
+            <div className="flex flex-wrap items-center gap-2">
+              <ToolBadge tone="accent">
+                {keyBits === 256
+                  ? tw("aes-text-encryptor.aes256Label")
+                  : tw("aes-text-encryptor.aes128Label")}
+              </ToolBadge>
+              {statusText ? (
+                <ToolBadge tone={status === "error" ? "danger" : "success"}>{statusText}</ToolBadge>
+              ) : null}
+            </div>
+          }
+        >
+          <div className="tp-tool-group tp-tool-group--flush">
+            <SegmentedControl<AesView>
+              label={tw("aes-text-encryptor.resultTitle")}
+              value={view}
+              options={[
+                { value: "combined", label: tw("aes-text-encryptor.viewCombined") },
+                { value: "json", label: tw("aes-text-encryptor.viewJson") },
+              ]}
+              onChange={setView}
+            />
           </div>
-
-          <div className="tp-meta-pill" aria-live="polite">
-            <strong dir="ltr">{tw("aes-text-encryptor.aesGcmBadge")}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("aes-text-encryptor.keyBits", { bits: AES_KEY_BITS })}</span>
-            <span aria-hidden="true">•</span>
-            <span>{tw("aes-text-encryptor.footerHint")}</span>
-          </div>
-
-          {statusText ? <ToolBadge tone={status === "error" ? "danger" : "success"}>{statusText}</ToolBadge> : null}
 
           {output ? (
-            <div className="flex min-h-0 flex-col gap-2" aria-live="polite">
-              <span className="tp-tool-label">
-                {mode === "encrypt"
-                  ? tw("aes-text-encryptor.statusEncrypted")
-                  : tw("aes-text-encryptor.statusDecrypted")}
-              </span>
-              <div className="tp-output-viewer" role="region" aria-label={tw("aes-text-encryptor.resultTitle")}>
+            <div className="tp-tool-group tp-tool-group--flush" aria-live="polite">
+              <div className="tp-output-viewer tp-output-viewer--tinted" role="region" aria-label={tw("aes-text-encryptor.resultTitle")}>
                 <code dir="ltr">{output}</code>
               </div>
+              <Button type="button" onClick={() => void run(current())}>
+                {mode === "encrypt"
+                  ? tw("aes-text-encryptor.modeEncrypt")
+                  : tw("aes-text-encryptor.modeDecrypt")}
+              </Button>
             </div>
           ) : (
-            <div aria-live="polite">
+            <div className="tp-tool-group tp-tool-group--flush" aria-live="polite">
               <ToolEmpty
-                icon={<ToolIcon name="Lock" />}
+                icon={<Lock aria-hidden="true" />}
                 title={tw("aes-text-encryptor.emptyTitle")}
-                hint={tw("aes-text-encryptor.emptyHint")}
+                hint={emptyHint}
               />
+              <Button type="button" onClick={() => void run(current())} disabled={!text.trim() || !passphrase}>
+                {mode === "encrypt"
+                  ? tw("aes-text-encryptor.modeEncrypt")
+                  : tw("aes-text-encryptor.modeDecrypt")}
+              </Button>
             </div>
           )}
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }

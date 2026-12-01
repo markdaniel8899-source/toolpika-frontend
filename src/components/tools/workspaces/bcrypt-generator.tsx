@@ -1,20 +1,17 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import { ThemedSelect } from "@/components/ui/themed-select";
 import {
   CopyButton,
   DownloadButton,
   SegmentedControl,
   ToolBadge,
   ToolEmpty,
-  ToolField,
+  ToolPane,
+  ToolShell,
   selectClassName,
   useCopyShortcut,
 } from "../workspace-ui";
@@ -27,7 +24,6 @@ import {
   constantTimeEqual,
   DEFAULT_ITERATIONS,
   formatHash,
-  ITERATION_OPTIONS,
   KEY_LENGTH_OPTIONS,
   parseHash,
   PBKDF2_DIGEST_BYTES,
@@ -131,7 +127,7 @@ export default function BcryptGenerator() {
           ? tw("bcrypt-generator.statusFailed")
           : status === "error"
             ? t("error")
-            : "";
+            : tw("bcrypt-generator.statusReady");
   const statusTone: "neutral" | "danger" | "warning" | "accent" | "success" =
     status === "matched" || status === "generated"
       ? "success"
@@ -277,63 +273,55 @@ export default function BcryptGenerator() {
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="KeyRound" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="bcrypt-generator" title={tw("bcrypt-generator.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("bcrypt-generator.sampleAction")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      <p className="tp-tool-notice" data-tone="warning" role="status" aria-live="polite">
-        <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        {tw("bcrypt-generator.algorithmNoteCurrent")}
-      </p>
-
-      {errorText ? (
-        <p className="tp-tool-notice" id={ERROR_ID} data-tone="danger" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorText}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-5"
-          aria-labelledby="tp-pbkdf2-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-pbkdf2-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("bcrypt-generator.inputTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("bcrypt-generator.inputHint")}</p>
+    <ToolShell
+      slug="bcrypt-generator"
+      title={tw("bcrypt-generator.title")}
+      icon="KeyRound"
+      sampleLabel={tw("bcrypt-generator.sampleAction")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("bcrypt-generator.ribbonNote")}
+      notice={errorText || undefined}
+      noticeTone="danger"
+      input={
+        <ToolPane
+          id="tp-pbkdf2-input-title"
+          title={tw("bcrypt-generator.inputTitle")}
+          hint={tw("bcrypt-generator.inputHint")}
+          footer={
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium text-[var(--muted)]">
+              <span>{tw("bcrypt-generator.algorithmLabel")}</span>
+              <strong dir="ltr">{algorithm}</strong>
+              <span aria-hidden="true">•</span>
+              <span>{tw("bcrypt-generator.roundsLabel")}</span>
+              <strong dir="ltr">
+                {mode === "generate" ? Number(iterations).toLocaleString("en-US") : tw("bcrypt-generator.fromHash")}
+              </strong>
+              <span aria-hidden="true">•</span>
+              <span>{tw("bcrypt-generator.keyLengthLabel")}</span>
+              <strong dir="ltr">
+                {storedKeyLength ?? (mode === "generate" ? keyLength : tw("bcrypt-generator.fromHash"))}
+              </strong>
             </div>
+          }
+        >
+          <div className="tp-tool-group tp-tool-group--flush">
+            <SegmentedControl<HashMode>
+              label={tw("bcrypt-generator.modeLabel")}
+              value={mode}
+              options={[
+                { value: "generate", label: tw("bcrypt-generator.modeGenerate") },
+                { value: "verify", label: tw("bcrypt-generator.modeVerify") },
+              ]}
+              onChange={handleModeChange}
+            />
           </div>
 
-          <SegmentedControl<HashMode>
-            label={tw("bcrypt-generator.modeLabel")}
-            value={mode}
-            options={[
-              { value: "generate", label: tw("bcrypt-generator.modeGenerate") },
-              { value: "verify", label: tw("bcrypt-generator.modeVerify") },
-            ]}
-            onChange={handleModeChange}
-          />
-
-          <ToolField
-            label={tw("bcrypt-generator.passphraseLabel")}
-            htmlFor="tp-pbkdf2-passphrase"
-            hint={tw("bcrypt-generator.passphraseHint")}
-          >
+          <div className="tp-tool-group tp-tool-group--flush">
+            <label htmlFor="tp-pbkdf2-passphrase" className="text-sm font-medium text-[var(--text)]">
+              {tw("bcrypt-generator.passphraseLabel")}
+            </label>
             <input
               id="tp-pbkdf2-passphrase"
               type="password"
@@ -350,15 +338,15 @@ export default function BcryptGenerator() {
                 void run(current({ passphrase: value }));
               }}
             />
-          </ToolField>
+            <p className="tp-tool-hint">{tw("bcrypt-generator.passphraseHint")}</p>
+          </div>
 
           {mode === "generate" ? (
             <>
-              <ToolField
-                label={tw("bcrypt-generator.saltLabel")}
-                htmlFor="tp-pbkdf2-salt"
-                hint={tw("bcrypt-generator.saltHint")}
-              >
+              <div className="tp-tool-group tp-tool-group--flush">
+                <label htmlFor="tp-pbkdf2-salt" className="text-sm font-medium text-[var(--text)]">
+                  {tw("bcrypt-generator.saltLabel")}
+                </label>
                 <div className="flex items-center gap-2">
                   <input
                     id="tp-pbkdf2-salt"
@@ -368,88 +356,104 @@ export default function BcryptGenerator() {
                     spellCheck={false}
                     value={salt}
                     placeholder={tw("bcrypt-generator.saltPlaceholder")}
+                    aria-invalid={Boolean(errorText)}
+                    aria-describedby={errorText ? ERROR_ID : undefined}
                     onChange={(event) => {
                       const value = event.target.value;
                       setSalt(value);
                       void run(current({ salt: value }));
                     }}
                   />
-                  <Button type="button" variant="secondary" size="sm" onClick={handleRandomSalt}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={handleRandomSalt}
+                  >
                     {tw("bcrypt-generator.randomSalt")}
                   </Button>
                 </div>
-              </ToolField>
+                <p className="tp-tool-hint">{tw("bcrypt-generator.saltHint")}</p>
+              </div>
 
-              <ToolField
-                label={tw("bcrypt-generator.iterationsLabel")}
-                htmlFor="tp-pbkdf2-iterations"
-                hint={tw("bcrypt-generator.iterationsHint")}
-              >
-                <ThemedSelect
-                  value={String(iterations)}
-                  ariaLabel={tw("bcrypt-generator.iterationsLabel")}
-                  options={ITERATION_OPTIONS.map((value) => ({
-                    value: String(value),
-                    label: value.toLocaleString("en-US"),
-                  }))}
-                  onValueChange={(value) => {
-                    setIterations(value);
-                    void run(current({ iterations: value }));
+              <div className="tp-tool-group tp-tool-group--flush">
+                <label htmlFor="tp-pbkdf2-iterations" className="text-sm font-medium text-[var(--text)]">
+                  {tw("bcrypt-generator.iterationsLabel")}
+                </label>
+                <div className="relative">
+                  <input
+                    id="tp-pbkdf2-iterations"
+                    type="number"
+                    inputMode="numeric"
+                    min={10000}
+                    step={1000}
+                    className={`${selectClassName} pr-20`}
+                    dir="ltr"
+                    value={iterations}
+                    aria-invalid={Boolean(errorText)}
+                    aria-describedby={errorText ? ERROR_ID : undefined}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setIterations(value);
+                      void run(current({ iterations: value }));
+                    }}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
+                    {tw("bcrypt-generator.roundsSuffix")}
+                  </span>
+                </div>
+                <p className="tp-tool-hint">{tw("bcrypt-generator.iterationsHint")}</p>
+              </div>
+
+              <div className="tp-tool-group tp-tool-group--flush">
+                <SegmentedControl<Pbkdf2Algorithm>
+                  label={tw("bcrypt-generator.algorithmLabel")}
+                  value={algorithm}
+                  options={[
+                    { value: "SHA-256", label: tw("bcrypt-generator.algorithmSha256") },
+                    { value: "SHA-512", label: tw("bcrypt-generator.algorithmSha512") },
+                  ]}
+                  onChange={(next) => {
+                    setAlgorithm(next);
+                    void run(current({ algorithm: next }));
                   }}
                 />
-              </ToolField>
+              </div>
 
               <details className="tp-tool-group tp-tool-group--flush">
                 <summary className="tp-tool-group-title cursor-pointer">
                   {tw("bcrypt-generator.advancedOptions")}
                 </summary>
-                <div className="mt-3 flex flex-col gap-3">
-                  <ToolField
-                    label={tw("bcrypt-generator.keyLengthLabel")}
-                    htmlFor="tp-pbkdf2-key-length"
-                    hint={tw("bcrypt-generator.keyLengthHint")}
+                <div className="mt-3 flex flex-col gap-2">
+                  <label htmlFor="tp-pbkdf2-key-length" className="text-sm font-medium text-[var(--text)]">
+                    {tw("bcrypt-generator.keyLengthLabel")}
+                  </label>
+                  <select
+                    id="tp-pbkdf2-key-length"
+                    className={selectClassName}
+                    value={keyLength}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setKeyLength(value);
+                      void run(current({ keyLength: value }));
+                    }}
                   >
-                    <select
-                      id="tp-pbkdf2-key-length"
-                      className={selectClassName}
-                      value={keyLength}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        setKeyLength(value);
-                        void run(current({ keyLength: value }));
-                      }}
-                    >
-                      {KEY_LENGTH_OPTIONS.map((value) => (
-                        <option key={value} value={value}>
-                          {tw("bcrypt-generator.byteCount", { count: value })}
-                        </option>
-                      ))}
-                    </select>
-                  </ToolField>
-                  <div className="tp-tool-group tp-tool-group--flush">
-                    <span className="tp-tool-group-title">{tw("bcrypt-generator.algorithmLabel")}</span>
-                    <SegmentedControl<Pbkdf2Algorithm>
-                      label={tw("bcrypt-generator.algorithmLabel")}
-                      value={algorithm}
-                      options={[
-                        { value: "SHA-256", label: tw("bcrypt-generator.algorithmSha256") },
-                        { value: "SHA-512", label: tw("bcrypt-generator.algorithmSha512") },
-                      ]}
-                      onChange={(next) => {
-                        setAlgorithm(next);
-                        void run(current({ algorithm: next }));
-                      }}
-                    />
-                  </div>
+                    {KEY_LENGTH_OPTIONS.map((value) => (
+                      <option key={value} value={value}>
+                        {tw("bcrypt-generator.byteCount", { count: value })}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="tp-tool-hint">{tw("bcrypt-generator.keyLengthHint")}</p>
                 </div>
               </details>
             </>
           ) : (
-            <ToolField
-              label={tw("bcrypt-generator.hashLabel")}
-              htmlFor="tp-pbkdf2-hash"
-              hint={tw("bcrypt-generator.hashHint")}
-            >
+            <div className="tp-tool-group tp-tool-group--flush">
+              <label htmlFor="tp-pbkdf2-hash" className="text-sm font-medium text-[var(--text)]">
+                {tw("bcrypt-generator.hashLabel")}
+              </label>
               <textarea
                 id="tp-pbkdf2-hash"
                 className={`${selectClassName} tp-tool-editor`}
@@ -466,35 +470,40 @@ export default function BcryptGenerator() {
                   void run(current({ stored: value }));
                 }}
               />
-            </ToolField>
-          )}
-
-          <p className="tp-tool-hint">{tw("bcrypt-generator.footerHint")}</p>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-7"
-          aria-labelledby="tp-pbkdf2-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-pbkdf2-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("bcrypt-generator.resultTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("bcrypt-generator.resultHint")}</p>
+              <p className="tp-tool-hint">{tw("bcrypt-generator.hashHint")}</p>
             </div>
+          )}
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="tp-pbkdf2-result-title"
+          title={tw("bcrypt-generator.resultTitle")}
+          hint={tw("bcrypt-generator.resultHint")}
+          result
+          actions={
             <div className="flex items-center gap-2">
               <CopyButton text={derived} label={t("copy")} copiedLabel={t("copied")} />
               <DownloadButton
                 content={portable}
                 fileName="pbkdf2-hash.txt"
                 label={t("download")}
-                variant="default"
               />
             </div>
-          </div>
-
-          <div className="tp-industrial-bar">
+          }
+          footer={
+            portable ? (
+              <div className="tp-meta-pill" aria-live="polite">
+                <span>{tw("bcrypt-generator.portableLabel")}</span>
+                <strong dir="ltr" className="truncate">{portable}</strong>
+              </div>
+            ) : null
+          }
+        >
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="flex flex-wrap items-center gap-2">
+              <ToolBadge tone={statusTone}>{statusText}</ToolBadge>
+            </div>
             <SegmentedControl<OutputFormat>
               label={tw("bcrypt-generator.outputFormatLabel")}
               value={outputFormat}
@@ -504,50 +513,28 @@ export default function BcryptGenerator() {
               ]}
               onChange={handleOutputFormatChange}
             />
-            <div className="tp-meta-pill" aria-live="polite">
-              <span>{tw("bcrypt-generator.algorithmLabel")}</span>
-              <strong dir="ltr">{algorithm}</strong>
-              <span aria-hidden="true">•</span>
-              <span>{tw("bcrypt-generator.roundsLabel")}</span>
-              <strong dir="ltr">
-                {mode === "generate" ? Number(iterations).toLocaleString("en-US") : tw("bcrypt-generator.fromHash")}
-              </strong>
-              <span aria-hidden="true">•</span>
-              <span>{tw("bcrypt-generator.keyLengthLabel")}</span>
-              <strong dir="ltr">
-                {storedKeyLength ?? (mode === "generate" ? keyLength : tw("bcrypt-generator.fromHash"))}
-              </strong>
-            </div>
           </div>
 
-          {status !== "idle" ? <ToolBadge tone={statusTone}>{statusText}</ToolBadge> : null}
-
           {derived ? (
-            <div className="flex flex-col gap-2" aria-live="polite">
-              <span className="tp-tool-label">{tw("bcrypt-generator.derivedKeyLabel")}</span>
-              <div className="tp-output-viewer" role="region" aria-label={tw("bcrypt-generator.derivedKeyLabel")}>
+            <div className="tp-tool-group tp-tool-group--flush" aria-live="polite">
+              <span className="tp-tool-label">
+                {mode === "verify" ? tw("bcrypt-generator.hashLabel") : tw("bcrypt-generator.derivedKeyLabel")}
+              </span>
+              <div className="tp-output-viewer tp-output-viewer--tinted" role="region" aria-label={tw("bcrypt-generator.derivedKeyLabel")}>
                 <code dir="ltr">{derived}</code>
-              </div>
-              <div className="tp-meta-pill">
-                <span>{tw("bcrypt-generator.portableLabel")}</span>
-                <strong dir="ltr">{portable}</strong>
               </div>
             </div>
           ) : (
             <div aria-live="polite">
               <ToolEmpty
-                icon={<ToolIcon name="KeyRound" />}
+                icon={<KeyRound aria-hidden="true" />}
                 title={tw("bcrypt-generator.emptyTitle")}
                 hint={tw("bcrypt-generator.emptyHint")}
               />
             </div>
           )}
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }

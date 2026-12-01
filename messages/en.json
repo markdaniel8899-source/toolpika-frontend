@@ -343,8 +343,12 @@
         "trustBody": "Created by the Toolpika team. The four character groups and length range match the tool above. This page was updated on 24 November 2026."
       },
       "modeLabel": "Password mode",
-      "modeGenerate": "Generate",
+      "modeGenerate": "Random password",
       "modeCheck": "Check strength",
+      "modePassphrase": "Memorable passphrase",
+      "wordCountLabel": "Word count",
+      "separatorLabel": "Separator",
+      "ribbonNote": "Generated locally via Web Crypto getRandomValues() — zero network transmission.",
       "checkLabel": "Password to check",
       "checkPlaceholder": "Type or paste a password to score it locally"
     },
@@ -956,6 +960,8 @@
       "claimName": "Name (name)",
       "claimEmail": "Email (email)",
       "claimScope": "Scope (scope)",
+      "ribbonNote": "Decoded client-side in memory; tokens are never logged or sent to any server.",
+      "signatureLabel": "Signature",
       "expired": "Expired",
       "valid": "Valid",
       "notYetValid": "Not yet valid",
@@ -1276,6 +1282,10 @@
       "chooseFile": "Choose a file to hash",
       "dropFile": "Or drop a file here, up to 20 MB",
       "fileHint": "Hashing this file instead of the text",
+      "ribbonNote": "Digests are computed in your browser with Web Crypto; files never leave this device.",
+      "outputCase": "Output case",
+      "verifyPlaceholder": "Paste a digest to verify",
+      "verifyNoMatch": "No match",
       "bits": "Bits",
       "bytes": "Bytes",
       "emptyTitle": "No digest yet",
@@ -2102,6 +2112,9 @@
       "errorFailed": "The HMAC could not be computed. Check your input or reload the page.",
       "sampleMessage": "The quick brown fox jumps over the lazy dog",
       "sampleSecret": "toolpika-demo-secret",
+      "ribbonNote": "Keys stay in browser memory; HMAC signing runs locally via Web Crypto.",
+      "showAction": "Show",
+      "hideAction": "Hide",
       "page": {
         "byline": "Security tools · Reviewed 26 November 2026",
         "directAnswer": "Sign a message with a secret key using HMAC SHA-1, SHA-256 or SHA-512, then copy the resulting hex or base64 tag.",
@@ -2146,6 +2159,7 @@
       "symbolsLabel": "Symbols",
       "lookAlikeLabel": "Exclude look-alikes",
       "lookAlikeHint": "Skip characters such as i, l, 1, o, O and 0 that are easy to confuse.",
+      "ribbonNote": "Strings come from the browser's cryptographic RNG; nothing is stored or transmitted.",
       "generate": "Generate",
       "errorNoCharset": "Select at least one character set before generating.",
       "errorUnsupported": "This browser does not provide crypto.getRandomValues. Try an up-to-date browser.",
@@ -5054,7 +5068,17 @@
       "aesGcmBadge": "AES-GCM",
       "showAction": "Show",
       "hideAction": "Hide",
-      "keyBits": "{bits} bit key"
+      "keyBits": "{bits} bit key",
+      "ribbonNote": "AES-GCM encryption runs in your browser; keys are derived in memory and never uploaded.",
+      "keySizeLabel": "Key size",
+      "aes256Label": "AES-256-GCM",
+      "aes128Label": "AES-128-GCM",
+      "viewCombined": "Combined Base64",
+      "viewJson": "JSON with IV & salt",
+      "plaintextLabel": "Plaintext",
+      "cipherTextLabel": "Ciphertext",
+      "readyToEncrypt": "Ready to encrypt.",
+      "readyToDecrypt": "Paste a payload to decrypt."
     },
     "bcrypt-generator": {
       "title": "PBKDF2 Hash Generator",
@@ -5151,7 +5175,10 @@
       "portableLabel": "Portable hash",
       "errorSalt": "The salt is not valid base64.",
       "fixSalt": "Paste a base64 salt, or clear the field to generate a random one.",
-      "fixHashAlgorithm": "Paste the complete PBKDF2 string with four dollar separated parts using the SHA-256 or SHA-512 label."
+      "fixHashAlgorithm": "Paste the complete PBKDF2 string with four dollar separated parts using the SHA-256 or SHA-512 label.",
+      "ribbonNote": "PBKDF2 derivation runs locally via Web Crypto; passphrases and salts never leave this device.",
+      "statusReady": "Ready",
+      "roundsSuffix": "rounds"
     },
     "chmod-calculator": {
       "title": "Chmod Calculator",
@@ -5187,6 +5214,7 @@
       "groupStat": "Group",
       "publicStat": "Public",
       "commandLabel": "Command to copy",
+      "ribbonNote": "Pure client-side bit arithmetic — no shell commands are ever executed.",
       "page": {
         "byline": "By the Toolpika security desk · Updated 28 November 2026",
         "directAnswer": "Toggle read, write and execute rights for owner, group and public, then copy the octal mode, symbolic string or chmod command.",
@@ -6101,6 +6129,16 @@
         "searchIntents": "password strength checker,check password strength,password entropy estimator,local password score,password pattern check,strong password tips,is my password strong,password security checker offline,password length check,private password tester"
       },
       "generateExample": "Try sample",
+      "ribbonNote": "Strength is scored locally with entropy math; your password is never stored or transmitted.",
+      "crackTimeLabel": "GPU cluster crack estimate",
+      "crackInstant": "Instant",
+      "crackHours": "Hours",
+      "crackDays": "Days",
+      "crackMonths": "Months",
+      "crackYears": "Years",
+      "crackCenturies": "Centuries",
+      "compositionLabel": "Charset composition",
+      "rulesTitle": "Security rules",
       "showAction": "Show",
       "hideAction": "Hide"
     },

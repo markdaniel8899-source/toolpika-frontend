@@ -10690,6 +10690,174 @@ details[open] > summary::after {
   word-break: break-word;
 }
 
+/* Tinted result card used by the security blueprints (JWT, PBKDF2, AES). */
+.tp-output-viewer--tinted {
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface-2));
+}
+
+/* Short signature/preview strip under a primary editor. */
+.tp-output-viewer--compact {
+  min-height: 0;
+  max-height: 150px;
+  padding: 10px 12px;
+}
+
+/* Four-row digest table (Hash Generator): algorithm, hex digest, per-row copy. */
+.tp-digest-table {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.tp-digest-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+}
+
+.tp-digest-row + .tp-digest-row {
+  border-block-start: 1px solid var(--border);
+}
+
+.tp-digest-row > span {
+  flex: none;
+  inline-size: 66px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tp-digest-row code {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* Dark ls -l terminal preview (Chmod Calculator). */
+.tp-terminal-preview {
+  padding: 12px 14px;
+  border: 1px solid #2a2d36;
+  border-radius: 10px;
+  background: #1b1d24;
+  color: #d7d9e0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.tp-terminal-preview p {
+  margin: 0;
+}
+
+/* Four-segment strength meter (Password Strength Checker). */
+.tp-strength-meter {
+  display: flex;
+  gap: 6px;
+}
+
+.tp-strength-meter span {
+  flex: 1;
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background-color var(--dur-base) ease;
+}
+
+/* Crack-time / entropy / composition metric cards. */
+.tp-metric-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tp-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-raised) 70%, var(--surface));
+}
+
+.tp-metric-card b {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tp-metric-card span {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Pass/fail security rule chips. */
+.tp-rules-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tp-rule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: border-color var(--dur-base) ease, background-color var(--dur-base) ease, color var(--dur-base) ease;
+}
+
+.tp-rule-chip svg {
+  color: var(--danger);
+}
+
+.tp-rule-chip[data-pass="true"] {
+  border-color: color-mix(in srgb, var(--success) 40%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+  color: var(--success);
+}
+
+.tp-rule-chip[data-pass="true"] svg {
+  color: var(--success);
+}
+
+/* Visible Choose-file pill inside a drag-and-drop zone. */
+.tp-tool-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 2px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .tp-metric-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* The 12-column grid comes from Tailwind's lg:grid-cols-12 utility on each
    workspace. Tools that use tp-industrial without that utility stay stacked. */
 

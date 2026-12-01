@@ -3,7 +3,7 @@
  * Every digest is computed locally with the Web Crypto API.
  */
 
-export type HashAlgorithm = "SHA-1" | "SHA-256" | "SHA-512";
+export type HashAlgorithm = "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
 
 /** Codes the UI maps to friendly, translated messages. */
 export type HashErrorCode =
@@ -19,6 +19,7 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const DIGEST_BITS: Record<HashAlgorithm, number> = {
   "SHA-1": 160,
   "SHA-256": 256,
+  "SHA-384": 384,
   "SHA-512": 512,
 };
 

@@ -1,18 +1,23 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Shield, X } from "lucide-react";
+import { Check, Eye, EyeOff, Shield, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NumberStepper, ToolEmpty, selectClassName, usePersistedOptions } from "../workspace-ui";
+import {
+  NumberStepper,
+  ToolBadge,
+  ToolEmpty,
+  ToolPane,
+  ToolShell,
+  selectClassName,
+  usePersistedOptions,
+} from "../workspace-ui";
 import {
   assessPassword,
+  BAND_LABEL_KEYS,
   BAND_TONES,
   CHECK_KEYS,
-  CHECK_ORDER,
   DEFAULT_MIN_LENGTH,
   PASSWORD_SAMPLE,
   TIP_KEYS,
@@ -20,6 +25,7 @@ import {
 } from "./password-strength-checker.logic";
 
 const DEFAULTS = { minLength: DEFAULT_MIN_LENGTH };
+
 const TONE_COLORS: Record<(typeof BAND_TONES)[keyof typeof BAND_TONES], string> = {
   neutral: "var(--border)",
   danger: "var(--danger)",
@@ -27,6 +33,16 @@ const TONE_COLORS: Record<(typeof BAND_TONES)[keyof typeof BAND_TONES], string> 
   accent: "var(--accent)",
   success: "var(--success)",
 };
+
+/** Offline crack-time tier, mirroring the blueprint's GPU-cluster card. */
+function crackKey(entropyBits: number): string {
+  if (entropyBits >= 100) return "crackCenturies";
+  if (entropyBits >= 80) return "crackYears";
+  if (entropyBits >= 60) return "crackMonths";
+  if (entropyBits >= 40) return "crackDays";
+  if (entropyBits > 0) return "crackHours";
+  return "crackInstant";
+}
 
 export default function PasswordStrengthChecker() {
   const t = useTranslations("toolUi");
@@ -41,13 +57,29 @@ export default function PasswordStrengthChecker() {
     [password, options.minLength],
   );
   const ready = password.length > 0;
-  const variety = [
-    result.checks.lower,
-    result.checks.upper,
-    result.checks.numbers,
-    result.checks.symbols,
-  ].filter(Boolean).length;
-  const meterColor = ready ? TONE_COLORS[BAND_TONES[result.band]] : TONE_COLORS.neutral;
+  const tone = BAND_TONES[result.band];
+
+  const counts = useMemo(
+    () => ({
+      upper: (password.match(/[A-Z]/gu) ?? []).length,
+      lower: (password.match(/[a-z]/gu) ?? []).length,
+      digits: (password.match(/[0-9]/gu) ?? []).length,
+      symbols: (password.match(/[^A-Za-z0-9]/gu) ?? []).length,
+    }),
+    [password],
+  );
+
+  /** The blueprint's five security rules, resolved from the shared assessment. */
+  const rules = useMemo(
+    () => [
+      { key: "length" as const, passed: result.checks.length },
+      { key: "lower" as const, passed: result.checks.lower && result.checks.upper },
+      { key: "numbers" as const, passed: result.checks.numbers },
+      { key: "symbols" as const, passed: result.checks.symbols },
+      { key: "uncommon" as const, passed: result.checks.uncommon },
+    ],
+    [result],
+  );
 
   const handleClear = () => {
     setPassword("");
@@ -60,43 +92,59 @@ export default function PasswordStrengthChecker() {
   };
 
   return (
-    <div className="tp-tool w-full">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Shield" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="password-strength-checker" title={tw("password-strength-checker.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("password-strength-checker.generateExample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      <div className="tp-industrial grid grid-cols-1 gap-4">
-        <section className="flex min-h-0 min-w-0 flex-col gap-3" aria-labelledby="tp-password-input-title">
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-password-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("password-strength-checker.inputTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("password-strength-checker.inputHint")}</p>
+    <ToolShell
+      slug="password-strength-checker"
+      title={tw("password-strength-checker.title")}
+      icon="Shield"
+      sampleLabel={tw("password-strength-checker.generateExample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("password-strength-checker.ribbonNote")}
+      input={
+        <ToolPane
+          id="tp-password-input-title"
+          title={tw("password-strength-checker.inputTitle")}
+          hint={tw("password-strength-checker.inputHint")}
+          className="col-span-2"
+          footer={
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <label htmlFor="tp-password-min" className="text-xs font-medium text-[var(--muted)]">
+                  {tw("password-strength-checker.minLengthLabel")}
+                </label>
+                <NumberStepper
+                  id="tp-password-min"
+                  value={String(options.minLength)}
+                  onValueChange={(value) => {
+                    if (!value.trim()) return;
+                    const parsed = Number(value);
+                    if (Number.isFinite(parsed)) update({ minLength: Math.min(32, Math.max(4, Math.round(parsed))) });
+                  }}
+                  min={4}
+                  max={32}
+                  ariaLabel={tw("password-strength-checker.minLengthLabel")}
+                  increaseLabel={t("stepUp")}
+                  decreaseLabel={t("stepDown")}
+                />
+              </div>
+              <div className="tp-meta-pill">
+                <span>{tw("password-strength-checker.scoreLabel")}</span>
+                <strong dir="ltr">{ready ? `${result.score}/4` : "—"}</strong>
+              </div>
             </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
+          }
+        >
+          <div className="tp-tool-group tp-tool-group--flush">
             <label htmlFor="tp-password-value" className="text-sm font-medium text-[var(--text)]">
               {tw("password-strength-checker.passwordLabel")}
             </label>
-            <div className="flex items-center gap-2">
+            <div className="relative">
               <input
                 id="tp-password-value"
                 ref={inputRef}
                 type={showPassword ? "text" : "password"}
-                className={`${selectClassName} min-w-0 flex-1`}
+                className={`${selectClassName} pr-12`}
                 dir="ltr"
                 autoComplete="new-password"
                 value={password}
@@ -105,118 +153,81 @@ export default function PasswordStrengthChecker() {
               />
               <Button
                 type="button"
-                variant="secondary"
-                size="sm"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2"
                 aria-label={showPassword
                   ? tw("password-strength-checker.hideAction")
                   : tw("password-strength-checker.showAction")}
                 onClick={() => setShowPassword((previous) => !previous)}
               >
-                {showPassword
-                  ? tw("password-strength-checker.hideAction")
-                  : tw("password-strength-checker.showAction")}
+                {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
               </Button>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label htmlFor="tp-password-min" className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-[var(--text)]">
-                {tw("password-strength-checker.minLengthLabel")}
-              </span>
-              <NumberStepper
-                id="tp-password-min"
-                value={String(options.minLength)}
-                onValueChange={(value) => {
-                  if (!value.trim()) return;
-                  const parsed = Number(value);
-                  if (Number.isFinite(parsed)) update({ minLength: Math.min(32, Math.max(4, Math.round(parsed))) });
-                }}
-                min={4}
-                max={32}
-                ariaLabel={tw("password-strength-checker.minLengthLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-              />
-            </label>
-            <div className="tp-tool-group tp-tool-group--flush">
-              <span className="tp-tool-group-title">{tw("password-strength-checker.heroLabel")}</span>
-              <div
-                className="flex gap-1"
-                role="progressbar"
-                aria-valuenow={result.score}
-                aria-valuemin={0}
-                aria-valuemax={4}
-                aria-label={tw("password-strength-checker.heroLabel")}
-              >
-                {[1, 2, 3, 4].map((step) => (
-                  <span
-                    key={step}
-                    className="h-1.5 flex-1 rounded-full"
-                    style={{ backgroundColor: step <= result.score ? meterColor : "var(--border)" }}
-                  />
-                ))}
-              </div>
-              <p className="tp-tool-hint">{tw("password-strength-checker.heroNote")}</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="flex min-h-0 min-w-0 flex-col gap-3" aria-labelledby="tp-password-result-title">
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-password-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("password-strength-checker.resultTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("password-strength-checker.resultHint")}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2" aria-live="polite">
-            <div className="tp-meta-pill">
-              <span>{t("characters")}</span>
-              <strong dir="ltr">{password.length}</strong>
-            </div>
-            <div className="tp-meta-pill">
-              <span>{tw("password-strength-checker.entropyLabel")}</span>
-              <strong dir="ltr">{result.entropyBits}</strong>
-            </div>
-            <div className="tp-meta-pill">
-              <span>{tw("password-strength-checker.varietyLabel")}</span>
-              <strong dir="ltr">{variety}/4</strong>
-            </div>
+            <p className="tp-tool-hint">{tw("password-strength-checker.passwordHint")}</p>
           </div>
 
           {ready ? (
-            <div aria-live="polite">
-              <div className="tp-tool-group tp-tool-group--flush">
-                <div className="tp-industrial-bar">
-                  <span className="tp-tool-group-title">{tw("password-strength-checker.checkTitle")}</span>
-                  <span className="tp-meta-pill">
-                    <span>{tw("password-strength-checker.scoreLabel")}</span>
-                    <strong dir="ltr">{result.score}/4</strong>
+            <div aria-live="polite" className="tp-tool-group tp-tool-group--flush">
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  className="tp-strength-meter min-w-[160px] flex-1"
+                  role="progressbar"
+                  aria-valuenow={result.score}
+                  aria-valuemin={0}
+                  aria-valuemax={4}
+                  aria-label={tw("password-strength-checker.heroLabel")}
+                >
+                  {[1, 2, 3, 4].map((step) => (
+                    <span
+                      key={step}
+                      style={{ backgroundColor: step <= result.score ? TONE_COLORS[tone] : "var(--border)" }}
+                    />
+                  ))}
+                </div>
+                <ToolBadge tone={tone}>{tw(BAND_LABEL_KEYS[result.band])}</ToolBadge>
+              </div>
+
+              <div className="tp-metric-cards">
+                <div className="tp-metric-card">
+                  <b>{tw("password-strength-checker.crackTimeLabel")}</b>
+                  <span>{tw(`password-strength-checker.${crackKey(result.entropyBits)}`)}</span>
+                </div>
+                <div className="tp-metric-card">
+                  <b>{tw("password-strength-checker.entropyLabel")}</b>
+                  <span dir="ltr">{`${result.entropyBits} ${tw("hmac-generator.bits")}`}</span>
+                </div>
+                <div className="tp-metric-card">
+                  <b>{tw("password-strength-checker.compositionLabel")}</b>
+                  <span dir="ltr">
+                    A-Z {counts.upper} · a-z {counts.lower} · 0-9 {counts.digits} · #$ {counts.symbols}
                   </span>
                 </div>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {CHECK_ORDER.map((key) => {
-                    const passed = result.checks[key];
-                    return (
-                      <li className="tp-check-row" key={key}>
-                        {passed ? (
-                          <Check className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
-                        ) : (
-                          <X className="h-3.5 w-3.5 text-[var(--danger)]" aria-hidden="true" />
-                        )}
-                        <span className="tp-check-label">{tw(CHECK_KEYS[key])}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
+              </div>
+
+              <div className="tp-tool-group">
+                <p className="tp-tool-group-title">{tw("password-strength-checker.rulesTitle")}</p>
+                <div className="tp-rules-chips">
+                  {rules.map((rule) => (
+                    <span
+                      key={rule.key}
+                      className="tp-rule-chip"
+                      data-pass={rule.passed ? "true" : "false"}
+                    >
+                      {rule.passed ? (
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {tw(CHECK_KEYS[rule.key])}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               {result.tips.length > 0 ? (
-                <div className="tp-tool-group tp-tool-group--flush">
-                  <span className="tp-tool-group-title">{tw("password-strength-checker.tipTitle")}</span>
+                <div className="tp-tool-group">
+                  <p className="tp-tool-group-title">{tw("password-strength-checker.tipTitle")}</p>
                   <ul className="tp-tool-list">
                     {result.tips.map((tip: TipId) => (
                       <li key={tip}>{tw(TIP_KEYS[tip])}</li>
@@ -226,7 +237,7 @@ export default function PasswordStrengthChecker() {
               ) : null}
             </div>
           ) : (
-            <div aria-live="polite">
+            <div className="tp-tool-group tp-tool-group--flush" aria-live="polite">
               <ToolEmpty
                 icon={<Shield aria-hidden="true" />}
                 title={tw("password-strength-checker.emptyTitle")}
@@ -234,12 +245,9 @@ export default function PasswordStrengthChecker() {
               />
             </div>
           )}
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+      result={null}
+    />
   );
 }

@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, ClipboardPaste, Clock, Copy, FileUp, X } from "lucide-react";
+import { Check, ClipboardPaste, Copy, FileUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  CopyButton,
   DownloadButton,
   SegmentedControl,
-  Stat,
-  ToolEmpty,
-  ToolField,
+  ToolBadge,
   ToolPane,
   ToolShell,
+  selectClassName,
   useCopyFeedback,
   useCopyShortcut,
   useDebounced,
@@ -30,14 +30,18 @@ import {
   type HashErrorCode,
 } from "./hash-generator.logic";
 
-type HashOptions = {
-  algorithm: HashAlgorithm;
-};
-
+type HashOptions = { algorithm: HashAlgorithm };
 type Source = { kind: "text" } | { kind: "file"; name: string; size: number };
 
 const DEFAULT_OPTIONS: HashOptions = { algorithm: "SHA-256" };
 const SAMPLE_TEXT = "hello";
+const ALGORITHMS: HashAlgorithm[] = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
+const ALGORITHM_LABELS: Record<HashAlgorithm, string> = {
+  "SHA-1": "SHA-1",
+  "SHA-256": "SHA-256",
+  "SHA-384": "SHA-384",
+  "SHA-512": "SHA-512",
+};
 
 export default function HashGenerator() {
   const t = useTranslations("toolUi");
@@ -53,9 +57,11 @@ export default function HashGenerator() {
   const [file, setFile] = useState<File | null>(null);
   const [source, setSource] = useState<Source>({ kind: "text" });
   const [dragging, setDragging] = useState(false);
-  const [digest, setDigest] = useState("");
+  const [digests, setDigests] = useState<Partial<Record<HashAlgorithm, string>>>({});
   const [hashing, setHashing] = useState(false);
   const [errorCode, setErrorCode] = useState<HashErrorCode | null>(null);
+  const [uppercase, setUppercase] = useState(false);
+  const [verify, setVerify] = useState("");
 
   const debouncedText = useDebounced(text, 220);
   const requestRef = useRef(0);
@@ -63,7 +69,6 @@ export default function HashGenerator() {
 
   const algorithm = options.algorithm;
 
-  // A newer request invalidates every older promise result.
   useEffect(() => {
     return () => {
       requestRef.current += 1;
@@ -73,52 +78,61 @@ export default function HashGenerator() {
   useEffect(() => {
     const requestId = ++requestRef.current;
 
-    const settle = (code: HashErrorCode | null, value = "") => {
+    const settle = (code: HashErrorCode | null, value: Partial<Record<HashAlgorithm, string>> = {}) => {
       if (requestRef.current !== requestId) return;
       setErrorCode(code);
-      setDigest(value);
+      setDigests(code ? {} : value);
       setHashing(false);
     };
 
     const run = async () => {
-      // Defer the state update so a new input can cancel this request first.
       await Promise.resolve();
       if (requestRef.current !== requestId) return;
 
-      setDigest("");
+      setDigests({});
       setErrorCode(null);
       setHashing(true);
 
       try {
-        let value = "";
-        if (source.kind === "file") {
-          if (!file || file.size > MAX_FILE_BYTES) {
-            settle("fileTooLarge");
-            return;
+        const compute = async (name: HashAlgorithm) => {
+          if (source.kind === "file") {
+            if (!file || file.size > MAX_FILE_BYTES) throw new Error("fileTooLarge");
+            return hashFile(file, name);
           }
-          value = await hashFile(file, algorithm);
-        } else {
-          if (debouncedText.length > MAX_TEXT_CHARS) {
-            settle("textTooLarge");
-            return;
-          }
-          value = await hashText(debouncedText, algorithm);
-        }
-        settle(null, value);
+          if (debouncedText.length > MAX_TEXT_CHARS) throw new Error("textTooLarge");
+          return hashText(debouncedText, name);
+        };
+        const entries = await Promise.all(
+          ALGORITHMS.map(async (name) => [name, await compute(name)] as const),
+        );
+        settle(null, Object.fromEntries(entries) as Record<HashAlgorithm, string>);
       } catch (error) {
-        settle(hashErrorCode(error));
+        const code = error instanceof Error && error.message === "fileTooLarge"
+          ? "fileTooLarge" as HashErrorCode
+          : error instanceof Error && error.message === "textTooLarge"
+            ? "textTooLarge" as HashErrorCode
+            : hashErrorCode(error);
+        settle(code);
       }
     };
 
     void run();
-  }, [algorithm, debouncedText, file, source.kind]);
+  }, [debouncedText, file, source.kind]);
+
+  const display = useCallback(
+    (value?: string) => (value ? (uppercase ? value.toUpperCase() : value) : ""),
+    [uppercase],
+  );
+
+  const primary = display(digests["SHA-256"]);
+  const downloadContent = primary ? `SHA-256: ${primary}\n` : null;
 
   const handleCopy = useCallback(() => {
-    if (!digest) return;
-    void copy(digest).then((ok) => {
+    if (!primary) return;
+    void copy(primary).then((ok) => {
       if (!ok) showNotice(tw("hash-generator.copyUnavailable"));
     });
-  }, [copy, digest, showNotice, tw]);
+  }, [copy, primary, showNotice, tw]);
 
   useCopyShortcut(handleCopy);
 
@@ -133,6 +147,15 @@ export default function HashGenerator() {
             ? tw("hash-generator.errorFileTooLarge")
             : tw("hash-generator.errorFailed")
     : "";
+
+  const verifyStatus = useMemo(() => {
+    const needle = verify.trim().toLowerCase();
+    if (!needle) return { text: tw("hash-generator.verifyPlaceholder"), tone: "neutral" as const };
+    const match = ALGORITHMS.find((name) => digests[name]?.toLowerCase() === needle);
+    return match
+      ? { text: `✓ ${ALGORITHM_LABELS[match]}`, tone: "success" as const }
+      : { text: `✕ ${tw("hash-generator.verifyNoMatch")}`, tone: "danger" as const };
+  }, [digests, tw, verify]);
 
   const handleTextChange = (value: string) => {
     setFile(null);
@@ -155,11 +178,7 @@ export default function HashGenerator() {
 
     setText("");
     setFile(candidate);
-    setSource({
-      kind: "file",
-      name: candidate.name,
-      size: candidate.size,
-    });
+    setSource({ kind: "file", name: candidate.name, size: candidate.size });
   };
 
   const handlePaste = async () => {
@@ -177,11 +196,6 @@ export default function HashGenerator() {
     }
   };
 
-  const handleClear = () => {
-    handleTextChange("");
-    textRef.current?.focus();
-  };
-
   const handleSample = () => {
     handleTextChange(SAMPLE_TEXT);
     update({ algorithm: "SHA-256" });
@@ -192,23 +206,18 @@ export default function HashGenerator() {
     setFile(null);
     setSource({ kind: "text" });
     setText("");
+    setDigests({});
     setErrorCode(null);
     setDragging(false);
+    setVerify("");
+    setUppercase(false);
     resetCopied();
     resetOptions();
     clearNotice();
     textRef.current?.focus();
   };
 
-  const bits = DIGEST_BITS[algorithm];
   const isFileSource = source.kind === "file" && file !== null;
-  const downloadContent = digest ? `${algorithm}: ${digest}\n` : null;
-
-  const algorithmOptions: { value: HashAlgorithm; label: string }[] = [
-    { value: "SHA-256", label: tw("hash-generator.sha256") },
-    { value: "SHA-512", label: tw("hash-generator.sha512") },
-    { value: "SHA-1", label: tw("hash-generator.sha1") },
-  ];
 
   return (
     <ToolShell
@@ -219,26 +228,19 @@ export default function HashGenerator() {
       resetLabel={tw("hash-generator.reset")}
       onSample={handleSample}
       onReset={handleReset}
+      ribbonNote={tw("hash-generator.ribbonNote")}
       notice={notice || undefined}
-      noticeTone="warning"
       input={
         <ToolPane
           id="hash-input-title"
           title={tw("hash-generator.inputTitle")}
-          hint={tw("hash-generator.inputHint")}
           actions={
             <>
               <Button type="button" size="sm" variant="ghost" onClick={() => void handlePaste()}>
                 <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
                 {tw("hash-generator.paste")}
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleClear}
-                disabled={!text && !file}
-              >
+              <Button type="button" size="sm" variant="ghost" onClick={() => handleTextChange("")} disabled={!text && !file}>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("clear")}
               </Button>
@@ -246,18 +248,14 @@ export default function HashGenerator() {
           }
         >
           <div className="tp-tool-group tp-tool-group--flush">
-            <ToolField label={tw("hash-generator.algorithm")}>
-              <SegmentedControl
-                label={tw("hash-generator.algorithm")}
-                value={algorithm}
-                options={algorithmOptions}
-                onChange={(value) => update({ algorithm: value })}
-              />
-            </ToolField>
+            <SegmentedControl<HashAlgorithm>
+              label={tw("hash-generator.algorithm")}
+              value={algorithm}
+              options={ALGORITHMS.map((value) => ({ value, label: ALGORITHM_LABELS[value] }))}
+              onChange={(value) => update({ algorithm: value })}
+            />
             {algorithm === "SHA-1" ? (
-              <p className="tp-tool-hint" role="status">
-                {tw("hash-generator.sha1Warning")}
-              </p>
+              <ToolBadge tone="warning">{tw("hash-generator.sha1Warning")}</ToolBadge>
             ) : null}
           </div>
 
@@ -274,7 +272,6 @@ export default function HashGenerator() {
               placeholder={t("startTyping")}
               spellCheck={false}
               aria-invalid={Boolean(errorMessage)}
-              aria-describedby={errorMessage ? "hash-error" : undefined}
             />
           </div>
 
@@ -293,21 +290,17 @@ export default function HashGenerator() {
             }}
           >
             <FileUp className="h-5 w-5" aria-hidden="true" />
-            <strong>
-              {isFileSource ? file.name : tw("hash-generator.chooseFile")}
-            </strong>
-            <span>
-              {isFileSource
-                ? `${formatBytes(file.size)} · ${tw("hash-generator.fileHint")}`
-                : tw("hash-generator.dropFile")}
-            </span>
+            <strong>{isFileSource ? file.name : tw("hash-generator.dropFile")}</strong>
+            {isFileSource ? (
+              <span>{`${formatBytes(file.size)} · ${tw("hash-generator.fileHint")}`}</span>
+            ) : (
+              <span className="tp-tool-drop-btn">{tw("hash-generator.chooseFile")}</span>
+            )}
             <input
               id="hash-file"
               type="file"
               className="sr-only"
               onChange={(event) => handleFile(event.target.files?.[0])}
-              aria-invalid={Boolean(errorMessage)}
-              aria-describedby={errorMessage ? "hash-error" : undefined}
             />
           </label>
 
@@ -325,46 +318,63 @@ export default function HashGenerator() {
           result
           actions={
             <>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={handleCopy}
-                disabled={!digest}
-              >
-                {copied ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
+              <Button type="button" size="sm" variant="secondary" onClick={handleCopy} disabled={!primary}>
+                {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 {copied ? t("copied") : t("copy")}
               </Button>
-              <DownloadButton
-                content={downloadContent}
-                fileName={`hash-${algorithm.toLowerCase()}.txt`}
-                label={t("download")}
-              />
+              <DownloadButton content={downloadContent} fileName={`hash-${algorithm.toLowerCase().replace("-", "")}.txt`} label={t("download")} />
             </>
           }
+          footer={
+            <div className="flex flex-wrap items-center gap-2">
+              <ToolBadge tone="neutral">{hashing ? tw("hash-generator.hashing") : `${ALGORITHMS.length} digests`}</ToolBadge>
+              {ALGORITHMS.map((name) => (
+                <ToolBadge key={name} tone="neutral">{DIGEST_BITS[name]} bits</ToolBadge>
+              ))}
+            </div>
+          }
         >
-          <div aria-live="polite">
-            {digest ? (
-              <div className="tp-tool-result">
-                <pre className="tp-tool-code" tabIndex={0}>
-                  {digest}
-                </pre>
-                <dl className="tp-tool-stats">
-                  <Stat label={tw("hash-generator.bits")} value={bits} />
-                  <Stat label={tw("hash-generator.bytes")} value={bits / 8} />
-                </dl>
-              </div>
-            ) : (
-              <ToolEmpty
-                icon={<Clock />}
-                title={hashing ? tw("hash-generator.hashing") : tw("hash-generator.emptyTitle")}
-                hint={tw("hash-generator.emptyHint")}
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="tp-tool-inline-actions">
+              <SegmentedControl<"lower" | "upper">
+                label={t("result")}
+                value={uppercase ? "upper" : "lower"}
+                options={[
+                  { value: "lower", label: "lowercase" },
+                  { value: "upper", label: "UPPERCASE" },
+                ]}
+                onChange={(value) => setUppercase(value === "upper")}
               />
-            )}
+            </div>
+          </div>
+
+          <div className="tp-digest-table" role="table" aria-label={t("result")}>
+            {ALGORITHMS.map((name) => {
+              const value = display(digests[name]);
+              return (
+                <div className="tp-digest-row" role="row" key={name}>
+                  <span className="tp-tool-label" role="cell">{ALGORITHM_LABELS[name]}</span>
+                  <code dir="ltr" role="cell">{value || (hashing ? "…" : "—")}</code>
+                  <CopyButton text={value} label={t("copy")} copiedLabel={t("copied")} />
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="tp-tool-group tp-tool-group--flush">
+            <label htmlFor="hash-verify" className="tp-tool-label">
+              {tw("hash-generator.verifyPlaceholder")}
+            </label>
+            <input
+              id="hash-verify"
+              className={selectClassName}
+              dir="ltr"
+              spellCheck={false}
+              autoComplete="off"
+              value={verify}
+              onChange={(event) => setVerify(event.target.value)}
+            />
+            <ToolBadge tone={verifyStatus.tone}>{verifyStatus.text}</ToolBadge>
           </div>
         </ToolPane>
       }

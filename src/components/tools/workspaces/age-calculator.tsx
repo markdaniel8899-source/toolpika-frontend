@@ -157,7 +157,6 @@ export default function AgeCalculator() {
         { label: tw("age-calculator.nextBirthdayDaysLabel"), value: ready && value ? nf.format(value.nextBirthdayDays) : "" },
       ]}
       formula={ready && value ? `${asOf} - ${birth}` : tw("age-calculator.reportNote")}
-      note={tw("age-calculator.reportNote")}
       error={errorText}
     />
   );

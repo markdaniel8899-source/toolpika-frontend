@@ -8,7 +8,6 @@ import {
   CodeOutput,
   SegmentedControl,
   ToolBadge,
-  ToolEmpty,
   ToolPane,
   ToolShell,
   useDebounced,
@@ -48,6 +47,29 @@ function timeState(claim: JwtClaim, now: number): TimeState | null {
   if (claim.name === "exp") return timestamp < now ? "expired" : "valid";
   if (claim.name === "nbf") return timestamp > now ? "future" : "valid";
   return null;
+}
+
+/** Signature preview painted with the same three segment colours as the token. */
+function TokenSegments({ token }: { token: string }) {
+  const parts = token.trim().split(".");
+  if (parts.length !== 3) {
+    return <span className="text-xs text-[var(--muted)]">{parts.length > 1 ? "…" : ""}</span>;
+  }
+  const tones = [
+    "text-[var(--danger)]",
+    "text-[var(--accent)]",
+    "text-[#0891b2]",
+  ];
+  return (
+    <code dir="ltr" className="block break-all font-mono text-[11px] leading-relaxed">
+      {parts.map((part, index) => (
+        <span key={index}>
+          <span className={tones[index]}>{part}</span>
+          {index < parts.length - 1 ? <span className="text-[var(--muted)]">.</span> : null}
+        </span>
+      ))}
+    </code>
+  );
 }
 
 export default function JwtDecoder() {
@@ -96,14 +118,6 @@ export default function JwtDecoder() {
   const errorCode: JwtErrorCode | null = result && isJwtError(result) ? result.code : null;
   const decoded: JwtDecoded | null = result && !isJwtError(result) ? result : null;
 
-  const viewContent = useMemo(() => {
-    if (!decoded) return "";
-    if (options.view === "claims") {
-      return decoded.claims.map((claim) => `${claimLabel(claim.name)}: ${claim.value}`).join("\n");
-    }
-    return pretty(options.view === "header" ? decoded.header : decoded.payload);
-  }, [claimLabel, decoded, options.view]);
-
   const errorHint = (code: JwtErrorCode) => {
     if (code === "FORMAT") return tw("jwt-decoder.errorFormat");
     if (code === "BASE64") return tw("jwt-decoder.errorBase64");
@@ -135,12 +149,6 @@ export default function JwtDecoder() {
     inputRef.current?.focus();
   }, [clearNotice]);
 
-  const handleReset = useCallback(() => {
-    setToken("");
-    clearNotice();
-    inputRef.current?.focus();
-  }, [clearNotice]);
-
   return (
     <ToolShell
       slug="jwt-decoder"
@@ -149,54 +157,76 @@ export default function JwtDecoder() {
       sampleLabel={tw("jwt-decoder.trySample")}
       resetLabel={tw("jwt-decoder.reset")}
       onSample={handleSample}
-      onReset={handleReset}
+      onReset={handleClear}
+      ribbonNote={tw("jwt-decoder.ribbonNote")}
       notice={notice}
       noticeTone="danger"
       input={
         <ToolPane
           id="jwt-input-title"
           title={tw("jwt-decoder.inputTitle")}
-          hint={tw("jwt-decoder.inputHint")}
           actions={
             <>
               <Button type="button" variant="ghost" size="sm" onClick={() => void handlePaste()}>
                 <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
                 {tw("jwt-decoder.paste")}
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClear}
-                disabled={!token}
-              >
+              <Button type="button" variant="ghost" size="sm" onClick={handleClear} disabled={!token}>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("clear")}
               </Button>
             </>
           }
+          footer={
+            <div className="flex flex-wrap items-center gap-3 text-[10px] font-medium">
+              <span className="text-[var(--danger)]">● {tw("jwt-decoder.viewHeader")}</span>
+              <span className="text-[var(--accent)]">● {tw("jwt-decoder.viewPayload")}</span>
+              <span className="text-[#0891b2]">● {tw("jwt-decoder.signatureLabel")}</span>
+            </div>
+          }
         >
-          <textarea
-            ref={inputRef}
-            value={token}
-            onChange={(event) => {
-              setToken(event.target.value);
-                        clearNotice();
-            }}
-            aria-label={tw("jwt-decoder.inputTitle")}
-            aria-describedby={errorCode ? "jwt-error" : undefined}
-            placeholder={tw("jwt-decoder.placeholder")}
-            spellCheck={false}
-            dir="ltr"
-            className="tp-tool-editor"
-          />
+          <div className="tp-tool-group tp-tool-group--flush">
+            <textarea
+              ref={inputRef}
+              value={token}
+              onChange={(event) => {
+                setToken(event.target.value);
+                clearNotice();
+              }}
+              aria-label={tw("jwt-decoder.inputTitle")}
+              aria-describedby={errorCode ? "jwt-error" : undefined}
+              placeholder={tw("jwt-decoder.placeholder")}
+              spellCheck={false}
+              dir="ltr"
+              className="tp-tool-editor"
+            />
+            {token.trim() ? (
+              <div className="tp-output-viewer tp-output-viewer--compact" role="region" aria-label={tw("jwt-decoder.resultTitle")}>
+                <TokenSegments token={token} />
+              </div>
+            ) : null}
+          </div>
+          {errorCode ? (
+            <p className="tp-tool-error" id="jwt-error" role="alert">
+              {errorHint(errorCode)}
+            </p>
+          ) : null}
         </ToolPane>
       }
       result={
         <ToolPane
           id="jwt-result-title"
-          title={tw("jwt-decoder.resultTitle")}
+          title={t("result")}
           result
+          actions={
+            decoded || errorCode ? (
+              <ToolBadge tone={decoded ? "success" : "danger"}>
+                {decoded
+                  ? tw("jwt-decoder.valid")
+                  : tw("jwt-decoder.invalidTitle")}
+              </ToolBadge>
+            ) : null
+          }
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <SegmentedControl<View>
@@ -210,67 +240,92 @@ export default function JwtDecoder() {
               onChange={(view) => update({ view })}
             />
           </div>
+
           {decoded ? (
-            <p className="tp-tool-notice" role="note">
-              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              {tw("jwt-decoder.notVerifiedNotice")}
-            </p>
-          ) : null}
-          {errorCode ? (
-            <p className="tp-tool-error" id="jwt-error" role="alert">
-              {errorHint(errorCode)}
-            </p>
-          ) : null}
-          {decoded ? (
-            options.view === "claims" ? (
-              decoded.claims.length ? (
-                <ol className="tp-tool-list tp-tool-result" aria-live="polite">
+            <div aria-live="polite" className="tp-tool-group tp-tool-group--flush">
+              <p className="tp-tool-notice" role="note">
+                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                {tw("jwt-decoder.notVerifiedNotice")}
+              </p>
+
+              {options.view === "claims" ? (
+                decoded.claims.length ? (
+                  <ol className="tp-tool-list">
+                    {decoded.claims.map((claim, index) => {
+                      const state = timeState(claim, decoded.now);
+                      return (
+                        <li className="tp-tool-row" key={`${claim.name ?? "claim"}-${index}`}>
+                          <span className="tp-tool-pill">{claimLabel(claim.name)}</span>
+                          <span dir="ltr" className="truncate">{claim.value}</span>
+                          {state ? (
+                            <ToolBadge
+                              tone={
+                                state === "expired"
+                                  ? "danger"
+                                  : state === "future"
+                                    ? "warning"
+                                    : "success"
+                              }
+                            >
+                              {state === "expired"
+                                ? tw("jwt-decoder.expired")
+                                : state === "future"
+                                  ? tw("jwt-decoder.notYetValid")
+                                  : tw("jwt-decoder.valid")}
+                            </ToolBadge>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p className="tp-tool-hint">{tw("jwt-decoder.claimsEmpty")}</p>
+                )
+              ) : (
+                <CodeOutput
+                  code={pretty(options.view === "header" ? decoded.header : decoded.payload)}
+                  language="json"
+                  storageKey={options.view === "header" ? "tp-jwt-header-view" : "tp-jwt-payload-view"}
+                  label={options.view === "header" ? tw("jwt-decoder.viewHeader") : tw("jwt-decoder.viewPayload")}
+                  fileName={options.view === "header" ? "jwt-header.json" : "jwt-payload.json"}
+                  mimeType="application/json;charset=utf-8"
+                />
+              )}
+
+              {decoded.claims.some((claim) => timeState(claim, decoded.now)) ? (
+                <div className="flex flex-wrap items-center gap-2">
                   {decoded.claims.map((claim, index) => {
                     const state = timeState(claim, decoded.now);
+                    if (!state) return null;
                     return (
-                      <li className="tp-tool-row" key={`${claim.name ?? "claim"}-${index}`}>
-                        <span className="tp-tool-pill">{claimLabel(claim.name)}</span>
-                        <span dir="ltr">{claim.value}</span>
-                        {state ? (
-                          <ToolBadge
-                            tone={state === "expired" ? "danger" : state === "future" ? "warning" : "success"}
-                          >
-                            {state === "expired"
-                              ? tw("jwt-decoder.expired")
-                              : state === "future"
-                                ? tw("jwt-decoder.notYetValid")
-                                : tw("jwt-decoder.valid")}
-                          </ToolBadge>
-                        ) : null}
-                      </li>
+                      <ToolBadge
+                        key={`${claim.name}-${index}`}
+                        tone={state === "expired" ? "danger" : state === "future" ? "warning" : "success"}
+                      >
+                        {claimLabel(claim.name)}: {claim.value} →{" "}
+                        {state === "expired"
+                          ? tw("jwt-decoder.expired")
+                          : state === "future"
+                            ? tw("jwt-decoder.notYetValid")
+                            : tw("jwt-decoder.valid")}
+                      </ToolBadge>
                     );
                   })}
-                </ol>
-              ) : (
-                <p className="tp-tool-hint">{tw("jwt-decoder.claimsEmpty")}</p>
-              )
-            ) : (
-              <CodeOutput
-                code={viewContent}
-                language="json"
-                storageKey="tp-jwt-decoder-code-view"
-                label={t("result")}
-                fileName="jwt-decoded.json"
-                mimeType="application/json;charset=utf-8"
-              />
-            )
+                </div>
+              ) : null}
+            </div>
           ) : errorCode ? (
-            <ToolEmpty
-              icon={<AlertCircle aria-hidden="true" />}
-              title={tw("jwt-decoder.invalidTitle")}
-              hint={errorHint(errorCode)}
-            />
+            <div className="tp-tool-empty">
+              <span className="tp-tool-empty-icon" aria-hidden="true"><AlertCircle /></span>
+              <span className="tp-tool-empty-title">{tw("jwt-decoder.invalidTitle")}</span>
+              <p className="tp-tool-empty-hint">{errorHint(errorCode)}</p>
+            </div>
           ) : (
-            <ToolEmpty
-              icon={<KeyRound aria-hidden="true" />}
-              title={tw("jwt-decoder.emptyTitle")}
-              hint={tw("jwt-decoder.emptyHint")}
-            />
+            <div className="tp-tool-empty">
+              <span className="tp-tool-empty-icon" aria-hidden="true"><KeyRound /></span>
+              <span className="tp-tool-empty-title">{tw("jwt-decoder.emptyTitle")}</span>
+              <p className="tp-tool-empty-hint">{tw("jwt-decoder.emptyHint")}</p>
+            </div>
           )}
         </ToolPane>
       }

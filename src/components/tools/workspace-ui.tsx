@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
@@ -257,6 +257,7 @@ export function ToolShell({
   input,
   result,
   options,
+  ribbonNote,
   ribbonRight,
 }: {
   slug: string;
@@ -271,6 +272,7 @@ export function ToolShell({
   input: React.ReactNode;
   result: React.ReactNode;
   options?: React.ReactNode;
+  ribbonNote?: string;
   ribbonRight?: React.ReactNode;
 }) {
   const facts = REFERENCE_CONTENT[slug]?.facts;
@@ -313,7 +315,14 @@ export function ToolShell({
       {options ? <div className="tp-tool-options">{options}</div> : null}
 
       <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
+        {ribbonNote ? (
+          <span className="tp-workspace-ribbon-note">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
+            <span>{ribbonNote}</span>
+          </span>
+        ) : (
+          <ToolTrustBadges />
+        )}
         {ribbonRight}
       </div>
     </div>
