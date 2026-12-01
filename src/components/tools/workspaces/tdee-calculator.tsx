@@ -212,10 +212,14 @@ export default function TdeeCalculator() {
         { id: "tp-tdee-weight", label: tw("tdee-calculator.weightLabel"), value: weight, onChange: setWeight, suffix: unitSystem === "metric" ? "kg" : "lb" },
         { id: "tp-tdee-height", label: tw("tdee-calculator.heightLabel"), value: height, onChange: setHeight, suffix: unitSystem === "metric" ? "cm" : "in" },
         { id: "tp-tdee-age", label: tw("tdee-calculator.ageLabel"), value: age, onChange: setAge, suffix: "yr" },
-        { id: "tp-tdee-activity", label: tw("tdee-calculator.activityLabel"), value: activityLabel(activity), onChange: (value) => {
-          const match = activityOptions.find((option) => option.label === value);
-          if (match) update({ activity: match.value });
-        } },
+        {
+          id: "tp-tdee-activity",
+          label: tw("tdee-calculator.activityLabel"),
+          value: activity,
+          onChange: (value) => update({ activity: value as ActivityLevel }),
+          options: activityOptions,
+          inputMode: "text",
+        },
       ]}
       resultEyebrow={tw("tdee-calculator.tdeeLabel")}
       resultPill={tw("tdee-calculator.referenceNote")}

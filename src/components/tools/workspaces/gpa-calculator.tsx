@@ -198,7 +198,14 @@ export default function GpaCalculator() {
       onTabChange={(next) => update({ scale: Number(next) as GpaScale })}
       fields={[
         { id: "tp-gpa-credits-0", label: tw("gpa-calculator.creditsLabel"), value: rows[0]?.credits ?? "", onChange: (value) => rows[0] && updateRow(rows[0].id, { credits: value }) },
-        { id: "tp-gpa-grade-0", label: tw("gpa-calculator.gradeLabel"), value: rows[0]?.grade ?? "", onChange: (value) => rows[0] && updateRow(rows[0].id, { grade: value as Grade }) },
+        {
+          id: "tp-gpa-grade-0",
+          label: tw("gpa-calculator.gradeLabel"),
+          value: rows[0]?.grade ?? "",
+          onChange: (value) => rows[0] && updateRow(rows[0].id, { grade: value as Grade }),
+          options: GRADES.map((grade) => ({ value: grade, label: grade })),
+          inputMode: "text",
+        },
       ]}
       extraInputs={
         <>
@@ -206,7 +213,12 @@ export default function GpaCalculator() {
             <div className="tp-pc-row" key={row.id}>
               <div className="tp-pc-field"><label>{tw("gpa-calculator.courseLabel", { index: index + 2 })}</label><input value={row.name} onChange={(event) => updateRow(row.id, { name: event.target.value })} /></div>
               <div className="tp-pc-field"><label>{tw("gpa-calculator.creditsLabel")}</label><input value={row.credits} onChange={(event) => updateRow(row.id, { credits: event.target.value })} inputMode="decimal" /></div>
-              <div className="tp-pc-field"><label>{tw("gpa-calculator.gradeLabel")}</label><input value={row.grade} onChange={(event) => updateRow(row.id, { grade: event.target.value as Grade })} /></div>
+              <div className="tp-pc-field">
+                <label>{tw("gpa-calculator.gradeLabel")}</label>
+                <select className="tp-pc-select" value={row.grade} onChange={(event) => updateRow(row.id, { grade: event.target.value as Grade })}>
+                  {GRADES.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+                </select>
+              </div>
             </div>
           ))}
           <button type="button" className="tp-pc-detail" onClick={addRow}>{tw("gpa-calculator.addCourse")}</button>

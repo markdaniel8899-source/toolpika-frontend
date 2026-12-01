@@ -45,7 +45,7 @@
      values on each side of a theme switch; only its opacity changes. */
   --glow-strength: 0.5;
 
-  /* Dark philosophy band — intentionally dark in both themes. */
+  /* Dark philosophy band , intentionally dark in both themes. */
   --philosophy-bg: #0b0b12;
   --philosophy-text: #f5f4f0;
   --philosophy-muted: rgba(245, 244, 240, 0.62);
@@ -662,7 +662,7 @@ html.theme-transition .tp-tool-arrow {
   color: var(--accent);
 }
 
-/* ---------- Header — floating island ---------- */
+/* ---------- Header , floating island ---------- */
 
 .tp-header {
   position: sticky;
@@ -1054,7 +1054,7 @@ html.theme-transition .tp-tool-arrow {
   pointer-events: auto;
 }
 
-/* Magnetic control — JS sets a small transform, CSS gives it spring. */
+/* Magnetic control , JS sets a small transform, CSS gives it spring. */
 .tp-btn {
   transform: translate3d(0, 0, 0);
   transition:
@@ -1065,7 +1065,7 @@ html.theme-transition .tp-tool-arrow {
   will-change: transform;
 }
 
-/* ---------- Pill CTA — the site-wide primary action ---------- */
+/* ---------- Pill CTA , the site-wide primary action ---------- */
 /* Same shape, nested icon island and motion language as the header CTA. */
 .tp-pill-cta {
   display: inline-flex;
@@ -1275,7 +1275,7 @@ html.theme-transition .tp-tool-arrow {
 
 /* The wrapper must stay put: it is the hover hit area. Lifting it moved the
    bottom edge out from under the cursor, which flipped :hover off, dropped the
-   card back down and repeated — the "shake". Lift the visuals with `translate`
+   card back down and repeated , the "shake". Lift the visuals with `translate`
    instead (a separate property so the arrow/heart's own transforms survive),
    keeping the hit target stationary. */
 .tp-tool-card-wrap:hover > .tp-card,
@@ -1450,7 +1450,7 @@ html.theme-transition .tp-tool-arrow {
   animation: tp-heart-draw 680ms var(--ease-spring) forwards;
 }
 
-/* Path draw only — no scale, so the heart and arrow stay the exact same
+/* Path draw only , no scale, so the heart and arrow stay the exact same
    size (15.8px) through the whole active state. */
 @keyframes tp-heart-trail {
   0% { stroke-dashoffset: 100; opacity: 0.9; transform: rotate(-14deg); }
@@ -2078,7 +2078,7 @@ html.theme-transition .tp-tool-arrow {
 }
 
 /* Hover: the circle glides + rotates once, exactly like the header
-   "Request a tool" arrow — no competing transform on the inner SVG. */
+   "Request a tool" arrow , no competing transform on the inner SVG. */
 .tp-tool-card-wrap:hover .tp-tool-arrow,
 .tp-tool-card-link:focus-visible .tp-tool-arrow,
 .tp-category-card:hover .tp-tool-arrow,
@@ -4569,7 +4569,7 @@ html:has([data-admin="true"]) {
   }
 }
 
-/* ---------- Philosophy band — dark in both themes ---------- */
+/* ---------- Philosophy band , dark in both themes ---------- */
 
 .tp-philosophy {
   position: relative;
@@ -4674,7 +4674,7 @@ html:has([data-admin="true"]) {
 
 /* ---------- Hero auto-play demo (React + Framer Motion) ---------- */
 /* Authored on a fixed 600×430 set; one transform scales the whole scene.
-   Every colour is a design token — no literals in the component. */
+   Every colour is a design token , no literals in the component. */
 
 .tp-demo-float {
   position: relative;
@@ -4898,7 +4898,7 @@ html:has([data-admin="true"]) {
   stroke-width: 1.9;
 }
 
-/* Scenario 1 — Word Counter */
+/* Scenario 1 , Word Counter */
 .tp-demo-docbar {
   display: flex;
   height: 22px;
@@ -5024,7 +5024,7 @@ html:has([data-admin="true"]) {
   color: var(--on-accent);
 }
 
-/* Scenario 2 — JSON Formatter */
+/* Scenario 2 , JSON Formatter */
 .tp-demo-panels {
   display: grid;
   flex: 1;
@@ -5171,7 +5171,7 @@ html:has([data-admin="true"]) {
 .tp-demo-skeleton span:nth-child(2) { width: 72%; animation-delay: 0.18s; }
 .tp-demo-skeleton span:nth-child(3) { width: 54%; animation-delay: 0.36s; }
 
-/* Scenario 3 — Password Generator */
+/* Scenario 3 , Password Generator */
 .tp-demo-pw-wrap {
   display: flex;
   flex: 1;
@@ -5559,7 +5559,7 @@ html:has([data-admin="true"]) {
 }
 
 /* ------------------------------------------------------------------ *
- * Dark theme — ambient light wash
+ * Dark theme , ambient light wash
  * A single quiet layer of fixed, low-opacity accent gradients. No new
  * colors or components: every value is derived from the existing palette
  * and scaled by --glow-strength (0.5 by default).
@@ -7867,7 +7867,7 @@ html:lang(hi) .tp-tool-hero-accent {
 }
 
 /* --------------------------------------------------------------------------
- * Tool box kit — shared by every client-side workspace.
+ * Tool box kit , shared by every client-side workspace.
  * One elevated card, two panes, an options tray and a quiet status ribbon.
  * Every colour comes from a design token; nothing is hardcoded per component.
  * -------------------------------------------------------------------------- */
@@ -9345,7 +9345,7 @@ textarea::-webkit-scrollbar-thumb,
 }
 
 /* These modifiers are defined after the main mobile block, so restate the
-   narrow layout here — otherwise the later base rule wins the cascade. */
+   narrow layout here , otherwise the later base rule wins the cascade. */
 @media (max-width: 640px) {
   .tp-tool-options-grid--single,
   .tp-tool-options-grid--two {
@@ -9652,7 +9652,7 @@ textarea::-webkit-scrollbar-thumb,
 }
 
 /* ==========================================================================
-   Mobile hardening — one-line header, 16px inputs, comfortable tap targets
+   Mobile hardening , one-line header, 16px inputs, comfortable tap targets
    and action bars that never stretch into oversized ghost buttons.
    ========================================================================== */
 
@@ -11175,7 +11175,7 @@ details[open] > summary::after {
 .tp-pc-mark{width:28px;height:28px;border-radius:8px;background:var(--accent-fill);color:#fff;display:grid;place-items:center;box-shadow:none}
 .tp-pc-mark svg{width:16px;height:16px}
 .tp-pc-actions{display:flex;align-items:center;gap:8px}
-.tp-pc-actions .tp-wish-btn{width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);box-shadow:none;line-height:1}
+.tp-pc-actions .tp-wish-btn{position:relative;top:auto;right:auto;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);box-shadow:none;line-height:1}
 .tp-pc-actions .tp-wish-btn:hover{border-color:var(--accent);color:var(--accent)}
 .tp-pc-actions .tp-calc-share{width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted)}
 .tp-pc-actions .tp-calc-share:hover{border-color:var(--accent);color:var(--accent)}
@@ -11196,11 +11196,11 @@ details[open] > summary::after {
 .tp-pc-unit button.is-on{background:var(--accent-fill);color:#fff}
 .tp-pc-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tp-pc-field{position:relative}
-.tp-pc-field label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+.tp-pc-field label{position:static;display:block;font-size:12px;line-height:1.4;font-weight:600;margin:0 0 6px}
 .tp-pc-field input{width:100%;height:42px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--text)}
 .tp-pc-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 .tp-pc-field.has-suffix input{padding-right:58px}
-.tp-pc-field>span{position:absolute;right:12px;top:12px;font-size:11px;color:var(--muted)}
+.tp-pc-field>span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none}
 .tp-pc-error{font-size:11px;color:#b42318;margin:12px 0 0}
 .tp-pc-round{margin:0 0 14px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .tp-pc-round[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}

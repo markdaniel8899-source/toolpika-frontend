@@ -302,6 +302,12 @@ export default function TimezoneConverter() {
       ]}
       extraInputs={
         <>
+          <div className="tp-pc-field tp-pc-extra">
+            <label htmlFor="tp-tz-base">{tw("timezone-converter.baseZoneLabel")}</label>
+            <select id="tp-tz-base" className="tp-pc-select" value={options.baseZone} onChange={(event) => update({ baseZone: event.target.value })}>
+              {TIME_ZONES.map((zone) => <option key={zone} value={zone}>{zoneLabel(zone)}</option>)}
+            </select>
+          </div>
           <div className="tp-pc-row-list">
             {options.selectedZones.map((zone) => (
               <span key={zone}>

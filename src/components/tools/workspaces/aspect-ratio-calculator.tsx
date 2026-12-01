@@ -190,7 +190,20 @@ export default function AspectRatioCalculator() {
         { id: "tp-ar-width", label: tw("aspect-ratio-calculator.widthLabel"), value: width, onChange: setWidth, suffix: "px" },
         { id: "tp-ar-height", label: tw("aspect-ratio-calculator.heightLabel"), value: height, onChange: setHeight, suffix: "px" },
         { id: "tp-ar-target", label: lock === "width" ? tw("aspect-ratio-calculator.targetWidthLabel") : tw("aspect-ratio-calculator.targetHeightLabel"), value: target, onChange: setTarget, suffix: "px" },
-        { id: "tp-ar-preset", label: tw("aspect-ratio-calculator.presetLabel"), value: preset, onChange: handlePreset },
+        {
+          id: "tp-ar-preset",
+          label: tw("aspect-ratio-calculator.presetLabel"),
+          value: preset,
+          onChange: handlePreset,
+          options: [
+            { value: "", label: tw("aspect-ratio-calculator.presetCustom") },
+            ...commonRatios.map((ratio) => ({
+              value: `${ratio.w}:${ratio.h}`,
+              label: `${ratio.w}:${ratio.h}`,
+            })),
+          ],
+          inputMode: "text",
+        },
       ]}
       resultEyebrow={tw("aspect-ratio-calculator.resultTitle")}
       resultPill={tw("aspect-ratio-calculator.paste")}

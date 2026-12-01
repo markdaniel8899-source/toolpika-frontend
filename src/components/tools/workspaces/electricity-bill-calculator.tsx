@@ -165,6 +165,12 @@ export default function ElectricityBillCalculator() {
       ]}
       extraInputs={
         <>
+          <div className="tp-pc-field tp-pc-extra">
+            <label htmlFor="tp-elec-currency">{tw("electricity-bill-calculator.currencyLabel")}</label>
+            <select id="tp-elec-currency" className="tp-pc-select" value={options.currency} onChange={(event) => update({ currency: event.target.value })}>
+              {["USD", "EUR", "GBP", "CAD", "AUD", "INR"].map((code) => <option key={code} value={code}>{code}</option>)}
+            </select>
+          </div>
           <div className="tp-pc-row">
             <div className="tp-pc-field"><label htmlFor="tp-elec-name">{tw("electricity-bill-calculator.nameLabel")}</label><input id="tp-elec-name" value={draft.name} onChange={(event) => updateDraft({ name: event.target.value })} /></div>
             <div className="tp-pc-field"><label htmlFor="tp-elec-power">{tw("electricity-bill-calculator.powerLabel")}</label><input id="tp-elec-power" value={draft.power} onChange={(event) => updateDraft({ power: event.target.value })} inputMode="decimal" /></div>

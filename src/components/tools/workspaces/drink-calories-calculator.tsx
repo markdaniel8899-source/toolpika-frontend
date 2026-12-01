@@ -212,7 +212,14 @@ export default function DrinkCaloriesCalculator() {
       tabValue={category}
       onTabChange={(next) => handleCategory(next as DrinkCategory)}
       fields={[
-        { id: "tp-drink-drink", label: tw("drink-calories-calculator.drinkLabel"), value: drinkId, onChange: handleDrink },
+        {
+          id: "tp-drink-drink",
+          label: tw("drink-calories-calculator.drinkLabel"),
+          value: drinkId,
+          onChange: handleDrink,
+          options: drinkOptions.map((option) => ({ value: option.value, label: option.label })),
+          inputMode: "text",
+        },
         { id: "tp-drink-serving", label: tw("drink-calories-calculator.servingLabel"), value: servingMl, onChange: setServingMl, suffix: tw("drink-calories-calculator.unitMl") },
         { id: "tp-drink-count", label: tw("drink-calories-calculator.countLabel"), value: count, onChange: setCount },
       ]}

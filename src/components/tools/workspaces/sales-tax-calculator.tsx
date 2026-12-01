@@ -175,6 +175,13 @@ export default function SalesTaxCalculator() {
         { id: "tp-tax-quantity", label: tw("sales-tax-calculator.quantityLabel"), value: quantity, onChange: setQuantity },
       ]}
       extraInputs={
+        <>
+        <div className="tp-pc-field tp-pc-extra">
+          <label htmlFor="tp-tax-currency">{tw("sales-tax-calculator.currencyLabel")}</label>
+          <select id="tp-tax-currency" className="tp-pc-select" value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyCode)}>
+            {["USD", "EUR", "GBP", "CAD", "AUD", "INR"].map((code) => <option key={code} value={code}>{code}</option>)}
+          </select>
+        </div>
         <div className="tp-pc-tabs" role="tablist" aria-label={tw("sales-tax-calculator.rateLabel")}>
           {["0", "5", "10", "20", CUSTOM].map((option) => (
             <button
@@ -188,6 +195,7 @@ export default function SalesTaxCalculator() {
             </button>
           ))}
         </div>
+        </>
       }
       resultEyebrow={tw("sales-tax-calculator.totalLabel")}
       resultPill={`${percent.format(parsedRate ?? 0)}%`}

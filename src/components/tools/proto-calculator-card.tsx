@@ -18,6 +18,7 @@ export type ProtoField = {
   placeholder?: string;
   type?: string;
   readOnly?: boolean;
+  options?: { value: string; label: string }[];
 };
 
 export type ProtoStat = { label: string; value: string };
@@ -234,18 +235,32 @@ export function ProtoCalculatorCard({
               {fields.map((field) => (
                 <div className={`tp-pc-field${field.suffix ? " has-suffix" : ""}`} key={field.id}>
                   <label htmlFor={field.id}>{field.label}</label>
-                  <input
-                    id={field.id}
-                    value={field.value}
-                    onChange={(event) => field.onChange(event.target.value)}
-                    inputMode={field.inputMode ?? "decimal"}
-                    type={field.type ?? "text"}
-                    dir="ltr"
-                    placeholder={field.placeholder}
-                    readOnly={field.readOnly}
-                    autoComplete="off"
-                    aria-invalid={Boolean(error)}
-                  />
+                  {field.options ? (
+                    <select
+                      id={field.id}
+                      className="tp-pc-select"
+                      value={field.value}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      dir="ltr"
+                    >
+                      {field.options.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={field.id}
+                      value={field.value}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      inputMode={field.inputMode ?? "decimal"}
+                      type={field.type ?? "text"}
+                      dir="ltr"
+                      placeholder={field.placeholder}
+                      readOnly={field.readOnly}
+                      autoComplete="off"
+                      aria-invalid={Boolean(error)}
+                    />
+                  )}
                   {field.suffix ? <span aria-hidden="true">{field.suffix}</span> : null}
                 </div>
               ))}
