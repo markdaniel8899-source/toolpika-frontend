@@ -153,7 +153,7 @@ export default function AgeCalculator() {
       heroUnit={tw("age-calculator.unitYears")}
       stats={[
         { label: tw("age-calculator.totalDaysLabel"), value: ready && value ? nf.format(value.totalDays) : "" },
-        { label: tw("age-calculator.birthWeekdayLabel"), value: birth ? weekdayOf(birth) : "" },
+        { label: tw("age-calculator.birthWeekdayLabel"), value: /^\d{4}-\d{2}-\d{2}$/u.test(birth) ? weekdayOf(birth) : "" },
         { label: tw("age-calculator.nextBirthdayDaysLabel"), value: ready && value ? nf.format(value.nextBirthdayDays) : "" },
       ]}
       formula={ready && value ? `${asOf} - ${birth}` : tw("age-calculator.reportNote")}

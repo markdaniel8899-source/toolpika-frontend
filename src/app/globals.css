@@ -11318,3 +11318,7 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-pc-cal-years>button,.tp-pc-cal-months>button{height:32px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:11px;cursor:pointer}
 .tp-pc-cal-years>button:hover,.tp-pc-cal-months>button:hover{background:var(--soft,color-mix(in srgb,var(--accent) 10%,var(--surface)));color:var(--accent)}
 .tp-pc-cal-years>button.is-selected,.tp-pc-cal-months>button.is-selected{background:var(--accent-fill);color:#fff;font-weight:700}
+
+.tp-pc-row-list>span.tp-pc-row-input{border:0;padding:0;background:transparent}
+.tp-pc-row-list>span.tp-pc-row-input input{width:80px;height:34px;border:1px solid var(--border);border-radius:8px;padding:0 9px;font:inherit;font-size:12px;background:var(--surface);color:var(--text)}
+.tp-pc-row-list>span.tp-pc-row-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}

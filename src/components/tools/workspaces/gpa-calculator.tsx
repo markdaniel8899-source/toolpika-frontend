@@ -225,10 +225,10 @@ export default function GpaCalculator() {
           ))}
           <button type="button" className="tp-pc-detail" onClick={addRow}>{tw("gpa-calculator.addCourse")}</button>
           <div className="tp-pc-row-list">
-            <span>{tw("gpa-calculator.priorGpaLabel")}</span>
-            <span><input aria-label={tw("gpa-calculator.priorGpaLabel")} value={priorGpa} onChange={(event) => setPriorGpa(event.target.value)} inputMode="decimal" placeholder="0.0" /></span>
-            <span>{tw("gpa-calculator.priorCreditsLabel")}</span>
-            <span><input aria-label={tw("gpa-calculator.priorCreditsLabel")} value={priorCredits} onChange={(event) => setPriorCredits(event.target.value)} inputMode="numeric" placeholder="0" /></span>
+            <span className="tp-pc-row-label">{tw("gpa-calculator.priorGpaLabel")}</span>
+            <span className="tp-pc-row-input"><input aria-label={tw("gpa-calculator.priorGpaLabel")} value={priorGpa} onChange={(event) => setPriorGpa(event.target.value)} inputMode="decimal" placeholder="0.0" /></span>
+            <span className="tp-pc-row-label">{tw("gpa-calculator.priorCreditsLabel")}</span>
+            <span className="tp-pc-row-input"><input aria-label={tw("gpa-calculator.priorCreditsLabel")} value={priorCredits} onChange={(event) => setPriorCredits(event.target.value)} inputMode="numeric" placeholder="0" /></span>
           </div>
         </>
       }

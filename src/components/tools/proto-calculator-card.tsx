@@ -212,7 +212,15 @@ function ProtoDateInput({
           dir="ltr"
           value={value}
           placeholder="YYYY-MM-DD"
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/gu, "").slice(0, 8);
+            const formatted = digits.length > 6
+              ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`
+              : digits.length > 4
+                ? `${digits.slice(0, 4)}-${digits.slice(4)}`
+                : digits;
+            onChange(formatted);
+          }}
           autoComplete="off"
         />
         <button
