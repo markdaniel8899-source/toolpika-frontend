@@ -12018,3 +12018,48 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   padding-bottom: 12px;
   border-top: 0;
 }
+
+/* Active toggles: solid indigo plate with white text. */
+.tp-tool-segment button[aria-selected="true"],
+.tp-image-pill[aria-pressed="true"],
+.tp-image-pill.is-on {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: #fff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Saved heart: white outline on the indigo plate. */
+.tp-wish-btn.is-saved .tp-heart-path,
+.tp-wish-btn.is-saved .tp-heart-trail {
+  stroke: #fff;
+}
+
+.tp-tool-pane button[aria-pressed="true"]:not(.tp-image-pill):not(.tp-wish-btn) {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+/* One 30px height for every header action. */
+.tp-tool-bar .tp-tool-actions button,
+.tp-workspace-bar-actions button {
+  height: 30px;
+  min-height: 30px;
+  padding-inline: 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.tp-tool-bar .tp-wish-btn,
+.tp-workspace-bar .tp-wish-btn,
+.tp-tool-bar .tp-calc-share {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+/* Calculator icon plate gets the same soft shadow as the other tools. */
+.tp-pc-mark {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent);
+}
