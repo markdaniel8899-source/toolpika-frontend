@@ -10745,10 +10745,10 @@ details[open] > summary::after {
 /* Dark ls -l terminal preview (Chmod Calculator). */
 .tp-terminal-preview {
   padding: 12px 14px;
-  border: 1px solid #2a2d36;
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: #1b1d24;
-  color: #d7d9e0;
+  background: color-mix(in srgb, var(--text) 92%, var(--surface));
+  color: var(--surface);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11.5px;
   line-height: 1.8;
@@ -10771,6 +10771,10 @@ details[open] > summary::after {
   background: var(--border);
   transition: background-color var(--dur-base) ease;
 }
+
+.tp-strength-meter span[data-on="true"][data-tone="accent"] { background: var(--accent); }
+.tp-strength-meter span[data-on="true"][data-tone="warning"] { background: var(--warning); }
+.tp-strength-meter span[data-on="true"][data-tone="danger"] { background: var(--danger); }
 
 /* Crack-time / entropy / composition metric cards. */
 .tp-metric-cards {
@@ -12020,4 +12024,25 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-workspace-mark svg {
   width: 16px;
   height: 16px;
+}
+
+/* Dark, numbered output rows for crypto tools (blueprint code-dark surface). */
+.tp-code-editor--dark {
+  background: color-mix(in srgb, var(--text) 92%, var(--surface));
+  color: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.tp-code-editor--dark .tp-code-editor-body { max-height: 280px; }
+
+.tp-code-editor--dark .tp-code-line:hover { background: color-mix(in srgb, var(--surface) 8%, transparent); }
+
+.tp-code-editor--dark .tp-code-line-num { color: var(--muted); }
+
+/* Chmod permission matrix. */
+.tp-chmod-matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+  align-items: center;
 }

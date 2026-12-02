@@ -2,19 +2,13 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  CopyButton,
-  DownloadButton,
-  SegmentedControl,
   ToolBadge,
-  ToolEmpty,
   ToolPane,
   ToolShell,
   selectClassName,
-  useCopyShortcut,
-} from "../workspace-ui";
+} from "@/components/tools/workspace-ui";
 import {
   base64ToBytes,
   bytesToBase64,
@@ -23,17 +17,12 @@ import {
   checkPassphrase,
   constantTimeEqual,
   DEFAULT_ITERATIONS,
-  formatHash,
-  KEY_LENGTH_OPTIONS,
-  parseHash,
   PBKDF2_DIGEST_BYTES,
   PBKDF2_SALT_BYTES,
   PBKDF2_SAMPLE,
   type HashMode,
   type Pbkdf2Algorithm,
 } from "./bcrypt-generator.logic";
-
-const ERROR_ID = "tp-pbkdf2-error";
 
 type Status = "idle" | "generated" | "matched" | "failed" | "error";
 type Issue = "empty" | "short" | "iterations" | "salt" | "hash" | "crypto";
@@ -64,15 +53,7 @@ interface RunInput {
   keyLength: number;
   algorithm: Pbkdf2Algorithm;
   outputFormat: OutputFormat;
-  stored: string;
-}
-
-interface RunResult {
-  status: Status;
-  issue: Issue | null;
-  derived: string;
-  portable: string;
-  nextSalt?: string;
+  verifyKey: string;
 }
 
 async function derivePbkdf2(
@@ -82,13 +63,7 @@ async function derivePbkdf2(
   algorithm: Pbkdf2Algorithm,
   lengthBits: number,
 ): Promise<Uint8Array> {
-  const material = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(passphrase),
-    "PBKDF2",
-    false,
-    ["deriveBits"],
-  );
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: algorithm, salt: new Uint8Array(salt), iterations },
     material,
@@ -105,67 +80,47 @@ export default function BcryptGenerator() {
   const [passphrase, setPassphrase] = useState("");
   const [salt, setSalt] = useState("");
   const [iterations, setIterations] = useState(String(DEFAULT_ITERATIONS));
-  const [keyLength, setKeyLength] = useState<number>(PBKDF2_DIGEST_BYTES);
   const [algorithm, setAlgorithm] = useState<Pbkdf2Algorithm>("SHA-256");
-  const [outputFormat, setOutputFormat] = useState<OutputFormat>("base64");
-  const [stored, setStored] = useState("");
+  const [format, setFormat] = useState<OutputFormat>("hex");
+  const [verifyKey, setVerifyKey] = useState("");
   const [derived, setDerived] = useState("");
-  const [portable, setPortable] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [issue, setIssue] = useState<Issue | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const errorText = issue
-    ? `${tw(ERROR_KEYS[issue])} ${tw(FIX_KEYS[issue])}`
-    : "";
-  const storedKeyLength = mode === "verify" ? parseHash(stored)?.keyLength : undefined;
-  const statusText =
-    status === "generated"
-      ? tw("bcrypt-generator.statusGenerated")
-      : status === "matched"
-        ? tw("bcrypt-generator.statusMatched")
-        : status === "failed"
-          ? tw("bcrypt-generator.statusFailed")
-          : status === "error"
-            ? t("error")
-            : "";
-  const statusTone: "neutral" | "danger" | "warning" | "accent" | "success" =
-    status === "matched" || status === "generated"
-      ? "neutral"
+  const errorText = issue ? `${tw(ERROR_KEYS[issue])} ${tw(FIX_KEYS[issue])}` : "";
+  const statusText = status === "generated"
+    ? tw("bcrypt-generator.statusGenerated")
+    : status === "matched"
+      ? tw("bcrypt-generator.statusMatched")
       : status === "failed"
-        ? "danger"
+        ? tw("bcrypt-generator.statusFailed")
         : status === "error"
-          ? "warning"
-          : "neutral";
-
-  useCopyShortcut(() => {
-    const text = derived || portable;
-    if (text) void navigator.clipboard.writeText(text);
-  });
+          ? t("error")
+          : "";
 
   const run = useCallback(async (input: RunInput) => {
     const id = runCounter.current + 1;
     runCounter.current = id;
-    const commit = (result: RunResult) => {
+    const commit = (next: { status: Status; issue: Issue | null; derived: string; salt?: string }) => {
       if (id !== runCounter.current) return;
-      setStatus(result.status);
-      setIssue(result.issue);
-      setDerived(result.derived);
-      setPortable(result.portable);
-      if (result.nextSalt !== undefined) setSalt(result.nextSalt);
+      setStatus(next.status);
+      setIssue(next.issue);
+      setDerived(next.derived);
+      if (next.salt !== undefined) setSalt(next.salt);
+      setBusy(false);
     };
-    const formatBytes = (bytes: Uint8Array) =>
-      input.outputFormat === "hex" ? bytesToHex(bytes) : bytesToBase64(bytes);
 
     const passphraseIssue = checkPassphrase(input.passphrase);
     if (passphraseIssue) {
-      commit({ status: "error", issue: passphraseIssue, derived: "", portable: "" });
+      commit({ status: "error", issue: passphraseIssue, derived: "" });
       return;
     }
 
     if (input.mode === "generate") {
       const rounds = Number(input.iterations);
       if (!checkIterations(rounds)) {
-        commit({ status: "error", issue: "iterations", derived: "", portable: "" });
+        commit({ status: "error", issue: "iterations", derived: "" });
         return;
       }
       const supplied = input.salt.trim();
@@ -173,54 +128,46 @@ export default function BcryptGenerator() {
         ? base64ToBytes(supplied)
         : crypto.getRandomValues(new Uint8Array(PBKDF2_SALT_BYTES));
       if (!saltBytes) {
-        commit({ status: "error", issue: "salt", derived: "", portable: "" });
+        commit({ status: "error", issue: "salt", derived: "" });
         return;
       }
-      const saltText = supplied || bytesToBase64(saltBytes);
+      setBusy(true);
       try {
-        const raw = await derivePbkdf2(input.passphrase, saltBytes, rounds, input.algorithm, input.keyLength * 8);
+        const raw = await derivePbkdf2(input.passphrase, saltBytes, rounds, input.algorithm, PBKDF2_DIGEST_BYTES * 8);
+        const text = input.outputFormat === "hex" ? bytesToHex(raw) : bytesToBase64(raw);
         commit({
           status: "generated",
           issue: null,
-          derived: formatBytes(raw),
-          portable: formatHash({
-            iterations: rounds,
-            salt: saltText,
-            digest: bytesToBase64(raw),
-            algorithm: input.algorithm,
-            keyLength: raw.byteLength,
-          }),
-          nextSalt: supplied ? undefined : saltText,
+          derived: text,
+          salt: supplied ? undefined : bytesToBase64(saltBytes),
         });
       } catch {
-        commit({ status: "error", issue: "crypto", derived: "", portable: "" });
+        commit({ status: "error", issue: "crypto", derived: "" });
       }
       return;
     }
 
-    const parts = parseHash(input.stored);
-    const saltBytes = parts ? base64ToBytes(parts.salt) : null;
-    if (!parts || !saltBytes) {
-      commit({ status: "error", issue: "hash", derived: "", portable: "" });
+    const rounds = Number(input.iterations);
+    if (!checkIterations(rounds)) {
+      commit({ status: "error", issue: "iterations", derived: "" });
       return;
     }
+    const saltBytes = input.salt.trim()
+      ? base64ToBytes(input.salt.trim())
+      : crypto.getRandomValues(new Uint8Array(PBKDF2_SALT_BYTES));
+    if (!saltBytes) {
+      commit({ status: "error", issue: "salt", derived: "" });
+      return;
+    }
+    setBusy(true);
     try {
-      const raw = await derivePbkdf2(
-        input.passphrase,
-        saltBytes,
-        parts.iterations,
-        parts.algorithm,
-        parts.keyLength * 8,
-      );
-      const matches = constantTimeEqual(bytesToBase64(raw), parts.digest);
-      commit({
-        status: matches ? "matched" : "failed",
-        issue: null,
-        derived: formatBytes(raw),
-        portable: input.stored.trim(),
-      });
+      const raw = await derivePbkdf2(input.passphrase, saltBytes, rounds, input.algorithm, PBKDF2_DIGEST_BYTES * 8);
+      const text = input.outputFormat === "hex" ? bytesToHex(raw) : bytesToBase64(raw);
+      const expected = input.verifyKey.trim().toLowerCase();
+      const matches = Boolean(expected) && constantTimeEqual(text.toLowerCase(), expected);
+      commit({ status: matches ? "matched" : "failed", issue: null, derived: text });
     } catch {
-      commit({ status: "error", issue: "crypto", derived: "", portable: "" });
+      commit({ status: "error", issue: "crypto", derived: "" });
     }
   }, []);
 
@@ -229,34 +176,32 @@ export default function BcryptGenerator() {
     passphrase,
     salt,
     iterations,
-    keyLength,
+    keyLength: PBKDF2_DIGEST_BYTES,
     algorithm,
-    outputFormat,
-    stored,
+    outputFormat: format,
+    verifyKey,
     ...patch,
   });
-
-  const handleClear = () => {
-    runCounter.current += 1;
-    setPassphrase("");
-    setSalt("");
-    setStored("");
-    setDerived("");
-    setPortable("");
-    setStatus("idle");
-    setIssue(null);
-  };
 
   const handleSample = () => {
     setPassphrase(PBKDF2_SAMPLE);
     void run(current({ passphrase: PBKDF2_SAMPLE }));
   };
 
-  const handleModeChange = (next: HashMode) => {
+  const handleReset = () => {
+    runCounter.current += 1;
+    setPassphrase("");
+    setSalt("");
+    setVerifyKey("");
+    setDerived("");
+    setStatus("idle");
+    setIssue(null);
+  };
+
+  const handleMode = (next: HashMode) => {
     runCounter.current += 1;
     setMode(next);
     setDerived("");
-    setPortable("");
     setStatus("idle");
     setIssue(null);
   };
@@ -267,11 +212,6 @@ export default function BcryptGenerator() {
     void run(current({ salt: fresh }));
   };
 
-  const handleOutputFormatChange = (next: OutputFormat) => {
-    setOutputFormat(next);
-    void run(current({ outputFormat: next }));
-  };
-
   return (
     <ToolShell
       slug="bcrypt-generator"
@@ -280,259 +220,119 @@ export default function BcryptGenerator() {
       sampleLabel={tw("bcrypt-generator.sampleAction")}
       resetLabel={t("clear")}
       onSample={handleSample}
-      onReset={handleClear}
+      onReset={handleReset}
       ribbonNote={tw("bcrypt-generator.ribbonNote")}
       notice={errorText || undefined}
       noticeTone="danger"
+      bodyClassName="tp-image-body--5-7"
+      tabs={
+        <div className="tp-tool-segment" role="tablist" aria-label={tw("bcrypt-generator.modeLabel")}>
+          {([
+            { value: "generate" as const, label: tw("bcrypt-generator.modeGenerate") },
+            { value: "verify" as const, label: tw("bcrypt-generator.modeVerify") },
+          ]).map((item) => (
+            <button key={item.value} type="button" role="tab" aria-selected={mode === item.value} onClick={() => handleMode(item.value)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      }
       input={
-        <ToolPane
-          id="tp-pbkdf2-input-title"
-          title={tw("bcrypt-generator.inputTitle")}
-          hint={tw("bcrypt-generator.inputHint")}
-          footer={
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium text-[var(--muted)]">
-              <span>{tw("bcrypt-generator.algorithmLabel")}</span>
-              <strong dir="ltr">{algorithm}</strong>
-              <span aria-hidden="true">•</span>
-              <span>{tw("bcrypt-generator.roundsLabel")}</span>
-              <strong dir="ltr">
-                {mode === "generate" ? Number(iterations).toLocaleString("en-US") : tw("bcrypt-generator.fromHash")}
-              </strong>
-              <span aria-hidden="true">•</span>
-              <span>{tw("bcrypt-generator.keyLengthLabel")}</span>
-              <strong dir="ltr">
-                {storedKeyLength ?? (mode === "generate" ? keyLength : tw("bcrypt-generator.fromHash"))}
-              </strong>
-            </div>
-          }
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<HashMode>
-              label={tw("bcrypt-generator.modeLabel")}
-              value={mode}
-              options={[
-                { value: "generate", label: tw("bcrypt-generator.modeGenerate") },
-                { value: "verify", label: tw("bcrypt-generator.modeVerify") },
-              ]}
-              onChange={handleModeChange}
-            />
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <label htmlFor="tp-pbkdf2-passphrase" className="text-sm font-medium text-[var(--text)]">
-              {tw("bcrypt-generator.passphraseLabel")}
-            </label>
+        <ToolPane id="pbkdf2-input-title" title={tw("bcrypt-generator.inputTitle")}>
+          <label className="flex flex-col gap-1" htmlFor="pb-pass">
+            <span className="tp-tool-label">{tw("bcrypt-generator.passphraseLabel")}</span>
             <input
-              id="tp-pbkdf2-passphrase"
-              type="password"
+              id="pb-pass"
+              type="text"
               className={selectClassName}
-              dir="ltr"
-              autoComplete="new-password"
               value={passphrase}
-              placeholder={tw("bcrypt-generator.passphrasePlaceholder")}
-              aria-invalid={Boolean(errorText)}
-              aria-describedby={errorText ? ERROR_ID : undefined}
-              onChange={(event) => {
-                const value = event.target.value;
-                setPassphrase(value);
-                void run(current({ passphrase: value }));
-              }}
+              onChange={(event) => { setPassphrase(event.target.value); void run(current({ passphrase: event.target.value })); }}
             />
-            <p className="tp-tool-hint">{tw("bcrypt-generator.passphraseHint")}</p>
+          </label>
+
+          <div className="tp-tool-group tp-tool-group--flush">
+            <label className="tp-tool-label" htmlFor="pb-salt">{tw("bcrypt-generator.saltLabel")}</label>
+            <div className="relative">
+              <input
+                id="pb-salt"
+                className={`${selectClassName} pr-32`}
+                value={salt}
+                onChange={(event) => { setSalt(event.target.value); void run(current({ salt: event.target.value })); }}
+              />
+              <Button type="button" variant="secondary" size="sm" className="absolute right-0 top-0 h-[42px] rounded-l-none" onClick={handleRandomSalt}>
+                {tw("bcrypt-generator.randomSalt")}
+              </Button>
+            </div>
           </div>
 
-          {mode === "generate" ? (
-            <>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <label htmlFor="tp-pbkdf2-salt" className="text-sm font-medium text-[var(--text)]">
-                  {tw("bcrypt-generator.saltLabel")}
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="tp-pbkdf2-salt"
-                    className={`${selectClassName} min-w-0 flex-1`}
-                    dir="ltr"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={salt}
-                    placeholder={tw("bcrypt-generator.saltPlaceholder")}
-                    aria-invalid={Boolean(errorText)}
-                    aria-describedby={errorText ? ERROR_ID : undefined}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setSalt(value);
-                      void run(current({ salt: value }));
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="shrink-0"
-                    onClick={handleRandomSalt}
-                  >
-                    {tw("bcrypt-generator.randomSalt")}
-                  </Button>
-                </div>
-                <p className="tp-tool-hint">{tw("bcrypt-generator.saltHint")}</p>
-              </div>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <label htmlFor="tp-pbkdf2-iterations" className="text-sm font-medium text-[var(--text)]">
-                  {tw("bcrypt-generator.iterationsLabel")}
-                </label>
-                <div className="relative">
-                  <input
-                    id="tp-pbkdf2-iterations"
-                    type="number"
-                    inputMode="numeric"
-                    min={10000}
-                    step={1000}
-                    className={`${selectClassName} pr-20`}
-                    dir="ltr"
-                    value={iterations}
-                    aria-invalid={Boolean(errorText)}
-                    aria-describedby={errorText ? ERROR_ID : undefined}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setIterations(value);
-                      void run(current({ iterations: value }));
-                    }}
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
-                    {tw("bcrypt-generator.roundsSuffix")}
-                  </span>
-                </div>
-                <p className="tp-tool-hint">{tw("bcrypt-generator.iterationsHint")}</p>
-              </div>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <SegmentedControl<Pbkdf2Algorithm>
-                  label={tw("bcrypt-generator.algorithmLabel")}
-                  value={algorithm}
-                  options={[
-                    { value: "SHA-256", label: tw("bcrypt-generator.algorithmSha256") },
-                    { value: "SHA-512", label: tw("bcrypt-generator.algorithmSha512") },
-                  ]}
-                  onChange={(next) => {
-                    setAlgorithm(next);
-                    void run(current({ algorithm: next }));
-                  }}
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1" htmlFor="pb-iter">
+              <span className="tp-tool-label">{tw("bcrypt-generator.iterationsLabel")}</span>
+              <div className="relative">
+                <input
+                  id="pb-iter"
+                  type="number"
+                  min={1}
+                  className={`${selectClassName} pr-20`}
+                  value={iterations}
+                  onChange={(event) => { setIterations(event.target.value); void run(current({ iterations: event.target.value })); }}
                 />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">rounds</span>
               </div>
-
-              <details className="tp-tool-group tp-tool-group--flush">
-                <summary className="tp-tool-group-title cursor-pointer">
-                  {tw("bcrypt-generator.advancedOptions")}
-                </summary>
-                <div className="mt-3 flex flex-col gap-2">
-                  <label htmlFor="tp-pbkdf2-key-length" className="text-sm font-medium text-[var(--text)]">
-                    {tw("bcrypt-generator.keyLengthLabel")}
-                  </label>
-                  <select
-                    id="tp-pbkdf2-key-length"
-                    className={selectClassName}
-                    value={keyLength}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      setKeyLength(value);
-                      void run(current({ keyLength: value }));
-                    }}
-                  >
-                    {KEY_LENGTH_OPTIONS.map((value) => (
-                      <option key={value} value={value}>
-                        {tw("bcrypt-generator.byteCount", { count: value })}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="tp-tool-hint">{tw("bcrypt-generator.keyLengthHint")}</p>
-                </div>
-              </details>
-            </>
-          ) : (
+            </label>
             <div className="tp-tool-group tp-tool-group--flush">
-              <label htmlFor="tp-pbkdf2-hash" className="text-sm font-medium text-[var(--text)]">
-                {tw("bcrypt-generator.hashLabel")}
-              </label>
-              <textarea
-                id="tp-pbkdf2-hash"
-                className={`${selectClassName} tp-tool-editor`}
-                dir="ltr"
-                rows={4}
-                value={stored}
-                placeholder={tw("bcrypt-generator.hashPlaceholder")}
-                spellCheck={false}
-                aria-invalid={Boolean(errorText)}
-                aria-describedby={errorText ? ERROR_ID : undefined}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setStored(value);
-                  void run(current({ stored: value }));
-                }}
-              />
-              <p className="tp-tool-hint">{tw("bcrypt-generator.hashHint")}</p>
+              <span className="tp-tool-label">{tw("bcrypt-generator.algorithmLabel")}</span>
+              <div className="tp-image-pills">
+                {([
+                  { value: "SHA-256" as const, label: tw("bcrypt-generator.algorithmSha256") },
+                  { value: "SHA-512" as const, label: tw("bcrypt-generator.algorithmSha512") },
+                ]).map((item) => (
+                  <button key={item.value} type="button" className="tp-image-pill" aria-pressed={algorithm === item.value} onClick={() => { setAlgorithm(item.value); void run(current({ algorithm: item.value })); }}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
+          </div>
+
+          {mode === "verify" ? (
+            <label className="flex flex-col gap-1" htmlFor="pb-verify" style={{ marginTop: 14 }}>
+              <span className="tp-tool-label">{tw("bcrypt-generator.verifyKey")}</span>
+              <input
+                id="pb-verify"
+                className={selectClassName}
+                value={verifyKey}
+                placeholder={tw("bcrypt-generator.verifyPlaceholder")}
+                onChange={(event) => { setVerifyKey(event.target.value); void run(current({ verifyKey: event.target.value })); }}
+              />
+            </label>
+          ) : null}
         </ToolPane>
       }
       result={
         <ToolPane
-          id="tp-pbkdf2-result-title"
-          title={tw("bcrypt-generator.resultTitle")}
-          hint={tw("bcrypt-generator.resultHint")}
-          result
-          actions={
-            <div className="flex items-center gap-2">
-              <CopyButton text={derived} label={t("copy")} copiedLabel={t("copied")} />
-              <DownloadButton
-                content={portable}
-                fileName="pbkdf2-hash.txt"
-                label={t("download")}
-              />
-            </div>
-          }
-          footer={
-            portable ? (
-              <div className="tp-meta-pill" aria-live="polite">
-                <span>{tw("bcrypt-generator.portableLabel")}</span>
-                <strong dir="ltr" className="truncate">{portable}</strong>
-              </div>
-            ) : null
-          }
+          id="pbkdf2-result-title"
+          title={mode === "verify" ? tw("bcrypt-generator.verifyTitle") : tw("bcrypt-generator.derivedKeyLabel")}
+          actions={statusText ? <ToolBadge tone={status === "failed" || status === "error" ? "danger" : "neutral"}>{statusText}</ToolBadge> : null}
         >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="flex flex-wrap items-center gap-2">
-              <ToolBadge tone={statusTone}>{statusText}</ToolBadge>
-            </div>
-            <SegmentedControl<OutputFormat>
-              label={tw("bcrypt-generator.outputFormatLabel")}
-              value={outputFormat}
-              options={[
-                { value: "base64", label: tw("bcrypt-generator.outputBase64") },
-                { value: "hex", label: tw("bcrypt-generator.outputHex") },
-              ]}
-              onChange={handleOutputFormatChange}
-            />
+          <div className="tp-image-pills">
+            {([
+              { value: "hex" as const, label: tw("bcrypt-generator.outputHex") },
+              { value: "base64" as const, label: tw("bcrypt-generator.outputBase64") },
+            ]).map((item) => (
+              <button key={item.value} type="button" className="tp-image-pill" aria-pressed={format === item.value} onClick={() => { setFormat(item.value); void run(current({ outputFormat: item.value })); }}>
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {derived ? (
-            <div className="tp-tool-group tp-tool-group--flush" aria-live="polite">
-              <span className="tp-tool-label">
-                {mode === "verify" ? tw("bcrypt-generator.hashLabel") : tw("bcrypt-generator.derivedKeyLabel")}
-              </span>
-              <div className="tp-output-viewer tp-output-viewer--tinted" role="region" aria-label={tw("bcrypt-generator.derivedKeyLabel")}>
-                <code dir="ltr">{derived}</code>
-              </div>
-            </div>
-          ) : (
-            <div aria-live="polite">
-              <ToolEmpty
-                icon={<KeyRound aria-hidden="true" />}
-                title={tw("bcrypt-generator.emptyTitle")}
-                hint={tw("bcrypt-generator.emptyHint")}
-              />
-            </div>
-          )}
+          <div className="tp-output-viewer tp-output-viewer--tinted" aria-live="polite">
+            <code dir="ltr">{derived || (busy ? tw("bcrypt-generator.working") : tw("bcrypt-generator.emptyTitle"))}</code>
+          </div>
+
+          <Button type="button" onClick={() => void navigator.clipboard?.writeText(derived)} disabled={!derived}>
+            {tw("bcrypt-generator.copyKey")}
+          </Button>
         </ToolPane>
       }
     />

@@ -12,6 +12,8 @@ export type RandomStringOptions = {
   digits: boolean;
   symbols: boolean;
   excludeLookAlike: boolean;
+  /** Optional explicit pool for preset character sets (hex, Base64URL, custom). */
+  customPool?: string;
 };
 
 export const LIMITS = {
@@ -103,6 +105,10 @@ function withoutLookAlikes(chars: string): string {
 
 /** Combine the selected character sets into one unbiased pool. */
 export function buildPool(options: RandomStringOptions): string {
+  if (options.customPool) {
+    const pool = options.customPool;
+    return options.excludeLookAlike ? withoutLookAlikes(pool) : pool;
+  }
   const groups = [
     options.lower ? SETS.lower : "",
     options.upper ? SETS.upper : "",

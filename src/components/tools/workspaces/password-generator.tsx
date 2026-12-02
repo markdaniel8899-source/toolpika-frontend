@@ -2,30 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Eye, EyeOff, RefreshCw, X } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  CheckboxRow,
-  CopyButton,
-  SegmentedControl,
-  Stat,
-  ToolBadge,
-  ToolField,
-  ToolPane,
-  ToolShell,
-  selectClassName,
-} from "@/components/tools/workspace-ui";
-import {
-  assessPassword,
-  BAND_LABEL_KEYS,
-  CHECK_KEYS,
-  CHECK_ORDER,
-} from "./password-strength-checker.logic";
+import { ToolBadge, ToolPane, ToolShell, selectClassName } from "@/components/tools/workspace-ui";
 
 /**
- * Character sets exclude look-alike characters (i, l, 1, L, o, 0, O) so a
- * generated password can be read aloud or typed from a screen without
- * guessing.
+ * Character sets exclude look-alike characters (i, l, 1, L, o, 0, O) unless
+ * the ambiguity filter is off, so generated secrets stay easy to read aloud.
  */
 const SETS = {
   lower: "abcdefghjkmnpqrstuvwxyz",
@@ -33,6 +16,7 @@ const SETS = {
   numbers: "23456789",
   symbols: "!@#$%^&*()-_=+[]{};:,.?",
 };
+const AMBIGUOUS = /[O0l1I|]/gu;
 
 const WORDS = [
   "amber", "anchor", "atlas", "beacon", "brisk", "canyon", "cedar", "cloud",
@@ -43,16 +27,17 @@ const WORDS = [
   "thistle", "velvet", "willow", "zephyr",
 ];
 
+type Mode = "random" | "passphrase";
+type Separator = "-" | "." | "_";
+
 interface Options {
   length: number;
   lower: boolean;
   upper: boolean;
   numbers: boolean;
   symbols: boolean;
+  excludeAmbiguous: boolean;
 }
-
-type Mode = "generate" | "check" | "passphrase";
-type Separator = "-" | "." | "_";
 
 const DEFAULT_OPTIONS: Options = {
   length: 20,
@@ -60,6 +45,7 @@ const DEFAULT_OPTIONS: Options = {
   upper: true,
   numbers: true,
   symbols: true,
+  excludeAmbiguous: false,
 };
 
 function randomInt(max: number) {
@@ -68,45 +54,27 @@ function randomInt(max: number) {
   return values[0] % max;
 }
 
-function pick(source: string) {
-  return source[randomInt(source.length)];
-}
-
-function shuffle(value: string) {
-  const characters = [...value];
-
+function buildPassword(options: Options) {
+  let pool = "";
+  if (options.upper) pool += SETS.upper;
+  if (options.lower) pool += SETS.lower;
+  if (options.numbers) pool += SETS.numbers;
+  if (options.symbols) pool += SETS.symbols;
+  if (options.excludeAmbiguous) pool = pool.replace(AMBIGUOUS, "");
+  if (!pool) pool = SETS.lower;
+  const characters = Array.from({ length: options.length }, () => pool[randomInt(pool.length)]);
   for (let index = characters.length - 1; index > 0; index -= 1) {
     const target = randomInt(index + 1);
     [characters[index], characters[target]] = [characters[target], characters[index]];
   }
-
   return characters.join("");
-}
-
-function buildPassword(options: Options) {
-  const groups = [
-    options.lower ? SETS.lower : "",
-    options.upper ? SETS.upper : "",
-    options.numbers ? SETS.numbers : "",
-    options.symbols ? SETS.symbols : "",
-  ].filter(Boolean);
-
-  if (groups.length === 0) return "";
-
-  const pool = groups.join("");
-  const required = groups.map((group) => pick(group));
-  const rest = Array.from(
-    { length: Math.max(0, options.length - required.length) },
-    () => pick(pool),
-  );
-
-  return shuffle([...required, ...rest].join(""));
 }
 
 function buildPassphrase(count: number, separator: Separator) {
   return Array.from({ length: count }, () => WORDS[randomInt(WORDS.length)]).join(separator);
 }
 
+/** Letters, digits and symbols are colour-coded with production tokens. */
 function ColoredValue({ value }: { value: string }) {
   return (
     <>
@@ -116,11 +84,10 @@ function ColoredValue({ value }: { value: string }) {
           : /[^A-Za-z0-9]/u.test(character)
             ? "text-[var(--warning)]"
             : "text-[var(--text)]";
-        const ambiguous = /[O0l1I|]/u.test(character);
         return (
           <span
             key={`${character}-${index}`}
-            className={`${tone}${ambiguous ? " underline decoration-dotted underline-offset-4" : ""}`}
+            className={`${tone}${AMBIGUOUS.test(character) ? " underline decoration-dotted underline-offset-4" : ""}`}
           >
             {character}
           </span>
@@ -133,89 +100,58 @@ function ColoredValue({ value }: { value: string }) {
 export default function PasswordGenerator() {
   const t = useTranslations("toolUi");
   const tw = useTranslations("tools");
-  const [length, setLength] = useState(20);
-  const [useUpper, setUseUpper] = useState(true);
-  const [useLower, setUseLower] = useState(true);
-  const [useNumbers, setUseNumbers] = useState(true);
-  const [useSymbols, setUseSymbols] = useState(true);
-  const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<Mode>("generate");
-  const [checkInput, setCheckInput] = useState("");
+  const [mode, setMode] = useState<Mode>("random");
+  const [options, setOptions] = useState<Options>(DEFAULT_OPTIONS);
   const [wordCount, setWordCount] = useState(4);
   const [separator, setSeparator] = useState<Separator>("-");
-  const [showCheck, setShowCheck] = useState(false);
+  const [value, setValue] = useState("");
 
-  const options: Options = {
-    length,
-    lower: useLower,
-    upper: useUpper,
-    numbers: useNumbers,
-    symbols: useSymbols,
+  const generate = () => {
+    setValue(mode === "passphrase" ? buildPassphrase(wordCount, separator) : buildPassword(options));
   };
 
-  // Generate once after hydration: the server and client would otherwise
-  // produce different random strings and break the markup match.
+  // Generate after hydration so SSR and client markup stay identical.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setPassword(buildPassword(DEFAULT_OPTIONS)));
-
+    const frame = requestAnimationFrame(() => setValue(buildPassword(DEFAULT_OPTIONS)));
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const variety =
-    Number(useLower) + Number(useUpper) + Number(useNumbers) + Number(useSymbols);
-  const noGroups = variety === 0;
+  const bits = useMemo(() => {
+    if (!value) return 0;
+    if (mode === "passphrase") return Math.round(wordCount * 11);
+    let pool = 0;
+    if (options.upper) pool += 26;
+    if (options.lower) pool += 26;
+    if (options.numbers) pool += 10;
+    if (options.symbols) pool += 32;
+    if (options.excludeAmbiguous) pool = Math.max(1, pool - 7);
+    return Math.round(value.length * Math.log2(pool || 26));
+  }, [value, mode, wordCount, options]);
 
-  const assessed = mode === "check" ? checkInput : password;
-  const assessment = useMemo(
-    () => assessPassword(assessed, 12),
-    [assessed],
-  );
-
-  const entropyBits =
-    mode === "passphrase" ? wordCount * 11 : assessment.entropyBits;
-  const strengthLabel =
-    mode === "passphrase"
-      ? entropyBits >= 44
-        ? tw("password-strength-checker.bandStrong")
-        : tw("password-strength-checker.bandGood")
-      : tw(BAND_LABEL_KEYS[assessment.band]);
-
-  const handleGenerate = () => {
-    if (noGroups) return;
-    setPassword(buildPassword(options));
-  };
+  const tierKey = bits >= 100 ? "tierVeryStrong" : bits >= 70 ? "tierStrong" : bits >= 40 ? "tierFair" : "tierWeak";
+  const meta = mode === "passphrase"
+    ? `${wordCount} ${tw("password-generator.words")}`
+    : `${options.length} ${t("characters")}`;
 
   const handleSample = () => {
-    setLength(DEFAULT_OPTIONS.length);
-    setUseLower(DEFAULT_OPTIONS.lower);
-    setUseUpper(DEFAULT_OPTIONS.upper);
-    setUseNumbers(DEFAULT_OPTIONS.numbers);
-    setUseSymbols(DEFAULT_OPTIONS.symbols);
+    setMode("random");
+    setOptions(DEFAULT_OPTIONS);
     setWordCount(4);
     setSeparator("-");
-    setMode("generate");
-    setPassword(buildPassword(DEFAULT_OPTIONS));
+    setValue(buildPassword(DEFAULT_OPTIONS));
   };
 
   const handleReset = () => {
-    setLength(DEFAULT_OPTIONS.length);
-    setUseLower(DEFAULT_OPTIONS.lower);
-    setUseUpper(DEFAULT_OPTIONS.upper);
-    setUseNumbers(DEFAULT_OPTIONS.numbers);
-    setUseSymbols(DEFAULT_OPTIONS.symbols);
+    setMode("random");
+    setOptions(DEFAULT_OPTIONS);
     setWordCount(4);
     setSeparator("-");
-    setMode("generate");
-    setCheckInput("");
-    setPassword("");
+    setValue("");
   };
 
-  const handleModeChange = (next: Mode) => {
-    setMode(next);
-    if (next === "passphrase") setPassword(buildPassphrase(wordCount, separator));
+  const toggle = (key: keyof Pick<Options, "upper" | "lower" | "numbers" | "symbols" | "excludeAmbiguous">) => {
+    setOptions((previous) => ({ ...previous, [key]: !previous[key] }));
   };
-
-  const displayValue = mode === "passphrase" ? password : assessed;
 
   return (
     <ToolShell
@@ -228,210 +164,142 @@ export default function PasswordGenerator() {
       onReset={handleReset}
       ribbonNote={tw("password-generator.ribbonNote")}
       input={
-        <ToolPane
-          id="password-generator-settings"
-          title={tw("password-generator.modeLabel")}
-        >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<Mode>
-              label={tw("password-generator.modeLabel")}
-              value={mode}
-              options={[
-                { value: "generate", label: tw("password-generator.modeGenerate") },
-                { value: "passphrase", label: tw("password-generator.modePassphrase") },
-                { value: "check", label: tw("password-generator.modeCheck") },
-              ]}
-              onChange={handleModeChange}
-            />
+        <ToolPane id="password-generator-workspace" title={tw("password-generator.title")}>
+          <div className="tp-tool-segment" role="tablist" aria-label={tw("password-generator.modeLabel")}>
+            {([
+              { value: "random" as const, label: tw("password-generator.modeGenerate") },
+              { value: "passphrase" as const, label: tw("password-generator.modePassphrase") },
+            ]).map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                aria-selected={mode === item.value}
+                onClick={() => {
+                  setMode(item.value);
+                  setValue(item.value === "passphrase" ? buildPassphrase(wordCount, separator) : buildPassword(options));
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {mode === "check" ? (
-            <div className="tp-tool-group">
-              <label htmlFor="password-check-input" className="text-sm font-medium text-[var(--text)]">
-                {tw("password-generator.checkLabel")}
-              </label>
-              <div className="relative">
-                <input
-                  id="password-check-input"
-                  type={showCheck ? "text" : "password"}
-                  className={`${selectClassName} pr-12`}
-                  dir="ltr"
-                  autoComplete="off"
-                  value={checkInput}
-                  placeholder={tw("password-generator.checkPlaceholder")}
-                  onChange={(event) => setCheckInput(event.target.value)}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={showCheck ? tw("password-strength-checker.hideAction") : tw("password-strength-checker.showAction")}
-                  onClick={() => setShowCheck((previous) => !previous)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2"
-                >
-                  {showCheck ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-                </Button>
-              </div>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="tp-tool-pane-head">
+              <span className="tp-tool-label">{tw("password-generator.generatedValue")}</span>
+              <ToolBadge tone="accent">{`${tw(`password-generator.${tierKey}`)} • ${bits}-bit`}</ToolBadge>
             </div>
-          ) : mode === "passphrase" ? (
-            <div className="tp-tool-group tp-tool-group--flush">
-              <ToolField label={tw("password-generator.wordCountLabel")} htmlFor="password-word-count">
+            <div className="tp-output-viewer tp-output-viewer--tinted" aria-live="polite">
+              <code dir="ltr" className="text-base font-bold"><ColoredValue value={value} /></code>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant="secondary" size="icon" aria-label={t("generate")} onClick={generate}>
+                <RefreshCw aria-hidden="true" />
+              </Button>
+              <Button type="button" onClick={() => void navigator.clipboard?.writeText(value)}>
+                {tw("password-generator.copyPassword")}
+              </Button>
+              <ToolBadge tone="neutral">{meta}</ToolBadge>
+            </div>
+          </div>
+
+          <p className="tp-tool-label" style={{ marginTop: 18 }}>{tw("password-generator.controls")}</p>
+
+          {mode === "random" ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="tp-tool-group tp-tool-group--flush">
+                <label className="tp-tool-label" htmlFor="password-length">{t("passwordLength")}</label>
                 <div className="relative">
                   <input
-                    id="password-word-count"
+                    id="password-length"
+                    type="number"
+                    min={4}
+                    max={64}
+                    value={options.length}
+                    className={`${selectClassName} pr-16`}
+                    onChange={(event) => {
+                      const length = Math.min(64, Math.max(4, Number(event.target.value) || 4));
+                      setOptions((previous) => ({ ...previous, length }));
+                    }}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">chars</span>
+                </div>
+                <input
+                  type="range"
+                  min={4}
+                  max={64}
+                  value={options.length}
+                  aria-label={t("passwordLength")}
+                  onChange={(event) => setOptions((previous) => ({ ...previous, length: Number(event.target.value) }))}
+                  className="w-full accent-[var(--accent-fill)]"
+                />
+              </div>
+              <div className="tp-tool-group tp-tool-group--flush">
+                <span className="tp-tool-label">{tw("password-generator.charSets")}</span>
+                <div className="tp-image-pills">
+                  {([
+                    { key: "upper" as const, label: t("includeUppercase") },
+                    { key: "lower" as const, label: t("includeLowercase") },
+                    { key: "numbers" as const, label: t("includeNumbers") },
+                    { key: "symbols" as const, label: t("includeSymbols") },
+                    { key: "excludeAmbiguous" as const, label: tw("password-generator.excludeAmbiguous") },
+                  ]).map((item) => (
+                    <button key={item.key} type="button" className="tp-image-pill" aria-pressed={options[item.key]} onClick={() => toggle(item.key)}>
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="tp-tool-group tp-tool-group--flush">
+                <label className="tp-tool-label" htmlFor="password-words">{tw("password-generator.wordCountLabel")}</label>
+                <div className="relative">
+                  <input
+                    id="password-words"
                     type="number"
                     min={3}
                     max={10}
-                    className={`${selectClassName} pr-16`}
                     value={wordCount}
+                    className={`${selectClassName} pr-16`}
                     onChange={(event) => {
-                      const next = Math.min(10, Math.max(3, Number(event.target.value) || 3));
-                      setWordCount(next);
-                      setPassword(buildPassphrase(next, separator));
+                      const count = Math.min(10, Math.max(3, Number(event.target.value) || 3));
+                      setWordCount(count);
+                      setValue(buildPassphrase(count, separator));
                     }}
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
-                    words
-                  </span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">words</span>
                 </div>
-              </ToolField>
-              <ToolField label={tw("password-generator.separatorLabel")}>
-                <SegmentedControl<Separator>
-                  label={tw("password-generator.separatorLabel")}
-                  value={separator}
-                  options={[
-                    { value: "-", label: "Hyphen -" },
-                    { value: ".", label: "Dot ." },
-                    { value: "_", label: "Underscore _" },
-                  ]}
-                  onChange={(next) => {
-                    setSeparator(next);
-                    setPassword(buildPassphrase(wordCount, next));
-                  }}
-                />
-              </ToolField>
-            </div>
-          ) : (
-            <>
+              </div>
               <div className="tp-tool-group tp-tool-group--flush">
-                <div className="tp-password-length">
-                  <div className="tp-password-length-head">
-                    <label htmlFor="password-length">{t("passwordLength")}</label>
-                    <span className="tp-password-length-value">{length}</span>
-                  </div>
-                  <input
-                    id="password-length"
-                    type="range"
-                    min={8}
-                    max={64}
-                    step={1}
-                    value={length}
-                    onChange={(event) => setLength(Number(event.target.value))}
-                    className="tp-password-range"
-                  />
-                </div>
-              </div>
-
-              <div className="tp-tool-group">
-                <p className="tp-tool-group-title" id="password-groups-title">
-                  {t("includeUppercase")} / {t("includeNumbers")}
-                </p>
-                <div role="group" aria-labelledby="password-groups-title" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <CheckboxRow id="password-upper" label={t("includeUppercase")} checked={useUpper} onChange={setUseUpper} />
-                  <CheckboxRow id="password-lower" label={t("includeLowercase")} checked={useLower} onChange={setUseLower} />
-                  <CheckboxRow id="password-numbers" label={t("includeNumbers")} checked={useNumbers} onChange={setUseNumbers} />
-                  <CheckboxRow id="password-symbols" label={t("includeSymbols")} checked={useSymbols} onChange={setUseSymbols} />
-                </div>
-              </div>
-
-              <div className="tp-tool-group tp-tool-group--flush">
-                <Button type="button" onClick={handleGenerate} disabled={noGroups}>
-                  <RefreshCw aria-hidden="true" />
-                  {t("generate")}
-                </Button>
-                {noGroups ? (
-                  <p role="alert" className="tp-workspace-error">
-                    {t("error")}
-                  </p>
-                ) : null}
-              </div>
-            </>
-          )}
-        </ToolPane>
-      }
-      result={
-        <ToolPane
-          id="password-generator-result"
-          title={t("result")}
-          result
-          actions={
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="icon"
-                variant="secondary"
-                aria-label={t("copy")}
-                onClick={() => {
-                  if (mode === "passphrase") setPassword(buildPassphrase(wordCount, separator));
-                  else setPassword(buildPassword(options));
-                }}
-              >
-                <RefreshCw aria-hidden="true" />
-              </Button>
-              <CopyButton text={displayValue} label={t("copy")} copiedLabel={t("copied")} />
-            </div>
-          }
-          footer={
-            <div className="tp-meta-pill">
-              <span>{t("characters")}</span>
-              <strong dir="ltr">{displayValue.length}</strong>
-              <span aria-hidden="true">•</span>
-              <span>{tw("password-strength-checker.entropyLabel")}</span>
-              <strong dir="ltr">{entropyBits}</strong>
-            </div>
-          }
-        >
-          <div aria-live="polite" className="tp-tool-group tp-tool-group--flush">
-            {displayValue ? (
-              <>
-                <div className="tp-output-viewer" dir="ltr">
-                  <code className="text-base font-medium tracking-wide">
-                    <ColoredValue value={displayValue} />
-                  </code>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <ToolBadge tone="accent">
-                    {strengthLabel} • {entropyBits}-bit entropy
-                  </ToolBadge>
-                  <ToolBadge tone="neutral">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                    {t("characters")}: {displayValue.length}
-                  </ToolBadge>
-                </div>
-                <dl className="tp-tool-stats tp-tool-stats--inline">
-                  <Stat label={t("passwordLength")} value={displayValue.length} />
-                  <Stat label={tw("password-strength-checker.entropyLabel")} value={entropyBits} />
-                  <Stat label={tw("password-strength-checker.scoreLabel")} value={`${assessment.score}/4`} />
-                </dl>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {CHECK_ORDER.map((key) => (
-                    <li className="tp-check-row" key={key}>
-                      {assessment.checks[key] ? (
-                        <Check className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
-                      ) : (
-                        <X className="h-3.5 w-3.5 text-[var(--danger)]" aria-hidden="true" />
-                      )}
-                      <span className="tp-check-label">{tw(CHECK_KEYS[key])}</span>
-                    </li>
+                <span className="tp-tool-label">{tw("password-generator.separatorLabel")}</span>
+                <div className="tp-image-pills">
+                  {([
+                    { value: "-" as const, label: tw("password-generator.sepHyphen") },
+                    { value: "." as const, label: tw("password-generator.sepDot") },
+                    { value: "_" as const, label: tw("password-generator.sepUnderscore") },
+                  ]).map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className="tp-image-pill"
+                      aria-pressed={separator === item.value}
+                      onClick={() => { setSeparator(item.value); setValue(buildPassphrase(wordCount, item.value)); }}
+                    >
+                      {item.label}
+                    </button>
                   ))}
-                </ul>
-              </>
-            ) : (
-              <p className="tp-tool-hint">{t("startTyping")}</p>
-            )}
-          </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <p className="tp-tool-hint">{tw("password-generator.note")}</p>
         </ToolPane>
       }
+      result={null}
     />
   );
 }
