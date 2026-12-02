@@ -1,23 +1,19 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent as ReactDragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import { DownloadButton, SegmentedControl, ToolBadge, ToolEmpty } from "../workspace-ui";
+import { ToolBadge, ToolPane, ToolShell } from "../workspace-ui";
+import { ImageMeta } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_FILE_BYTES,
   extensionForFormat,
   formatBytes,
-  formatModified,
   isAcceptedType,
   parseFileName,
   scanForExif,
-  sizeChange,
   type ExifScan,
   type FileFacts,
   type ImageFormat,
@@ -67,7 +63,6 @@ export default function ExifMetadataRemover() {
 
   const [original, setOriginal] = useState<OriginalImage | null>(null);
   const [scan, setScan] = useState<ExifScan | null>(null);
-  const [scanEnabled, setScanEnabled] = useState(false);
   const [format, setFormat] = useState<OutputChoice>("original");
   const [quality, setQuality] = useState(0.9);
   const [clean, setClean] = useState<CleanImage | null>(null);
@@ -79,10 +74,8 @@ export default function ExifMetadataRemover() {
   const renderIdRef = useRef(0);
   const bytesRef = useRef<Uint8Array | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (cleanUrlRef.current) URL.revokeObjectURL(cleanUrlRef.current);
-    };
+  useEffect(() => () => {
+    if (cleanUrlRef.current) URL.revokeObjectURL(cleanUrlRef.current);
   }, []);
 
   useEffect(() => {
@@ -124,13 +117,7 @@ export default function ExifMetadataRemover() {
         const url = URL.createObjectURL(blob);
         if (cleanUrlRef.current) URL.revokeObjectURL(cleanUrlRef.current);
         cleanUrlRef.current = url;
-        setClean({
-          url,
-          blob,
-          size: blob.size,
-          width: decoded.naturalWidth,
-          height: decoded.naturalHeight,
-        });
+        setClean({ url, blob, size: blob.size, width: decoded.naturalWidth, height: decoded.naturalHeight });
         setBusy(false);
       } catch {
         if (requestId === renderIdRef.current) {
@@ -152,7 +139,6 @@ export default function ExifMetadataRemover() {
       setErrorCode("tooLarge");
       return;
     }
-
     setErrorCode(null);
     setBusy(true);
     const url = URL.createObjectURL(candidate);
@@ -172,18 +158,13 @@ export default function ExifMetadataRemover() {
       };
       bytesRef.current = new Uint8Array(await candidate.arrayBuffer());
       setOriginal(next);
-      setScan(scanEnabled ? scanForExif(bytesRef.current) : null);
+      setScan(scanForExif(bytesRef.current));
       await renderClean(next, resolvedFormat(format, candidate.type), quality);
     } catch {
       URL.revokeObjectURL(url);
       setErrorCode("decodeFailed");
       setBusy(false);
     }
-  };
-
-  const handleScanToggle = (checked: boolean) => {
-    setScanEnabled(checked);
-    setScan(checked && bytesRef.current ? scanForExif(bytesRef.current) : null);
   };
 
   const handleSample = async () => {
@@ -201,8 +182,7 @@ export default function ExifMetadataRemover() {
     context.font = "600 30px sans-serif";
     context.fillText("Toolpika sample image", 56, 250);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) return;
-    await handleFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
+    if (blob) await handleFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
   };
 
   const handleReset = () => {
@@ -210,7 +190,6 @@ export default function ExifMetadataRemover() {
     bytesRef.current = null;
     setOriginal(null);
     setScan(null);
-    setScanEnabled(false);
     setFormat("original");
     setQuality(0.9);
     setClean(null);
@@ -242,18 +221,10 @@ export default function ExifMetadataRemover() {
           : tw("exif-metadata-remover.errorRender")
     : "";
 
-  const change = original && clean ? sizeChange(original.facts.sizeBytes, clean.size) : null;
   const effectiveFormat = original ? resolvedFormat(format, original.facts.type) : "image/png";
   const downloadName = original
     ? `${parseFileName(original.facts.name).base || tw("exif-metadata-remover.defaultFileName")}-clean.${extensionForFormat(effectiveFormat)}`
     : `${tw("exif-metadata-remover.defaultFileName")}-clean.${extensionForFormat(effectiveFormat)}`;
-
-  const formatOptions: { value: OutputChoice; label: string }[] = [
-    { value: "original", label: tw("exif-metadata-remover.formatOriginal") },
-    { value: "image/jpeg", label: tw("exif-metadata-remover.formatJpeg") },
-    { value: "image/png", label: tw("exif-metadata-remover.formatPng") },
-    { value: "image/webp", label: tw("exif-metadata-remover.formatWebp") },
-  ];
 
   const dropHandlers = {
     onDragOver: (event: ReactDragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
@@ -270,177 +241,127 @@ export default function ExifMetadataRemover() {
     event.target.value = "";
   };
 
+  const found = Boolean(scan && scan.markers > 0);
+  const auditRows: [string, string][] = [
+    ["EXIF block", found ? `${scan?.markers} tags found` : "Not present"],
+    ["GPS & location", found ? "Removed on re-encode" : "No data"],
+    ["Camera model, lens & serial", found ? "Removed on re-encode" : "No data"],
+    ["Timestamps & editing software", found ? "Removed on re-encode" : "No data"],
+    ["Embedded thumbnail", found ? "Removed on re-encode" : "Not found"],
+    ["PNG text chunks", found ? "Removed on re-encode" : "Not found"],
+  ];
+
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="ShieldCheck" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="exif-metadata-remover" title={tw("exif-metadata-remover.title")} />
-          <Button type="button" variant="default" size="sm" onClick={() => void handleSample()}>
-            {tw("exif-metadata-remover.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      {errorMessage ? (
-        <p className="tp-tool-notice" id="exif-error" data-tone="warning" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorMessage}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-5" aria-labelledby="exif-source-title">
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="exif-source-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("exif-metadata-remover.sourceTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("exif-metadata-remover.sourceHint")}</p>
-            </div>
-          </div>
-
-          {original ? (
-            <div className="tp-stage" aria-live="polite">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={clean?.url ?? original.url}
-                alt={tw("exif-metadata-remover.previewAlt")}
-                className="max-h-[46vh] max-w-full object-contain"
+    <ToolShell
+      slug="exif-metadata-remover"
+      title={tw("exif-metadata-remover.title")}
+      icon="ShieldCheck"
+      sampleLabel={tw("exif-metadata-remover.trySample")}
+      resetLabel={t("clear")}
+      onSample={() => void handleSample()}
+      onReset={handleReset}
+      bodyClassName="tp-image-body--5-7"
+      ribbonNote={tw("exif-metadata-remover.privacyRibbon")}
+      notice={errorMessage || undefined}
+      noticeTone="danger"
+      input={
+        <ToolPane id="exif-source-title" title={tw("exif-metadata-remover.sourceTitle")} actions={
+          <ToolBadge tone={original ? "success" : "neutral"}>
+            {!original ? t("noImage") : busy ? t("encoding") : t("ready")}
+          </ToolBadge>
+        }>
+          {!original ? (
+            <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
+              <Upload aria-hidden="true" />
+              <strong>{t("dropImageHere")}</strong>
+              <span>{tw("exif-metadata-remover.dropHint")}</span>
+              <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
+                {t("chooseImage")}
+              </Button>
+              <input
+                ref={fileInputRef}
+                id="exif-file"
+                type="file"
+                accept={ACCEPTED_TYPES.join(",")}
+                className="sr-only"
+                onChange={handleInput}
               />
             </div>
           ) : (
-            <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-              {busy ? <LoaderCircle className="h-5 w-5" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />}
-              <p>{tw("exif-metadata-remover.dropTitle")}</p>
-              <p className="tp-tool-hint">{tw("exif-metadata-remover.dropHint")}</p>
-              <Button type="button" size="sm" onClick={() => fileInputRef.current?.click()}>
-                {t("chooseImage")}
-              </Button>
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
+              <Upload aria-hidden="true" />
+              {t("replaceImage")}
+            </Button>
+          )}
+
+          <div className="tp-image-stage" style={{ minHeight: 150 }}>
+            {original ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={clean?.url ?? original.url} alt={tw("exif-metadata-remover.previewAlt")} />
+            ) : (
+              <span className="tp-image-empty">{t("noImage")}</span>
+            )}
+          </div>
+
+          <ImageMeta parts={original ? [
+            { name: original.facts.name },
+            formatBytes(original.facts.sizeBytes),
+            clean ? `→ ${formatBytes(clean.size)}` : "",
+          ].filter(Boolean) : []} />
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="exif-options-title"
+          title={tw("exif-metadata-remover.privacyAudit")}
+          actions={<ToolBadge tone={!original ? "neutral" : found ? "warning" : "success"}>
+            {!original ? t("noImage") : found ? tw("exif-metadata-remover.scanFound") : tw("exif-metadata-remover.scanNone")}
+          </ToolBadge>}
+        >
+          {!original ? (
+            <div className="tp-image-privacy-list">
+              {["GPS & Location Coordinates", "Camera Model, Lens & Serial", "Timestamps & Editing Software"].map((line) => (
+                <span className="tp-image-privacy-item" key={line}>• {line}</span>
+              ))}
+            </div>
+          ) : (
+            <div className="tp-image-tag-table">
+              {auditRows.map(([label, value]) => (
+                <div className="tp-image-tag-row" key={label}>
+                  <span>{label}</span>
+                  <span className={`tp-image-tag-status${/^(Not present|No data|Not found)$/u.test(value) ? " is-none" : ""}`}>{value}</span>
+                </div>
+              ))}
             </div>
           )}
 
-          <input
-            ref={fileInputRef}
-            id="exif-file"
-            type="file"
-            accept={ACCEPTED_TYPES.join(",")}
-            className="sr-only"
-            onChange={handleInput}
-            aria-label={tw("exif-metadata-remover.chooseFile")}
-            aria-invalid={Boolean(errorMessage)}
-            aria-describedby={errorMessage ? "exif-error" : undefined}
-          />
+          <p className="tp-tool-hint">{tw("exif-metadata-remover.scanHint")}</p>
 
-          {!original ? (
-            <div className="flex items-center justify-center">
-              <ToolEmpty
-                icon={busy ? <LoaderCircle /> : <ImageIcon />}
-                title={busy ? tw("exif-metadata-remover.processing") : tw("exif-metadata-remover.emptyTitle")}
-                hint={busy ? tw("exif-metadata-remover.processingHint") : tw("exif-metadata-remover.emptyHint")}
-              />
-            </div>
-          ) : null}
-
-          {original ? (
-            <div className="tp-meta-pill" aria-live="polite">
-              <strong className="truncate max-w-[180px]">{original.facts.name}</strong>
-              <span aria-hidden="true">•</span>
-              <span dir="ltr">{formatBytes(original.facts.sizeBytes)}</span>
-              {clean ? (
-                <>
-                  <span aria-hidden="true">•</span>
-                  <span dir="ltr">{formatBytes(clean.size)}</span>
-                </>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
-
-        <section className="flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden lg:col-span-7" aria-labelledby="exif-options-title">
-          <div className="tp-industrial-bar">
-            <h3 id="exif-options-title" className="text-sm font-semibold text-[var(--text)]">
-              {tw("exif-metadata-remover.optionsTitle")}
-            </h3>
-            <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-              {tw("exif-metadata-remover.replaceImage")}
-            </Button>
-          </div>
-
-          {original ? (
-            <div className="tp-tool-group tp-tool-group--flush">
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-                <dt className="text-[var(--muted)]">{tw("exif-metadata-remover.fileName")}</dt>
-                <dd className="min-w-0 truncate text-right text-[var(--text)]" dir="ltr">{original.facts.name}</dd>
-                <dt className="text-[var(--muted)]">{tw("exif-metadata-remover.fileType")}</dt>
-                <dd className="min-w-0 truncate text-right text-[var(--text)]" dir="ltr">{original.facts.type}</dd>
-                <dt className="text-[var(--muted)]">{tw("exif-metadata-remover.fileSize")}</dt>
-                <dd className="min-w-0 truncate text-right text-[var(--text)]" dir="ltr">{formatBytes(original.facts.sizeBytes)}</dd>
-                <dt className="text-[var(--muted)]">{tw("exif-metadata-remover.modified")}</dt>
-                <dd className="min-w-0 truncate text-right text-[var(--text)]" dir="ltr">{formatModified(original.facts.lastModified)}</dd>
-                <dt className="text-[var(--muted)]">{tw("exif-metadata-remover.dimensions")}</dt>
-                <dd className="min-w-0 truncate text-right text-[var(--text)]" dir="ltr">{original.width} × {original.height}</dd>
-              </dl>
-
-              <div className="tp-check-row mt-3">
-                <input
-                  id="exif-scan"
-                  type="checkbox"
-                  className="tp-checkbox"
-                  checked={scanEnabled}
-                  onChange={(event) => handleScanToggle(event.target.checked)}
-                  aria-label={tw("exif-metadata-remover.scanToggle")}
-                  aria-describedby="exif-scan-hint"
-                />
-                <label htmlFor="exif-scan" className="tp-check-label">{tw("exif-metadata-remover.scanToggle")}</label>
-              </div>
-              <p className="tp-tool-hint" id="exif-scan-hint">{tw("exif-metadata-remover.scanHint")}</p>
-
-              {scan ? (
-                <p className="tp-tool-hint" aria-live="polite">
-                  {scan.markers === 0
-                    ? tw("exif-metadata-remover.scanNone")
-                    : `${tw("exif-metadata-remover.scanFound")}: ${scan.markers}`}
-                </p>
-              ) : null}
-
-              {clean ? (
-                <div className="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
-                  <ToolBadge tone="success">{tw("exif-metadata-remover.cleanBanner")}</ToolBadge>
-                  {change && change.savedBytes > 0 ? (
-                    <ToolBadge tone="success">{tw("exif-metadata-remover.smaller")}</ToolBadge>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
+          <p className="tp-tool-label" style={{ marginTop: 16 }}>{tw("exif-metadata-remover.outputFormat")}</p>
           <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("exif-metadata-remover.outputFormat")}</span>
-            <SegmentedControl<OutputChoice>
-              label={tw("exif-metadata-remover.outputFormat")}
-              value={format}
-              options={formatOptions}
-              onChange={changeFormat}
-            />
+            <div className="tp-tool-segment" role="tablist" aria-label={tw("exif-metadata-remover.outputFormat")}>
+              {([
+                { value: "original" as const, label: t("keepOriginal") },
+                { value: "image/jpeg" as const, label: "JPEG" },
+                { value: "image/webp" as const, label: "WebP" },
+              ]).map((item) => (
+                <button key={item.value} type="button" role="tab" aria-selected={format === item.value} onClick={() => changeFormat(item.value)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <details className="tp-tool-group tp-tool-group--flush">
-            <summary className="tp-tool-group-title cursor-pointer">
-              {tw("exif-metadata-remover.advancedOptions")}
-            </summary>
-            <div className="mt-3 flex flex-col gap-2">
+            <summary className="tp-tool-group-title cursor-pointer">{tw("exif-metadata-remover.advancedOptions")}</summary>
+            <div className="tp-tool-group">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="exif-quality" className="tp-tool-group-title">{t("quality")}</label>
-                <span className="tp-tool-value" dir="ltr">{Math.round(quality * 100)}%</span>
+                <span className="tp-tool-label">{t("quality")}</span>
+                <ToolBadge tone={effectiveFormat === "image/png" ? "neutral" : "accent"}>
+                  {effectiveFormat === "image/png" ? tw("exif-metadata-remover.qualityPngHint") : `${Math.round(quality * 100)}%`}
+                </ToolBadge>
               </div>
               <input
-                id="exif-quality"
                 type="range"
                 min={0.1}
                 max={1}
@@ -449,27 +370,35 @@ export default function ExifMetadataRemover() {
                 disabled={!original || effectiveFormat === "image/png"}
                 aria-label={t("quality")}
                 onChange={(event) => changeQuality(Number(event.target.value))}
-                className="tp-tool-range"
+                className="w-full accent-[var(--accent-fill)]"
               />
-              {effectiveFormat === "image/png" ? (
-                <p className="tp-tool-hint">{tw("exif-metadata-remover.qualityPngHint")}</p>
-              ) : null}
             </div>
           </details>
 
-          <DownloadButton
-            content={clean?.blob ?? null}
-            fileName={downloadName}
-            label={tw("exif-metadata-remover.stripDownload")}
-            variant="default"
-            className="tp-full-button"
-          />
-        </section>
-      </div>
+          {clean ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <ToolBadge tone="success">{tw("exif-metadata-remover.cleanBanner")}</ToolBadge>
+            </div>
+          ) : null}
 
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+          <Button
+            type="button"
+            variant={clean ? "default" : "secondary"}
+            className={`tp-full-button${clean ? "" : " tp-image-muted"}`}
+            disabled={!clean}
+            onClick={() => {
+              if (!clean) return;
+              const link = document.createElement("a");
+              link.href = clean.url;
+              link.download = downloadName;
+              link.click();
+            }}
+          >
+            <Download aria-hidden="true" />
+            {tw("exif-metadata-remover.stripDownload")}
+          </Button>
+        </ToolPane>
+      }
+    />
   );
 }

@@ -1,13 +1,11 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import { CopyButton, NumberStepper, ToolEmpty, ToolField } from "../workspace-ui";
+import { CopyButton, ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
+import { ImageMeta } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   DEFAULT_PALETTE_SIZE,
@@ -54,14 +52,9 @@ async function decodeSource(file: File, url: string): Promise<DecodedImage> {
   if (typeof globalThis.createImageBitmap === "function") {
     try {
       const bitmap = await globalThis.createImageBitmap(file);
-      return {
-        source: bitmap,
-        width: bitmap.width,
-        height: bitmap.height,
-        close: () => bitmap.close(),
-      };
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
     } catch {
-      // Older browsers may reject some files; fall back to an Image element.
+      // Fall back to an Image element.
     }
   }
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -70,12 +63,21 @@ async function decodeSource(file: File, url: string): Promise<DecodedImage> {
     element.onerror = () => reject(new Error("decode_failed"));
     element.src = url;
   });
-  return {
-    source: image,
-    width: image.naturalWidth,
-    height: image.naturalHeight,
-    close: () => undefined,
-  };
+  return { source: image, width: image.naturalWidth, height: image.naturalHeight, close: () => undefined };
+}
+
+function toOklch(rgb: Rgb): string {
+  const linear = [rgb.r, rgb.g, rgb.b].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * linear[0] + 0.5363325363 * linear[1] + 0.0514459929 * linear[2]);
+  const m = Math.cbrt(0.2119034982 * linear[0] + 0.6806995451 * linear[1] + 0.1073969566 * linear[2]);
+  const s = Math.cbrt(0.0883024619 * linear[0] + 0.2817188376 * linear[1] + 0.6299787005 * linear[2]);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return `${L.toFixed(2)}, ${Math.hypot(a, b).toFixed(2)}, ${Math.round((Math.atan2(b, a) * 180) / Math.PI)}`;
 }
 
 export default function ImageColorPicker() {
@@ -101,9 +103,7 @@ export default function ImageColorPicker() {
     }
   }, []);
 
-  useEffect(() => {
-    return () => releaseSource();
-  }, [releaseSource]);
+  useEffect(() => () => releaseSource(), [releaseSource]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -159,7 +159,6 @@ export default function ImageColorPicker() {
         setErrorCode("tooLarge");
         return;
       }
-
       setErrorCode(null);
       setBusy(true);
       const url = URL.createObjectURL(candidate);
@@ -197,12 +196,8 @@ export default function ImageColorPicker() {
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return;
     const pixel = context.getImageData(x, y, 1, 1).data;
-    const r = pixel[0];
-    const g = pixel[1];
-    const b = pixel[2];
-    const a = pixel[3];
-    if (a < 128) return;
-    const rgb: Rgb = { r, g, b };
+    if (pixel[3] < 128) return;
+    const rgb: Rgb = { r: pixel[0], g: pixel[1], b: pixel[2] };
     setSelected({ hex: rgbToHex(rgb), rgb, hsl: rgbToHsl(rgb) });
     setLoupe({ x: event.nativeEvent.offsetX, y: event.nativeEvent.offsetY });
   };
@@ -219,8 +214,7 @@ export default function ImageColorPicker() {
       context.fillRect(0, (index * canvas.height) / stops.length, canvas.width, canvas.height / stops.length + 1);
     });
     canvas.toBlob((blob) => {
-      if (!blob) return;
-      void handleFile(new File([blob], "toolpika-palette-sample.png", { type: "image/png" }), Number(count) || DEFAULT_PALETTE_SIZE);
+      if (blob) void handleFile(new File([blob], "toolpika-palette-sample.png", { type: "image/png" }), Number(count) || DEFAULT_PALETTE_SIZE);
     }, "image/png");
   };
 
@@ -253,6 +247,9 @@ export default function ImageColorPicker() {
     : "";
 
   const css = useMemo(() => cssVariables(palette), [palette]);
+  const activeHex = selected?.hex ?? palette[0]?.hex ?? "#5B4BFF";
+  const activeRgb = selected?.rgb ?? palette[0]?.rgb ?? { r: 91, g: 75, b: 255 };
+  const activeHsl = selected?.hsl ?? palette[0]?.hsl ?? rgbToHsl(activeRgb);
 
   const dropHandlers = {
     onDragOver: (event: ReactDragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
@@ -264,189 +261,155 @@ export default function ImageColorPicker() {
     },
   };
 
-  return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Palette" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="image-color-picker" title={tw("image-color-picker.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("image-color-picker.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
-        </div>
+  const copyField = (id: string, label: string, value: string) => (
+    <label className="flex flex-col gap-1" htmlFor={id}>
+      <span className="tp-tool-label">{label}</span>
+      <div className="relative">
+        <input id={id} className={`${selectClassName} pr-20`} value={value} readOnly spellCheck={false} dir="ltr" />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="absolute right-1 top-1/2 -translate-y-1/2"
+          onClick={() => void navigator.clipboard?.writeText(value)}
+        >
+          {t("copy")}
+        </Button>
       </div>
+    </label>
+  );
 
-      {errorMessage ? (
-        <p className="tp-tool-notice" id="color-error" data-tone="warning" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorMessage}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-6" aria-labelledby="color-stage-title">
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="color-stage-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("image-color-picker.stageTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("image-color-picker.pickHint")}</p>
-            </div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-              {tw("image-color-picker.replaceImage")}
-            </Button>
-          </div>
-
-          {loaded ? (
-            <div className="tp-stage" aria-live="polite">
-              <div className="relative inline-block max-w-full" style={{ lineHeight: 0 }}>
+  return (
+    <ToolShell
+      slug="image-color-picker"
+      title={tw("image-color-picker.title")}
+      icon="Palette"
+      sampleLabel={tw("image-color-picker.trySample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleReset}
+      bodyClassName="tp-image-body--6-6"
+      ribbonNote={tw("image-color-picker.privacyRibbon")}
+      notice={errorMessage || undefined}
+      noticeTone="danger"
+      input={
+        <ToolPane
+          id="color-stage-title"
+          title={t("preview")}
+          actions={
+            <>
+              <ToolBadge tone={busy ? "accent" : "neutral"}>
+                {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
+              </ToolBadge>
+              {loaded ? (
+                <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
+                  {t("replaceImage")}
+                </Button>
+              ) : null}
+            </>
+          }
+        >
+          <div className="tp-image-stage" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
+            {!loaded ? (
+              <label className="tp-image-stage-drop" htmlFor="color-stage-file">
+                <Upload aria-hidden="true" />
+                <strong>{t("dropImageHere")}</strong>
+                <small>PNG, JPEG, WebP or SVG</small>
+                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
+                <input
+                  id="color-stage-file"
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(",")}
+                  className="sr-only"
+                  onChange={(event) => void handleFile(event.target.files?.[0], Number(count) || DEFAULT_PALETTE_SIZE)}
+                />
+              </label>
+            ) : (
+              <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={loaded.url}
                   alt={tw("image-color-picker.previewAlt")}
-                  className="block max-h-[44vh] max-w-full cursor-crosshair"
+                  className="cursor-crosshair"
                   onPointerMove={pickAt}
                   onPointerDown={pickAt}
+                  onPointerLeave={() => setLoupe(null)}
                 />
                 {selected && loupe ? (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute z-10 h-10 w-10 rounded-full border-2 border-[var(--surface)] shadow-lg"
-                    style={{
-                      left: loupe.x,
-                      top: loupe.y,
-                      transform: "translate(-50%, -50%)",
-                      background: selected.hex,
-                    }}
+                    className="tp-image-loupe"
+                    style={{ left: loupe.x, top: loupe.y, background: selected.hex }}
+                    data-hex={selected.hex}
                   />
                 ) : null}
-              </div>
-            </div>
-          ) : (
-            <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-              {busy ? <LoaderCircle className="h-5 w-5" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />}
-              <p>{tw("image-color-picker.dropTitle")}</p>
-              <p className="tp-tool-hint">{tw("image-color-picker.dropHint")}</p>
-              <Button type="button" size="sm" onClick={() => fileInputRef.current?.click()}>
-                {t("chooseImage")}
-              </Button>
-            </div>
-          )}
-
-          <input
-            ref={fileInputRef}
-            id="color-file"
-            type="file"
-            accept={ACCEPTED_TYPES.join(",")}
-            className="sr-only"
-            onChange={(event) => {
-              void handleFile(event.target.files?.[0], Number(count) || DEFAULT_PALETTE_SIZE);
-              event.target.value = "";
-            }}
-            aria-label={tw("image-color-picker.chooseFile")}
-            aria-invalid={Boolean(errorMessage)}
-            aria-describedby={errorMessage ? "color-error" : undefined}
-          />
-
-          {!loaded ? (
-            <div className="flex items-center justify-center">
-              <ToolEmpty
-                icon={busy ? <LoaderCircle /> : <ImageIcon />}
-                title={busy ? tw("image-color-picker.processing") : tw("image-color-picker.emptyTitle")}
-                hint={busy ? tw("image-color-picker.processingHint") : tw("image-color-picker.emptyHint")}
-              />
-            </div>
-          ) : null}
-
-          {loaded ? (
-            <div className="tp-meta-pill" aria-live="polite">
-              <strong className="truncate max-w-[180px]">{loaded.name}</strong>
-              <span aria-hidden="true">•</span>
-              <span dir="ltr">{formatBytes(loaded.size)}</span>
-            </div>
-          ) : null}
-        </section>
-
-        <section className="flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden lg:col-span-6" aria-labelledby="color-palette-title">
-          <div className="tp-industrial-bar">
-            <h3 id="color-palette-title" className="text-sm font-semibold text-[var(--text)]">
-              {tw("image-color-picker.paletteTitle")}
-            </h3>
-          </div>
-
-          <ToolField label={tw("image-color-picker.colorCount")} hint={tw("image-color-picker.colorCountHint")}>
-            <NumberStepper
-              id="color-count"
-              value={count}
-              min={MIN_PALETTE_SIZE}
-              max={MAX_PALETTE_SIZE}
-              ariaLabel={tw("image-color-picker.colorCount")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              onValueChange={handleCount}
-            />
-          </ToolField>
-
-          {palette.length > 0 ? (
-            <div className="flex flex-wrap gap-2" role="group" aria-label={tw("image-color-picker.paletteTitle")}>
-              {palette.map((swatch, index) => (
-                <button
-                  key={`${swatch.hex}-${index}`}
-                  type="button"
-                  className="flex items-center gap-2 rounded-full border border-[var(--border)] px-2 py-1 text-xs"
-                  onClick={() => setSelected({ hex: swatch.hex, rgb: swatch.rgb, hsl: swatch.hsl })}
-                  aria-label={`${swatch.hex} ${swatch.share}%`}
-                >
-                  <span className="h-5 w-5 shrink-0 rounded-full border border-[var(--border)]" style={{ background: swatch.hex }} aria-hidden="true" />
-                  <span dir="ltr">{swatch.hex}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("image-color-picker.selectedColor")}</span>
-            {selected ? (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="h-7 w-7 shrink-0 rounded-md border border-[var(--border)]" style={{ background: selected.hex }} aria-hidden="true" />
-                  <code className="min-w-0 flex-1 text-xs text-[var(--text)]" dir="ltr">{selected.hex}</code>
-                  <CopyButton text={selected.hex} label={t("copy")} copiedLabel={t("copied")} />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <code className="min-w-0 flex-1 text-xs text-[var(--text)]" dir="ltr">{formatRgb(selected.rgb)}</code>
-                  <CopyButton text={formatRgb(selected.rgb)} label={t("copy")} copiedLabel={t("copied")} />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <code className="min-w-0 flex-1 text-xs text-[var(--text)]" dir="ltr">{formatHsl(selected.hsl)}</code>
-                  <CopyButton text={formatHsl(selected.hsl)} label={t("copy")} copiedLabel={t("copied")} />
-                </div>
-              </div>
-            ) : (
-              <p className="tp-tool-hint">{tw("image-color-picker.pickHint")}</p>
+              </>
             )}
           </div>
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-industrial-bar">
-              <span className="tp-tool-group-title">{tw("image-color-picker.cssTitle")}</span>
-              <CopyButton text={css} label={tw("image-color-picker.copyCss")} copiedLabel={t("copied")} />
-            </div>
-            <div className="tp-output-viewer" role="region" aria-label={tw("image-color-picker.cssTitle")}>
-              <code dir="ltr">{css}</code>
-            </div>
+          <ImageMeta parts={loaded ? [
+            { name: loaded.name },
+            formatBytes(loaded.size),
+            tw("image-color-picker.pickHint"),
+          ] : []} />
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="color-palette-title"
+          title={tw("image-color-picker.paletteTitle")}
+          actions={
+            <ToolBadge tone={selected ? "accent" : "neutral"}>
+              {selected ? tw("image-color-picker.selectedColor") : t("noImage")}
+            </ToolBadge>
+          }
+        >
+          <div className="tp-image-swatches" role="group" aria-label={tw("image-color-picker.paletteTitle")}>
+            {palette.length > 0
+              ? palette.map((swatch, index) => (
+                <button
+                  key={`${swatch.hex}-${index}`}
+                  type="button"
+                  className="tp-image-swatch"
+                  style={{ background: swatch.hex }}
+                  aria-label={`${swatch.hex} ${swatch.share}%`}
+                  aria-pressed={(selected?.hex ?? palette[0]?.hex) === swatch.hex}
+                  onClick={() => setSelected({ hex: swatch.hex, rgb: swatch.rgb, hsl: swatch.hsl })}
+                />
+              ))
+              : Array.from({ length: 6 }, (_, index) => <span key={index} className="tp-image-swatch is-empty" aria-hidden="true" />)}
           </div>
-        </section>
-      </div>
 
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+          <div className="grid grid-cols-2 gap-3">
+            {copyField("color-hex", "HEX", activeHex.toUpperCase())}
+            {copyField("color-rgb", "RGB", formatRgb(activeRgb))}
+            {copyField("color-hsl", "HSL", formatHsl(activeHsl))}
+            {copyField("color-oklch", "OKLCH", toOklch(activeRgb))}
+          </div>
+
+          <div className="flex items-center justify-between gap-3" style={{ marginTop: 16 }}>
+            <span className="tp-tool-label">{tw("image-color-picker.cssTitle")}</span>
+            <CopyButton text={css} label={tw("image-color-picker.copyCss")} copiedLabel={t("copied")} />
+          </div>
+          <div className="tp-output-viewer" role="region" aria-label={tw("image-color-picker.cssTitle")} aria-live="polite">
+            <code dir="ltr">{css}</code>
+          </div>
+
+          <div className="flex items-center justify-between gap-3" style={{ marginTop: 16 }}>
+            <label htmlFor="color-count" className="tp-tool-label">{tw("image-color-picker.colorCount")}</label>
+            <input
+              id="color-count"
+              type="number"
+              min={MIN_PALETTE_SIZE}
+              max={MAX_PALETTE_SIZE}
+              value={count}
+              className={`${selectClassName} w-24`}
+              onChange={(event) => handleCount(event.target.value)}
+            />
+          </div>
+        </ToolPane>
+      }
+    />
   );
 }

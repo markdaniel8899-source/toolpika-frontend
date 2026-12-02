@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { useToolChrome } from "@/components/tools/tool-chrome-context";
 import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { WishlistButton } from "@/components/tools/wishlist-button";
@@ -257,6 +256,7 @@ export function ToolShell({
   input,
   result,
   options,
+  bodyClassName,
   ribbonNote,
   ribbonRight,
 }: {
@@ -272,6 +272,7 @@ export function ToolShell({
   input: React.ReactNode;
   result: React.ReactNode;
   options?: React.ReactNode;
+  bodyClassName?: string;
   ribbonNote?: string;
   ribbonRight?: React.ReactNode;
 }) {
@@ -304,7 +305,7 @@ export function ToolShell({
         </p>
       ) : null}
 
-      <div className="tp-tool-body">{input}{result}</div>
+      <div className={cn("tp-tool-body", bodyClassName)}>{input}{result}</div>
       {facts?.kind === "formula" ? (
         <FormulaNote
           formula={facts.formula}
@@ -315,14 +316,10 @@ export function ToolShell({
       {options ? <div className="tp-tool-options">{options}</div> : null}
 
       <div className="tp-tool-ribbon">
-        {ribbonNote ? (
-          <span className="tp-workspace-ribbon-note">
-            <ShieldCheck className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
-            <span>{ribbonNote}</span>
-          </span>
-        ) : (
-          <ToolTrustBadges />
-        )}
+        <span className="tp-calc-ribbon">
+          <span className="tp-calc-ribbon-text">{ribbonNote || chrome.ribbonText}</span>
+          <ShieldCheck className="tp-calc-ribbon-icon" aria-hidden="true" />
+        </span>
         {ribbonRight}
       </div>
     </div>

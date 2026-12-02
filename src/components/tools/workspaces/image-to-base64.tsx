@@ -1,13 +1,11 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent as ReactDragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import { CopyButton, DownloadButton, SegmentedControl, ToolEmpty } from "../workspace-ui";
+import { CopyButton, DownloadButton, ToolBadge, ToolPane, ToolShell } from "../workspace-ui";
+import { ImageMeta } from "../image-workspace-ui";
 import {
   MAX_FILE_BYTES,
   SIZE_WARNING_BYTES,
@@ -38,7 +36,7 @@ interface DecodedImage {
 
 type ImageErrorCode = "unsupported" | "tooLarge" | "readFailed" | "decodeFailed";
 type ConversionMode = "encode" | "decode";
-type SnippetTab = "data" | "css" | "html";
+type SnippetTab = "data" | "raw" | "css" | "html";
 
 export default function ImageToBase64() {
   const t = useTranslations("toolUi");
@@ -55,28 +53,29 @@ export default function ImageToBase64() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const decodedUrlRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (decodedUrlRef.current) URL.revokeObjectURL(decodedUrlRef.current);
-    };
+  useEffect(() => () => {
+    if (decodedUrlRef.current) URL.revokeObjectURL(decodedUrlRef.current);
   }, []);
 
   const snippets = useMemo(() => {
-    if (!source) return { data: "", css: "", html: "" };
-    const data = source.dataUrl;
+    const data = mode === "encode" ? (source?.dataUrl ?? "") : pasted;
+    if (!data) return { data: "", raw: "", css: "", html: "" };
     return {
       data,
+      raw: data.includes(",") ? data.slice(data.indexOf(",") + 1) : data.replace(/\s/gu, ""),
       css: cssSnippet(data),
-      html: htmlSnippet(data, altFromFileName(source.name, tw("image-to-base64.defaultAlt"))),
+      html: htmlSnippet(data, altFromFileName(source?.name ?? "image", tw("image-to-base64.defaultAlt"))),
     };
-  }, [source, tw]);
+  }, [source, pasted, mode, tw]);
 
-  const activeSnippet = tab === "data" ? snippets.data : tab === "css" ? snippets.css : snippets.html;
+  const activeSnippet = snippets[tab];
   const activeLabel = tab === "data"
     ? tw("image-to-base64.dataTitle")
-    : tab === "css"
-      ? tw("image-to-base64.cssTitle")
-      : tw("image-to-base64.htmlTitle");
+    : tab === "raw"
+      ? "Raw Base64"
+      : tab === "css"
+        ? tw("image-to-base64.cssTitle")
+        : tw("image-to-base64.htmlTitle");
 
   const handleFile = (candidate: File | undefined) => {
     if (!candidate) return;
@@ -89,7 +88,6 @@ export default function ImageToBase64() {
       setErrorCode("tooLarge");
       return;
     }
-
     setErrorCode(null);
     setBusy(true);
     const reader = new FileReader();
@@ -115,7 +113,6 @@ export default function ImageToBase64() {
       setDecoded(null);
       return;
     }
-
     setErrorCode(null);
     try {
       const binary = atob(parsed.base64);
@@ -198,158 +195,73 @@ export default function ImageToBase64() {
     event.target.value = "";
   };
 
+  const previewSrc = mode === "encode" ? source?.dataUrl : decoded?.url;
+  const metaParts = mode === "encode" && source
+    ? [{ name: source.name }, source.mime, formatBytes(source.size)]
+    : mode === "decode" && decoded
+      ? [{ name: decoded.name }, decoded.mime, formatBytes(decoded.size)]
+      : [];
+
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
+    <ToolShell
+      slug="image-to-base64"
+      title={tw("image-to-base64.title")}
+      icon="Code"
+      sampleLabel={tw("image-to-base64.trySample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleReset}
+      bodyClassName="tp-image-body--5-7"
+      ribbonNote={tw("image-to-base64.privacyRibbon")}
+      notice={errorMessage || undefined}
+      noticeTone="danger"
+      options={
+        <div className="tp-tool-segment" role="tablist" aria-label={tw("image-to-base64.modeLabel")}>
+          {([
+            { value: "encode" as const, label: tw("image-to-base64.modeEncode") },
+            { value: "decode" as const, label: tw("image-to-base64.modeDecode") },
+          ]).map((item) => (
+            <button key={item.value} type="button" role="tab" aria-selected={mode === item.value} onClick={() => setMode(item.value)}>
+              {item.label}
+            </button>
+          ))}
         </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="image-to-base64" title={tw("image-to-base64.title")} />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
-            {tw("image-to-base64.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      <div className="tp-tool-options">
-        <SegmentedControl<ConversionMode>
-          label={tw("image-to-base64.modeLabel")}
-          value={mode}
-          options={[
-            { value: "encode", label: tw("image-to-base64.modeEncode") },
-            { value: "decode", label: tw("image-to-base64.modeDecode") },
-          ]}
-          onChange={setMode}
-        />
-      </div>
-
-      {errorMessage ? (
-        <p className="tp-tool-notice" id="base64-error" data-tone="warning" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorMessage}
-        </p>
-      ) : null}
-
-      {source && source.size > SIZE_WARNING_BYTES ? (
-        <p className="tp-tool-notice" data-tone="warning" role="status" aria-live="polite">
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          {tw("image-to-base64.sizeWarning")}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {mode === "encode" ? (
-          <>
-            <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-5" aria-labelledby="base64-source-title">
-              <div className="tp-industrial-bar">
-                <div>
-                  <h3 id="base64-source-title" className="text-sm font-semibold text-[var(--text)]">
-                    {tw("image-to-base64.sourceTitle")}
-                  </h3>
-                  <p className="tp-tool-hint">{tw("image-to-base64.sourceHint")}</p>
-                </div>
-              </div>
-
-              {source ? (
-                <div className="tp-stage" aria-live="polite">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={source.dataUrl} alt={tw("image-to-base64.sourceTitle")} className="max-h-[40vh] max-w-full object-contain" />
-                </div>
-              ) : (
+      }
+      input={
+        <ToolPane
+          id="base64-source-title"
+          title={mode === "encode" ? tw("image-to-base64.sourceTitle") : tw("image-to-base64.decodeTitle")}
+          actions={<ToolBadge tone={busy ? "accent" : "neutral"}>{busy ? t("encoding") : t("ready")}</ToolBadge>}
+        >
+          {mode === "encode" ? (
+            <>
+              {!source ? (
                 <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-                  {busy ? <LoaderCircle className="h-5 w-5" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />}
-                  <p>{tw("image-to-base64.dropTitle")}</p>
-                  <p className="tp-tool-hint">{tw("image-to-base64.dropHint")}</p>
-                  <Button type="button" size="sm" onClick={() => fileInputRef.current?.click()}>
+                  <Upload aria-hidden="true" />
+                  <strong>{t("dropImageHere")}</strong>
+                  <span>{tw("image-to-base64.dropHint")}</span>
+                  <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
                     {t("chooseImage")}
                   </Button>
+                  <input
+                    ref={fileInputRef}
+                    id="base64-file"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                    className="sr-only"
+                    onChange={handleInput}
+                  />
                 </div>
-              )}
-
-              <input
-                ref={fileInputRef}
-                id="base64-file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className="sr-only"
-                onChange={handleInput}
-                aria-label={tw("image-to-base64.chooseFile")}
-                aria-invalid={Boolean(errorMessage)}
-                aria-describedby={errorMessage ? "base64-error" : undefined}
-              />
-
-              {source ? (
-                <div className="tp-meta-pill" aria-live="polite">
-                  <strong className="truncate max-w-[180px]">{source.name}</strong>
-                  <span aria-hidden="true">•</span>
-                  <span dir="ltr">{source.mime}</span>
-                  <span aria-hidden="true">•</span>
-                  <span dir="ltr">{formatBytes(source.size)}</span>
-                </div>
-              ) : null}
-
-              {source ? (
-                <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => fileInputRef.current?.click()}>
-                  {t("chooseImage")}
+              ) : (
+                <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
+                  <Upload aria-hidden="true" />
+                  {t("replaceImage")}
                 </Button>
-              ) : null}
-            </section>
-
-            <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-7" aria-labelledby="base64-output-title">
-              <div className="tp-industrial-bar">
-                <div>
-                  <h3 id="base64-output-title" className="text-sm font-semibold text-[var(--text)]">
-                    {tw("image-to-base64.outputTitle")}
-                  </h3>
-                  <p className="tp-tool-hint">{tw("image-to-base64.outputHint")}</p>
-                </div>
-                <CopyButton
-                  text={activeSnippet}
-                  label={tw("image-to-base64.copySnippet")}
-                  copiedLabel={t("copied")}
-                />
-              </div>
-
-              <SegmentedControl<SnippetTab>
-                label={tw("image-to-base64.outputTitle")}
-                value={tab}
-                options={[
-                  { value: "data", label: tw("image-to-base64.dataTitle") },
-                  { value: "css", label: tw("image-to-base64.cssTitle") },
-                  { value: "html", label: tw("image-to-base64.htmlTitle") },
-                ]}
-                onChange={setTab}
-              />
-
-              <div
-                className="tp-output-viewer"
-                role="region"
-                aria-label={activeLabel}
-                aria-live="polite"
-              >
-                <code dir="ltr">{activeSnippet || tw("image-to-base64.outputEmpty")}</code>
-              </div>
-            </section>
-          </>
-        ) : (
-          <>
-            <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-5" aria-labelledby="base64-decode-title">
-              <div className="tp-industrial-bar">
-                <div>
-                  <h3 id="base64-decode-title" className="text-sm font-semibold text-[var(--text)]">
-                    {tw("image-to-base64.decodeTitle")}
-                  </h3>
-                  <p className="tp-tool-hint">{tw("image-to-base64.decodeHint")}</p>
-                </div>
-              </div>
-
-              <label htmlFor="base64-paste" className="text-sm font-medium text-[var(--text)]">
-                {tw("image-to-base64.pasteLabel")}
-              </label>
+              )}
+            </>
+          ) : (
+            <>
+              <label htmlFor="base64-paste" className="tp-tool-label">{tw("image-to-base64.pasteLabel")}</label>
               <textarea
                 id="base64-paste"
                 className="tp-tool-editor"
@@ -358,60 +270,79 @@ export default function ImageToBase64() {
                 placeholder={tw("image-to-base64.pastePlaceholder")}
                 dir="ltr"
                 spellCheck={false}
-                aria-label={tw("image-to-base64.pasteLabel")}
                 aria-invalid={errorCode === "decodeFailed"}
-                aria-describedby={errorCode === "decodeFailed" ? "base64-error" : undefined}
               />
               <p className="tp-tool-hint">{tw("image-to-base64.decodeHint")}</p>
-            </section>
+            </>
+          )}
 
-            <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-7" aria-labelledby="base64-decoded-title">
-              <div className="tp-industrial-bar">
-                <h3 id="base64-decoded-title" className="text-sm font-semibold text-[var(--text)]">
-                  {t("result")}
-                </h3>
-              </div>
+          <div className="tp-image-stage" style={{ minHeight: 150 }}>
+            {previewSrc ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={previewSrc} alt={tw("image-to-base64.decodePreviewAlt")} />
+            ) : (
+              <span className="tp-image-empty">
+                {mode === "encode" ? t("noImage") : tw("image-to-base64.decodeEmptyHint")}
+              </span>
+            )}
+          </div>
 
-              <div aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-3">
-                {decoded ? (
-                  <>
-                    <div className="tp-stage">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={decoded.url} alt={tw("image-to-base64.decodePreviewAlt")} className="max-h-[46vh] max-w-full object-contain" />
-                    </div>
-                    <div className="tp-meta-pill">
-                      <strong className="truncate max-w-[180px]">{decoded.name}</strong>
-                      <span aria-hidden="true">•</span>
-                      <span dir="ltr">{decoded.mime}</span>
-                      <span aria-hidden="true">•</span>
-                      <span dir="ltr">{formatBytes(decoded.size)}</span>
-                    </div>
-                    <DownloadButton
-                      content={decoded.blob}
-                      fileName={decoded.name}
-                      label={t("download")}
-                      variant="default"
-                      className="tp-full-button"
-                    />
-                  </>
-                ) : (
-                  <div className="flex items-center justify-center">
-                    <ToolEmpty
-                      icon={<ImageIcon />}
-                      title={tw("image-to-base64.decodeEmpty")}
-                      hint={tw("image-to-base64.decodeEmptyHint")}
-                    />
-                  </div>
-                )}
-              </div>
-            </section>
-          </>
-        )}
-      </div>
+          <ImageMeta parts={metaParts} />
 
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+          {source && source.size > SIZE_WARNING_BYTES ? (
+            <p className="tp-tool-hint">{tw("image-to-base64.sizeWarning")}</p>
+          ) : null}
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="base64-output-title"
+          title={mode === "encode" ? tw("image-to-base64.outputTitle") : t("result")}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={async () => {
+                try {
+                  const text = await navigator.clipboard.readText();
+                  if (mode === "encode") handleFile(new File([text], "pasted.txt", { type: "image/png" }));
+                  else decodeFrom(text);
+                } catch { /* Clipboard blocked; the textarea remains editable. */ }
+              }}>{t("pasteText")}</Button>
+              <CopyButton text={activeSnippet} label={t("copy")} copiedLabel={t("copied")} />
+              <DownloadButton content={activeSnippet || null} fileName="snippet.txt" label={t("download")} />
+            </div>
+          }
+        >
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="tp-tool-segment" role="tablist" aria-label={activeLabel}>
+              {([
+                { value: "data" as const, label: tw("image-to-base64.dataTitle") },
+                { value: "raw" as const, label: "Raw Base64" },
+                { value: "css" as const, label: tw("image-to-base64.cssTitle") },
+                { value: "html" as const, label: tw("image-to-base64.htmlTitle") },
+              ]).map((item) => (
+                <button key={item.value} type="button" role="tab" aria-selected={tab === item.value} onClick={() => setTab(item.value)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="tp-output-viewer" role="region" aria-label={activeLabel} aria-live="polite">
+            <code dir="ltr">{activeSnippet || tw("image-to-base64.outputEmpty")}</code>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <ToolBadge tone="neutral">{activeSnippet.length.toLocaleString()} chars</ToolBadge>
+            <ToolBadge tone={previewSrc ? "success" : "neutral"}>
+              {mode === "encode" ? (source?.mime ?? t("noImage")) : (decoded?.mime ?? t("noImage"))}
+            </ToolBadge>
+          </div>
+
+          {mode === "decode" && decoded ? (
+            <DownloadButton content={decoded.blob} fileName={decoded.name} label={t("download")} className="tp-full-button" />
+          ) : null}
+        </ToolPane>
+      }
+    />
   );
 }

@@ -1,21 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { Download, LoaderCircle, Lock, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemedSelect } from "@/components/ui/themed-select";
-import {
-  CheckboxRow,
-  DownloadButton,
-  NumberStepper,
-  Stat,
-  ToolEmpty,
-  ToolField,
-  ToolPane,
-  ToolShell,
-  usePersistedOptions,
-} from "../workspace-ui";
+import { ToolBadge, ToolPane, ToolShell, selectClassName, usePersistedOptions } from "../workspace-ui";
+import { ImageMeta, ImagePill } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_CANVAS_SIDE,
@@ -66,32 +56,30 @@ const DEFAULT_OPTIONS: ResizeOptions = {
   height: "",
   lock: "auto",
   format: "image/jpeg",
-  quality: 0.82,
+  quality: 0.85,
 };
+const FORMATS: ImageFormat[] = ["image/webp", "image/png", "image/jpeg"];
+const PRESETS = [
+  { width: "1080", height: "1080", label: "1080 × 1080" },
+  { width: "1200", height: "630", label: "1200 × 630" },
+  { width: "1920", height: "1080", label: "1920 × 1080" },
+];
 
-/** Decode a file once; the browser adapter stays inside this client component. */
 async function decodeSource(file: File, url: string): Promise<DecodedImage> {
   if (typeof globalThis.createImageBitmap === "function") {
     try {
       const bitmap = await globalThis.createImageBitmap(file);
-      return {
-        source: bitmap,
-        width: bitmap.width,
-        height: bitmap.height,
-        close: () => bitmap.close(),
-      };
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
     } catch {
-      // Older browsers may reject some files; fall back to an Image element.
+      // Fall through to the Image element below.
     }
   }
-
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const element = new globalThis.Image();
     element.onload = () => resolve(element);
     element.onerror = () => reject(new Error("decode_failed"));
     element.src = url;
   });
-
   return {
     source: image,
     width: image.naturalWidth,
@@ -116,16 +104,28 @@ export default function ImageResizer() {
     "toolpika:image-resizer:options",
     DEFAULT_OPTIONS,
   );
-
   const [loaded, setLoaded] = useState<LoadedImage | null>(null);
   const [output, setOutput] = useState<OutputImage | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [errorCode, setErrorCode] = useState<ResizeErrorCode | null>(null);
+  const [mode, setMode] = useState<"px" | "pct">("px");
+  const [percent, setPercent] = useState(50);
+  const [keepFormat, setKeepFormat] = useState(true);
 
   const sourceRef = useRef<DecodedImage | null>(null);
   const renderIdRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const sourceFormat: ImageFormat = loaded?.name.toLowerCase().endsWith(".png")
+    ? "image/png"
+    : loaded?.name.toLowerCase().endsWith(".webp")
+      ? "image/webp"
+      : "image/jpeg";
+  const effectiveOptions = useMemo(
+    () => ({ ...options, format: keepFormat ? sourceFormat : options.format }),
+    [options, keepFormat, sourceFormat],
+  );
 
   const releaseSource = useCallback(() => {
     if (sourceRef.current) {
@@ -134,17 +134,13 @@ export default function ImageResizer() {
     }
   }, []);
 
-  // Object URLs belong to the file itself, not to a particular output render.
   useEffect(() => {
     if (!loaded) return;
     return () => URL.revokeObjectURL(loaded.url);
   }, [loaded]);
 
-  useEffect(() => {
-    return () => releaseSource();
-  }, [releaseSource]);
+  useEffect(() => () => releaseSource(), [releaseSource]);
 
-  // Re-encode on every option change. A request id discards stale renders.
   useEffect(() => {
     const source = sourceRef.current;
     if (!loaded || !source) return;
@@ -158,24 +154,20 @@ export default function ImageResizer() {
     const target = fitWithin(
       loaded.width,
       loaded.height,
-      parseDimension(options.width),
-      parseDimension(options.height),
-      options.lock,
+      parseDimension(effectiveOptions.width),
+      parseDimension(effectiveOptions.height),
+      effectiveOptions.lock,
     );
-
+    const stale = () => requestId !== renderIdRef.current;
     const fail = (code: ResizeErrorCode) => {
-      if (requestRefMismatch()) return;
+      if (stale()) return;
       setErrorCode(code);
       setBusy(false);
     };
 
-    const requestRefMismatch = () => requestId !== renderIdRef.current;
-
     if (target.width > MAX_CANVAS_SIDE || target.height > MAX_CANVAS_SIDE) {
       fail("canvasLimit");
-      return () => {
-        renderIdRef.current += 1;
-      };
+      return () => { renderIdRef.current += 1; };
     }
 
     const run = async () => {
@@ -188,36 +180,24 @@ export default function ImageResizer() {
           fail("resizeFailed");
           return;
         }
-
-        // JPEG has no alpha channel; flatten onto the page surface token.
-        if (options.format === "image/jpeg") {
+        if (effectiveOptions.format === "image/jpeg") {
           const surface = cssToken("--surface") || cssToken("--background");
           if (surface) {
             context.fillStyle = surface;
             context.fillRect(0, 0, target.width, target.height);
           }
         }
-
         context.drawImage(source.source, 0, 0, target.width, target.height);
-
         const blob = await new Promise<Blob | null>((resolve) => {
-          canvas.toBlob(resolve, options.format, options.quality);
+          canvas.toBlob(resolve, effectiveOptions.format, effectiveOptions.quality);
         });
-
         if (!blob) {
           fail("resizeFailed");
           return;
         }
-        if (requestRefMismatch()) return;
-
+        if (stale()) return;
         outputUrl = URL.createObjectURL(blob);
-        setOutput({
-          url: outputUrl,
-          blob,
-          size: blob.size,
-          width: target.width,
-          height: target.height,
-        });
+        setOutput({ url: outputUrl, blob, size: blob.size, width: target.width, height: target.height });
         setBusy(false);
       } catch {
         fail("resizeFailed");
@@ -225,17 +205,15 @@ export default function ImageResizer() {
     };
 
     void run();
-
     return () => {
       renderIdRef.current += 1;
       if (outputUrl) URL.revokeObjectURL(outputUrl);
     };
-  }, [loaded, options]);
+  }, [loaded, effectiveOptions]);
 
   const loadFile = useCallback(
     async (candidate: File | undefined) => {
       if (!candidate) return;
-
       if (!(ACCEPTED_TYPES as readonly string[]).includes(candidate.type)) {
         setErrorCode("unsupported");
         return;
@@ -244,11 +222,9 @@ export default function ImageResizer() {
         setErrorCode("tooLarge");
         return;
       }
-
       setErrorCode(null);
       setBusy(true);
       const url = URL.createObjectURL(candidate);
-
       try {
         const decoded = await decodeSource(candidate, url);
         releaseSource();
@@ -260,11 +236,8 @@ export default function ImageResizer() {
           width: decoded.width,
           height: decoded.height,
         });
-        update({
-          width: String(decoded.width),
-          height: String(decoded.height),
-          lock: "auto",
-        });
+        update({ width: String(decoded.width), height: String(decoded.height), lock: "auto" });
+        setMode("px");
       } catch {
         URL.revokeObjectURL(url);
         setErrorCode("decodeFailed");
@@ -284,11 +257,9 @@ export default function ImageResizer() {
         setErrorCode("resizeFailed");
         return;
       }
-
       const accent = cssToken("--accent");
       const raised = cssToken("--surface-raised") || cssToken("--surface");
       const textColor = cssToken("--text");
-
       if (accent && raised) {
         const gradient = context.createLinearGradient(0, 0, 640, 360);
         gradient.addColorStop(0, accent);
@@ -301,16 +272,8 @@ export default function ImageResizer() {
         context.font = "600 32px sans-serif";
         context.fillText("Toolpika sample image", 48, 190);
       }
-
-      const blob = await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob(resolve, "image/png");
-      });
-      if (!blob) {
-        setErrorCode("resizeFailed");
-        return;
-      }
-
-      await loadFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (blob) await loadFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
     } catch {
       setErrorCode("resizeFailed");
     }
@@ -321,6 +284,9 @@ export default function ImageResizer() {
     setOutput(null);
     setErrorCode(null);
     setDragging(false);
+    setMode("px");
+    setPercent(50);
+    setKeepFormat(true);
     releaseSource();
     resetOptions();
   };
@@ -337,48 +303,42 @@ export default function ImageResizer() {
             : tw("image-resizer.errorResize")
     : "";
 
-  const savedPercent =
-    loaded && output && loaded.size > 0
-      ? Math.max(0, Math.round((1 - output.size / loaded.size) * 100))
-      : 0;
+  const changeWidth = (value: string) => {
+    const width = Math.max(1, Number(value) || 1);
+    if (mode === "pct") {
+      setPercent(width);
+      if (loaded) {
+        update({
+          width: String(Math.round((loaded.width * width) / 100)),
+          height: String(Math.round((loaded.height * width) / 100)),
+        });
+      }
+      return;
+    }
+    const next: Partial<ResizeOptions> = { width: String(width) };
+    if (loaded && options.lock === "auto") {
+      next.height = String(Math.round((width * loaded.height) / loaded.width));
+    }
+    update(next);
+  };
 
-  const downloadName = loaded
-    ? `${parseFileName(loaded.name).base || tw("image-resizer.defaultFileName")}-resized.${extensionForFormat(options.format)}`
-    : `${tw("image-resizer.defaultFileName")}-resized.${extensionForFormat(options.format)}`;
+  const changeHeight = (value: string) => {
+    const height = Math.max(1, Number(value) || 1);
+    if (mode === "pct") {
+      changeWidth(value);
+      return;
+    }
+    update({ height: String(height) });
+  };
 
-  // A blank first option keeps the trigger readable before a size is chosen.
-  // Selecting a size only writes width and height, so the lock mode stays put.
-  const dimensionOptions: { value: string; label: string; group?: string }[] = [
-    { value: "", label: tw("image-resizer.customDimensionsSelect") },
-    { value: "640x480", label: tw("image-resizer.sizeSmall"), group: tw("image-resizer.groupCommon") },
-    { value: "1280x720|medium", label: tw("image-resizer.sizeMedium"), group: tw("image-resizer.groupCommon") },
-    { value: "1920x1080|large", label: tw("image-resizer.sizeLarge"), group: tw("image-resizer.groupCommon") },
-    { value: "1920x1080|web-hero", label: tw("image-resizer.sizeWebHero"), group: tw("image-resizer.groupWeb") },
-    { value: "800x600", label: tw("image-resizer.sizeBlogPost"), group: tw("image-resizer.groupWeb") },
-    { value: "1280x720|youtube", label: tw("image-resizer.sizeYouTube"), group: tw("image-resizer.groupSocial") },
-    { value: "1200x630", label: tw("image-resizer.sizeFacebook"), group: tw("image-resizer.groupSocial") },
-    { value: "1200x1200", label: tw("image-resizer.sizeLinkedIn"), group: tw("image-resizer.groupSocial") },
-    { value: "1080x1080", label: tw("image-resizer.sizeInstagramSquare"), group: tw("image-resizer.groupInstagram") },
-    { value: "1080x1350", label: tw("image-resizer.sizeInstagramPortrait"), group: tw("image-resizer.groupInstagram") },
-    { value: "1080x566", label: tw("image-resizer.sizeInstagramLandscape"), group: tw("image-resizer.groupInstagram") },
-    { value: "1080x1920", label: tw("image-resizer.sizeInstagramStory"), group: tw("image-resizer.groupInstagram") },
-  ];
-
-  const customDimensionValue =
-    options.width && options.height ? `${options.width}x${options.height}` : "";
-
-  const handleCustomDimensions = (value: string) => {
-    const [size] = value.split("|");
-    const [width, height] = size.split("x");
-    if (!width || !height) return;
+  const applyPreset = (width: string, height: string) => {
+    setMode("px");
     update({ width, height });
   };
 
-  const formatOptions: { value: ImageFormat; label: string }[] = [
-    { value: "image/jpeg", label: tw("image-resizer.formatJpeg") },
-    { value: "image/png", label: tw("image-resizer.formatPng") },
-    { value: "image/webp", label: tw("image-resizer.formatWebp") },
-  ];
+  const downloadName = loaded
+    ? `${parseFileName(loaded.name).base || tw("image-resizer.defaultFileName")}-resized.${extensionForFormat(effectiveOptions.format)}`
+    : `${tw("image-resizer.defaultFileName")}-resized.${extensionForFormat(effectiveOptions.format)}`;
 
   return (
     <ToolShell
@@ -389,14 +349,16 @@ export default function ImageResizer() {
       resetLabel={tw("image-resizer.reset")}
       onSample={() => void handleSample()}
       onReset={handleReset}
+      bodyClassName="tp-image-body--7-5"
+      ribbonNote={tw("image-resizer.privacyLabel")}
       input={
-        <ToolPane
-          id="resize-input-title"
-          title={tw("image-resizer.inputTitle")}
-          hint={tw("image-resizer.inputHint")}
-        >
+        <ToolPane id="resize-stage-title" title={t("preview")} actions={
+          <ToolBadge tone={loaded ? "success" : "neutral"}>
+            {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
+          </ToolBadge>
+        }>
           <div
-            className="tp-tool-drop"
+            className="tp-image-stage"
             data-dragging={dragging ? "true" : undefined}
             onDragOver={(event) => {
               event.preventDefault();
@@ -409,169 +371,188 @@ export default function ImageResizer() {
               void loadFile(event.dataTransfer.files[0]);
             }}
           >
-            <Upload className="h-5 w-5" aria-hidden="true" />
-            <strong>{loaded ? loaded.name : tw("image-resizer.dropZoneTitle")}</strong>
-            <span>{loaded ? tw("image-resizer.fileHint") : tw("image-resizer.dropZoneHint")}</span>
-            <Button
-              type="button"
-              size="sm"
-              className="mt-1"
-              onClick={(event) => {
-                // The zone is a div, not a label, so this opens the picker once.
-                event.stopPropagation();
-                fileInputRef.current?.click();
-              }}
-            >
-              {tw("image-resizer.chooseFiles")}
-            </Button>
-            <input
-              ref={fileInputRef}
-              id="resize-file"
-              type="file"
-              accept={ACCEPTED_TYPES.join(",")}
-              className="sr-only"
-              aria-label={tw("image-resizer.chooseFiles")}
-              onChange={(event) => {
-                void loadFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-              aria-invalid={Boolean(errorMessage)}
-              aria-describedby={errorMessage ? "resize-error" : undefined}
-            />
-          </div>
-
-          <ToolField label={tw("image-resizer.customDimensions")}>
-            <ThemedSelect
-              value={customDimensionValue}
-              ariaLabel={tw("image-resizer.customDimensions")}
-              options={dimensionOptions}
-              onValueChange={handleCustomDimensions}
-            />
-          </ToolField>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("image-resizer.width")}>
-              <NumberStepper
-                id="resize-width"
-                value={options.width}
-                min={1}
-                max={MAX_CANVAS_SIDE}
-                ariaLabel={tw("image-resizer.width")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                onValueChange={(next) => update({ width: next })}
-              />
-            </ToolField>
-            <ToolField label={tw("image-resizer.height")}>
-              <NumberStepper
-                id="resize-height"
-                value={options.height}
-                min={1}
-                max={MAX_CANVAS_SIDE}
-                ariaLabel={tw("image-resizer.height")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                onValueChange={(next) => update({ height: next })}
-              />
-            </ToolField>
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <CheckboxRow
-              id="resize-keep-aspect"
-              label={tw("image-resizer.keepAspectRatio")}
-              checked={options.lock === "auto"}
-              onChange={(checked) => update({ lock: checked ? "auto" : "free" })}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField label={tw("image-resizer.format")}>
-              <ThemedSelect
-                value={options.format}
-                ariaLabel={tw("image-resizer.format")}
-                onValueChange={(next) => update({ format: next as ImageFormat })}
-                options={formatOptions}
-              />
-            </ToolField>
-            <ToolField
-              label={t("quality")}
-              hint={
-                options.format === "image/png"
-                  ? tw("image-resizer.qualityPngHint")
-                  : tw("image-resizer.qualityHint")
-              }
-            >
-              <div className="tp-lorem-count-row">
+            {!loaded ? (
+              <label className="tp-image-stage-drop" htmlFor="resize-stage-file">
+                <span className="tp-image-stage-badge">{t("batchMode")}</span>
+                <Upload aria-hidden="true" />
+                <strong>{t("dropImageHere")}</strong>
+                <small>PNG, JPEG, WebP or SVG</small>
+                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
                 <input
-                  id="resize-quality"
-                  type="range"
-                  min={0.1}
-                  max={1}
-                  step={0.01}
-                  className="tp-tool-range"
-                  value={options.quality}
-                  disabled={options.format === "image/png"}
-                  aria-label={t("quality")}
-                  onChange={(event) => update({ quality: Number(event.target.value) })}
+                  id="resize-stage-file"
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(",")}
+                  className="sr-only"
+                  onChange={(event) => void loadFile(event.target.files?.[0])}
                 />
-                <span className="tp-tool-pill">
-                  {Math.round(options.quality * 100)}%
-                </span>
-              </div>
-            </ToolField>
-          </div>
-
-          {loaded ? (
-            <dl className="tp-tool-stats">
-              <Stat label={tw("image-resizer.originalSize")} value={formatBytes(loaded.size)} />
-              <Stat
-                label={tw("image-resizer.originalDimensions")}
-                value={`${loaded.width} × ${loaded.height}`}
-              />
-            </dl>
-          ) : null}
-
-          {errorMessage ? (
-            <p className="tp-tool-error" id="resize-error" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-        </ToolPane>
-      }
-      result={
-        <ToolPane id="resize-result-title" title={t("result")} result>
-          <div aria-live="polite">
-            {output ? (
-              <div className="tp-tool-result">
-                <div className="tp-tool-preview">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={output.url} alt={tw("image-resizer.previewAlt")} />
-                </div>
-                <dl className="tp-tool-stats">
-                  <Stat
-                    label={tw("image-resizer.outputDimensions")}
-                    value={`${output.width} × ${output.height}`}
-                  />
-                  <Stat label={tw("image-resizer.outputSize")} value={formatBytes(output.size)} />
-                  <Stat label={tw("image-resizer.savedPercent")} value={`${savedPercent}%`} />
-                </dl>
-              </div>
+              </label>
+            ) : busy ? (
+              <div className="tp-image-empty"><LoaderCircle aria-hidden="true" />{tw("image-resizer.processing")}</div>
             ) : (
-              <ToolEmpty
-                icon={busy ? <LoaderCircle /> : <ImageIcon />}
-                title={busy ? tw("image-resizer.processing") : tw("image-resizer.emptyTitle")}
-                hint={busy ? tw("image-resizer.processingHint") : tw("image-resizer.emptyHint")}
-              />
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={output?.url ?? loaded.url} alt={tw("image-resizer.previewAlt")} />
             )}
           </div>
 
-          <DownloadButton
-            content={output?.blob ?? null}
-            fileName={downloadName}
-            label={t("download")}
-            className="tp-full-button"
+          <ImageMeta parts={loaded ? [
+            { name: loaded.name },
+            `${loaded.width} × ${loaded.height}`,
+            "→",
+            output ? `${output.width} × ${output.height}` : "—",
+            formatBytes(output?.size ?? loaded.size),
+          ] : []} />
+
+          {errorMessage ? <p className="tp-tool-error" role="alert">{errorMessage}</p> : null}
+        </ToolPane>
+      }
+      result={
+        <ToolPane id="resize-controls-title" title={tw("image-resizer.controlsTitle") ?? tw("image-resizer.inputTitle")}>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="tp-tool-segment" role="tablist" aria-label={tw("image-resizer.inputTitle")}>
+              {[
+                { value: "px" as const, label: tw("image-resizer.customDimensions") },
+                { value: "pct" as const, label: "By percentage" },
+              ].map((tab) => (
+                <button key={tab.value} type="button" role="tab" aria-selected={mode === tab.value} onClick={() => setMode(tab.value)}>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1" htmlFor="resize-width">
+              <span className="tp-tool-label">{tw("image-resizer.width")}</span>
+              <div className="relative">
+                <input
+                  id="resize-width"
+                  type="number"
+                  min={1}
+                  value={mode === "pct" ? percent : options.width}
+                  className={`${selectClassName} pr-12`}
+                  onChange={(event) => changeWidth(event.target.value)}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
+                  {mode === "pct" ? "%" : "px"}
+                </span>
+              </div>
+            </label>
+            <label className="flex flex-col gap-1" htmlFor="resize-height">
+              <span className="tp-tool-label">{tw("image-resizer.height")}</span>
+              <div className="relative">
+                <input
+                  id="resize-height"
+                  type="number"
+                  min={1}
+                  value={mode === "pct" ? percent : options.height}
+                  className={`${selectClassName} pr-12`}
+                  disabled={mode === "pct" || options.lock === "auto"}
+                  onChange={(event) => changeHeight(event.target.value)}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">
+                  {mode === "pct" ? "%" : "px"}
+                </span>
+              </div>
+            </label>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              aria-label={tw("image-resizer.aspectLock")}
+              aria-pressed={options.lock === "auto"}
+              onClick={() => update({ lock: options.lock === "auto" ? "free" : "auto" })}
+            >
+              <Lock aria-hidden="true" />
+            </Button>
+            <span className="tp-tool-hint">{options.lock === "auto" ? tw("image-resizer.lockWidth") : tw("image-resizer.lockUnlocked")}</span>
+          </div>
+
+          <p className="tp-tool-label" style={{ marginTop: 16 }}>{tw("image-resizer.presets")}</p>
+          <div className="tp-image-pills">
+            {PRESETS.map((preset) => (
+              <ImagePill
+                key={preset.label}
+                label={preset.label}
+                active={options.width === preset.width && options.height === preset.height}
+                onClick={() => applyPreset(preset.width, preset.height)}
+              />
+            ))}
+            <ImagePill
+              label="50%"
+              active={mode === "pct" && percent === 50}
+              onClick={() => {
+                setMode("pct");
+                setPercent(50);
+                if (loaded) update({ width: String(Math.round(loaded.width / 2)), height: String(Math.round(loaded.height / 2)) });
+              }}
+            />
+          </div>
+
+          <p className="tp-tool-label" style={{ marginTop: 16 }}>{t("format")}</p>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <div className="tp-tool-segment" role="tablist" aria-label={t("format")}>
+              <button type="button" role="tab" aria-selected={keepFormat} onClick={() => setKeepFormat(true)}>
+                {t("keepOriginal")}
+              </button>
+              {FORMATS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={!keepFormat && options.format === value}
+                  onClick={() => { setKeepFormat(false); update({ format: value }); }}
+                >
+                  {value === "image/jpeg" ? "JPG" : value.split("/")[1]?.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3" style={{ marginTop: 12 }}>
+            <span className="tp-tool-label">{t("quality")}</span>
+            <ToolBadge tone={options.format === "image/png" ? "neutral" : "accent"}>
+              {options.format === "image/png" ? tw("image-resizer.qualityPngHint") : `${Math.round(options.quality * 100)}%`}
+            </ToolBadge>
+          </div>
+          <input
+            type="range"
+            min={0.1}
+            max={1}
+            step={0.01}
+            value={options.quality}
+            disabled={options.format === "image/png"}
+            aria-label={t("quality")}
+            onChange={(event) => update({ quality: Number(event.target.value) })}
+            className="w-full accent-[var(--accent-fill)]"
           />
+
+          {loaded ? (
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={handleReset}>
+              <Upload aria-hidden="true" />
+              {t("replaceImage")}
+            </Button>
+          ) : null}
+
+          <Button
+            type="button"
+            variant={output ? "default" : "secondary"}
+            className={`tp-full-button${output ? "" : " tp-image-muted"}`}
+            disabled={!output}
+            onClick={() => {
+              if (!output) return;
+              const link = document.createElement("a");
+              link.href = output.url;
+              link.download = downloadName;
+              link.click();
+            }}
+          >
+            <Download aria-hidden="true" />
+            {t("download")}
+          </Button>
         </ToolPane>
       }
     />

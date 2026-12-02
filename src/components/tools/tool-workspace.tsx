@@ -8,6 +8,7 @@ import { WorkspaceSkeleton } from "@/components/ui/skeleton";
 import { useRecentlyUsed } from "@/hooks/use-recently-used";
 import { getTool } from "@/lib/tools/registry";
 import { CALCULATOR_RIBBON_LINES } from "@/lib/tools/calculator-chrome";
+import { TOOL_RIBBON_LINES } from "@/lib/tools/tool-ribbon-lines";
 import { ToolChromeContext, type ToolChrome } from "./tool-chrome-context";
 import { CalculatorInteractions } from "./calculator-interactions";
 
@@ -225,7 +226,7 @@ export function ToolWorkspace({ slug }: { slug: string }) {
   const chrome: ToolChrome = {
     compactCalculator: getTool(slug)?.category === "calculator",
     clearLabel: tUi("clear"),
-    ribbonText: CALCULATOR_RIBBON_LINES[slug] ?? tUi("calculatorRibbon"),
+    ribbonText: TOOL_RIBBON_LINES[slug] ?? CALCULATOR_RIBBON_LINES[slug] ?? tUi("calculatorRibbon"),
     shareCopiedLabel: tUi("calculatorShareCopied"),
     copiedLabel: tUi("calculatorCopied"),
   };

@@ -1,20 +1,11 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
 import { useCallback, useEffect, useRef, useState, type DragEvent as ReactDragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Image as ImageIcon, LoaderCircle, Upload } from "lucide-react";
+import { Download, FlipHorizontal, FlipVertical, RotateCw, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemedSelect } from "@/components/ui/themed-select";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import {
-  DownloadButton,
-  NumberStepper,
-  SegmentedControl,
-  ToolEmpty,
-  ToolField,
-} from "../workspace-ui";
+import { ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
+import { ImageMeta, ImagePill } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_CANVAS_SIDE,
@@ -64,30 +55,18 @@ async function decodeSource(file: File, url: string): Promise<DecodedImage> {
   if (typeof globalThis.createImageBitmap === "function") {
     try {
       const bitmap = await globalThis.createImageBitmap(file);
-      return {
-        source: bitmap,
-        width: bitmap.width,
-        height: bitmap.height,
-        close: () => bitmap.close(),
-      };
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
     } catch {
-      // Older browsers may reject some files; fall back to an Image element.
+      // Fall back to an Image element.
     }
   }
-
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const element = new globalThis.Image();
     element.onload = () => resolve(element);
     element.onerror = () => reject(new Error("decode_failed"));
     element.src = url;
   });
-
-  return {
-    source: image,
-    width: image.naturalWidth,
-    height: image.naturalHeight,
-    close: () => undefined,
-  };
+  return { source: image, width: image.naturalWidth, height: image.naturalHeight, close: () => undefined };
 }
 
 function surfaceColor(): string {
@@ -102,9 +81,12 @@ export default function ImageCropper() {
   const [loaded, setLoaded] = useState<LoadedImage | null>(null);
   const [box, setBox] = useState<CropBox>({ x: 0, y: 0, width: 1, height: 1 });
   const [preset, setPreset] = useState<AspectPreset>("free");
-  const [format, setFormat] = useState<ImageFormat>("image/png");
-  const [quality, setQuality] = useState(0.9);
+  const [format, setFormat] = useState<ImageFormat>("image/webp");
+  const [quality, setQuality] = useState(0.85);
   const [shape, setShape] = useState<CropShape>("rectangle");
+  const [rotation, setRotation] = useState(0);
+  const [flipH, setFlipH] = useState(false);
+  const [flipV, setFlipV] = useState(false);
   const [output, setOutput] = useState<OutputImage | null>(null);
   const [variations, setVariations] = useState<Partial<Record<ImageFormat, Blob>>>({});
   const [busy, setBusy] = useState(false);
@@ -120,7 +102,7 @@ export default function ImageCropper() {
     startX: number;
     startY: number;
     box: CropBox;
-    handle: "move" | "nw" | "ne" | "sw" | "se";
+    handle: "move" | "se";
   } | null>(null);
 
   const releaseSource = useCallback(() => {
@@ -130,11 +112,9 @@ export default function ImageCropper() {
     }
   }, []);
 
-  useEffect(() => {
-    return () => {
-      releaseSource();
-      if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
-    };
+  useEffect(() => () => {
+    releaseSource();
+    if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
   }, [releaseSource]);
 
   useEffect(() => {
@@ -148,14 +128,15 @@ export default function ImageCropper() {
       nextFormat: ImageFormat,
       nextQuality: number,
       nextShape: CropShape,
+      nextRotation = rotation,
+      nextFlipH = flipH,
+      nextFlipV = flipV,
     ) => {
       const source = sourceRef.current;
       if (!source) return;
-
       const requestId = ++renderIdRef.current;
       setBusy(true);
       setErrorCode(null);
-
       try {
         const size = outputSize(nextBox);
         if (size.width > MAX_CANVAS_SIDE || size.height > MAX_CANVAS_SIDE) {
@@ -165,7 +146,6 @@ export default function ImageCropper() {
           }
           return;
         }
-
         const canvas = document.createElement("canvas");
         canvas.width = size.width;
         canvas.height = size.height;
@@ -178,55 +158,31 @@ export default function ImageCropper() {
           return;
         }
 
-        const clipped = nextShape !== "rectangle" && nextShape !== "square";
+        const clipped = nextShape === "circle";
         if (clipped) {
           context.save();
           context.beginPath();
-          if (nextShape === "circle") {
-            context.arc(
-              size.width / 2,
-              size.height / 2,
-              Math.min(size.width, size.height) / 2,
-              0,
-              Math.PI * 2,
-            );
-          } else if (nextShape === "triangle") {
-            context.moveTo(size.width / 2, 0);
-            context.lineTo(size.width, size.height);
-            context.lineTo(0, size.height);
-            context.closePath();
-          } else {
-            const radius = nextShape === "pill"
-              ? Math.min(size.width, size.height) / 2
-              : Math.min(size.width, size.height) * 0.16;
-            context.moveTo(radius, 0);
-            context.lineTo(size.width - radius, 0);
-            context.quadraticCurveTo(size.width, 0, size.width, radius);
-            context.lineTo(size.width, size.height - radius);
-            context.quadraticCurveTo(size.width, size.height, size.width - radius, size.height);
-            context.lineTo(radius, size.height);
-            context.quadraticCurveTo(0, size.height, 0, size.height - radius);
-            context.lineTo(0, radius);
-            context.quadraticCurveTo(0, 0, radius, 0);
-            context.closePath();
-          }
+          context.arc(size.width / 2, size.height / 2, Math.min(size.width, size.height) / 2, 0, Math.PI * 2);
           context.clip();
         } else if (nextFormat === "image/jpeg") {
           context.fillStyle = surfaceColor();
           context.fillRect(0, 0, size.width, size.height);
         }
 
+        const transformed = nextRotation !== 0 || nextFlipH || nextFlipV;
+        if (transformed) {
+          context.save();
+          context.translate(size.width / 2, size.height / 2);
+          context.rotate((nextRotation * Math.PI) / 180);
+          context.scale(nextFlipH ? -1 : 1, nextFlipV ? -1 : 1);
+          context.translate(-size.width / 2, -size.height / 2);
+        }
         context.drawImage(
           source.source,
-          nextBox.x,
-          nextBox.y,
-          size.width,
-          size.height,
-          0,
-          0,
-          size.width,
-          size.height,
+          nextBox.x, nextBox.y, size.width, size.height,
+          0, 0, size.width, size.height,
         );
+        if (transformed) context.restore();
         if (clipped) context.restore();
 
         const encoded: Partial<Record<ImageFormat, Blob>> = {};
@@ -244,7 +200,6 @@ export default function ImageCropper() {
           return;
         }
         setVariations(encoded);
-
         const url = URL.createObjectURL(blob);
         if (outputUrlRef.current) URL.revokeObjectURL(outputUrlRef.current);
         outputUrlRef.current = url;
@@ -257,7 +212,7 @@ export default function ImageCropper() {
         }
       }
     },
-    [],
+    [rotation, flipH, flipV],
   );
 
   const loadFile = useCallback(
@@ -271,26 +226,21 @@ export default function ImageCropper() {
         setErrorCode("tooLarge");
         return;
       }
-
       setErrorCode(null);
       setBusy(true);
       const url = URL.createObjectURL(candidate);
-
       try {
         const decoded = await decodeSource(candidate, url);
         releaseSource();
         sourceRef.current = decoded;
         const size: SourceSize = { width: decoded.width, height: decoded.height };
         const start = initialCropBox(size, preset);
-        setLoaded({
-          url,
-          name: candidate.name,
-          size: candidate.size,
-          width: decoded.width,
-          height: decoded.height,
-        });
+        setLoaded({ url, name: candidate.name, size: candidate.size, width: decoded.width, height: decoded.height });
         setBox(start);
-        await renderCrop(start, format, quality, shape);
+        setRotation(0);
+        setFlipH(false);
+        setFlipV(false);
+        await renderCrop(start, format, quality, shape, 0, false, false);
       } catch {
         URL.revokeObjectURL(url);
         setErrorCode("decodeFailed");
@@ -303,8 +253,7 @@ export default function ImageCropper() {
   const updateBox = useCallback(
     (next: CropBox) => {
       if (!loaded) return;
-      const size: SourceSize = { width: loaded.width, height: loaded.height };
-      const normalized = normalizeCropBox(next, size, preset);
+      const normalized = normalizeCropBox(next, { width: loaded.width, height: loaded.height }, preset);
       setBox(normalized);
       void renderCrop(normalized, format, quality, shape);
     },
@@ -314,13 +263,20 @@ export default function ImageCropper() {
   const chooseAspect = (value: AspectPreset) => {
     if (!loaded) {
       setPreset(value);
+      if (value !== "free") setShape("rectangle");
       return;
     }
-    const size: SourceSize = { width: loaded.width, height: loaded.height };
-    const next = cropForPreset(box, size, value);
+    const next = cropForPreset(box, { width: loaded.width, height: loaded.height }, value);
     setPreset(value);
     setBox(next);
-    void renderCrop(next, format, quality, shape);
+    if (value !== "free") setShape("rectangle");
+    void renderCrop(next, format, quality, value === "free" ? shape : "rectangle");
+  };
+
+  const chooseCircle = () => {
+    setPreset("free");
+    setShape("circle");
+    if (loaded) void renderCrop(box, format, quality, "circle");
   };
 
   const handleSample = async () => {
@@ -339,8 +295,7 @@ export default function ImageCropper() {
       context.font = "600 30px sans-serif";
       context.fillText("Toolpika sample image", 56, 250);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) return;
-      await loadFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
+      if (blob) await loadFile(new File([blob], "toolpika-sample.png", { type: "image/png" }));
     } catch {
       setErrorCode("decodeFailed");
     }
@@ -351,9 +306,12 @@ export default function ImageCropper() {
     setLoaded(null);
     setBox({ x: 0, y: 0, width: 1, height: 1 });
     setPreset("free");
-    setFormat("image/png");
-    setQuality(0.9);
+    setFormat("image/webp");
+    setQuality(0.85);
     setShape("rectangle");
+    setRotation(0);
+    setFlipH(false);
+    setFlipV(false);
     setOutput(null);
     setVariations({});
     setErrorCode(null);
@@ -375,26 +333,8 @@ export default function ImageCropper() {
 
   const percent = loaded ? cropBoxPercent(box, { width: loaded.width, height: loaded.height }) : null;
   const downloadName = `${loaded ? parseFileName(loaded.name).base || tw("image-cropper.defaultFileName") : tw("image-cropper.defaultFileName")}-crop.${extensionForFormat(format)}`;
-  const activePill = preset;
 
-  const aspectPills: { value: AspectPreset; label: string }[] = [
-    { value: "free", label: tw("image-cropper.presetFree") },
-    { value: "1:1", label: tw("image-cropper.presetSquare") },
-    { value: "4:3", label: tw("image-cropper.presetFourThree") },
-    { value: "16:9", label: tw("image-cropper.presetSixteenNine") },
-    { value: "3:4", label: tw("image-cropper.presetThreeFour") },
-  ];
-
-  const formatOptions = [
-    { value: "image/png", label: tw("image-cropper.formatPng") },
-    { value: "image/jpeg", label: tw("image-cropper.formatJpeg") },
-    { value: "image/webp", label: tw("image-cropper.formatWebp") },
-  ];
-
-  const startDrag = (
-    event: ReactPointerEvent<HTMLElement>,
-    handle: "move" | "nw" | "ne" | "sw" | "se",
-  ) => {
+  const startDrag = (event: ReactPointerEvent<HTMLElement>, handle: "move" | "se") => {
     if (!loaded) return;
     event.stopPropagation();
     dragRef.current = { startX: event.clientX, startY: event.clientY, box, handle };
@@ -408,30 +348,11 @@ export default function ImageCropper() {
     if (rect.width === 0 || rect.height === 0) return;
     const deltaX = ((event.clientX - drag.startX) / rect.width) * loaded.width;
     const deltaY = ((event.clientY - drag.startY) / rect.height) * loaded.height;
-    const start = drag.box;
     if (drag.handle === "move") {
-      updateBox({ ...start, x: start.x + deltaX, y: start.y + deltaY });
-      return;
-    }
-    const next = { ...start };
-    if (drag.handle === "se") {
-      next.width = start.width + deltaX;
-      next.height = start.height + deltaY;
-    } else if (drag.handle === "sw") {
-      next.x = start.x + deltaX;
-      next.width = start.width - deltaX;
-      next.height = start.height + deltaY;
-    } else if (drag.handle === "ne") {
-      next.y = start.y + deltaY;
-      next.width = start.width + deltaX;
-      next.height = start.height - deltaY;
+      updateBox({ ...drag.box, x: drag.box.x + deltaX, y: drag.box.y + deltaY });
     } else {
-      next.x = start.x + deltaX;
-      next.y = start.y + deltaY;
-      next.width = start.width - deltaX;
-      next.height = start.height - deltaY;
+      updateBox({ ...drag.box, width: drag.box.width + deltaX, height: drag.box.height + deltaY });
     }
-    updateBox(next);
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -452,312 +373,239 @@ export default function ImageCropper() {
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Crop" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <WishlistButton slug="image-cropper" title={tw("image-cropper.title")} />
-          <Button type="button" variant="default" size="sm" onClick={() => void handleSample()}>
-            {tw("image-cropper.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-            {t("clear")}
-          </Button>
-        </div>
-      </div>
-
-      {errorMessage ? (
-        <p className="tp-tool-notice" id="crop-error" data-tone="warning" role="alert" aria-live="polite">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {errorMessage}
-        </p>
-      ) : null}
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-7" aria-labelledby="crop-stage-title">
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="crop-stage-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("image-cropper.stageTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("image-cropper.stageHint")}</p>
-            </div>
-          </div>
-
-          {loaded ? (
-            <div className="tp-stage" aria-live="polite">
-              <div ref={stageRef} className="relative inline-block max-w-full" style={{ lineHeight: 0 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={loaded.url}
-                  alt={tw("image-cropper.previewAlt")}
-                  className="block max-h-[44vh] max-w-full"
+    <ToolShell
+      slug="image-cropper"
+      title={tw("image-cropper.title")}
+      icon="Crop"
+      sampleLabel={tw("image-cropper.trySample")}
+      resetLabel={t("clear")}
+      onSample={() => void handleSample()}
+      onReset={handleReset}
+      bodyClassName="tp-image-body--7-5"
+      ribbonNote={tw("image-cropper.privacyRibbon")}
+      notice={errorMessage || undefined}
+      noticeTone="danger"
+      input={
+        <ToolPane id="crop-stage-title" title={tw("image-cropper.stageTitle")} actions={
+          <ToolBadge tone={loaded ? "success" : "neutral"}>
+            {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
+          </ToolBadge>
+        }>
+          <div
+            className="tp-image-stage"
+            ref={stageRef}
+            data-dragging={dragging ? "true" : undefined}
+            {...dropHandlers}
+          >
+            {!loaded ? (
+              <label className="tp-image-stage-drop" htmlFor="crop-stage-file">
+                <Upload aria-hidden="true" />
+                <strong>{t("dropImageHere")}</strong>
+                <small>PNG, JPEG, WebP or SVG</small>
+                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
+                <input
+                  id="crop-stage-file"
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(",")}
+                  className="sr-only"
+                  onChange={(event) => void loadFile(event.target.files?.[0])}
                 />
+              </label>
+            ) : (
+              <div className="tp-image-crop-frame" onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={loaded.url} alt={tw("image-cropper.previewAlt")} />
                 {percent ? (
                   <div
-                    role="presentation"
+                    className={`tp-image-crop-box${shape === "circle" ? " is-circle" : ""}`}
                     onPointerDown={(event) => startDrag(event, "move")}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    className="absolute cursor-move border-2 border-[var(--accent)]"
                     style={{
                       left: `${percent.left}%`,
                       top: `${percent.top}%`,
                       width: `${percent.width}%`,
                       height: `${percent.height}%`,
-                      background: "color-mix(in srgb, var(--accent) 12%, transparent)",
-                      boxShadow: "0 0 0 9999px color-mix(in srgb, var(--text) 22%, transparent)",
-                      borderRadius: shape === "circle" ? "50%" : shape === "pill" ? "999px" : shape === "rounded" ? "16%" : shape === "triangle" ? "0" : "4px",
-                      touchAction: "none",
                     }}
                   >
-                    {(["nw", "ne", "sw", "se"] as const).map((handle) => (
-                      <span
-                        key={handle}
-                        className={`tp-crop-handle tp-crop-handle--${handle}`}
-                        role="presentation"
-                        onPointerDown={(event) => startDrag(event, handle)}
-                        onPointerMove={onPointerMove}
-                        onPointerUp={onPointerUp}
-                      />
-                    ))}
+                    <span
+                      className="tp-image-crop-grip"
+                      role="presentation"
+                      onPointerDown={(event) => startDrag(event, "se")}
+                    />
                   </div>
                 ) : null}
               </div>
-            </div>
-          ) : (
-            <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-              {busy ? <LoaderCircle className="h-5 w-5" aria-hidden="true" /> : <Upload className="h-5 w-5" aria-hidden="true" />}
-              <p>{tw("image-cropper.dropTitle")}</p>
-              <p className="tp-tool-hint">{tw("image-cropper.dropHint")}</p>
-              <Button type="button" size="sm" onClick={() => fileInputRef.current?.click()}>
-                {t("chooseImage")}
-              </Button>
-            </div>
-          )}
-
-          <input
-            ref={fileInputRef}
-            id="crop-file"
-            type="file"
-            accept={ACCEPTED_TYPES.join(",")}
-            className="sr-only"
-            aria-label={tw("image-cropper.chooseFile")}
-            aria-invalid={Boolean(errorMessage)}
-            aria-describedby={errorMessage ? "crop-error" : undefined}
-            onChange={(event) => {
-              void loadFile(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-
-          {!loaded ? (
-            <div className="flex items-center justify-center">
-              <ToolEmpty
-                icon={busy ? <LoaderCircle /> : <ImageIcon />}
-                title={busy ? tw("image-cropper.processing") : tw("image-cropper.emptyTitle")}
-                hint={busy ? tw("image-cropper.processingHint") : tw("image-cropper.emptyHint")}
-              />
-            </div>
-          ) : null}
-
-          {loaded ? (
-            <>
-              <p className="tp-tool-hint">{tw("image-cropper.dragHint")}</p>
-              <div className="tp-meta-pill" aria-live="polite">
-                <span>{tw("image-cropper.cropPixels")}:</span>
-                <strong dir="ltr">{box.width} × {box.height} px</strong>
-                <span aria-hidden="true">•</span>
-                <span>{tw("image-cropper.outputSize")}:</span>
-                <span dir="ltr">{formatBytes(output?.size ?? 0)}</span>
-              </div>
-            </>
-          ) : null}
-        </section>
-
-        <section className="flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden lg:col-span-5" aria-labelledby="crop-controls-title">
-          <div className="tp-industrial-bar">
-            <h3 id="crop-controls-title" className="text-sm font-semibold text-[var(--text)]">
-              {tw("image-cropper.controlsTitle")}
-            </h3>
-            <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-              {tw("image-cropper.replaceImage")}
-            </Button>
+            )}
           </div>
 
-          <ToolField label={tw("image-cropper.presets")}>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={tw("image-cropper.presets")}>
-              {aspectPills.map((pill) => (
-                <Button
-                  key={pill.value}
-                  type="button"
-                  size="sm"
-                  variant={activePill === pill.value ? "default" : "secondary"}
-                  className="rounded-full"
-                  aria-pressed={activePill === pill.value}
-                  onClick={() => chooseAspect(pill.value)}
-                >
-                  {pill.label}
-                </Button>
-              ))}
-            </div>
-          </ToolField>
+          <ImageMeta parts={loaded ? [
+            { name: loaded.name },
+            `${box.width} × ${box.height} px`,
+            `Aspect ${preset}`,
+            formatBytes(output?.size ?? loaded.size),
+          ] : []} />
+        </ToolPane>
+      }
+      result={
+        <ToolPane id="crop-controls-title" title={tw("image-cropper.presets")}>
+          <p className="tp-tool-label">{tw("image-cropper.presets")}</p>
+          <div className="tp-image-pills">
+            {([
+              { value: "free" as const, label: tw("image-cropper.presetFree") },
+              { value: "1:1" as const, label: "1:1" },
+              { value: "4:3" as const, label: "4:3" },
+              { value: "16:9" as const, label: "16:9" },
+              { value: "3:4" as const, label: "4:5" },
+            ]).map((item) => (
+              <ImagePill
+                key={item.value}
+                label={item.label}
+                large
+                active={preset === item.value && shape !== "circle"}
+                onClick={() => chooseAspect(item.value)}
+              />
+            ))}
+            <ImagePill label="Circle" large active={shape === "circle"} onClick={chooseCircle} />
+          </div>
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("image-cropper.shapeLabel")}</span>
-            <SegmentedControl<CropShape>
-              label={tw("image-cropper.shapeLabel")}
-              value={shape}
-              options={[
-                { value: "rectangle", label: tw("image-cropper.shapeRectangle") },
-                { value: "square", label: tw("image-cropper.shapeSquare") },
-                { value: "circle", label: tw("image-cropper.shapeCircle") },
-                { value: "rounded", label: tw("image-cropper.shapeRounded") },
-                { value: "pill", label: tw("image-cropper.shapePill") },
-                { value: "triangle", label: tw("image-cropper.shapeTriangle") },
-              ]}
-              onChange={(next) => {
-                setShape(next);
-                if (next === "square" && loaded) {
-                  const nextBox = cropForPreset(box, { width: loaded.width, height: loaded.height }, "1:1");
-                  setPreset("1:1");
-                  setBox(nextBox);
-                  void renderCrop(nextBox, format, quality, next);
-                } else {
-                  void renderCrop(box, format, quality, next);
-                }
-              }}
-            />
+          <p className="tp-tool-label" style={{ marginTop: 12 }}>{t("options")}</p>
+          <div className="grid grid-cols-4 gap-2">
+            <Button type="button" variant="secondary" size="icon" aria-label="Rotate 90 degrees" onClick={() => {
+              const next = (rotation + 90) % 360;
+              setRotation(next);
+              void renderCrop(box, format, quality, shape, next, flipH, flipV);
+            }}><RotateCw aria-hidden="true" /></Button>
+            <Button type="button" variant="secondary" size="icon" aria-label="Flip horizontal" aria-pressed={flipH} onClick={() => {
+              const next = !flipH;
+              setFlipH(next);
+              void renderCrop(box, format, quality, shape, rotation, next, flipV);
+            }}><FlipHorizontal aria-hidden="true" /></Button>
+            <Button type="button" variant="secondary" size="icon" aria-label="Flip vertical" aria-pressed={flipV} onClick={() => {
+              const next = !flipV;
+              setFlipV(next);
+              void renderCrop(box, format, quality, shape, rotation, flipH, next);
+            }}><FlipVertical aria-hidden="true" /></Button>
+            <Button type="button" variant="secondary" size="icon" aria-label="Reset crop" onClick={() => {
+              setRotation(0);
+              setFlipH(false);
+              setFlipV(false);
+              const start = loaded ? initialCropBox({ width: loaded.width, height: loaded.height }, preset) : box;
+              setBox(start);
+              void renderCrop(start, format, quality, shape, 0, false, false);
+            }}><RotateCcw aria-hidden="true" /></Button>
           </div>
 
           <details className="tp-tool-group tp-tool-group--flush">
-            <summary className="tp-tool-group-title cursor-pointer">
-              {tw("image-cropper.precisionExport")}
-            </summary>
-            <div className="mt-3 flex flex-col gap-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <ToolField label={tw("image-cropper.cropX")}>
-                  <NumberStepper
-                    id="crop-x"
-                    value={String(box.x)}
-                    min={0}
-                    max={loaded ? loaded.width - box.width : 0}
-                    ariaLabel={tw("image-cropper.cropX")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    onValueChange={(value) => updateBox({ ...box, x: Number(value) || 0 })}
-                  />
-                </ToolField>
-                <ToolField label={tw("image-cropper.cropY")}>
-                  <NumberStepper
-                    id="crop-y"
-                    value={String(box.y)}
-                    min={0}
-                    max={loaded ? loaded.height - box.height : 0}
-                    ariaLabel={tw("image-cropper.cropY")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    onValueChange={(value) => updateBox({ ...box, y: Number(value) || 0 })}
-                  />
-                </ToolField>
-                <ToolField label={tw("image-cropper.cropWidth")}>
-                  <NumberStepper
-                    id="crop-width"
-                    value={String(box.width)}
-                    min={1}
-                    max={loaded ? loaded.width : 1}
-                    ariaLabel={tw("image-cropper.cropWidth")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    onValueChange={(value) => updateBox({ ...box, width: Number(value) || 1 })}
-                  />
-                </ToolField>
-                <ToolField label={tw("image-cropper.cropHeight")}>
-                  <NumberStepper
-                    id="crop-height"
-                    value={String(box.height)}
-                    min={1}
-                    max={loaded ? loaded.height : 1}
-                    ariaLabel={tw("image-cropper.cropHeight")}
-                    increaseLabel={t("stepUp")}
-                    decreaseLabel={t("stepDown")}
-                    onValueChange={(value) => updateBox({ ...box, height: Number(value) || 1 })}
-                  />
-                </ToolField>
+            <summary className="tp-tool-group-title cursor-pointer">{tw("image-cropper.precisionExport")}</summary>
+            <div className="tp-tool-group">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { id: "crop-x", label: tw("image-cropper.cropX"), value: box.x, field: "x" as const },
+                  { id: "crop-y", label: tw("image-cropper.cropY"), value: box.y, field: "y" as const },
+                  { id: "crop-w", label: tw("image-cropper.cropWidth"), value: box.width, field: "width" as const },
+                  { id: "crop-h", label: tw("image-cropper.cropHeight"), value: box.height, field: "height" as const },
+                ].map((field) => (
+                  <label key={field.id} className="flex flex-col gap-1" htmlFor={field.id}>
+                    <span className="tp-tool-label">{field.label}</span>
+                    <div className="relative">
+                      <input
+                        id={field.id}
+                        type="number"
+                        min={0}
+                        value={Math.round(field.value)}
+                        className={`${selectClassName} pr-12`}
+                        onChange={(event) => updateBox({ ...box, [field.field]: Number(event.target.value) || 0 })}
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">px</span>
+                    </div>
+                  </label>
+                ))}
               </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <ToolField label={tw("image-cropper.outputFormat")}>
-                  <ThemedSelect
-                    value={format}
-                    onValueChange={(value) => {
-                      const nextFormat = value as ImageFormat;
-                      setFormat(nextFormat);
-                      void renderCrop(box, nextFormat, quality, shape);
+              <div className="tp-tool-segment" role="tablist" aria-label={t("format")}>
+                {(["image/webp", "image/jpeg", "image/png"] as ImageFormat[]).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={format === value}
+                    onClick={() => {
+                      setFormat(value);
+                      void renderCrop(box, value, quality, shape);
                     }}
-                    options={formatOptions}
-                    ariaLabel={tw("image-cropper.outputFormat")}
-                  />
-                </ToolField>
-                <ToolField
-                  label={t("quality")}
-                  hint={format === "image/png" ? tw("image-cropper.qualityPngHint") : undefined}
-                >
-                  <input
-                    id="crop-quality"
-                    type="range"
-                    min={0.1}
-                    max={1}
-                    step={0.05}
-                    value={quality}
-                    disabled={format === "image/png"}
-                    aria-label={t("quality")}
-                    onChange={(event) => {
-                      const nextQuality = Number(event.target.value);
-                      setQuality(nextQuality);
-                      void renderCrop(box, format, nextQuality, shape);
-                    }}
-                    className="tp-tool-range"
-                  />
-                </ToolField>
+                  >
+                    {value === "image/jpeg" ? "JPG" : value.split("/")[1]?.toUpperCase()}
+                  </button>
+                ))}
               </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="tp-tool-label">{t("quality")}</span>
+                <ToolBadge tone={format === "image/png" ? "neutral" : "accent"}>
+                  {format === "image/png" ? tw("image-cropper.qualityPngHint") : `${Math.round(quality * 100)}%`}
+                </ToolBadge>
+              </div>
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={quality}
+                disabled={format === "image/png"}
+                aria-label={t("quality")}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setQuality(next);
+                  void renderCrop(box, format, next, shape);
+                }}
+                className="w-full accent-[var(--accent-fill)]"
+              />
             </div>
           </details>
 
-          <DownloadButton
-            content={output?.blob ?? null}
-            fileName={downloadName}
-            label={tw("image-cropper.downloadCropped")}
-            variant="default"
-            className="tp-full-button"
-          />
+          {loaded ? (
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={handleReset}>
+              <Upload aria-hidden="true" />
+              {t("replaceImage")}
+            </Button>
+          ) : null}
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("image-cropper.downloadVariations")}</span>
-            <div className="flex flex-wrap gap-2">
-              {(["image/png", "image/jpeg", "image/webp"] as ImageFormat[]).map((candidate) => (
-                <DownloadButton
-                  key={candidate}
-                  content={variations[candidate] ?? null}
-                  fileName={`${downloadName.replace(/\.[^.]+$/u, "")}.${extensionForFormat(candidate)}`}
-                  label={candidate === "image/png"
-                    ? tw("image-cropper.formatPng")
-                    : candidate === "image/jpeg"
-                      ? tw("image-cropper.formatJpeg")
-                      : tw("image-cropper.formatWebp")}
-                  variant="default"
-                />
-              ))}
-            </div>
+          <Button
+            type="button"
+            variant={output ? "default" : "secondary"}
+            className={`tp-full-button${output ? "" : " tp-image-muted"}`}
+            disabled={!output}
+            onClick={() => {
+              if (!output) return;
+              const link = document.createElement("a");
+              link.href = output.url;
+              link.download = downloadName;
+              link.click();
+            }}
+          >
+            <Download aria-hidden="true" />
+            {tw("image-cropper.downloadCropped")}
+          </Button>
+
+          <p className="tp-tool-label" style={{ marginTop: 12 }}>{tw("image-cropper.downloadVariations")}</p>
+          <div className="tp-image-pills">
+            {(["image/png", "image/jpeg", "image/webp"] as ImageFormat[]).map((candidate) => (
+              <ImagePill
+                key={candidate}
+                label={candidate === "image/jpeg" ? "JPG" : candidate.split("/")[1]?.toUpperCase() ?? ""}
+                active={format === candidate}
+                onClick={() => {
+                  if (!variations[candidate]) return;
+                  const url = URL.createObjectURL(variations[candidate]);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `${downloadName.replace(/\.[^.]+$/u, "")}.${extensionForFormat(candidate)}`;
+                  link.click();
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+              />
+            ))}
           </div>
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }
