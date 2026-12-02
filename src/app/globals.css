@@ -11491,54 +11491,7 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-pc-row-list>span.tp-pc-row-input input{width:80px;height:34px;border:1px solid var(--border);border-radius:8px;padding:0 9px;font:inherit;font-size:12px;background:var(--surface);color:var(--text)}
 .tp-pc-row-list>span.tp-pc-row-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
 
-/* Unified header and footer shell for every remaining tool card.
-   Inner layouts stay untouched; only the chrome matches the calculators. */
-.tp-tool-bar,
-.tp-workspace-bar {
-  height: 52px;
-  gap: 8px;
-  padding: 0 18px;
-  border-block-end: 1px solid var(--border);
-  border-radius: 13px 13px 0 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 4%, var(--surface)), var(--surface));
-}
-
-.tp-tool-mark {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--accent-fill);
-  border-radius: 9px;
-  background: var(--accent-fill);
-  color: #fff;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent);
-}
-
-.tp-tool-mark svg {
-  width: 16px;
-  height: 16px;
-}
-
-.tp-tool-actions,
-.tp-workspace-bar-actions {
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-
-.tp-tool-bar .tp-wish-btn,
-.tp-workspace-bar .tp-wish-btn,
-.tp-tool-bar .tp-calc-share,
-.tp-workspace-bar .tp-calc-share {
-  position: relative;
-  inset: auto;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  box-shadow: none;
-}
-
+/* Footer shell shared by every tool card. Header chrome comes from .tp-pc-*. */
 .tp-tool-ribbon,
 .tp-workspace-ribbon {
   min-height: 34px;
@@ -12035,36 +11988,18 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   color: #fff;
 }
 
-/* One 30px height for every header action. */
-.tp-tool-bar .tp-tool-actions button,
-.tp-workspace-bar-actions button {
-  height: 30px;
-  min-height: 30px;
-  padding-inline: 11px;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.tp-tool-bar .tp-wish-btn,
-.tp-workspace-bar .tp-wish-btn,
-.tp-tool-bar .tp-calc-share {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-}
-
-/* Calculator icon plate gets the same soft shadow as the other tools. */
-.tp-pc-mark {
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent);
-}
-
-/* One header chrome for every tool: calculator anatomy, white background. */
-.tp-pc-bar,
+/* Every tool bar uses the calculator chrome (.tp-pc-*). */
 .tp-tool-bar,
 .tp-workspace-bar {
   height: 52px;
   padding: 0 18px;
   border-radius: 13px 13px 0 0;
+  background: var(--surface);
+}
+
+.tp-pc-bar,
+.tp-tool-bar,
+.tp-workspace-bar {
   background: var(--surface);
 }
 
@@ -12085,85 +12020,4 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-workspace-mark svg {
   width: 16px;
   height: 16px;
-}
-
-.tp-pc-actions,
-.tp-tool-actions,
-.tp-workspace-bar-actions {
-  gap: 8px;
-}
-
-.tp-tool-bar .tp-wish-btn,
-.tp-workspace-bar .tp-wish-btn,
-.tp-wc-bar .tp-wish-btn {
-  position: relative;
-  top: auto;
-  right: auto;
-  inset: auto;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  box-shadow: none;
-  opacity: 1;
-  line-height: 1;
-}
-
-.tp-tool-bar .tp-wish-btn.is-saved,
-.tp-workspace-bar .tp-wish-btn.is-saved,
-.tp-wc-bar .tp-wish-btn.is-saved {
-  border-color: var(--accent-fill);
-  background: var(--accent-fill);
-  color: #fff;
-  box-shadow: none;
-}
-
-.tp-tool-bar .tp-wish-btn.is-saved .tp-heart-path,
-.tp-workspace-bar .tp-wish-btn.is-saved .tp-heart-path,
-.tp-wc-bar .tp-wish-btn.is-saved .tp-heart-path {
-  fill: var(--accent-fill);
-  stroke: var(--on-accent);
-}
-
-.tp-tool-bar .tp-wish-btn.is-saved .tp-heart-trail,
-.tp-workspace-bar .tp-wish-btn.is-saved .tp-heart-trail,
-.tp-wc-bar .tp-wish-btn.is-saved .tp-heart-trail {
-  stroke: var(--on-accent);
-}
-
-.tp-tool-bar .tp-calc-share,
-.tp-workspace-bar .tp-calc-share {
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.tp-tool-bar .tp-tool-actions button:not(.tp-wish-btn):not(.tp-calc-share),
-.tp-workspace-bar-actions button {
-  height: 30px;
-  min-height: 30px;
-  padding: 0 11px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.tp-tool-bar .tp-pc-sample {
-  border: 1px solid var(--accent-fill);
-  background: var(--accent-fill);
-  color: #fff;
-}
-
-.tp-tool-bar .tp-pc-reset {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
 }

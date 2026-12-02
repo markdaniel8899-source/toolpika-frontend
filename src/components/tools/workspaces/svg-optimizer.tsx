@@ -128,19 +128,19 @@ export default function SvgOptimizer() {
 
   return (
     <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
+      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
           <WishlistButton slug="svg-optimizer" title={tw("svg-optimizer.title")} />
           <ShareLinkButton />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
+          <button type="button" className="tp-pc-sample" onClick={handleSample}>
             {tw("svg-optimizer.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+          </button>
+          <button type="button" className="tp-pc-reset" onClick={handleClear}>
             {t("clear")}
-          </Button>
+          </button>
         </div>
       </div>
 

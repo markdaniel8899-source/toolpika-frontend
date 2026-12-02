@@ -108,19 +108,19 @@ export default function UrlParser() {
 
   return (
     <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
+      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Link" /></span>
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
           <WishlistButton slug="url-parser" title={tw("url-parser.title")} />
           <ShareLinkButton />
-          <Button type="button" variant="default" size="sm" onClick={loadSample}>
+          <button type="button" className="tp-pc-sample" onClick={loadSample}>
             {tw("url-parser.sampleAction")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          </button>
+          <button type="button" className="tp-pc-reset" onClick={clearAll}>
             {t("clear")}
-          </Button>
+          </button>
         </div>
       </div>
 

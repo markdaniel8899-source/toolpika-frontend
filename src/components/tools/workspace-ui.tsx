@@ -293,12 +293,12 @@ export function ToolShell({
         <div className="tp-tool-actions tp-pc-actions">
           <WishlistButton slug={slug} title={title} />
           <ShareLinkButton />
-          <Button type="button" size="sm" variant="ghost" className="tp-pc-sample" onClick={onSample}>
+          <button type="button" className="tp-pc-sample" onClick={onSample}>
             {sampleLabel}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" className="tp-pc-reset tp-calc-clear" onClick={onReset}>
+          </button>
+          <button type="button" className="tp-pc-reset tp-calc-clear" onClick={onReset}>
             {tUi("clear")}
-          </Button>
+          </button>
         </div>
       </div>
 

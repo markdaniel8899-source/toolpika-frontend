@@ -66,18 +66,18 @@ export default function HtmlEntityEncoder() {
 
   return (
     <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar">
+      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
         <div className="tp-tool-identity">
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>        </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
           <WishlistButton slug="html-entity-encoder" title={tw("html-entity-encoder.title")} />
           <ShareLinkButton />
-          <Button type="button" variant="default" size="sm" onClick={handleSample}>
+          <button type="button" className="tp-pc-sample" onClick={handleSample}>
             {tw("html-entity-encoder.trySample")}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
+          </button>
+          <button type="button" className="tp-pc-reset" onClick={clearAll}>
             {t("clear")}
-          </Button>
+          </button>
         </div>
       </div>
 
