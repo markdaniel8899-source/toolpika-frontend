@@ -256,6 +256,7 @@ export function ToolShell({
   input,
   result,
   options,
+  tabs,
   bodyClassName,
   ribbonNote,
   ribbonRight,
@@ -272,10 +273,12 @@ export function ToolShell({
   input: React.ReactNode;
   result: React.ReactNode;
   options?: React.ReactNode;
+  tabs?: React.ReactNode;
   bodyClassName?: string;
   ribbonNote?: string;
   ribbonRight?: React.ReactNode;
 }) {
+  const tUi = useTranslations("toolUi");
   const facts = REFERENCE_CONTENT[slug]?.facts;
   const chrome = useToolChrome();
   return (
@@ -293,7 +296,7 @@ export function ToolShell({
             {sampleLabel}
           </Button>
           <Button type="button" variant="ghost" size="sm" className="tp-calc-clear" onClick={onReset}>
-            {chrome.compactCalculator ? chrome.clearLabel : resetLabel}
+            {tUi.has("reset") ? tUi("reset") : resetLabel}
           </Button>
         </div>
       </div>
@@ -304,6 +307,8 @@ export function ToolShell({
           {notice}
         </p>
       ) : null}
+
+      {tabs ? <div className="tp-tool-options tp-tool-options--top">{tabs}</div> : null}
 
       <div className={cn("tp-tool-body", bodyClassName)}>{input}{result}</div>
       {facts?.kind === "formula" ? (

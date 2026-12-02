@@ -400,7 +400,7 @@ export default function PasswordGenerator() {
                   </code>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <ToolBadge tone={strengthLabel === tw("password-strength-checker.bandStrong") ? "success" : "accent"}>
+                  <ToolBadge tone="accent">
                     {strengthLabel} • {entropyBits}-bit entropy
                   </ToolBadge>
                   <ToolBadge tone="neutral">

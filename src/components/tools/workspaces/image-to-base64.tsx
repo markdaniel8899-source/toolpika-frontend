@@ -215,7 +215,7 @@ export default function ImageToBase64() {
       ribbonNote={tw("image-to-base64.privacyRibbon")}
       notice={errorMessage || undefined}
       noticeTone="danger"
-      options={
+      tabs={
         <div className="tp-tool-segment" role="tablist" aria-label={tw("image-to-base64.modeLabel")}>
           {([
             { value: "encode" as const, label: tw("image-to-base64.modeEncode") },
@@ -231,8 +231,15 @@ export default function ImageToBase64() {
         <ToolPane
           id="base64-source-title"
           title={mode === "encode" ? tw("image-to-base64.sourceTitle") : tw("image-to-base64.decodeTitle")}
-          actions={<ToolBadge tone={busy ? "accent" : "neutral"}>{busy ? t("encoding") : t("ready")}</ToolBadge>}
         >
+          <input
+            ref={fileInputRef}
+            id="base64-file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+            className="sr-only"
+            onChange={handleInput}
+          />
           {mode === "encode" ? (
             <>
               {!source ? (
@@ -243,14 +250,6 @@ export default function ImageToBase64() {
                   <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
                     {t("chooseImage")}
                   </Button>
-                  <input
-                    ref={fileInputRef}
-                    id="base64-file"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                    className="sr-only"
-                    onChange={handleInput}
-                  />
                 </div>
               ) : (
                 <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
@@ -300,6 +299,7 @@ export default function ImageToBase64() {
           title={mode === "encode" ? tw("image-to-base64.outputTitle") : t("result")}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null}
               <Button type="button" variant="secondary" size="sm" onClick={async () => {
                 try {
                   const text = await navigator.clipboard.readText();
@@ -308,7 +308,7 @@ export default function ImageToBase64() {
                 } catch { /* Clipboard blocked; the textarea remains editable. */ }
               }}>{t("pasteText")}</Button>
               <CopyButton text={activeSnippet} label={t("copy")} copiedLabel={t("copied")} />
-              <DownloadButton content={activeSnippet || null} fileName="snippet.txt" label={t("download")} />
+              <DownloadButton content={activeSnippet || null} fileName="snippet.txt" label={t("download")} variant="default" />
             </div>
           }
         >
@@ -333,13 +333,13 @@ export default function ImageToBase64() {
 
           <div className="flex flex-wrap items-center gap-2">
             <ToolBadge tone="neutral">{activeSnippet.length.toLocaleString()} chars</ToolBadge>
-            <ToolBadge tone={previewSrc ? "success" : "neutral"}>
+            <ToolBadge tone="neutral">
               {mode === "encode" ? (source?.mime ?? t("noImage")) : (decoded?.mime ?? t("noImage"))}
             </ToolBadge>
           </div>
 
           {mode === "decode" && decoded ? (
-            <DownloadButton content={decoded.blob} fileName={decoded.name} label={t("download")} className="tp-full-button" />
+            <DownloadButton content={decoded.blob} fileName={decoded.name} label={t("download")} variant="default" className="tp-full-button" />
           ) : null}
         </ToolPane>
       }

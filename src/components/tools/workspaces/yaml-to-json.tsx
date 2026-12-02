@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { ThemedSelect } from "@/components/ui/themed-select";
 import {
   CodeOutput,
-  ToolBadge,
   ToolEmpty,
   ToolPane,
   ToolShell,
@@ -477,11 +476,7 @@ export default function YamlToJson() {
           id="yaml-result-title"
           title={t("result")}
           result
-          footer={
-            output ? (
-              <ToolBadge tone="success">{t("statusReady")}</ToolBadge>
-            ) : null
-          }
+          footer={null}
         >
           {errorReason ? (
             <p role="alert" aria-live="polite" className="tp-tool-error" style={{ overflowWrap: "anywhere" }}>

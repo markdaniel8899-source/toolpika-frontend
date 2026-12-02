@@ -386,11 +386,15 @@ export default function ImageCropper() {
       notice={errorMessage || undefined}
       noticeTone="danger"
       input={
-        <ToolPane id="crop-stage-title" title={tw("image-cropper.stageTitle")} actions={
-          <ToolBadge tone={loaded ? "success" : "neutral"}>
-            {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
-          </ToolBadge>
-        }>
+        <ToolPane id="crop-stage-title" title={tw("image-cropper.stageTitle")}>
+          <input
+            ref={fileInputRef}
+            id="crop-stage-file"
+            type="file"
+            accept={ACCEPTED_TYPES.join(",")}
+            className="sr-only"
+            onChange={(event) => void loadFile(event.target.files?.[0])}
+          />
           <div
             className="tp-image-stage"
             ref={stageRef}
@@ -403,14 +407,6 @@ export default function ImageCropper() {
                 <strong>{t("dropImageHere")}</strong>
                 <small>PNG, JPEG, WebP or SVG</small>
                 <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-                <input
-                  id="crop-stage-file"
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPTED_TYPES.join(",")}
-                  className="sr-only"
-                  onChange={(event) => void loadFile(event.target.files?.[0])}
-                />
               </label>
             ) : (
               <div className="tp-image-crop-frame" onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
@@ -447,8 +443,9 @@ export default function ImageCropper() {
         </ToolPane>
       }
       result={
-        <ToolPane id="crop-controls-title" title={tw("image-cropper.presets")}>
-          <p className="tp-tool-label">{tw("image-cropper.presets")}</p>
+        <ToolPane id="crop-controls-title" title={tw("image-cropper.presets")} actions={
+          busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null
+        }>
           <div className="tp-image-pills">
             {([
               { value: "free" as const, label: tw("image-cropper.presetFree") },
@@ -468,7 +465,7 @@ export default function ImageCropper() {
             <ImagePill label="Circle" large active={shape === "circle"} onClick={chooseCircle} />
           </div>
 
-          <p className="tp-tool-label" style={{ marginTop: 12 }}>{t("options")}</p>
+          <p className="tp-tool-label" style={{ marginTop: 12 }}>{t("transformOptions")}</p>
           <div className="grid grid-cols-4 gap-2">
             <Button type="button" variant="secondary" size="icon" aria-label="Rotate 90 degrees" onClick={() => {
               const next = (rotation + 90) % 360;
@@ -562,7 +559,7 @@ export default function ImageCropper() {
           </details>
 
           {loaded ? (
-            <Button type="button" variant="secondary" className="tp-full-button" onClick={handleReset}>
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
               <Upload aria-hidden="true" />
               {t("replaceImage")}
             </Button>

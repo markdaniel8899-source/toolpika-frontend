@@ -265,11 +265,15 @@ export default function ExifMetadataRemover() {
       notice={errorMessage || undefined}
       noticeTone="danger"
       input={
-        <ToolPane id="exif-source-title" title={tw("exif-metadata-remover.sourceTitle")} actions={
-          <ToolBadge tone={original ? "success" : "neutral"}>
-            {!original ? t("noImage") : busy ? t("encoding") : t("ready")}
-          </ToolBadge>
-        }>
+        <ToolPane id="exif-source-title" title={tw("exif-metadata-remover.sourceTitle")}>
+          <input
+            ref={fileInputRef}
+            id="exif-file"
+            type="file"
+            accept={ACCEPTED_TYPES.join(",")}
+            className="sr-only"
+            onChange={handleInput}
+          />
           {!original ? (
             <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
               <Upload aria-hidden="true" />
@@ -278,14 +282,6 @@ export default function ExifMetadataRemover() {
               <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
                 {t("chooseImage")}
               </Button>
-              <input
-                ref={fileInputRef}
-                id="exif-file"
-                type="file"
-                accept={ACCEPTED_TYPES.join(",")}
-                className="sr-only"
-                onChange={handleInput}
-              />
             </div>
           ) : (
             <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
@@ -314,9 +310,14 @@ export default function ExifMetadataRemover() {
         <ToolPane
           id="exif-options-title"
           title={tw("exif-metadata-remover.privacyAudit")}
-          actions={<ToolBadge tone={!original ? "neutral" : found ? "warning" : "success"}>
-            {!original ? t("noImage") : found ? tw("exif-metadata-remover.scanFound") : tw("exif-metadata-remover.scanNone")}
-          </ToolBadge>}
+          actions={
+            <>
+              {busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null}
+              <ToolBadge tone={!original ? "neutral" : found ? "warning" : "neutral"}>
+                {!original ? t("noImage") : found ? tw("exif-metadata-remover.scanFound") : tw("exif-metadata-remover.scanNone")}
+              </ToolBadge>
+            </>
+          }
         >
           {!original ? (
             <div className="tp-image-privacy-list">
@@ -377,7 +378,7 @@ export default function ExifMetadataRemover() {
 
           {clean ? (
             <div className="flex flex-wrap items-center gap-2">
-              <ToolBadge tone="success">{tw("exif-metadata-remover.cleanBanner")}</ToolBadge>
+              <ToolBadge tone="neutral">{tw("exif-metadata-remover.cleanBanner")}</ToolBadge>
             </div>
           ) : null}
 

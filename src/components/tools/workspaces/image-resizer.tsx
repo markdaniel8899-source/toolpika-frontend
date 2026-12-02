@@ -352,11 +352,15 @@ export default function ImageResizer() {
       bodyClassName="tp-image-body--7-5"
       ribbonNote={tw("image-resizer.privacyLabel")}
       input={
-        <ToolPane id="resize-stage-title" title={t("preview")} actions={
-          <ToolBadge tone={loaded ? "success" : "neutral"}>
-            {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
-          </ToolBadge>
-        }>
+        <ToolPane id="resize-stage-title" title={t("preview")}>
+          <input
+            ref={fileInputRef}
+            id="resize-stage-file"
+            type="file"
+            accept={ACCEPTED_TYPES.join(",")}
+            className="sr-only"
+            onChange={(event) => void loadFile(event.target.files?.[0])}
+          />
           <div
             className="tp-image-stage"
             data-dragging={dragging ? "true" : undefined}
@@ -378,14 +382,6 @@ export default function ImageResizer() {
                 <strong>{t("dropImageHere")}</strong>
                 <small>PNG, JPEG, WebP or SVG</small>
                 <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-                <input
-                  id="resize-stage-file"
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPTED_TYPES.join(",")}
-                  className="sr-only"
-                  onChange={(event) => void loadFile(event.target.files?.[0])}
-                />
               </label>
             ) : busy ? (
               <div className="tp-image-empty"><LoaderCircle aria-hidden="true" />{tw("image-resizer.processing")}</div>
@@ -531,7 +527,7 @@ export default function ImageResizer() {
           />
 
           {loaded ? (
-            <Button type="button" variant="secondary" className="tp-full-button" onClick={handleReset}>
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
               <Upload aria-hidden="true" />
               {t("replaceImage")}
             </Button>

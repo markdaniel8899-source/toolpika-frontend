@@ -156,7 +156,7 @@ export default function RegexTester() {
             <mark
               key={index}
               className="tp-tool-highlight"
-              data-tone="success"
+              data-tone="neutral"
             >
               {segment.text}
             </mark>

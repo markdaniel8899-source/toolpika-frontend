@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -111,11 +112,12 @@ export default function LinePrefixSuffix() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="line-prefix-suffix" title={tw("line-prefix-suffix.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("line-prefix-suffix.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>

@@ -6,7 +6,6 @@ import { ClipboardPaste, Code, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
-  ToolBadge,
   ToolEmpty,
   ToolPane,
   ToolShell,
@@ -171,7 +170,7 @@ export default function JsonFormatter() {
               </Button>
             </>
           }
-          footer={output ? <ToolBadge tone="success">{t("jsonValid")}</ToolBadge> : null}
+          footer={null}
         >
           {error ? (
             <p id="json-formatter-error" className="tp-tool-error" role="alert">

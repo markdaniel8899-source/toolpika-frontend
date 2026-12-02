@@ -70,7 +70,11 @@ export function HeaderSearch() {
   const showRecent = query.trim() === "";
 
   return (
-    <div className="tp-header-search" ref={rootRef}>
+    <div
+      className="tp-header-search"
+      ref={rootRef}
+      onMouseEnter={() => setOpen(true)}
+    >
       <button
         type="button"
         className="tp-header-search-trigger"

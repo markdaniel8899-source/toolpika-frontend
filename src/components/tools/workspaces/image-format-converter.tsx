@@ -251,11 +251,15 @@ export default function ImageFormatConverter() {
       notice={errorText || undefined}
       noticeTone="danger"
       input={
-        <ToolPane id="format-stage-title" title={t("preview")} actions={
-          <ToolBadge tone={original ? "success" : "neutral"}>
-            {!original ? t("noImage") : busy ? t("encoding") : t("ready")}
-          </ToolBadge>
-        }>
+        <ToolPane id="format-stage-title" title={t("preview")}>
+          <input
+            ref={fileInputRef}
+            id="format-stage-file"
+            type="file"
+            accept={["image/jpeg", "image/png", "image/webp", "image/avif", "image/bmp"].join(",")}
+            className="sr-only"
+            onChange={handleInput}
+          />
           <div
             className="tp-image-stage"
             data-dragging={dragging ? "true" : undefined}
@@ -268,14 +272,6 @@ export default function ImageFormatConverter() {
                 <strong>{t("dropImageHere")}</strong>
                 <small>PNG, JPEG, WebP or SVG</small>
                 <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-                <input
-                  id="format-stage-file"
-                  ref={fileInputRef}
-                  type="file"
-                  accept={["image/jpeg", "image/png", "image/webp", "image/avif", "image/bmp"].join(",")}
-                  className="sr-only"
-                  onChange={handleInput}
-                />
               </label>
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -300,9 +296,12 @@ export default function ImageFormatConverter() {
       }
       result={
         <ToolPane id="format-controls-title" title={tw("image-format-converter.formatLabel")} actions={
-          <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-            {t("replaceImage")}
-          </Button>
+          <>
+            {busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null}
+            <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
+              {t("replaceImage")}
+            </Button>
+          </>
         }>
           <div className="tp-tool-group tp-tool-group--flush">
             <div className="tp-tool-segment" role="tablist" aria-label={tw("image-format-converter.formatLabel")}>

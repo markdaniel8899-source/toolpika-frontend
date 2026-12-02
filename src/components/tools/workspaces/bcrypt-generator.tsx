@@ -127,10 +127,10 @@ export default function BcryptGenerator() {
           ? tw("bcrypt-generator.statusFailed")
           : status === "error"
             ? t("error")
-            : tw("bcrypt-generator.statusReady");
+            : "";
   const statusTone: "neutral" | "danger" | "warning" | "accent" | "success" =
     status === "matched" || status === "generated"
-      ? "success"
+      ? "neutral"
       : status === "failed"
         ? "danger"
         : status === "error"

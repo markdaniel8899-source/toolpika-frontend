@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -73,11 +74,12 @@ export default function JsonToTypeScript() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="json-to-typescript" title={tw("json-to-typescript.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("json-to-typescript.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>

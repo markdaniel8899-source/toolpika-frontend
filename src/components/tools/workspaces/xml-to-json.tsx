@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle } from "lucide-react";
@@ -13,7 +14,6 @@ import {
   CopyButton,
   DownloadButton,
   SegmentedControl,
-  ToolBadge,
   ToolEmpty,
   useCopyShortcut,
   usePersistedOptions,
@@ -152,11 +152,12 @@ export default function XmlToJson() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="xml-to-json" title={tw("xml-to-json.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("xml-to-json.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>
@@ -284,9 +285,6 @@ export default function XmlToJson() {
           </div>
 
           <div className="tp-meta-pill" aria-live="polite">
-            {json ? (
-              <ToolBadge tone="success">{tw("xml-to-json.readyBadge")}</ToolBadge>
-            ) : null}
           </div>
 
           {json ? (

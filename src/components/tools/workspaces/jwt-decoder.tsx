@@ -220,7 +220,7 @@ export default function JwtDecoder() {
           result
           actions={
             decoded || errorCode ? (
-              <ToolBadge tone={decoded ? "success" : "danger"}>
+              <ToolBadge tone={decoded ? "neutral" : "danger"}>
                 {decoded
                   ? tw("jwt-decoder.valid")
                   : tw("jwt-decoder.invalidTitle")}
@@ -264,7 +264,7 @@ export default function JwtDecoder() {
                                   ? "danger"
                                   : state === "future"
                                     ? "warning"
-                                    : "success"
+                                    : "neutral"
                               }
                             >
                               {state === "expired"
@@ -300,7 +300,7 @@ export default function JwtDecoder() {
                     return (
                       <ToolBadge
                         key={`${claim.name}-${index}`}
-                        tone={state === "expired" ? "danger" : state === "future" ? "warning" : "success"}
+                        tone={state === "expired" ? "danger" : state === "future" ? "warning" : "neutral"}
                       >
                         {claimLabel(claim.name)}: {claim.value} →{" "}
                         {state === "expired"

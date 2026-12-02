@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -145,11 +146,12 @@ export default function RomanNumeralConverter() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="roman-numeral-converter" title={tw("roman-numeral-converter.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("roman-numeral-converter.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>

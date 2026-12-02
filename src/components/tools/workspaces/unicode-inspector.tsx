@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
@@ -119,11 +120,12 @@ export default function UnicodeInspector() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="unicode-inspector" title={tw("unicode-inspector.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("unicode-inspector.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>

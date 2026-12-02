@@ -11970,3 +11970,51 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   .tp-image-body--5-7,
   .tp-image-body--6-6 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Navbar search: softer trigger label and a flat panel input. */
+.tp-header-search-label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tp-header-search-panel {
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 12px;
+}
+
+.tp-header-search-panel .tp-search {
+  height: 40px;
+  margin-top: 0;
+  padding: 0 10px;
+  border-color: var(--border);
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.tp-header-search-panel .tp-search > .tp-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.tp-header-search-panel .tp-search input {
+  font-size: 13px;
+}
+
+.tp-header-search-head {
+  align-items: baseline;
+}
+
+.tp-header-search-clear {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Tabs rendered directly under the tool header. */
+.tp-tool-options--top {
+  margin-top: 0;
+  padding-bottom: 12px;
+  border-top: 0;
+}

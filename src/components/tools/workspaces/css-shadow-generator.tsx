@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -102,11 +103,12 @@ export default function CssShadowGenerator() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="css-shadow-generator" title={tw("css-shadow-generator.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("css-shadow-generator.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>

@@ -297,18 +297,21 @@ export default function ImageColorPicker() {
           id="color-stage-title"
           title={t("preview")}
           actions={
-            <>
-              <ToolBadge tone={busy ? "accent" : "neutral"}>
-                {!loaded ? t("noImage") : busy ? t("encoding") : t("ready")}
-              </ToolBadge>
-              {loaded ? (
-                <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
-                  {t("replaceImage")}
-                </Button>
-              ) : null}
-            </>
+            loaded ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()}>
+                {t("replaceImage")}
+              </Button>
+            ) : null
           }
         >
+          <input
+            ref={fileInputRef}
+            id="color-stage-file"
+            type="file"
+            accept={ACCEPTED_TYPES.join(",")}
+            className="sr-only"
+            onChange={(event) => void handleFile(event.target.files?.[0], Number(count) || DEFAULT_PALETTE_SIZE)}
+          />
           <div className="tp-image-stage" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
             {!loaded ? (
               <label className="tp-image-stage-drop" htmlFor="color-stage-file">
@@ -316,14 +319,6 @@ export default function ImageColorPicker() {
                 <strong>{t("dropImageHere")}</strong>
                 <small>PNG, JPEG, WebP or SVG</small>
                 <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-                <input
-                  id="color-stage-file"
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPTED_TYPES.join(",")}
-                  className="sr-only"
-                  onChange={(event) => void handleFile(event.target.files?.[0], Number(count) || DEFAULT_PALETTE_SIZE)}
-                />
               </label>
             ) : (
               <>
@@ -360,9 +355,12 @@ export default function ImageColorPicker() {
           id="color-palette-title"
           title={tw("image-color-picker.paletteTitle")}
           actions={
-            <ToolBadge tone={selected ? "accent" : "neutral"}>
-              {selected ? tw("image-color-picker.selectedColor") : t("noImage")}
-            </ToolBadge>
+            <>
+              {busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null}
+              <ToolBadge tone={selected ? "accent" : "neutral"}>
+                {selected ? tw("image-color-picker.selectedColor") : t("noImage")}
+              </ToolBadge>
+            </>
           }
         >
           <div className="tp-image-swatches" role="group" aria-label={tw("image-color-picker.paletteTitle")}>

@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -10,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
   CopyButton,
-  ToolBadge,
   useCopyShortcut,
   usePersistedOptions,
 } from "../workspace-ui";
@@ -71,11 +71,12 @@ export default function HtmlEntityEncoder() {
           <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Code" /></span>        </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="html-entity-encoder" title={tw("html-entity-encoder.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={handleSample}>
             {tw("html-entity-encoder.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>
@@ -143,9 +144,6 @@ export default function HtmlEntityEncoder() {
           </div>
 
           <div className="tp-meta-pill" aria-live="polite">
-            {result ? (
-              <ToolBadge tone="success">{tw("html-entity-encoder.readyBadge")}</ToolBadge>
-            ) : null}
             {result ? (
               <>
                 <span aria-hidden="true">•</span>

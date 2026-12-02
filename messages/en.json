@@ -6834,7 +6834,7 @@
     "results": "{count} tools found",
     "recentTitle": "Recently used",
     "recentEmpty": "Tools you open will appear here.",
-    "clearRecent": "Clear recently used"
+    "clearRecent": "Clear"
   },
   "popular": {
     "eyebrow": "Most used",
@@ -7090,6 +7090,8 @@
     "stripMetadata": "Strip metadata on re-encode",
     "maxWidth": "Max width",
     "maxHeight": "Max height",
+    "reset": "Reset",
+    "transformOptions": "Transform options",
     "formatJson": "Format",
     "minifyJson": "Minify",
     "jsonValid": "Valid JSON",

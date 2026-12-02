@@ -351,7 +351,7 @@ export default function AesTextEncryptor() {
                   : tw("aes-text-encryptor.aes128Label")}
               </ToolBadge>
               {statusText ? (
-                <ToolBadge tone={status === "error" ? "danger" : "success"}>{statusText}</ToolBadge>
+                <ToolBadge tone={status === "error" ? "danger" : "neutral"}>{statusText}</ToolBadge>
               ) : null}
             </div>
           }

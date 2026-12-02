@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   CodeOutput,
   Stat,
-  ToolBadge,
   ToolEmpty,
   ToolPane,
   ToolShell,
@@ -227,8 +226,6 @@ export default function MarkdownToHtml() {
     };
   }, [input]);
 
-  const status = html ? t("statusReady") : t("statusIdle");
-
   const handleReset = () => {
     setInput("");
     clearNotice();
@@ -324,9 +321,6 @@ export default function MarkdownToHtml() {
           id="markdown-to-html-result-title"
           title={t("result")}
           result
-          actions={
-            <ToolBadge tone={html ? "success" : "neutral"}>{status}</ToolBadge>
-          }
         >
           {html ? (
             <div className="tp-tool-result" aria-live="polite">

@@ -2,6 +2,7 @@
 
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { WishlistButton } from "@/components/tools/wishlist-button";
+import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, Plus, X } from "lucide-react";
@@ -113,11 +114,12 @@ export default function UrlParser() {
         </div>
         <div className="ml-auto flex items-center gap-1">
           <WishlistButton slug="url-parser" title={tw("url-parser.title")} />
+          <ShareLinkButton />
           <Button type="button" variant="default" size="sm" onClick={loadSample}>
             {tw("url-parser.sampleAction")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("clear")}
+            {t("reset")}
           </Button>
         </div>
       </div>
@@ -290,7 +292,7 @@ export default function UrlParser() {
               {ready ? (
                 <div className="flex flex-col gap-2">
                   <div className="tp-meta-pill">
-                    <ToolBadge tone="success">
+                    <ToolBadge tone="neutral">
                       <Check className="me-1 inline h-3 w-3" aria-hidden="true" />
                       {tw("url-parser.validBadge")}
                     </ToolBadge>

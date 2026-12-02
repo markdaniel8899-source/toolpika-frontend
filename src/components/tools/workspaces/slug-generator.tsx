@@ -165,11 +165,7 @@ export default function SlugGenerator() {
           id="slug-result-title"
           title={t("result")}
           result
-          actions={
-            <ToolBadge tone={error ? "danger" : slug ? "success" : "neutral"}>
-              {status}
-            </ToolBadge>
-          }
+          actions={error ? <ToolBadge tone="danger">{status}</ToolBadge> : null}
         >
           {slug ? (
             <div className="tp-tool-result" aria-live="polite">

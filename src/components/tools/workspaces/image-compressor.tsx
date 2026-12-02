@@ -69,6 +69,7 @@ export default function ImageCompressor() {
   const [errorCode, setErrorCode] = useState<"imageTooLarge" | "imageFailed" | null>(null);
   const [split, setSplit] = useState(50);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dragging = useRef(false);
 
   useEffect(() => {
@@ -239,11 +240,15 @@ export default function ImageCompressor() {
       bodyClassName="tp-image-body--7-5"
       ribbonNote={tw("image-compressor.privacyRibbon") ?? t("imageNote")}
       input={
-        <ToolPane id="compress-stage-title" title={t("beforeAfter")} actions={
-          <ToolBadge tone={original ? "success" : "neutral"}>
-            {!original ? t("noImage") : busy ? t("encoding") : t("ready")}
-          </ToolBadge>
-        }>
+        <ToolPane id="compress-stage-title" title={t("beforeAfter")}>
+          <input
+            ref={fileInputRef}
+            id="image-compressor-file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            className="sr-only"
+            onChange={(event) => void handleFile(event.target.files?.[0])}
+          />
           <div
             className="tp-image-stage"
             ref={stageRef}
@@ -269,13 +274,6 @@ export default function ImageCompressor() {
                 <strong>{t("dropImageHere")}</strong>
                 <small>PNG, JPEG, WebP or SVG</small>
                 <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-                <input
-                  id="image-compressor-file"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  className="sr-only"
-                  onChange={(event) => void handleFile(event.target.files?.[0])}
-                />
               </label>
             ) : (
               <>
@@ -317,7 +315,7 @@ export default function ImageCompressor() {
             <div className="tp-image-compression">
               <div className="tp-image-compression-head">
                 <span className="tp-tool-label">{t("compressionResult")}</span>
-                <ToolBadge tone={delta >= 0 ? "success" : "warning"}>
+                <ToolBadge tone={delta >= 0 ? "neutral" : "warning"}>
                   {delta >= 0 ? `-${delta}%` : `+${Math.abs(delta)}%`}
                 </ToolBadge>
               </div>
@@ -336,7 +334,10 @@ export default function ImageCompressor() {
       }
       result={
         <ToolPane id="compress-controls-title" title={t("quality")} actions={
-          <ToolBadge tone="accent">{quality}%</ToolBadge>
+          <>
+            {busy ? <ToolBadge tone="accent">{t("encoding")}</ToolBadge> : null}
+            <ToolBadge tone="accent">{quality}%</ToolBadge>
+          </>
         }>
           <input
             type="range"
@@ -421,7 +422,7 @@ export default function ImageCompressor() {
           </details>
 
           {original ? (
-            <Button type="button" variant="secondary" className="tp-full-button" onClick={handleReset}>
+            <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
               <RotateCcw aria-hidden="true" />
               {t("replaceImage")}
             </Button>

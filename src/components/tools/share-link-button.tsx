@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link2 } from "lucide-react";
 import { useToolChrome } from "./tool-chrome-context";
 
-/** Small share action for the compact calculator tool bar. */
+/** Small share action shown in every tool bar. */
 export function ShareLinkButton() {
   const chrome = useToolChrome();
   const [show, setShow] = useState(false);
@@ -13,8 +13,6 @@ export function ShareLinkButton() {
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
-
-  if (!chrome.compactCalculator) return null;
 
   const share = async () => {
     try {
