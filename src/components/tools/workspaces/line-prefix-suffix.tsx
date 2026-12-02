@@ -117,7 +117,7 @@ export default function LinePrefixSuffix() {
             {tw("line-prefix-suffix.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

@@ -119,7 +119,7 @@ export default function UrlParser() {
             {tw("url-parser.sampleAction")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

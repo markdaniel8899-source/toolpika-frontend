@@ -279,24 +279,25 @@ export function ToolShell({
   ribbonRight?: React.ReactNode;
 }) {
   const tUi = useTranslations("toolUi");
+  void resetLabel;
   const facts = REFERENCE_CONTENT[slug]?.facts;
   const chrome = useToolChrome();
   return (
     <div className={cn("tp-tool", chrome.compactCalculator && "tp-tool--calculator")}>
-      <div className="tp-tool-bar">
+      <div className="tp-tool-bar tp-pc-bar">
         <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true">
+          <span className="tp-tool-mark tp-pc-mark" aria-hidden="true">
             <ToolIcon name={icon} />
           </span>
         </div>
-        <div className="tp-tool-actions">
+        <div className="tp-tool-actions tp-pc-actions">
           <WishlistButton slug={slug} title={title} />
           <ShareLinkButton />
-          <Button type="button" size="sm" onClick={onSample}>
+          <Button type="button" size="sm" variant="ghost" className="tp-pc-sample" onClick={onSample}>
             {sampleLabel}
           </Button>
-          <Button type="button" variant="ghost" size="sm" className="tp-calc-clear" onClick={onReset}>
-            {tUi.has("reset") ? tUi("reset") : resetLabel}
+          <Button type="button" variant="ghost" size="sm" className="tp-pc-reset tp-calc-clear" onClick={onReset}>
+            {tUi("clear")}
           </Button>
         </div>
       </div>

@@ -157,7 +157,7 @@ export default function XmlToJson() {
             {tw("xml-to-json.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

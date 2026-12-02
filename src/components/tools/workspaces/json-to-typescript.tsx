@@ -79,7 +79,7 @@ export default function JsonToTypeScript() {
             {tw("json-to-typescript.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

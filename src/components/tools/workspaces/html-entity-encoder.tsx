@@ -76,7 +76,7 @@ export default function HtmlEntityEncoder() {
             {tw("html-entity-encoder.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

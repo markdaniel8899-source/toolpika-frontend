@@ -151,7 +151,7 @@ export default function RomanNumeralConverter() {
             {tw("roman-numeral-converter.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearAll}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

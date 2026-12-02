@@ -12029,12 +12029,6 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
-/* Saved heart: white outline on the indigo plate. */
-.tp-wish-btn.is-saved .tp-heart-path,
-.tp-wish-btn.is-saved .tp-heart-trail {
-  stroke: #fff;
-}
-
 .tp-tool-pane button[aria-pressed="true"]:not(.tp-image-pill):not(.tp-wish-btn) {
   border-color: var(--accent-fill);
   background: var(--accent-fill);
@@ -12062,4 +12056,114 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 /* Calculator icon plate gets the same soft shadow as the other tools. */
 .tp-pc-mark {
   box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+/* One header chrome for every tool: calculator anatomy, white background. */
+.tp-pc-bar,
+.tp-tool-bar,
+.tp-workspace-bar {
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 13px 13px 0 0;
+  background: var(--surface);
+}
+
+.tp-pc-mark,
+.tp-tool-mark,
+.tp-workspace-mark {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent-fill);
+  border-radius: 8px;
+  background: var(--accent-fill);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.tp-pc-mark svg,
+.tp-tool-mark svg,
+.tp-workspace-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tp-pc-actions,
+.tp-tool-actions,
+.tp-workspace-bar-actions {
+  gap: 8px;
+}
+
+.tp-tool-bar .tp-wish-btn,
+.tp-workspace-bar .tp-wish-btn,
+.tp-wc-bar .tp-wish-btn {
+  position: relative;
+  top: auto;
+  right: auto;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+  line-height: 1;
+}
+
+.tp-tool-bar .tp-wish-btn.is-saved,
+.tp-workspace-bar .tp-wish-btn.is-saved,
+.tp-wc-bar .tp-wish-btn.is-saved {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: #fff;
+  box-shadow: none;
+}
+
+.tp-tool-bar .tp-wish-btn.is-saved .tp-heart-path,
+.tp-workspace-bar .tp-wish-btn.is-saved .tp-heart-path,
+.tp-wc-bar .tp-wish-btn.is-saved .tp-heart-path {
+  fill: var(--accent-fill);
+  stroke: var(--on-accent);
+}
+
+.tp-tool-bar .tp-wish-btn.is-saved .tp-heart-trail,
+.tp-workspace-bar .tp-wish-btn.is-saved .tp-heart-trail,
+.tp-wc-bar .tp-wish-btn.is-saved .tp-heart-trail {
+  stroke: var(--on-accent);
+}
+
+.tp-tool-bar .tp-calc-share,
+.tp-workspace-bar .tp-calc-share {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.tp-tool-bar .tp-tool-actions button:not(.tp-wish-btn):not(.tp-calc-share),
+.tp-workspace-bar-actions button {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tp-tool-bar .tp-pc-sample {
+  border: 1px solid var(--accent-fill);
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+.tp-tool-bar .tp-pc-reset {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
 }

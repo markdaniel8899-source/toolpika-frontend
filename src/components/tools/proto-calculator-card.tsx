@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, ShieldCheck } from "lucide-react";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useToolChrome } from "@/components/tools/tool-chrome-context";
@@ -343,6 +344,8 @@ export function ProtoCalculatorCard({
   error,
 }: ProtoCardProps) {
   const chrome = useToolChrome();
+  const tUi = useTranslations("toolUi");
+  void resetLabel;
   const [copied, setCopied] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
@@ -392,7 +395,7 @@ export function ProtoCalculatorCard({
           <WishlistButton slug={slug} title={title} />
           <ShareLinkButton />
           <button type="button" className="tp-pc-sample" onClick={onSample}>{sampleLabel}</button>
-          <button type="button" className="tp-pc-reset" onClick={onReset}>{resetLabel}</button>
+          <button type="button" className="tp-pc-reset" onClick={onReset}>{tUi("clear")}</button>
         </div>
       </div>
 

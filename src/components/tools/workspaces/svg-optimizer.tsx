@@ -139,7 +139,7 @@ export default function SvgOptimizer() {
             {tw("svg-optimizer.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>

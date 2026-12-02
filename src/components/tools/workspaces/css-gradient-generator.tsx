@@ -164,7 +164,7 @@ export default function CssGradientGenerator() {
             {tw("css-gradient-generator.trySample")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-            {t("reset")}
+            {t("clear")}
           </Button>
         </div>
       </div>
