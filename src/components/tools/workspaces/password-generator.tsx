@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -110,12 +110,6 @@ export default function PasswordGenerator() {
     setValue(mode === "passphrase" ? buildPassphrase(wordCount, separator) : buildPassword(options));
   };
 
-  // Generate after hydration so SSR and client markup stay identical.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setValue(buildPassword(DEFAULT_OPTIONS)));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
   const bits = useMemo(() => {
     if (!value) return 0;
     if (mode === "passphrase") return Math.round(wordCount * 11);
@@ -163,6 +157,7 @@ export default function PasswordGenerator() {
       onSample={handleSample}
       onReset={handleReset}
       ribbonNote={tw("password-generator.ribbonNote")}
+      bodyClassName="tp-tool-body--full"
       input={
         <ToolPane id="password-generator-workspace" title={tw("password-generator.title")}>
           <div className="tp-tool-segment" role="tablist" aria-label={tw("password-generator.modeLabel")}>
@@ -188,7 +183,7 @@ export default function PasswordGenerator() {
           <div className="tp-tool-group tp-tool-group--flush">
             <div className="tp-tool-pane-head">
               <span className="tp-tool-label">{tw("password-generator.generatedValue")}</span>
-              <ToolBadge tone="accent">{`${tw(`password-generator.${tierKey}`)} • ${bits}-bit`}</ToolBadge>
+              {value ? <ToolBadge tone="accent">{`${tw(`password-generator.${tierKey}`)} • ${bits}-bit`}</ToolBadge> : null}
             </div>
             <div className="tp-output-viewer tp-output-viewer--tinted" aria-live="polite">
               <code dir="ltr" className="text-base font-bold"><ColoredValue value={value} /></code>
@@ -200,7 +195,7 @@ export default function PasswordGenerator() {
               <Button type="button" onClick={() => void navigator.clipboard?.writeText(value)}>
                 {tw("password-generator.copyPassword")}
               </Button>
-              <ToolBadge tone="neutral">{meta}</ToolBadge>
+              {value ? <ToolBadge tone="neutral">{meta}</ToolBadge> : null}
             </div>
           </div>
 

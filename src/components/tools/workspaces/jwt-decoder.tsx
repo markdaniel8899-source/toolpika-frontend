@@ -2,8 +2,6 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ClipboardPaste } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   CopyButton,
   ToolBadge,
@@ -92,14 +90,6 @@ export default function JwtDecoder() {
       ? tw("jwt-decoder.errorBase64")
       : tw("jwt-decoder.errorJson");
 
-  const handlePaste = async () => {
-    try {
-      const clip = await navigator.clipboard.readText();
-      if (clip) setToken((previous) => (previous ? `${previous}\n${clip.trim()}` : clip.trim()));
-    } catch { /* Clipboard access may be blocked. */ }
-    inputRef.current?.focus();
-  };
-
   const handleSample = () => {
     setToken(SAMPLE_JWT);
     inputRef.current?.focus();
@@ -125,12 +115,6 @@ export default function JwtDecoder() {
         <ToolPane
           id="jwt-input-title"
           title={tw("jwt-decoder.encodedToken")}
-          actions={
-            <Button type="button" variant="secondary" size="sm" onClick={() => void handlePaste()}>
-              <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-              {tw("jwt-decoder.paste")}
-            </Button>
-          }
         >
           <textarea
             ref={inputRef}

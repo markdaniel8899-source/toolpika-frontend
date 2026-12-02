@@ -139,7 +139,7 @@ export default function RandomStringGenerator() {
                 <Copy aria-hidden="true" />
                 {tw("random-string-generator.copyAll")}
               </Button>
-              <Button type="button" variant="secondary" size="sm" onClick={download} disabled={!outputText}>
+              <Button type="button" variant="default" size="sm" onClick={download} disabled={!outputText}>
                 <Download aria-hidden="true" />
                 {tw("random-string-generator.downloadTxt")}
               </Button>

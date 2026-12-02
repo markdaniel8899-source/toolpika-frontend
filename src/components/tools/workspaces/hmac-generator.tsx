@@ -33,8 +33,8 @@ function hexToBase64(hex: string): string {
 
 export default function HmacGenerator() {
   const tw = useTranslations("tools");
-  const [message, setMessage] = useState("payload");
-  const [secret, setSecret] = useState("development-key");
+  const [message, setMessage] = useState("");
+  const [secret, setSecret] = useState("");
   const [algorithm, setAlgorithm] = useState<HmacAlgorithm>("SHA-256");
   const [encoding, setEncoding] = useState<Encoding>("hex");
   const [showSecret, setShowSecret] = useState(false);
@@ -46,6 +46,12 @@ export default function HmacGenerator() {
   useEffect(() => {
     const id = ++requestRef.current;
     const run = async () => {
+      if (!message || !secret) {
+        setDigest("");
+        setErrorCode(null);
+        setBusy(false);
+        return;
+      }
       setBusy(true);
       setErrorCode(null);
       try {
@@ -105,7 +111,7 @@ export default function HmacGenerator() {
       noticeTone="danger"
       bodyClassName="tp-image-body--6-6"
       input={
-        <ToolPane id="hmac-input-title" title={tw("hmac-generator.inputTitle")}>
+        <ToolPane id="hmac-input-title" title="">
           <div className="tp-tool-group tp-tool-group--flush">
             <span className="tp-tool-label">{tw("hmac-generator.messageLabel")}</span>
             <textarea

@@ -238,7 +238,7 @@ export default function BcryptGenerator() {
         </div>
       }
       input={
-        <ToolPane id="pbkdf2-input-title" title={tw("bcrypt-generator.inputTitle")}>
+        <ToolPane id="pbkdf2-input-title" title="">
           <label className="flex flex-col gap-1" htmlFor="pb-pass">
             <span className="tp-tool-label">{tw("bcrypt-generator.passphraseLabel")}</span>
             <input
@@ -265,7 +265,7 @@ export default function BcryptGenerator() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-end gap-3">
             <label className="flex flex-col gap-1" htmlFor="pb-iter">
               <span className="tp-tool-label">{tw("bcrypt-generator.iterationsLabel")}</span>
               <div className="relative">
@@ -280,7 +280,7 @@ export default function BcryptGenerator() {
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">rounds</span>
               </div>
             </label>
-            <div className="tp-tool-group tp-tool-group--flush">
+            <label className="flex flex-col gap-1">
               <span className="tp-tool-label">{tw("bcrypt-generator.algorithmLabel")}</span>
               <div className="tp-image-pills">
                 {([
@@ -292,7 +292,7 @@ export default function BcryptGenerator() {
                   </button>
                 ))}
               </div>
-            </div>
+            </label>
           </div>
 
           {mode === "verify" ? (

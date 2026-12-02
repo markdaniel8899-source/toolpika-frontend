@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
+  ToggleSwitch,
   ToolBadge,
   ToolPane,
   ToolShell,
@@ -77,24 +78,25 @@ export default function ChmodCalculator() {
         <ToolPane id="chmod-input-title" title={tw("chmod-calculator.permissionMatrix")}>
           <div className="tp-chmod-matrix">
             <span />
-            {PERMISSION_KINDS.map((kind) => (
-              <span className="tp-tool-label text-center" key={kind}>
-                {tw(`chmod-calculator.kind${kind.charAt(0).toUpperCase()}${kind.slice(1)}`)} {kind === "read" ? 4 : kind === "write" ? 2 : 1}
+            {PERMISSION_CLASSES.map((group) => (
+              <span className="tp-tool-label text-center" key={group}>
+                {tw(`chmod-calculator.class${group.charAt(0).toUpperCase()}${group.slice(1)}`)}
               </span>
             ))}
-            {PERMISSION_CLASSES.map((group) => (
-              <div className="contents" key={group}>
-                <span className="tp-tool-label">{tw(`chmod-calculator.class${group.charAt(0).toUpperCase()}${group.slice(1)}`)}</span>
-                {PERMISSION_KINDS.map((kind) => (
-                  <label key={kind} className="flex justify-center">
-                    <input
-                      type="checkbox"
-                      className="tp-checkbox"
+            {PERMISSION_KINDS.map((kind) => (
+              <div className="contents" key={kind}>
+                <span className="tp-tool-label">
+                  {tw(`chmod-calculator.kind${kind.charAt(0).toUpperCase()}${kind.slice(1)}`)} {kind === "read" ? 4 : kind === "write" ? 2 : 1}
+                </span>
+                {PERMISSION_CLASSES.map((group) => (
+                  <span className="flex justify-center" key={group}>
+                    <ToggleSwitch
+                      id={`chmod-${kind}-${group}`}
+                      label={`${group} ${kind}`}
                       checked={state[group][kind]}
-                      aria-label={`${group} ${kind}`}
-                      onChange={(event) => setPermission(group, kind, event.target.checked)}
+                      onChange={() => setPermission(group, kind, !state[group][kind])}
                     />
-                  </label>
+                  </span>
                 ))}
               </div>
             ))}
@@ -135,9 +137,9 @@ export default function ChmodCalculator() {
 
           <p className="tp-tool-label" style={{ marginTop: 16 }}>{tw("chmod-calculator.liveTerminal")}</p>
           <div className="tp-terminal-preview" dir="ltr" aria-live="polite">
-            <p><span className="text-[var(--success)]">user@toolpika</span>:<span className="text-[var(--info)]">~/project</span>$ ls -l</p>
-            <p>-{symbolic.slice(1)} 1 user staff 4.0K <span className="text-[var(--warning)]">script.sh</span></p>
-            <p className="text-[var(--muted)]">Owner {permissionDigit(state.owner)} · Group {permissionDigit(state.group)} · Public {permissionDigit(state.public)}</p>
+            <p><span className="tp-terminal-user">user@toolpika</span>:<span className="tp-terminal-path">~/project</span>$ ls -l</p>
+            <p>-{symbolic.slice(1)} 1 user staff 4.0K <span className="tp-terminal-file">script.sh</span></p>
+            <p className="tp-terminal-muted">Owner {permissionDigit(state.owner)} · Group {permissionDigit(state.group)} · Public {permissionDigit(state.public)}</p>
           </div>
 
           <p className="tp-tool-label" style={{ marginTop: 16 }}>{tw("chmod-calculator.cliCommand")}</p>

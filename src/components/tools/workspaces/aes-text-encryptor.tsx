@@ -60,7 +60,7 @@ export default function AesTextEncryptor() {
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   const runCounter = useRef(0);
   const [mode, setMode] = useState<AesMode>("encrypt");
-  const [text, setText] = useState(AES_SAMPLE);
+  const [text, setText] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const [showPassphrase, setShowPassphrase] = useState(false);
   const [keySize, setKeySize] = useState<KeySize>("256");

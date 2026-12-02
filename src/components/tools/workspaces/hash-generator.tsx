@@ -24,12 +24,13 @@ import {
 type Source = "text" | "file";
 const ALGORITHMS: HashAlgorithm[] = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
 const SAMPLE_TEXT = "toolpika";
+const INITIAL_TEXT = "";
 
 export default function HashGenerator() {
   const t = useTranslations("toolUi");
   const tw = useTranslations("tools");
   const [source, setSource] = useState<Source>("text");
-  const [text, setText] = useState(SAMPLE_TEXT);
+  const [text, setText] = useState(INITIAL_TEXT);
   const [file, setFile] = useState<File | null>(null);
   const [uppercase, setUppercase] = useState(false);
   const [digests, setDigests] = useState<Partial<Record<HashAlgorithm, string>>>({});
@@ -63,6 +64,7 @@ export default function HashGenerator() {
       }
     };
     if (source === "file" && !file) return;
+    if (source === "text" && !text) return;
     void run();
     return () => { requestRef.current += 1; };
   }, [source, text, file]);
@@ -112,7 +114,7 @@ export default function HashGenerator() {
 
   const handleReset = () => {
     setSource("text");
-    setText(SAMPLE_TEXT);
+    setText(INITIAL_TEXT);
     setFile(null);
     setUppercase(false);
     setVerify("");

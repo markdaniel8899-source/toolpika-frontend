@@ -82,6 +82,7 @@ export default function PasswordStrengthChecker() {
       onSample={handleSample}
       onReset={handleReset}
       ribbonNote={tw("password-strength-checker.ribbonNote")}
+      bodyClassName="tp-tool-body--full"
       input={
         <ToolPane id="strength-workspace-title" title={tw("password-strength-checker.passwordToTest")}>
           <div className="relative">

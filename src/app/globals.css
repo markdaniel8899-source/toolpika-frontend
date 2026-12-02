@@ -8012,6 +8012,11 @@ html:lang(hi) .tp-tool-hero-accent {
   overflow-wrap: anywhere;
 }
 
+.tp-tool-pane-title h3:empty { display: none; }
+
+/* Single-pane tools fill the whole card instead of half of it. */
+.tp-tool-body--full { grid-template-columns: minmax(0, 1fr); }
+
 .tp-tool-pane-hint {
   margin: 3px 0 0;
   color: var(--text-muted);
@@ -11740,6 +11745,11 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 
 .tp-image-cr-row span { color: var(--muted); }
 .tp-image-cr-row b { color: var(--text); font-weight: 700; }
+
+.tp-terminal-user { color: color-mix(in srgb, var(--success) 55%, var(--surface)); }
+.tp-terminal-path { color: color-mix(in srgb, var(--info) 45%, var(--surface)); }
+.tp-terminal-file { color: color-mix(in srgb, var(--warning) 45%, var(--surface)); }
+.tp-terminal-muted { color: color-mix(in srgb, var(--muted) 30%, var(--surface)); }
 
 .tp-image-cr-bar {
   height: 8px;
