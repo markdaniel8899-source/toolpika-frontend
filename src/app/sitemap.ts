@@ -9,7 +9,6 @@ const SITE_URL = getSiteUrl();
 interface BlogPost {
   slug: string;
   updated_at: string;
-  status: string;
 }
 
 /**
@@ -60,11 +59,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     for (const path of paths) {
-      const isBlogPost = path.startsWith("/blog/") && path.length > 6;
+      const postSlug = path.startsWith("/blog/") ? path.slice("/blog/".length) : null;
+      const postDate = postSlug
+        ? blogPosts.find((post) => post.slug === postSlug)?.updated_at
+        : null;
+      const modified = postDate ? new Date(postDate) : new Date();
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,
-        lastModified: new Date(),
-        changeFrequency: path === "" ? "daily" : isBlogPost ? "weekly" : "weekly",
+        lastModified: Number.isNaN(modified.getTime()) ? new Date() : modified,
+        changeFrequency: path === "" ? "daily" : "weekly",
         priority: path === "" ? 1 : path.startsWith("/tools/") ? 0.8 : path === "/blog" ? 0.7 : 0.6,
         alternates: {
           languages: {

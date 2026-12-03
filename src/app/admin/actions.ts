@@ -253,7 +253,9 @@ export async function savePost(
     category: category || null,
     quick_answer: quickAnswer || null,
     cover_image_url: coverImageUrl || null,
-    reading_time_mins: readingTimeMins ? parseInt(readingTimeMins, 10) : null,
+    reading_time_mins: readingTimeMins && Number.isFinite(Number(readingTimeMins))
+      ? Math.max(1, Math.trunc(Number(readingTimeMins)))
+      : null,
   };
 
   const query = id
