@@ -8,13 +8,13 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-col gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <header className="mb-7 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-sans text-[28px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">
+        <h1 className="font-sans text-[28px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-2 max-w-2xl text-[13px] leading-[1.6] text-[var(--muted)]">
+          <p className="mt-2 max-w-2xl text-[13px] leading-[1.6] text-slate-500">
             {subtitle}
           </p>
         ) : null}
@@ -34,15 +34,15 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="tp-admin-card tp-admin-stat p-5 sm:p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </p>
-      <p className="mt-3 font-sans text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
+      <p className="mt-3 font-sans text-[32px] font-semibold leading-none tracking-tight text-slate-900 tabular-nums">
         {value}
       </p>
       {hint ? (
-        <p className="mt-2.5 text-xs leading-[1.5] text-[var(--muted)]">{hint}</p>
+        <p className="mt-2.5 text-xs leading-[1.5] text-slate-500">{hint}</p>
       ) : null}
     </div>
   );
@@ -50,7 +50,7 @@ export function StatCard({
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <p className="rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-5 py-8 text-center text-[13px] leading-[1.6] text-[var(--muted)]">
+    <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-[13px] leading-[1.6] text-slate-500">
       {message}
     </p>
   );
@@ -68,9 +68,9 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={`tp-admin-card p-5 sm:p-6 ${className ?? ""}`}>
+    <section className={`rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 ${className ?? ""}`}>
       {title ? (
-        <h2 className="font-sans text-[18px] font-semibold leading-snug tracking-[-0.02em]">
+        <h2 className="font-sans text-[18px] font-semibold leading-snug tracking-tight text-slate-900">
           {title}
         </h2>
       ) : null}

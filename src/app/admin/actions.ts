@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { scoreSeo } from "@/lib/admin/seo";
 import type { FormState } from "@/lib/admin/types";
 
@@ -202,6 +203,7 @@ export async function savePost(
   const quickAnswer = String(formData.get("quickAnswer") ?? "").trim();
   const coverImageUrl = String(formData.get("coverImageUrl") ?? "").trim();
   const readingTimeMins = String(formData.get("readingTimeMins") ?? "").trim();
+  const faqJsonRaw = String(formData.get("faqJson") ?? "").trim();
 
   if (!title || !slug || !content) {
     return { status: "error", message: "missing_fields" };
@@ -216,7 +218,7 @@ export async function savePost(
     ? (status as PostStatus)
     : "draft";
 
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   // Keep the first publish date when a published post is saved again; clear it
   // when the post goes back to draft.
@@ -240,6 +242,15 @@ export async function savePost(
     }
   }
 
+  let faqJson: unknown = null;
+  if (faqJsonRaw) {
+    try {
+      faqJson = JSON.parse(faqJsonRaw);
+    } catch {
+      return { status: "error", message: "invalid_faq" };
+    }
+  }
+
   const payload = {
     title,
     slug,
@@ -256,6 +267,7 @@ export async function savePost(
     reading_time_mins: readingTimeMins && Number.isFinite(Number(readingTimeMins))
       ? Math.max(1, Math.trunc(Number(readingTimeMins)))
       : null,
+    faq_json: faqJson,
   };
 
   const query = id
@@ -270,16 +282,46 @@ export async function savePost(
 
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
+  revalidatePath("/en/blog");
+  revalidatePath(`/en/blog/${slug}`);
 
   return { status: "success" };
 }
 
 export async function deletePost(id: string): Promise<void> {
-  const supabase = await requireUser();
+  await requireUser();
+  const supabase = await createAdminClient();
   await supabase.from("posts").delete().eq("id", id);
 
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
+  revalidatePath("/en/blog");
+}
+
+export async function togglePostStatus(id: string, status: "draft" | "published"): Promise<void> {
+  await requireUser();
+  const supabase = await createAdminClient();
+  await supabase
+    .from("posts")
+    .update({
+      status,
+      published_at: status === "published" ? new Date().toISOString() : null,
+    })
+    .eq("id", id);
+
+  revalidatePath("/admin/blog");
+  revalidatePath("/admin");
+  revalidatePath("/en/blog");
+}
+
+export async function revalidatePost(id: string): Promise<void> {
+  await requireUser();
+  const supabase = await createAdminClient();
+  const { data } = await supabase.from("posts").select("slug").eq("id", id).maybeSingle();
+  revalidatePath("/admin/blog");
+  revalidatePath("/admin");
+  revalidatePath("/en/blog");
+  if (data?.slug) revalidatePath(`/en/blog/${data.slug}`);
 }
 
 /* -------------------------------------------------------------------------- */

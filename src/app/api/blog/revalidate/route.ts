@@ -30,8 +30,11 @@ export async function POST(request: Request) {
 
   const { slug } = body;
 
-  // 2) Revalidate every locale variant, since the blog is localised.
-  const revalidated = ["/admin/blog", "/sitemap.xml"];
+  // 2) Revalidate the admin shell, the blog list, then every locale variant.
+  revalidatePath("/admin");
+  revalidatePath("/admin/blog");
+  revalidatePath("/en/blog");
+  const revalidated = ["/admin", "/admin/blog", "/en/blog", "/sitemap.xml"];
   for (const locale of routing.locales) {
     const index = `/${locale}/blog`;
     revalidatePath(index);

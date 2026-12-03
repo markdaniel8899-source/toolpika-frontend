@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { assertSupabaseConfigured, isSupabaseConfigured } from "@/lib/supabase/config";
 import { categories, getLiveTools } from "@/lib/tools/registry";
 import type {
@@ -106,24 +107,26 @@ export async function getRequests(): Promise<AdminRequest[]> {
 }
 
 export async function getPosts(): Promise<AdminPost[]> {
-  const supabase = await createClient();
-  return safeRows<AdminPost>(
+  // Service-role client bypasses RLS that hides backend-published posts.
+  const supabase = await createAdminClient();
+  return rows<AdminPost>(
     supabase.from("posts").select("*").order("created_at", { ascending: false }),
   );
 }
 
 export async function getPostViews(): Promise<AdminPostView[]> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   return safeRows<AdminPostView>(supabase.from("post_views").select("*"));
 }
 
 export async function getOverviewStats(): Promise<OverviewStats> {
   const supabase = await createClient();
+  const admin = await createAdminClient();
   const [tools, requests, posts, views] = await Promise.all([
     rows<AdminTool>(supabase.from("tools").select("id")),
     rows<AdminRequest>(supabase.from("inbox_messages").select("id, status")),
-    safeRows<{ id: string }>(supabase.from("posts").select("id")),
-    safeRows<{ views: number }>(supabase.from("post_views").select("views")),
+    rows<{ id: string }>(admin.from("posts").select("id")),
+    safeRows<{ views: number }>(admin.from("post_views").select("views")),
   ]);
 
   return {

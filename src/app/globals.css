@@ -12143,3 +12143,49 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   color: var(--accent);
   transform: translateY(-1px);
 }
+
+/* Admin command center: consistent SaaS card language across all tabs. */
+[data-admin="true"] .tp-admin-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+[data-admin="true"] .tp-admin-table th {
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-admin="true"] .tp-admin-table td {
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+[data-admin="true"] .tp-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  background: #4f46e5;
+  padding: 8px 14px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+[data-admin="true"] .tp-admin-btn:hover { background: #4338ca; }
+
+[data-admin="true"] .tp-status-pill {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
