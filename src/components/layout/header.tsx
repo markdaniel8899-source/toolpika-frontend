@@ -102,7 +102,7 @@ export function Header() {
   const navItems = [
     { href: "/", label: tTools("home") },
     { href: "/all-tools", label: t("tools") },
-    { href: "/guides", label: t("guides") },
+    { href: "/blog", label: t("guides") },
     { href: "/about", label: tFooter("about") },
   ];
 

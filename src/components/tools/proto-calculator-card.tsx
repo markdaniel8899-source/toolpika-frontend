@@ -172,12 +172,6 @@ function ProtoDateInput({
     Math.floor((parsed ? Number(parsed[1]) : today.getFullYear()) / 12) * 12,
   );
 
-  useEffect(() => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-    if (!match) return;
-    setView({ year: Number(match[1]), month: Number(match[2]) - 1 });
-  }, [value]);
-
   const years = Array.from({ length: 12 }, (_, index) => yearStart + index);
   const monthNames = Array.from({ length: 12 }, (_, index) =>
     new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(2020, index, 1)),
@@ -221,6 +215,10 @@ function ProtoDateInput({
                 ? `${digits.slice(0, 4)}-${digits.slice(4)}`
                 : digits;
             onChange(formatted);
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(formatted);
+            if (match) {
+              setView({ year: Number(match[1]), month: Number(match[2]) - 1 });
+            }
           }}
           autoComplete="off"
         />

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { localizedAlternates } from "@/lib/seo/alternates";
@@ -5,9 +6,12 @@ import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildWebPageSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-import { getTool } from "@/lib/tools/registry";
+import { Link } from "@/i18n/navigation";
 
-type LocalePageProps = { params: Promise<{ locale: string }> };
+type LocalePageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ category?: string; page?: string }>;
+};
 
 interface BlogPost {
   id: string;
@@ -29,25 +33,18 @@ interface BlogPost {
   reading_time_mins: number | null;
 }
 
+const POSTS_PER_PAGE = 6;
+
 const CATEGORY_LABELS: Record<string, string> = {
-  text: "Text",
-  image: "Images",
-  file: "Files",
-  code: "Code",
-  converter: "Converters",
-  calculator: "Calculators",
   security: "Security",
+  image: "Images",
+  converter: "Converters",
+  code: "Code",
+  calculator: "Calculators",
+  text: "Text",
 };
 
-const CATEGORY_ORDER: string[] = [
-  "converter",
-  "image",
-  "calculator",
-  "code",
-  "security",
-  "text",
-  "file",
-];
+const CATEGORY_ORDER = ["all", "security", "image", "converter", "code", "calculator", "text"];
 
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -61,10 +58,28 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
 
 export const revalidate = 3600;
 
-export default async function BlogIndexPage({
-  params,
-}: LocalePageProps) {
+function formatDate(value: string | null, locale: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function readTime(post: BlogPost): number {
+  return post.reading_time_mins ?? 5;
+}
+
+function postHref(slug: string): string {
+  return `/blog/${slug}`;
+}
+
+function categoryHref(category: string): string {
+  return category === "all" ? "/blog" : `/blog?category=${category}`;
+}
+
+export default async function BlogIndexPage({ params, searchParams }: LocalePageProps) {
   const { locale } = await params;
+  const { category = "all", page = "1" } = await searchParams;
   const t = await getTranslations({ locale, namespace: "blog" });
 
   const supabase = await createClient();
@@ -74,9 +89,18 @@ export default async function BlogIndexPage({
     .eq("status", "published")
     .order("published_at", { ascending: false });
 
-  const postList: BlogPost[] = posts ?? [];
-  const featured = postList[0];
-  const rest = postList.slice(1);
+  const activeCategory = CATEGORY_LABELS[category] ? category : "all";
+  const allPosts: BlogPost[] = posts ?? [];
+  const filtered = activeCategory === "all"
+    ? allPosts
+    : allPosts.filter((post) => post.category === activeCategory);
+
+  const featured = filtered[0];
+  const latest = filtered.slice(1, 5);
+  const gridPosts = filtered.slice(5);
+  const pageNumber = Math.max(1, Math.min(Number(page) || 1, Math.max(1, Math.ceil(gridPosts.length / POSTS_PER_PAGE))));
+  const totalPages = Math.max(1, Math.ceil(gridPosts.length / POSTS_PER_PAGE));
+  const visiblePosts = gridPosts.slice((pageNumber - 1) * POSTS_PER_PAGE, pageNumber * POSTS_PER_PAGE);
 
   const schemas = buildWebPageSchemas({
     locale,
@@ -90,7 +114,6 @@ export default async function BlogIndexPage({
     <main className="tp-container" style={{ paddingBottom: 80 }}>
       <JsonLdScripts schemas={schemas} />
 
-      {/* Hero */}
       <section className="tp-page-hero">
         <div className="tp-page-hero-grid">
           <div className="tp-page-title">
@@ -98,157 +121,165 @@ export default async function BlogIndexPage({
             <h1>{t("blogTitle")}</h1>
             <p>{t("blogDescription")}</p>
           </div>
-          <span className="tp-page-count">{postList.length}</span>
+          <span className="tp-page-count">{filtered.length}</span>
         </div>
       </section>
 
-      {/* Category filter pills */}
-      <section className="mb-10">
-        <div className="flex flex-wrap gap-2">
-          <button
-            className="tp-filter-pill tp-filter-pill-active"
-            aria-pressed="true"
-          >
-            {t("filterAll")}
-          </button>
-          {CATEGORY_ORDER.map((key) => {
-            const label = CATEGORY_LABELS[key];
-            if (!label) return null;
-            return (
-              <button key={key} className="tp-filter-pill">
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Featured article */}
-      {featured && (
-        <section className="mb-12 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-0 overflow-hidden shadow-sm">
-          <div className="grid sm:grid-cols-12 gap-0">
-            <div className="sm:col-span-4 relative">
+      {/* Featured post + latest posts */}
+      <section className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {featured ? (
+            <Link
+              href={postHref(featured.slug)}
+              className="group relative block min-h-[380px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm"
+            >
               {featured.cover_image_url ? (
-                <div className="relative aspect-[1200/630] overflow-hidden">
-                  <img
-                    src={featured.cover_image_url}
-                    alt={featured.title}
-                    className="absolute inset-0 w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)]/80 via-[var(--bg)]/20 to-transparent" />
-                  <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-[0.1em]">
-                    {CATEGORY_LABELS[featured.category ?? ""] ?? featured.category}
+                <img
+                  src={featured.cover_image_url}
+                  alt={featured.title}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                {featured.category ? (
+                  <span className="inline-flex rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-900">
+                    {CATEGORY_LABELS[featured.category] ?? featured.category}
                   </span>
-                </div>
-              ) : (
-                <div className="aspect-[1200/630] border border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--muted)]">
-                  {t("noCoverImage")}
-                </div>
-              )}
-            </div>
-            <div className="sm:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
-              {featured.category && (
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)]/50 bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-[0.1em]">
-                  {CATEGORY_LABELS[featured.category ?? ""] ?? featured.category}
-                </span>
-              )}
-              <a
-                href={`/${locale}/blog/${featured.slug}`}
-                className="mt-3 block"
-              >
-                <h2 className="font-display text-[28px] font-bold tracking-[-0.03em] leading-[1.2] text-[var(--text)] hover:text-[var(--accent)] transition-colors">
+                ) : null}
+                <h2 className="mt-4 font-sans text-2xl font-bold tracking-tight text-white">
                   {featured.title}
                 </h2>
-              </a>
-              <div className="mt-4 text-[14px] leading-[1.6] text-[var(--muted)]">
-                {featured.quick_answer ?? featured.seo_description ?? ""}
+                <p className="mt-3 text-sm text-slate-200">
+                  {formatDate(featured.published_at ?? featured.created_at, locale)} • {readTime(featured)} min read
+                </p>
               </div>
-              <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted)]">
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--muted)]" />
-                  <span>{featured.reading_time_mins ?? 5} min read</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--muted)]" />
-                  <span>
-                    {new Date(featured.published_at ?? featured.created_at).toLocaleDateString(
-                      undefined,
-                      { month: "short", day: "numeric", year: "numeric" },
-                    )}
-                  </span>
-                </span>
-                {featured.tool_slug && (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border border-[color-mix(in_srgb,var(--accent)30%,var(--border))] bg-[color-mix(in_srgb,var(--accent)8%,var(--bg))] text-[var(--accent)] font-medium text-[11px]">
-                    → {getTool(featured.tool_slug)?.title ?? "Try tool"}
-                  </span>
-                )}
-              </div>
+            </Link>
+          ) : (
+            <div className="flex min-h-[380px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-sm text-slate-500">
+              {t("noPosts")}
             </div>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
 
-      {/* Grid of remaining articles */}
+        <div className="lg:col-span-5">
+          <h2 className="mb-4 font-sans text-sm font-semibold uppercase tracking-wider text-slate-500">
+            {t("latestPosts")}
+          </h2>
+          <div className="space-y-4">
+            {latest.map((post) => (
+              <Link
+                key={post.id}
+                href={postHref(post.slug)}
+                className="flex items-center gap-3.5 rounded-xl transition-colors hover:bg-slate-50"
+              >
+                {post.cover_image_url ? (
+                  <img
+                    src={post.cover_image_url}
+                    alt={post.title}
+                    className="h-[72px] w-[72px] shrink-0 rounded-xl object-cover"
+                  />
+                ) : (
+                  <span className="h-[72px] w-[72px] shrink-0 rounded-xl bg-slate-100" />
+                )}
+                <span className="min-w-0">
+                  <span className="block font-sans text-sm font-semibold leading-snug text-slate-900 line-clamp-2">
+                    {post.title}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {formatDate(post.published_at ?? post.created_at, locale)} • {readTime(post)} min read
+                  </span>
+                </span>
+              </Link>
+            ))}
+            {latest.length === 0 ? (
+              <p className="text-sm text-slate-500">{t("noPosts")}</p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* Category filters */}
+      <nav className="mb-8 flex flex-wrap gap-2" aria-label={t("filterAll")}>
+        {CATEGORY_ORDER.map((key) => {
+          const active = key === activeCategory;
+          return (
+            <Link
+              key={key}
+              href={categoryHref(key)}
+              aria-current={active ? "page" : undefined}
+              className={`tp-filter-pill${active ? " tp-filter-pill-active" : ""}`}
+            >
+              {key === "all" ? t("filterAll") : CATEGORY_LABELS[key]}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Grid */}
       <section>
-        <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em] mb-6 text-[var(--text)]">
+        <h2 className="mb-6 font-sans text-lg font-semibold tracking-tight text-slate-900">
           {t("recentArticles")}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {rest.map((post) => {
-            const tool = post.tool_slug ? getTool(post.tool_slug) : null;
-            return (
-              <article
-                key={post.id}
-                className="group rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-0 overflow-hidden shadow-sm hover:border-[var(--accent)]/50 transition-all duration-[220ms]"
-              >
-                <div className="relative aspect-[1200/630] overflow-hidden">
-                  {post.cover_image_url ? (
-                    <a href={`/${locale}/blog/${post.slug}`}>
-                      <img
-                        src={post.cover_image_url}
-                        alt={post.title}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-[500ms]"
-                        loading="lazy"
-                      />
-                    </a>
-                  ) : (
-                    <div className="absolute inset-0 w-full h-full border border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--muted)]">
-                      {t("noCoverImage")}
-                    </div>
-                  )}
-                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[9px] font-semibold text-[var(--muted)] uppercase tracking-[0.1em]">
-                    {CATEGORY_LABELS[post.category ?? ""] ?? post.category}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visiblePosts.map((post) => (
+            <article
+              key={post.id}
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-colors hover:border-indigo-300"
+            >
+              <Link href={postHref(post.slug)} className="block relative aspect-[1200/630] overflow-hidden bg-slate-100">
+                {post.cover_image_url ? (
+                  <img
+                    src={post.cover_image_url}
+                    alt={post.title}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : null}
+                {post.category ? (
+                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-900">
+                    {CATEGORY_LABELS[post.category] ?? post.category}
                   </span>
-                </div>
-                <div className="mt-4 p-4">
-                  <a
-                    href={`/${locale}/blog/${post.slug}`}
-                    className="block"
-                  >
-                    <h3 className="font-display text-[17px] font-bold tracking-[-0.02em] leading-[1.3] text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
-                      {post.title}
-                    </h3>
-                  </a>
-                  <p className="mt-2.5 text-[12.5px] leading-[1.5] text-[var(--muted)] line-clamp-2">
-                    {post.quick_answer ?? post.seo_description ?? ""}
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center gap-2 text-[10.5px] text-[var(--muted)]">
-                    <span className="flex items-center gap-1">
-                      <span className="w-1 h-1 rounded-full bg-[var(--muted)]" />
-                      <span>{post.reading_time_mins ?? 5} min read</span>
-                    </span>
-                    {post.tool_slug && tool && (
-                      <span className="flex items-center gap-1 rounded-[4px] border border-[color-mix(in_srgb,var(--accent)30%,var(--border))] bg-[color-mix(in_srgb,var(--accent)6%,var(--bg))] px-2 py-0.5 text-[var(--accent)] font-medium">
-                        → {tool.title}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+                ) : null}
+              </Link>
+              <div className="p-5">
+                <Link href={postHref(post.slug)} className="block">
+                  <h3 className="font-sans text-lg font-semibold tracking-tight text-slate-900 line-clamp-2 group-hover:text-indigo-600">
+                    {post.title}
+                  </h3>
+                </Link>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-2">
+                  {post.quick_answer ?? post.seo_description ?? ""}
+                </p>
+                <p className="mt-4 text-xs text-slate-500">
+                  {formatDate(post.published_at ?? post.created_at, locale)} • {readTime(post)} min read
+                </p>
+              </div>
+            </article>
+          ))}
         </div>
+
+        {visiblePosts.length === 0 ? (
+          <p className="mt-6 text-sm text-slate-500">{t("noPosts")}</p>
+        ) : null}
+
+        {totalPages > 1 ? (
+          <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+              <Link
+                key={number}
+                href={`/blog?${new URLSearchParams({ ...(activeCategory !== "all" ? { category: activeCategory } : {}), page: String(number) }).toString()}`}
+                aria-current={number === pageNumber ? "page" : undefined}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium ${
+                  number === pageNumber
+                    ? "border-indigo-600 bg-indigo-600 text-white"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                }`}
+              >
+                {number}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </section>
     </main>
   );

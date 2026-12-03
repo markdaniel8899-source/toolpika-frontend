@@ -11,7 +11,7 @@ const TOOLS_LINKS = [
 
 const COMPANY_LINKS = [
   { key: "about", href: "/about" },
-  { key: "guides", href: "/guides" },
+  { key: "guides", href: "/blog" },
   { key: "contact", href: "/contact" },
 ] as const;
 
