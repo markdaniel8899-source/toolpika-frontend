@@ -8017,6 +8017,42 @@ html:lang(hi) .tp-tool-hero-accent {
 /* Single-pane tools fill the whole card instead of half of it. */
 .tp-tool-body--full { grid-template-columns: minmax(0, 1fr); }
 
+/* White input surfaces, readable dark output and tighter pane spacing. */
+.tp-tool-pane input:not([type="range"]):not([type="checkbox"]):not([type="file"]) {
+  background: var(--surface);
+}
+
+.tp-code-editor--dark .tp-code-line-text { color: var(--surface); }
+.tp-code-editor--dark .tp-code-line-num {
+  color: color-mix(in srgb, var(--muted) 60%, var(--surface));
+}
+
+.tp-tool-pane-head { margin-bottom: 8px; }
+
+/* Hover-only copy icon inside JSON output fields. */
+.tp-jwt-field { position: relative; }
+
+.tp-jwt-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.tp-jwt-copy svg { width: 13px; height: 13px; }
+.tp-jwt-field:hover .tp-jwt-copy,
+.tp-jwt-copy:focus-visible { opacity: 1; }
+.tp-jwt-copy:hover { color: var(--accent); border-color: var(--accent); }
+
 .tp-tool-pane-hint {
   margin: 3px 0 0;
   color: var(--text-muted);
@@ -12055,4 +12091,55 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
   grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 1fr));
   gap: 8px 10px;
   align-items: center;
+}
+
+/* ---------- Admin glassmorphism ---------- */
+.glass-nav-item {
+  background: color-mix(in srgb, var(--surface-2), 30%);
+  backdrop-filter: blur(8px);
+}
+.glass-nav-item:hover {
+  background: color-mix(in srgb, var(--accent-soft), 40%);
+}
+.glass-nav-item[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.glass-stat-card {
+  background: color-mix(in srgb, var(--surface), 70%);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.glass-stat-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  transform: translateY(-2px);
+}
+.tab-switch {
+  transition: none !important;
+  animation: none !important;
+}
+.admin-glass-bg {
+  background: color-mix(in srgb, var(--bg), 92%);
+}
+.admin-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.admin-quick-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
 }

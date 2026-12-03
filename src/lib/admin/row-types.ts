@@ -44,6 +44,14 @@ export interface AdminPost {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  // RAG / industrial blog columns.
+  tool_slug: string | null;
+  category: string | null;
+  cover_image_url: string | null;
+  quick_answer: string | null;
+  reading_time_mins: number | null;
+  faq_json: unknown;
+  sources_json: unknown;
 }
 
 export interface AdminPostView {

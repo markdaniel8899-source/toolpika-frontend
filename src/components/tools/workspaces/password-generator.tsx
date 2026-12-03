@@ -199,12 +199,10 @@ export default function PasswordGenerator() {
             </div>
           </div>
 
-          <p className="tp-tool-label" style={{ marginTop: 18 }}>{tw("password-generator.controls")}</p>
-
-          {mode === "random" ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="tp-tool-group tp-tool-group--flush">
-                <label className="tp-tool-label" htmlFor="password-length">{t("passwordLength")}</label>
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
+            {mode === "random" ? (
+              <label className="flex max-w-[220px] flex-col gap-1" htmlFor="password-length">
+                <span className="tp-tool-label">{t("passwordLength")}</span>
                 <div className="relative">
                   <input
                     id="password-length"
@@ -220,37 +218,10 @@ export default function PasswordGenerator() {
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">chars</span>
                 </div>
-                <input
-                  type="range"
-                  min={4}
-                  max={64}
-                  value={options.length}
-                  aria-label={t("passwordLength")}
-                  onChange={(event) => setOptions((previous) => ({ ...previous, length: Number(event.target.value) }))}
-                  className="w-full accent-[var(--accent-fill)]"
-                />
-              </div>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-label">{tw("password-generator.charSets")}</span>
-                <div className="tp-image-pills">
-                  {([
-                    { key: "upper" as const, label: t("includeUppercase") },
-                    { key: "lower" as const, label: t("includeLowercase") },
-                    { key: "numbers" as const, label: t("includeNumbers") },
-                    { key: "symbols" as const, label: t("includeSymbols") },
-                    { key: "excludeAmbiguous" as const, label: tw("password-generator.excludeAmbiguous") },
-                  ]).map((item) => (
-                    <button key={item.key} type="button" className="tp-image-pill" aria-pressed={options[item.key]} onClick={() => toggle(item.key)}>
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="tp-tool-group tp-tool-group--flush">
-                <label className="tp-tool-label" htmlFor="password-words">{tw("password-generator.wordCountLabel")}</label>
+              </label>
+            ) : (
+              <label className="flex max-w-[220px] flex-col gap-1" htmlFor="password-words">
+                <span className="tp-tool-label">{tw("password-generator.wordCountLabel")}</span>
                 <div className="relative">
                   <input
                     id="password-words"
@@ -267,31 +238,39 @@ export default function PasswordGenerator() {
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)]">words</span>
                 </div>
-              </div>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-label">{tw("password-generator.separatorLabel")}</span>
-                <div className="tp-image-pills">
-                  {([
-                    { value: "-" as const, label: tw("password-generator.sepHyphen") },
-                    { value: "." as const, label: tw("password-generator.sepDot") },
-                    { value: "_" as const, label: tw("password-generator.sepUnderscore") },
-                  ]).map((item) => (
-                    <button
-                      key={item.value}
-                      type="button"
-                      className="tp-image-pill"
-                      aria-pressed={separator === item.value}
-                      onClick={() => { setSeparator(item.value); setValue(buildPassphrase(wordCount, item.value)); }}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+              </label>
+            )}
 
-          <p className="tp-tool-hint">{tw("password-generator.note")}</p>
+            <div className="tp-tool-group tp-tool-group--flush">
+              <span className="tp-tool-label">
+                {mode === "random" ? tw("password-generator.charSets") : tw("password-generator.separatorLabel")}
+              </span>
+              <div className="tp-image-pills">
+                {(mode === "random"
+                  ? [
+                      { key: "upper" as const, label: t("includeUppercase") },
+                      { key: "lower" as const, label: t("includeLowercase") },
+                      { key: "numbers" as const, label: t("includeNumbers") },
+                      { key: "symbols" as const, label: t("includeSymbols") },
+                      { key: "excludeAmbiguous" as const, label: tw("password-generator.excludeAmbiguous") },
+                    ].map((item) => (
+                      <button key={item.key} type="button" className="tp-image-pill" aria-pressed={options[item.key]} onClick={() => toggle(item.key)}>
+                        {item.label}
+                      </button>
+                    ))
+                  : [
+                      { value: "-" as const, label: tw("password-generator.sepHyphen") },
+                      { value: "." as const, label: tw("password-generator.sepDot") },
+                      { value: "_" as const, label: tw("password-generator.sepUnderscore") },
+                    ].map((item) => (
+                      <button key={item.value} type="button" className="tp-image-pill" aria-pressed={separator === item.value} onClick={() => { setSeparator(item.value); setValue(buildPassphrase(wordCount, item.value)); }}>
+                        {item.label}
+                      </button>
+                    )))}
+              </div>
+              <Button type="button" onClick={generate}>{t("generate")}</Button>
+            </div>
+          </div>
         </ToolPane>
       }
       result={null}

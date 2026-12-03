@@ -197,6 +197,11 @@ export async function savePost(
   const seoTitle = String(formData.get("seoTitle") ?? "").trim();
   const seoDescription = String(formData.get("seoDescription") ?? "").trim();
   const status = String(formData.get("status") ?? "draft");
+  const toolSlug = String(formData.get("toolSlug") ?? "").trim();
+  const category = String(formData.get("category") ?? "").trim();
+  const quickAnswer = String(formData.get("quickAnswer") ?? "").trim();
+  const coverImageUrl = String(formData.get("coverImageUrl") ?? "").trim();
+  const readingTimeMins = String(formData.get("readingTimeMins") ?? "").trim();
 
   if (!title || !slug || !content) {
     return { status: "error", message: "missing_fields" };
@@ -244,6 +249,11 @@ export async function savePost(
     seo_description: seoDescription || null,
     seo_score: seoScore,
     published_at: publishedAt,
+    tool_slug: toolSlug || null,
+    category: category || null,
+    quick_answer: quickAnswer || null,
+    cover_image_url: coverImageUrl || null,
+    reading_time_mins: readingTimeMins ? parseInt(readingTimeMins, 10) : null,
   };
 
   const query = id

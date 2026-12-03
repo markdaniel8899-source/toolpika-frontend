@@ -2,8 +2,8 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Copy } from "lucide-react";
 import {
-  CopyButton,
   ToolBadge,
   ToolPane,
   ToolShell,
@@ -143,36 +143,24 @@ export default function JwtDecoder() {
         </ToolPane>
       }
       result={
-        <ToolPane
-          id="jwt-result-title"
-          title={tw("jwt-decoder.inspector")}
-          actions={
-            <ToolBadge tone={decoded ? "neutral" : errorCode ? "danger" : "neutral"}>
-              {decoded
-                ? tw("jwt-decoder.valid")
-                : errorCode
-                  ? tw("jwt-decoder.invalidTitle")
-                  : tw("jwt-decoder.waitingToken")}
-            </ToolBadge>
-          }
-        >
+        <ToolPane id="jwt-result-title" title="">
           <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-tool-pane-head">
-              <span className="tp-tool-label">{tw("jwt-decoder.viewHeader")}</span>
-              <CopyButton text={decoded ? pretty(decoded.header) : ""} label={t("copy")} copiedLabel={t("copied")} />
-            </div>
-            <div className="tp-output-viewer tp-output-viewer--compact" aria-live="polite">
+            <span className="tp-tool-label">{tw("jwt-decoder.viewHeader")}</span>
+            <div className="tp-output-viewer tp-output-viewer--compact tp-jwt-field" aria-live="polite">
               <code dir="ltr">{decoded ? pretty(decoded.header) : "{}"}</code>
+              <button type="button" className="tp-jwt-copy" aria-label={t("copy")} onClick={() => void navigator.clipboard?.writeText(decoded ? pretty(decoded.header) : "")}>
+                <Copy aria-hidden="true" />
+              </button>
             </div>
           </div>
 
           <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-tool-pane-head">
-              <span className="tp-tool-label">{tw("jwt-decoder.viewPayload")}</span>
-              <CopyButton text={decoded ? pretty(decoded.payload) : ""} label={t("copy")} copiedLabel={t("copied")} />
-            </div>
-            <div className="tp-output-viewer tp-output-viewer--compact" aria-live="polite">
+            <span className="tp-tool-label">{tw("jwt-decoder.viewPayload")}</span>
+            <div className="tp-output-viewer tp-output-viewer--compact tp-jwt-field" aria-live="polite">
               <code dir="ltr">{decoded ? pretty(decoded.payload) : "{}"}</code>
+              <button type="button" className="tp-jwt-copy" aria-label={t("copy")} onClick={() => void navigator.clipboard?.writeText(decoded ? pretty(decoded.payload) : "")}>
+                <Copy aria-hidden="true" />
+              </button>
             </div>
             {decoded ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -190,12 +178,12 @@ export default function JwtDecoder() {
           </div>
 
           <div className="tp-tool-group tp-tool-group--flush">
-            <div className="tp-tool-pane-head">
-              <span className="tp-tool-label">{tw("jwt-decoder.signatureLabel")}</span>
-              <CopyButton text={decoded?.signature ?? ""} label={t("copy")} copiedLabel={t("copied")} />
-            </div>
-            <div className="tp-output-viewer tp-output-viewer--compact" aria-live="polite">
+            <span className="tp-tool-label">{tw("jwt-decoder.signatureLabel")}</span>
+            <div className="tp-output-viewer tp-output-viewer--compact tp-jwt-field" aria-live="polite">
               <code dir="ltr">{decoded?.signature ?? "—"}</code>
+              <button type="button" className="tp-jwt-copy" aria-label={t("copy")} onClick={() => void navigator.clipboard?.writeText(decoded?.signature ?? "")}>
+                <Copy aria-hidden="true" />
+              </button>
             </div>
           </div>
         </ToolPane>

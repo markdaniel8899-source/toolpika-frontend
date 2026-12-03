@@ -157,6 +157,11 @@
     "seoHeadingsOk": "The post has an H1 and at least one H2.",
     "seoHeadingsMissing": "Add an H1 and at least one H2.",
     "seoSlug": "Slug",
+    "toolSlug": "Tool Slug",
+    "category": "Category",
+    "coverImage": "Cover Image URL",
+    "quickAnswer": "Quick Answer (GEO/AEO)",
+    "readingTime": "Reading Time (mins)",
     "publish": "Publish",
     "unpublish": "Unpublish"
   },

@@ -351,7 +351,7 @@
       "modePassphrase": "Memorable passphrase",
       "wordCountLabel": "Word count",
       "separatorLabel": "Separator",
-      "ribbonNote": "Generated locally via Web Crypto getRandomValues() — zero network transmission.",
+      "ribbonNote": "Generated locally via Web Crypto getRandomValues, with zero network transmission.",
       "checkLabel": "Password to check",
       "checkPlaceholder": "Type or paste a password to score it locally",
       "trySample": "Try sample",
@@ -5055,7 +5055,7 @@
         "title": "AES Text Encryptor: Private AES-GCM | Toolpika",
         "description": "Encrypt or decrypt text with AES-GCM using a passphrase, a random salt and a fresh IV, then copy the base64 payload."
       },
-      "trySample": "Clear",
+      "trySample": "Try sample",
       "reset": "Reset",
       "privacyRibbon": "Text and passphrases stay in this tab. Encryption and decryption run on your device.",
       "shortcutHint": "Ctrl/Cmd + Shift + C copies the current result",
@@ -5142,7 +5142,7 @@
         "title": "PBKDF2 Hash Generator and Verifier | Toolpika",
         "description": "Derive and verify PBKDF2 SHA-256 hashes with a random salt and adjustable iterations, using browser cryptography for each result."
       },
-      "trySample": "Clear",
+      "trySample": "Try sample",
       "reset": "Reset",
       "privacyRibbon": "Passphrases stay in this tab. Hashing and verification use Web Crypto on your device.",
       "shortcutHint": "Ctrl/Cmd + Shift + C copies the current hash",
@@ -6124,7 +6124,7 @@
         "title": "Password Strength Checker: Local Entropy Score | Toolpika",
         "description": "Score a password on length, variety and patterns, with an entropy estimate, specific improvement tips and a clear strength band."
       },
-      "trySample": "Clear",
+      "trySample": "Try sample",
       "reset": "Reset",
       "privacyRibbon": "Your password is scored in this tab. It is never stored or sent anywhere.",
       "inputTitle": "Check a password",
@@ -6758,7 +6758,7 @@
         "title": "URL Parser: Inspect and Rebuild Links | Toolpika",
         "description": "Split a URL into scheme, host, path, fragment and query rows, edit individual parameters and copy the rebuilt link."
       },
-      "trySample": "Clear",
+      "trySample": "Try sample",
       "reset": "Reset",
       "privacyRibbon": "URLs are parsed and rebuilt in your browser. Nothing is sent to a server.",
       "shortcutHint": "Ctrl/Cmd + Shift + C copies the rebuilt URL",
@@ -7224,5 +7224,27 @@
     "retry": "Try again",
     "home": "Back to all tools",
     "detail": "Error reference: {digest}"
+  },
+  "blog": {
+    "blogTitle": "Blog",
+    "blogDescription": "Verified guides and step-by-step tutorials for Toolpika tools.",
+    "blogEyebrow": "Toolpika Blog",
+    "recentArticles": "Recent articles",
+    "filterAll": "All",
+    "noCoverImage": "No cover image",
+    "quickAnswer": "Quick answer",
+    "launchTool": "Open tool",
+    "frequentlyAsked": "Frequently asked questions",
+    "verifiedSources": "Verified sources",
+    "readyToTry": "Ready to try it yourself?",
+    "tryToolDescription": "Open {tool} in your browser and apply what you just read.",
+    "openTool": "Open tool",
+    "onThisPage": "On this page",
+    "relatedTools": "Related tools",
+    "home": "Home",
+    "blog": "Blog",
+    "postNotFound": "Article not found",
+    "postNotFoundDescription": "The article you are looking for does not exist or has not been published yet.",
+    "backToBlog": "Back to blog"
   }
 }

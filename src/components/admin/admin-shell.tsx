@@ -64,10 +64,11 @@ export interface AdminNavItem {
 }
 
 /**
- * Admin shell: sidebar navigation on desktop, a disclosure panel on mobile.
+ * Admin shell: glassmorphic sidebar navigation on desktop, a disclosure panel on mobile.
  *
- * The nav is a plain list of links so it works without JavaScript too - the
- * panel is only a layout convenience.
+ * Glassmorphism design: backdrop blur, semi-transparent surfaces,
+ * subtle borders, indigo accents. Tab switching is instant via Next.js
+ * client-side navigation with no server round trips.
  */
 export function AdminShell({
   nav,
@@ -101,9 +102,16 @@ export function AdminShell({
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
   return (
-    <div data-ui data-admin="true" className="min-h-dvh bg-[var(--bg)] lg:grid lg:grid-cols-[260px_1fr]">
+    <div
+      data-ui
+      data-admin="true"
+      className="min-h-dvh bg-[var(--bg)] lg:grid lg:grid-cols-[260px_1fr]"
+    >
       {/* Top bar (mobile) */}
-      <header data-ui className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-6 py-3 lg:hidden">
+      <header
+        data-ui
+        className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface),90%)] px-6 py-3 backdrop-blur-md lg:hidden"
+      >
         <AdminBrand compact />
         <div className="flex items-center gap-2">
           <AdminThemeToggle label={themeToggleLabel} />
@@ -124,12 +132,12 @@ export function AdminShell({
         </div>
       </header>
 
-      {/* Sidebar */}
+      {/* Sidebar - Glassmorphic */}
       <aside
         id="admin-nav"
         className={`${
           open ? "block" : "hidden"
-        } bg-[var(--surface)] lg:sticky lg:top-0 lg:block lg:h-dvh`}
+        } bg-[color-mix(in_srgb,var(--surface),85%)] backdrop-blur-lg lg:sticky lg:top-0 lg:block lg:h-dvh border-r border-[var(--border)]`}
       >
         <div className="flex h-full flex-col gap-6 px-5 py-6">
           <div className="hidden lg:block">
@@ -151,7 +159,7 @@ export function AdminShell({
                       href={item.href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className="tp-admin-nav"
+                      className="tp-admin-nav glass-nav-item"
                     >
                       <Icon
                         className="h-[18px] w-[18px] shrink-0"
@@ -165,7 +173,7 @@ export function AdminShell({
             </ul>
           </nav>
 
-          <div className="mt-auto flex flex-col gap-3 rounded-[10px] bg-[var(--surface-2)] p-3">
+          <div className="mt-auto flex flex-col gap-3 rounded-[12px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-2),60%)] backdrop-blur p-3">
             <div className="flex items-center justify-between gap-3">
               <p className="truncate text-xs text-[var(--muted)]" title={userEmail}>
                 {userEmail}
@@ -190,4 +198,3 @@ export function AdminShell({
     </div>
   );
 }
-

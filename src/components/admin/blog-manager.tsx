@@ -52,6 +52,11 @@ export interface BlogManagerCopy extends PostEditorCopy {
   statusPublished: string;
   statusDraft: string;
   actions: string;
+  toolSlug: string;
+  category: string;
+  coverImage: string;
+  quickAnswer: string;
+  readingTime: string;
 }
 
 function SubmitButton({
@@ -84,6 +89,22 @@ function fieldClass() {
   return "flex h-11 w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base text-[var(--text)] transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm";
 }
 
+function seoScorePill(score: number | null) {
+  const value = score ?? 0;
+  const isPassing = value >= 85;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] ${
+        isPassing
+          ? "border border-[color-mix(in_srgb,var(--success)30%,var(--border))] bg-[color-mix(in_srgb,var(--success)8%,var(--bg))] text-[var(--success)]"
+          : "border border-[color-mix(in_srgb,var(--warning)30%,var(--border))] bg-[color-mix(in_srgb,var(--warning)8%,var(--bg))] text-[var(--warning)]"
+      }`}
+    >
+      {value}
+    </span>
+  );
+}
+
 export function BlogManager({
   posts,
   copy,
@@ -99,6 +120,11 @@ export function BlogManager({
   });
 
   const [title, setTitle] = useState("");
+  const [toolSlug, setToolSlug] = useState("");
+  const [category, setCategory] = useState("");
+  const [quickAnswer, setQuickAnswer] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [readingTimeMins, setReadingTimeMins] = useState("");
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDescription, setSeoDescription] = useState("");
   const [content, setContent] = useState("");
@@ -116,6 +142,11 @@ export function BlogManager({
   const openCreate = () => {
     setEditing(null);
     setTitle("");
+    setToolSlug("");
+    setCategory("");
+    setQuickAnswer("");
+    setCoverImageUrl("");
+    setReadingTimeMins("");
     setSeoTitle("");
     setSeoDescription("");
     setContent("");
@@ -125,6 +156,15 @@ export function BlogManager({
   const openEdit = (post: AdminPost) => {
     setEditing(post);
     setTitle(post.title);
+    setToolSlug(post.tool_slug ?? "");
+    setCategory(post.category ?? "");
+    setQuickAnswer(post.quick_answer ?? "");
+    setCoverImageUrl(post.cover_image_url ?? "");
+    setReadingTimeMins(
+      post.reading_time_mins !== null && post.reading_time_mins !== undefined
+        ? String(post.reading_time_mins)
+        : ""
+    );
     setSeoTitle(post.seo_title ?? "");
     setSeoDescription(post.seo_description ?? "");
     setContent(post.content);
@@ -168,6 +208,16 @@ export function BlogManager({
       detail: ok ? copy.seoHeadingsOk : copy.seoHeadingsMissing,
     };
   };
+
+  const CATEGORY_OPTIONS = [
+    "converter",
+    "calculator",
+    "code",
+    "security",
+    "text",
+    "image",
+    "file",
+  ];
 
   return (
     <>
@@ -221,6 +271,100 @@ export function BlogManager({
                   required
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
+                  className={fieldClass()}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="post-tool-slug"
+                  className="text-sm font-medium text-[var(--text)]"
+                >
+                  {copy.toolSlug}
+                </label>
+                <input
+                  id="post-tool-slug"
+                  name="toolSlug"
+                  value={toolSlug}
+                  onChange={(event) => setToolSlug(event.target.value)}
+                  placeholder="word-counter"
+                  className={fieldClass()}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="post-category"
+                  className="text-sm font-medium text-[var(--text)]"
+                >
+                  {copy.category}
+                </label>
+                <select
+                  id="post-category"
+                  name="category"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className={fieldClass()}
+                >
+                  <option value="">—</option>
+                  {CATEGORY_OPTIONS.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="post-quick-answer"
+                  className="text-sm font-medium text-[var(--text)]"
+                >
+                  {copy.quickAnswer}
+                </label>
+                <textarea
+                  id="post-quick-answer"
+                  name="quickAnswer"
+                  value={quickAnswer}
+                  onChange={(event) => setQuickAnswer(event.target.value)}
+                  rows={3}
+                  placeholder="45-60 word answer-first summary"
+                  className="flex min-h-[90px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base leading-[1.6] text-[var(--text)] transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="post-cover-image"
+                  className="text-sm font-medium text-[var(--text)]"
+                >
+                  {copy.coverImage}
+                </label>
+                <input
+                  id="post-cover-image"
+                  name="coverImageUrl"
+                  value={coverImageUrl}
+                  onChange={(event) => setCoverImageUrl(event.target.value)}
+                  placeholder="https://pub-....r2.dev/blog-covers/xxx.png"
+                  className={fieldClass()}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="post-reading-time"
+                  className="text-sm font-medium text-[var(--text)]"
+                >
+                  {copy.readingTime}
+                </label>
+                <input
+                  id="post-reading-time"
+                  name="readingTimeMins"
+                  type="number"
+                  min="1"
+                  value={readingTimeMins}
+                  onChange={(event) => setReadingTimeMins(event.target.value)}
+                  placeholder="5"
                   className={fieldClass()}
                 />
               </div>
@@ -380,6 +524,7 @@ export function BlogManager({
         <DataTable
           headers={[
             copy.listTitle,
+            copy.category,
             copy.status,
             copy.seoScore,
             copy.views,
@@ -393,43 +538,52 @@ export function BlogManager({
                 <p className="text-xs text-[var(--muted)]">{post.slug}</p>
               </td>
               <td className="px-3 py-3">
-                <StatusPill status={post.status} />
-              </td>
-              <td className="px-3 py-3 tabular-nums">
-                {post.seo_score ?? 0}
-              </td>
-              <td className="px-3 py-3 tabular-nums">{post.views}</td>
-              <td className="px-3 py-3 last:pr-0">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(post)}
-                    className="tp-admin-icon"
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">{copy.editorTitle}</span>
-                  </button>
-                  <form
-                    action={async () => {
-                      if (window.confirm(copy.deleteConfirm)) {
-                        await deletePost(post.id);
-                        router.refresh();
-                      }
-                    }}
-                  >
+                  {post.tool_slug ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)]/50 bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-[0.1em]">
+                      {post.tool_slug}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-[var(--muted)]">—</span>
+                  )}
+                </td>
+                <td className="px-3 py-3">
+                  <StatusPill status={post.status} />
+                </td>
+                <td className="px-3 py-3 tabular-nums">
+                  {seoScorePill(post.seo_score)}
+                </td>
+                <td className="px-3 py-3 tabular-nums">{post.views}</td>
+                <td className="px-3 py-3 last:pr-0">
+                  <div className="flex items-center gap-2">
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => openEdit(post)}
                       className="tp-admin-icon"
-                      data-danger="true"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      <span className="sr-only">{copy.delete}</span>
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">{copy.editorTitle}</span>
                     </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          ))}
+                    <form
+                      action={async () => {
+                        if (window.confirm(copy.deleteConfirm)) {
+                          await deletePost(post.id);
+                          router.refresh();
+                        }
+                      }}
+                    >
+                      <button
+                        type="submit"
+                        className="tp-admin-icon"
+                        data-danger="true"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <span className="sr-only">{copy.delete}</span>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
         </DataTable>
       )}
     </>
