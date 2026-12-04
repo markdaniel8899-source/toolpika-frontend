@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Eye, FileText, Inbox, Wrench } from "lucide-react";
 import { adminMessages } from "@/lib/admin/messages";
 import {
   getOverviewStats,
@@ -9,6 +8,7 @@ import {
 import {
   EmptyState,
   PageHeader,
+  QuickLink,
   SectionCard,
   StatCard,
 } from "@/components/admin/ui";
@@ -16,17 +16,15 @@ import { BarChart } from "@/components/admin/charts";
 
 export const dynamic = "force-dynamic";
 
-const ACTIVITY_DOT: Record<string, string> = {
-  request: "bg-[var(--accent)]",
-  post: "bg-[var(--success)]",
-  tool: "bg-[var(--muted-2)]",
+const ACTIVITY_TONE: Record<string, string> = {
+  request: "accent",
+  post: "success",
+  tool: "info",
 };
 
 function formatDate(value: string) {
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "";
-
   return date.toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -44,29 +42,50 @@ export default async function AdminOverviewPage() {
 
   const t = adminMessages.overview;
 
-  const quickLinks = [
-    { href: "/admin/requests", label: t.quickReview },
-    { href: "/admin/tools", label: t.quickNewTool },
-    { href: "/admin/blog", label: t.quickNewPost },
-  ];
-
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
 
-      <div className="mb-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={t.stats.tools} value={stats.totalTools} />
-        <StatCard label={t.stats.requests} value={stats.pendingRequests} />
-        <StatCard label={t.stats.posts} value={stats.totalPosts} />
-        <StatCard label={t.stats.views} value={stats.viewsToday} />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={t.stats.tools}
+          value={stats.totalTools}
+          hint={t.stats.toolsHint}
+          icon={<Wrench aria-hidden="true" />}
+        />
+        <StatCard
+          label={t.stats.requests}
+          value={stats.pendingRequests}
+          hint={t.stats.requestsHint}
+          icon={<Inbox aria-hidden="true" />}
+          className="ap-delay-1"
+        />
+        <StatCard
+          label={t.stats.posts}
+          value={stats.totalPosts}
+          hint={t.stats.postsHint}
+          icon={<FileText aria-hidden="true" />}
+          className="ap-delay-2"
+        />
+        <StatCard
+          label={t.stats.views}
+          value={stats.viewsToday}
+          hint={t.stats.viewsHint}
+          icon={<Eye aria-hidden="true" />}
+          className="ap-delay-3"
+        />
       </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.35fr_1fr]">
-        <SectionCard title={t.activityTitle}>
+        <SectionCard
+          title={t.activityTitle}
+          description={t.activitySubtitle}
+          className="ap-rise"
+        >
           {activity.length === 0 ? (
             <EmptyState message={t.activityEmpty} />
           ) : (
-            <ol className="flex flex-col">
+            <ol className="ap-list">
               {activity.map((item) => {
                 const label =
                   item.kind === "request"
@@ -74,30 +93,22 @@ export default async function AdminOverviewPage() {
                     : item.kind === "post"
                       ? t.activityPost
                       : t.activityTool;
-                const dot = ACTIVITY_DOT[item.kind] ?? ACTIVITY_DOT.tool;
 
                 return (
-                  <li
-                    key={item.id}
-                    className="flex items-start gap-3 border-b border-[var(--border)] py-3 last:border-b-0 first:pt-0 last:pb-0"
-                  >
+                  <li key={item.id} className="ap-list-row">
                     <span
                       aria-hidden="true"
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot}`}
+                      className="ap-dot"
+                      data-tone={ACTIVITY_TONE[item.kind] ?? "info"}
                     />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium leading-snug">
-                        {item.label}
-                      </p>
-                      <p className="mt-1 truncate text-[11px] leading-[1.5] text-[var(--muted)]">
+                    <span className="min-w-0 flex-1">
+                      <span className="ap-list-title block">{item.label}</span>
+                      <span className="ap-list-meta block">
                         {label}
                         {item.detail ? ` · ${item.detail}` : ""}
-                      </p>
-                    </div>
-                    <time
-                      dateTime={item.at}
-                      className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-[var(--muted)]"
-                    >
+                      </span>
+                    </span>
+                    <time dateTime={item.at} className="ap-list-time">
                       {formatDate(item.at)}
                     </time>
                   </li>
@@ -108,7 +119,11 @@ export default async function AdminOverviewPage() {
         </SectionCard>
 
         <div className="flex flex-col gap-5">
-          <SectionCard title={t.topToolsTitle}>
+          <SectionCard
+            title={t.topToolsTitle}
+            description={t.topToolsSubtitle}
+            className="ap-rise ap-delay-1"
+          >
             <BarChart
               data={topTools.map((tool) => ({
                 label: tool.title,
@@ -118,23 +133,16 @@ export default async function AdminOverviewPage() {
             />
           </SectionCard>
 
-          <SectionCard title={t.quickLinks}>
-            <ul className="flex flex-col gap-2">
-              {quickLinks.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="group flex items-center justify-between rounded-[10px] border border-[var(--border)] px-4 py-3 text-[13px] font-medium transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent-wash)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
-                  >
-                    {item.label}
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <SectionCard
+            title={t.quickLinks}
+            description={t.quickLinksSubtitle}
+            className="ap-rise ap-delay-2"
+          >
+            <div className="flex flex-col gap-2">
+              <QuickLink href="/admin/requests" label={t.quickReview} />
+              <QuickLink href="/admin/tools" label={t.quickNewTool} />
+              <QuickLink href="/admin/blog" label={t.quickNewPost} />
+            </div>
           </SectionCard>
         </div>
       </div>

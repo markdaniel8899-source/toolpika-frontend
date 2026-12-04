@@ -4291,5 +4291,11 @@
     "retry": "Tentar novamente",
     "home": "Voltar para todas as ferramentas",
     "detail": "Referência do erro: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} min de leitura",
+    "verifiedGuide": "Guia de ferramenta verificado",
+    "tryLive": "Teste {tool} ao vivo",
+    "launchToolTitle": "Abrir {tool}"
   }
 }

@@ -1,12 +1,23 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Play } from "lucide-react";
+import { LoaderCircle, Play } from "lucide-react";
 import { runAutoblogPipeline } from "@/lib/api/backend";
 
-export function PipelineRunButton() {
+export interface PipelineCopy {
+  title: string;
+  run: string;
+  running: string;
+  score: string;
+  published: string;
+  finished: string;
+  error: string;
+  failed: string;
+}
+
+export function PipelineRunButton({ copy }: { copy: PipelineCopy }) {
   const [isRunning, setIsRunning] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const run = useCallback(async () => {
     setIsRunning(true);
@@ -14,18 +25,24 @@ export function PipelineRunButton() {
     try {
       const result = await runAutoblogPipeline();
       if (result.error) {
-        setMessage(`Error: ${result.error}`);
+        setMessage({ text: result.error, error: true });
       } else if (result.published) {
-        setMessage(`Published: ${result.tool_slug ?? "unknown"} (score ${result.score ?? "?"}/100)`);
+        setMessage({
+          text: `${copy.published}: ${result.tool_slug ?? "—"} · ${copy.score} ${result.score ?? "?"}/100`,
+          error: false,
+        });
       } else {
-        setMessage(`Run finished: ${result.stage ?? "unknown"}`);
+        setMessage({ text: `${copy.finished}: ${result.stage ?? "—"}`, error: false });
       }
     } catch (exc: unknown) {
-      setMessage(`Failed: ${exc instanceof Error ? exc.message : String(exc)}`);
+      setMessage({
+        text: `${copy.error}: ${exc instanceof Error ? exc.message : String(exc)}`,
+        error: true,
+      });
     } finally {
       setIsRunning(false);
     }
-  }, []);
+  }, [copy]);
 
   return (
     <div className="flex flex-col items-end gap-2">
@@ -33,14 +50,22 @@ export function PipelineRunButton() {
         type="button"
         disabled={isRunning}
         onClick={() => void run()}
-        className="inline-flex items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+        className="ap-btn ap-btn--ghost"
+        title={copy.title}
       >
-        <Play className={`h-4 w-4 ${isRunning ? "animate-spin" : ""}`} aria-hidden="true" />
-        {isRunning ? "Running..." : "Run Autoblog"}
+        {isRunning ? (
+          <LoaderCircle className="animate-spin" aria-hidden="true" />
+        ) : (
+          <Play aria-hidden="true" />
+        )}
+        {isRunning ? copy.running : copy.run}
       </button>
       {message ? (
-        <span className="max-w-xs text-right text-[11px] leading-[1.4] text-muted-foreground">
-          {message}
+        <span
+          role="status"
+          className={`max-w-xs text-right text-[11.5px] leading-snug ${message.error ? "text-[var(--ap-danger)]" : "text-[var(--ap-muted)]"}`}
+        >
+          {message.text}
         </span>
       ) : null}
     </div>

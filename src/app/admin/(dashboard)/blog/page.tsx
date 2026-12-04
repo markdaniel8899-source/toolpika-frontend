@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Plus } from "lucide-react";
 import { adminMessages } from "@/lib/admin/messages";
 import { getPosts } from "@/lib/admin/data";
 import { getLiveTools } from "@/lib/tools/registry";
@@ -13,14 +11,19 @@ export default async function AdminBlogPage() {
   const posts = await getPosts();
   const liveTools = getLiveTools();
   const t = adminMessages.blog;
+  const common = adminMessages.common;
 
   const published = posts.filter((post) => post.status === "published").length;
   const covered = new Set(
-    posts.map((post) => post.tool_slug).filter((slug): slug is string => Boolean(slug)),
+    posts
+      .map((post) => post.tool_slug)
+      .filter((slug): slug is string => Boolean(slug)),
   );
   const scored = posts.filter((post) => typeof post.seo_score === "number");
   const averageScore = scored.length
-    ? Math.round(scored.reduce((sum, post) => sum + (post.seo_score ?? 0), 0) / scored.length)
+    ? Math.round(
+        scored.reduce((sum, post) => sum + (post.seo_score ?? 0), 0) / scored.length,
+      )
     : 0;
   const totalViews = posts.reduce((sum, post) => sum + (post.views || 0), 0);
 
@@ -29,19 +32,7 @@ export default async function AdminBlogPage() {
       <PageHeader
         title={t.title}
         subtitle={t.subtitle}
-        action={
-          <div className="flex items-center gap-3">
-            <PipelineRunButton />
-            <Link
-              href="/admin/tools"
-              prefetch
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              {t.add}
-            </Link>
-          </div>
-        }
+        action={<PipelineRunButton copy={adminMessages.pipeline} />}
       />
 
       <BlogManager
@@ -58,19 +49,21 @@ export default async function AdminBlogPage() {
         copy={{
           ...t,
           title: t.postTitle,
-          status: adminMessages.common.status,
-          actions: adminMessages.common.actions,
-          slug: adminMessages.common.slug,
-          save: adminMessages.common.save,
-          saving: adminMessages.common.saving,
-          cancel: adminMessages.common.cancel,
-          delete: adminMessages.common.delete,
-          deleteConfirm: adminMessages.common.confirmDelete,
-          errorMissing: adminMessages.common.errorMissingFields,
-          errorSlug: adminMessages.common.errorSlug,
-          errorSave: adminMessages.common.error,
-          errorFaq: "FAQ JSON is not valid.",
-          saved: adminMessages.common.saved,
+          status: common.status,
+          actions: common.actions,
+          slug: common.slug,
+          viewsLabel: common.views,
+          noneOptional: common.noneOptional,
+          quickAnswerWords: t.words,
+          save: common.save,
+          saving: common.saving,
+          cancel: common.cancel,
+          delete: common.delete,
+          deleteConfirm: common.confirmDelete,
+          errorMissing: common.errorMissingFields,
+          errorSlug: common.errorSlug,
+          errorSave: common.error,
+          saved: common.saved,
         }}
       />
     </>

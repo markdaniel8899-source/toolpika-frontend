@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { saveSettings } from "@/app/admin/actions";
 import { setTheme } from "@/lib/theme";
 
@@ -34,21 +35,18 @@ function SubmitButton({
   pendingLabel: string;
 }) {
   const { pending } = useFormStatus();
-
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="tp-admin-btn"
-    >
+    <button type="submit" disabled={pending} className="ap-btn ap-btn--primary">
       {pending ? pendingLabel : label}
     </button>
   );
 }
 
-function fieldClass() {
-  return "flex h-11 w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base text-[var(--text)] transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm";
-}
+const THEME_OPTIONS = [
+  { value: "system", icon: Monitor },
+  { value: "light", icon: Sun },
+  { value: "dark", icon: Moon },
+] as const;
 
 export function SettingsForm({
   values,
@@ -75,7 +73,7 @@ export function SettingsForm({
       try {
         localStorage.removeItem("theme");
       } catch {
-        // Storage may be blocked.
+        // Storage may be blocked by the browser.
       }
       const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       setTheme(systemDark ? "dark" : "light", false);
@@ -84,34 +82,29 @@ export function SettingsForm({
     setTheme(value === "dark" ? "dark" : "light");
   }
 
-  return (
-    <form action={formAction} className="flex flex-col gap-8">
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-1 font-display text-[20px] font-bold tracking-[-0.02em]">
-          {copy.siteTitle}
-        </legend>
+  const themeLabels: Record<string, string> = {
+    system: copy.themeSystem,
+    light: copy.themeLight,
+    dark: copy.themeDark,
+  };
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="settings-site-name"
-              className="text-sm font-medium text-[var(--text)]"
-            >
-              {copy.siteNameLabel}
-            </label>
+  return (
+    <form action={formAction} className="flex flex-col gap-9">
+      <fieldset className="ap-fieldset">
+        <legend>{copy.siteTitle}</legend>
+        <div className="ap-form-grid">
+          <label className="ap-field" htmlFor="settings-site-name">
+            <span className="ap-label">{copy.siteNameLabel}</span>
             <input
               id="settings-site-name"
               name="siteName"
               defaultValue={values.siteName}
-              className={fieldClass()}
+              className="ap-input"
             />
-          </div>
+          </label>
 
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="settings-site-url"
-              className="text-sm font-medium text-[var(--text)]"
-            >
+          <div className="ap-field">
+            <label className="ap-label" htmlFor="settings-site-url">
               {copy.siteUrlLabel}
             </label>
             <input
@@ -119,20 +112,17 @@ export function SettingsForm({
               name="siteUrl"
               type="url"
               defaultValue={values.siteUrl}
-              className={fieldClass()}
+              className="ap-input"
             />
-            <p className="text-xs text-[var(--muted)]">{copy.siteUrlHint}</p>
+            <span className="ap-hint">{copy.siteUrlHint}</span>
           </div>
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-1 font-display text-[20px] font-bold tracking-[-0.02em]">
-          {copy.socialTitle}
-        </legend>
-        <p className="text-sm text-[var(--muted)]">{copy.socialHint}</p>
-
-        <div className="grid gap-5 sm:grid-cols-3">
+      <fieldset className="ap-fieldset">
+        <legend>{copy.socialTitle}</legend>
+        <p className="ap-hint mb-4">{copy.socialHint}</p>
+        <div className="ap-form-grid--three">
           {(
             [
               ["socialGithub", copy.socialGithub, values.socialGithub],
@@ -140,42 +130,28 @@ export function SettingsForm({
               ["socialLinkedIn", copy.socialLinkedIn, values.socialLinkedIn],
             ] as const
           ).map(([name, label, value]) => (
-            <div key={name} className="flex flex-col gap-2">
-              <label
-                htmlFor={`settings-${name}`}
-                className="text-sm font-medium text-[var(--text)]"
-              >
-                {label}
-              </label>
+            <label key={name} className="ap-field" htmlFor={`settings-${name}`}>
+              <span className="ap-label">{label}</span>
               <input
                 id={`settings-${name}`}
                 name={name}
                 type="url"
                 defaultValue={value}
-                className={fieldClass()}
+                className="ap-input"
               />
-            </div>
+            </label>
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-1 font-display text-[20px] font-bold tracking-[-0.02em]">
-          {copy.themeTitle}
-        </legend>
-        <p className="text-sm text-[var(--muted)]">{copy.themeHint}</p>
-
-        <div className="flex flex-col gap-2">
-          {(
-            [
-              ["system", copy.themeSystem],
-              ["light", copy.themeLight],
-              ["dark", copy.themeDark],
-            ] as const
-          ).map(([value, label]) => (
+      <fieldset className="ap-fieldset">
+        <legend>{copy.themeTitle}</legend>
+        <p className="ap-hint mb-4">{copy.themeHint}</p>
+        <div className="ap-form-grid--three">
+          {THEME_OPTIONS.map(({ value, icon: Icon }) => (
             <label
               key={value}
-              className="flex items-center gap-3 rounded-[10px] border border-[var(--border)] px-4 py-3 text-sm"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--ap-line)] bg-[var(--ap-field)] px-4 py-3.5 text-sm font-semibold transition-colors hover:border-[var(--ap-accent)] has-[:checked]:border-[var(--ap-accent)] has-[:checked]:bg-[var(--ap-accent-soft)]"
             >
               <input
                 type="radio"
@@ -183,26 +159,29 @@ export function SettingsForm({
                 value={value}
                 checked={themeDefault === value}
                 onChange={() => applyThemeDefault(value)}
-                className="h-4 w-4 accent-[var(--accent-fill)]"
+                className="h-4 w-4 accent-[var(--ap-accent)]"
               />
-              {label}
+              <Icon className="h-4 w-4 text-[var(--ap-muted)]" aria-hidden="true" />
+              {themeLabels[value]}
             </label>
           ))}
         </div>
       </fieldset>
 
       {state.status === "error" ? (
-        <p role="alert" className="text-sm text-[var(--danger)]">
+        <p role="alert" className="ap-alert ap-alert--error">
           {copy.errorSave}
         </p>
       ) : null}
       {state.status === "success" ? (
-        <p role="status" className="text-sm text-[var(--success)]">
+        <p role="status" className="ap-alert ap-alert--success">
           {copy.saved}
         </p>
       ) : null}
 
-      <SubmitButton label={copy.save} pendingLabel={copy.saving} />
+      <div className="ap-form-actions">
+        <SubmitButton label={copy.save} pendingLabel={copy.saving} />
+      </div>
     </form>
   );
 }

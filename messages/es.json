@@ -4091,5 +4091,11 @@
     "retry": "Intentar de nuevo",
     "home": "Volver a todas las herramientas",
     "detail": "Referencia del error: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} min de lectura",
+    "verifiedGuide": "Guía de herramienta verificada",
+    "tryLive": "Prueba {tool} en vivo",
+    "launchToolTitle": "Abrir {tool}"
   }
 }

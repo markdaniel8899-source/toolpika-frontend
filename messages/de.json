@@ -3975,5 +3975,11 @@
     "retry": "Erneut versuchen",
     "home": "Zurück zu allen Werkzeugen",
     "detail": "Fehlerreferenz: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} Min. Lesezeit",
+    "verifiedGuide": "Geprüfter Tool-Leitfaden",
+    "tryLive": "{tool} live ausprobieren",
+    "launchToolTitle": "{tool} starten"
   }
 }

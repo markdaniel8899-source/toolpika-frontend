@@ -2,17 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import { deleteRequest, updateRequestStatus } from "@/app/admin/actions";
 import type { AdminRequest, InboxStatus } from "@/lib/admin/row-types";
 import { DataTable, EmptyState } from "@/components/admin/ui";
-import { Dropdown } from "@/components/ui/dropdown";
 
 export interface RequestsCopy {
   toolName: string;
   userEmail: string;
   date: string;
   status: string;
+  statusLabel: string;
   typeLabel: string;
   typeToolRequest: string;
   typeContact: string;
@@ -49,28 +49,6 @@ function formatDate(value: string) {
   });
 }
 
-function TypeBadge({
-  type,
-  copy,
-}: {
-  type: AdminRequest["type"];
-  copy: RequestsCopy;
-}) {
-  const isRequest = type === "tool_request";
-  return (
-    <span
-      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em]"
-      style={{
-        borderColor: isRequest ? "var(--accent)" : "var(--info)",
-        color: isRequest ? "var(--accent)" : "var(--info)",
-        background: isRequest ? "var(--accent-soft)" : "var(--surface-2)",
-      }}
-    >
-      {isRequest ? copy.typeToolRequest : copy.typeContact}
-    </span>
-  );
-}
-
 export function RequestsInbox({
   requests,
   copy,
@@ -95,17 +73,12 @@ export function RequestsInbox({
     { value: "contact", label: copy.filterContact },
   ];
 
-  const statusOptions = STATUS_OPTIONS.map((option) => ({
-    value: option,
-    label:
-      option === "new"
-        ? copy.statusNew
-        : option === "in_progress"
-        ? copy.statusInProgress
-        : option === "resolved"
-        ? copy.statusResolved
-        : copy.statusRejected,
-  }));
+  const statusLabels: Record<InboxStatus, string> = {
+    new: copy.statusNew,
+    in_progress: copy.statusInProgress,
+    resolved: copy.statusResolved,
+    rejected: copy.statusRejected,
+  };
 
   const setStatus = (id: string, status: InboxStatus) => {
     startTransition(async () => {
@@ -116,104 +89,121 @@ export function RequestsInbox({
 
   return (
     <div className={className}>
-      <div
-        role="tablist"
-        aria-label={copy.typeLabel}
-        style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}
-      >
-        {filters.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            role="tab"
-            aria-selected={filter === item.value}
-            onClick={() => setFilter(item.value)}
-            className={
-              filter === item.value
-                ? "tp-tab tp-admin-tab is-active"
-                : "tp-tab tp-admin-tab"
-            }
-            data-active={filter === item.value ? "true" : undefined}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="ap-toolbar">
+        <div
+          role="tablist"
+          aria-label={copy.typeLabel}
+          className="ap-tabs"
+        >
+          {filters.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={filter === item.value}
+              onClick={() => setFilter(item.value)}
+              className="ap-tab"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <p className="ap-hint max-w-md">{copy.statusNote}</p>
       </div>
 
       {visible.length === 0 ? (
         <EmptyState message={copy.empty} />
       ) : (
-        <DataTable
-          headers={[
-            copy.typeLabel,
-            copy.toolName,
-            copy.userEmail,
-            copy.date,
-            copy.status,
-            copy.actions,
-          ]}
-        >
-          {visible.map((request) => (
-            <tr
-              key={request.id}
-              data-ui className="border-b border-border align-top last:border-0"
-            >
-              <td className="px-3 py-3 first:pl-0">
-                <TypeBadge type={request.type} copy={copy} />
-              </td>
-              <td className="px-3 py-3">
-                <p className="font-medium">
-                  {request.tool_name ?? request.name ?? "Message"}
-                </p>
-                <p className="mt-1 max-w-md text-xs leading-[1.6] text-muted-foreground">
-                  {request.description}
-                </p>
-              </td>
-              <td className="px-3 py-3 text-muted-foreground">
-                {request.email ?? ""}
-              </td>
-              <td className="px-3 py-3 text-muted-foreground">
-                <time dateTime={request.created_at}>
-                  {formatDate(request.created_at)}
-                </time>
-              </td>
-              <td className="px-3 py-3">
-                <Dropdown
-                  id={`request-status-${request.id}`}
-                  value={request.status}
-                  options={statusOptions}
-                  onChange={(value) =>
-                    setStatus(request.id, value as InboxStatus)}
-                  ariaLabel={copy.status}
-                  triggerClassName="tp-admin-status-trigger"
-                  menuClassName="tp-admin-status-menu"
-                  disabled={pending}
-                  portal
-                />
-              </td>
-              <td className="px-3 py-3 text-right last:pr-0">
-                <form
-                  action={async () => {
-                    if (window.confirm(copy.confirmDelete)) {
-                      await deleteRequest(request.id);
-                      router.refresh();
-                    }
-                  }}
-                >
-                  <button
-                    type="submit"
-                    disabled={pending}
-                    className="tp-admin-icon"
-                    data-danger="true"
+        <section className="ap-card ap-glass ap-card--flush">
+          <DataTable
+            headers={[
+              copy.typeLabel,
+              copy.toolName,
+              copy.userEmail,
+              copy.date,
+              copy.status,
+              copy.actions,
+            ]}
+          >
+            {visible.map((request) => (
+              <tr key={request.id} className="align-top">
+                <td>
+                  <span
+                    className="ap-pill"
+                    data-tone={request.type === "tool_request" ? "accent" : "info"}
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">{copy.delete}</span>
-                  </button>
-                </form>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
+                    {request.type === "tool_request"
+                      ? copy.typeToolRequest
+                      : copy.typeContact}
+                  </span>
+                </td>
+                <td className="min-w-[220px]">
+                  <span className="ap-table-primary block">
+                    {request.tool_name ?? request.name ?? copy.toolName}
+                  </span>
+                  <span className="ap-table-secondary block max-w-md">
+                    {request.description}
+                  </span>
+                </td>
+                <td className="text-[var(--ap-muted)]">{request.email ?? "—"}</td>
+                <td className="whitespace-nowrap text-[var(--ap-muted)]">
+                  <time dateTime={request.created_at}>
+                    {formatDate(request.created_at)}
+                  </time>
+                </td>
+                <td>
+                  <label className="sr-only" htmlFor={`status-${request.id}`}>
+                    {copy.statusLabel}
+                  </label>
+                  <span className="relative inline-flex items-center">
+                    {request.status === "resolved" ? (
+                      <Check className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--ap-success)]" aria-hidden="true" />
+                    ) : null}
+                    <select
+                      id={`status-${request.id}`}
+                      value={request.status}
+                      disabled={pending}
+                      onChange={(event) =>
+                        setStatus(request.id, event.target.value as InboxStatus)
+                      }
+                      className={`ap-select ${request.status === "resolved" ? "pl-9" : ""}`}
+                      style={{ width: 152 }}
+                      aria-label={`${copy.statusLabel}: ${request.tool_name ?? request.name ?? copy.toolName}`}
+                    >
+                      {STATUS_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {statusLabels[option]}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
+                </td>
+                <td>
+                  <div className="ap-table-actions">
+                    <form
+                      action={async () => {
+                        if (window.confirm(copy.confirmDelete)) {
+                          await deleteRequest(request.id);
+                          router.refresh();
+                        }
+                      }}
+                    >
+                      <button
+                        type="submit"
+                        disabled={pending}
+                        className="ap-icon-btn"
+                        data-danger="true"
+                        aria-label={`${copy.delete}: ${request.tool_name ?? request.name ?? copy.toolName}`}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </section>
       )}
     </div>
   );

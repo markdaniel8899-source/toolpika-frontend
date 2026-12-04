@@ -2893,5 +2893,11 @@
     "retry": "حاول مرة أخرى",
     "home": "العودة إلى جميع الأدوات",
     "detail": "مرجع الخطأ: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} دقيقة قراءة",
+    "verifiedGuide": "دليل أداة موثّق",
+    "tryLive": "جرّب {tool} مباشرة",
+    "launchToolTitle": "افتح {tool}"
   }
 }

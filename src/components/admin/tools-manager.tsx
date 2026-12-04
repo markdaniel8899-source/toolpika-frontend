@@ -6,19 +6,13 @@ import { useFormStatus } from "react-dom";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { deleteTool, saveTool } from "@/app/admin/actions";
 import type { AdminTool } from "@/lib/admin/row-types";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { DataTable, EmptyState, StatusPill } from "@/components/admin/ui";
 
 export interface ToolFormCopy {
   add: string;
   editTitle: string;
   formTitle: string;
+  formSubtitle: string;
   nameLabel: string;
   slugLabel: string;
   categoryLabel: string;
@@ -40,9 +34,10 @@ export interface ToolFormCopy {
 }
 
 export interface ToolManagerCopy extends ToolFormCopy {
-  title: string;
+  name: string;
   category: string;
   allCategories: string;
+  filterLabel: string;
   status: string;
   usage: string;
   actions: string;
@@ -60,20 +55,11 @@ function SubmitButton({
   pendingLabel: string;
 }) {
   const { pending } = useFormStatus();
-
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="tp-admin-btn"
-    >
+    <button type="submit" disabled={pending} className="ap-btn ap-btn--primary">
       {pending ? pendingLabel : label}
     </button>
   );
-}
-
-function fieldClass() {
-  return "flex h-11 w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base text-[var(--text)] transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm";
 }
 
 export function ToolsManager({
@@ -89,27 +75,18 @@ export function ToolsManager({
   const [editing, setEditing] = useState<AdminTool | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("");
-  const visibleTools = categoryFilter
-    ? tools.filter((tool) => tool.category === categoryFilter)
-    : tools;
   const [state, formAction] = useActionState(saveTool, {
     status: "idle" as const,
   });
+
+  const visibleTools = categoryFilter
+    ? tools.filter((tool) => tool.category === categoryFilter)
+    : tools;
 
   const close = () => {
     setFormOpen(false);
     setEditing(null);
     router.refresh();
-  };
-
-  const openCreate = () => {
-    setEditing(null);
-    setFormOpen(true);
-  };
-
-  const openEdit = (tool: AdminTool) => {
-    setEditing(tool);
-    setFormOpen(true);
   };
 
   const errorMessage =
@@ -122,31 +99,23 @@ export function ToolsManager({
       : null;
 
   return (
-    <>
-      <div className="mb-6 flex justify-end">
-        <button
-          type="button"
-          onClick={openCreate}
-          className="tp-admin-btn"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {copy.add}
-        </button>
-      </div>
-
+    <div className="flex flex-col gap-5">
       {formOpen ? (
-        <section className="mb-8 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="font-display text-[20px] font-bold tracking-[-0.02em]">
-              {editing ? copy.editTitle : copy.formTitle}
-            </h2>
+        <section className="ap-card ap-glass ap-rise">
+          <div className="ap-card-head">
+            <div>
+              <h2 className="ap-card-title">
+                {editing ? copy.editTitle : copy.formTitle}
+              </h2>
+              <p className="ap-card-desc">{copy.formSubtitle}</p>
+            </div>
             <button
               type="button"
               onClick={close}
-              className="tp-admin-icon"
+              className="ap-icon-btn"
+              aria-label={copy.cancel}
             >
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{copy.cancel}</span>
+              <X aria-hidden="true" />
             </button>
           </div>
 
@@ -159,91 +128,66 @@ export function ToolsManager({
               <input type="hidden" name="id" value={editing.id} />
             ) : null}
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-title"
-                  className="text-sm font-medium text-[var(--text)]"
-                >
-                  {copy.nameLabel}
-                </label>
+            <div className="ap-form-grid">
+              <label className="ap-field" htmlFor="tool-title">
+                <span className="ap-label">{copy.nameLabel}</span>
                 <input
                   id="tool-title"
                   name="title"
                   required
                   defaultValue={editing?.title ?? ""}
-                  className={fieldClass()}
+                  className="ap-input"
                 />
-              </div>
+              </label>
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-slug"
-                  className="text-sm font-medium text-[var(--text)]"
-                >
-                  {copy.slugLabel}
-                </label>
+              <label className="ap-field" htmlFor="tool-slug">
+                <span className="ap-label">{copy.slugLabel}</span>
                 <input
                   id="tool-slug"
                   name="slug"
                   required
                   pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                   defaultValue={editing?.slug ?? ""}
-                  className={fieldClass()}
+                  className="ap-input"
                 />
-              </div>
+              </label>
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-category"
-                  className="text-sm font-medium text-[var(--text)]"
+              <label className="ap-field" htmlFor="tool-category">
+                <span className="ap-label">{copy.categoryLabel}</span>
+                <select
+                  id="tool-category"
+                  name="category"
+                  defaultValue={editing?.category ?? ""}
+                  required
+                  className="ap-select"
                 >
-                  {copy.categoryLabel}
-                </label>
-                <Select name="category" defaultValue={editing?.category ?? ""}>
-                  <SelectTrigger
-                    id="tool-category"
-                    className="h-11 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
-                  >
-                    <SelectValue placeholder={copy.categoryLabel} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.slug} value={category.slug}>
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  <option value="" disabled>
+                    {copy.categoryLabel}
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.slug} value={category.slug}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-status"
-                  className="text-sm font-medium text-[var(--text)]"
+              <label className="ap-field" htmlFor="tool-status">
+                <span className="ap-label">{copy.statusLabel}</span>
+                <select
+                  id="tool-status"
+                  name="status"
+                  defaultValue={editing?.status ?? "draft"}
+                  className="ap-select"
                 >
-                  {copy.statusLabel}
-                </label>
-                <Select name="status" defaultValue={editing?.status ?? "draft"}>
-                  <SelectTrigger
-                    id="tool-status"
-                    className="h-11 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="live">{copy.statusLive}</SelectItem>
-                    <SelectItem value="draft">{copy.statusDraft}</SelectItem>
-                    <SelectItem value="hidden">{copy.statusHidden}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                  <option value="live">{copy.statusLive}</option>
+                  <option value="draft">{copy.statusDraft}</option>
+                  <option value="hidden">{copy.statusHidden}</option>
+                </select>
+              </label>
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-icon"
-                  className="text-sm font-medium text-[var(--text)]"
-                >
+              <div className="ap-field">
+                <label className="ap-label" htmlFor="tool-icon">
                   {copy.iconLabel}
                 </label>
                 <input
@@ -251,80 +195,61 @@ export function ToolsManager({
                   name="icon"
                   defaultValue={editing?.icon ?? ""}
                   placeholder="FileText"
-                  className={fieldClass()}
+                  className="ap-input"
                 />
-                <p className="text-xs text-[var(--muted)]">{copy.iconHint}</p>
+                <span className="ap-hint">{copy.iconHint}</span>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="tool-description"
-                className="text-sm font-medium text-[var(--text)]"
-              >
-                {copy.descriptionLabel}
-              </label>
+            <label className="ap-field" htmlFor="tool-description">
+              <span className="ap-label">{copy.descriptionLabel}</span>
               <textarea
                 id="tool-description"
                 name="description"
                 required
                 rows={3}
                 defaultValue={editing?.description ?? ""}
-                className="flex min-h-[100px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base leading-[1.6] text-[var(--text)] transition-colors focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm"
+                className="ap-textarea"
               />
-            </div>
+            </label>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-seo-title"
-                  className="text-sm font-medium text-[var(--text)]"
-                >
-                  {copy.seoTitle}
-                </label>
+            <div className="ap-form-grid">
+              <label className="ap-field" htmlFor="tool-seo-title">
+                <span className="ap-label">{copy.seoTitle}</span>
                 <input
                   id="tool-seo-title"
                   name="seoTitle"
                   defaultValue={editing?.seo_title ?? ""}
-                  className={fieldClass()}
+                  className="ap-input"
                 />
-              </div>
+              </label>
 
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="tool-seo-description"
-                  className="text-sm font-medium text-[var(--text)]"
-                >
-                  {copy.seoDescription}
-                </label>
+              <label className="ap-field" htmlFor="tool-seo-description">
+                <span className="ap-label">{copy.seoDescription}</span>
                 <textarea
                   id="tool-seo-description"
                   name="seoDescription"
                   rows={2}
                   defaultValue={editing?.seo_description ?? ""}
-                  className="flex min-h-[80px] w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base leading-[1.6] text-[var(--text)] transition-colors focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 md:text-sm"
+                  className="ap-textarea"
                 />
-              </div>
+              </label>
             </div>
 
             {errorMessage ? (
-              <p role="alert" className="text-sm text-[var(--danger)]">
+              <p role="alert" className="ap-alert ap-alert--error">
                 {errorMessage}
               </p>
             ) : null}
             {state.status === "success" ? (
-              <p role="status" className="text-sm text-[var(--success)]">
+              <p role="status" className="ap-alert ap-alert--success">
                 {copy.saved}
               </p>
             ) : null}
 
-            <div className="flex gap-3">
+            <div className="ap-form-actions">
               <SubmitButton label={copy.save} pendingLabel={copy.saving} />
-              <button
-                type="button"
-                onClick={close}
-                className="tp-admin-btn-secondary"
-              >
+              <button type="button" onClick={close} className="ap-btn ap-btn--ghost">
                 {copy.cancel}
               </button>
             </div>
@@ -332,81 +257,104 @@ export function ToolsManager({
         </section>
       ) : null}
 
-      <div className="mb-4 flex items-center gap-3">
-        <label htmlFor="tool-category-filter" className="text-sm text-[var(--muted)]">
-          {copy.category}
-        </label>
-        <select
-          id="tool-category-filter"
-          value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          className="h-10 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)]"
-        >
-          <option value="">{copy.allCategories}</option>
-          {categories.map((category) => (
-            <option key={category.slug} value={category.slug}>
-              {category.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <section className="ap-card ap-glass ap-card--flush">
+        <div className="ap-toolbar px-4 py-4 sm:px-6">
+          <div className="ap-toolbar-group">
+            <label htmlFor="tool-category-filter" className="ap-hint font-semibold">
+              {copy.filterLabel}
+            </label>
+            <select
+              id="tool-category-filter"
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="ap-select"
+              style={{ width: "auto", minWidth: 180 }}
+            >
+              <option value="">{copy.allCategories}</option>
+              {categories.map((category) => (
+                <option key={category.slug} value={category.slug}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+            className="ap-btn ap-btn--primary"
+          >
+            <Plus aria-hidden="true" />
+            {copy.add}
+          </button>
+        </div>
 
-      {visibleTools.length === 0 ? (
-        <EmptyState message={copy.empty} />
-      ) : (
-        <DataTable
-          headers={[
-            copy.title,
-            copy.category,
-            copy.status,
-            copy.usage,
-            copy.actions,
-          ]}
-        >
-          {visibleTools.map((tool) => (
-            <tr key={tool.id} data-ui className="border-b border-[var(--border)] last:border-0">
-              <td className="px-3 py-3 first:pl-0 last:pr-0">
-                <p className="font-medium">{tool.title}</p>
-                <p className="text-xs text-[var(--muted)]">{tool.slug}</p>
-              </td>
-              <td className="px-3 py-3 text-[var(--muted)]">{tool.category}</td>
-              <td className="px-3 py-3">
-                <StatusPill status={tool.status} />
-              </td>
-              <td className="px-3 py-3 tabular-nums">{tool.usage_count}</td>
-              <td className="px-3 py-3 last:pr-0">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(tool)}
-                    className="tp-admin-icon"
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">{copy.editTitle}</span>
-                  </button>
-                  <form
-                    action={async () => {
-                      if (window.confirm(copy.deleteConfirm)) {
-                        await deleteTool(tool.id);
-                        router.refresh();
-                      }
-                    }}
-                  >
+        {visibleTools.length === 0 ? (
+          <div className="p-4 sm:p-6">
+            <EmptyState message={copy.empty} />
+          </div>
+        ) : (
+          <DataTable
+            headers={[
+              copy.name,
+              copy.category,
+              copy.status,
+              copy.usage,
+              copy.actions,
+            ]}
+          >
+            {visibleTools.map((tool) => (
+              <tr key={tool.id}>
+                <td>
+                  <span className="ap-table-primary block">{tool.title}</span>
+                  <span className="ap-table-secondary block">{tool.slug}</span>
+                </td>
+                <td className="text-[var(--ap-muted)]">{tool.category}</td>
+                <td>
+                  <StatusPill status={tool.status} />
+                </td>
+                <td className="tabular-nums">
+                  {tool.usage_count}
+                </td>
+                <td>
+                  <div className="ap-table-actions">
                     <button
-                      type="submit"
-                      className="tp-admin-icon"
-                      data-danger="true"
+                      type="button"
+                      onClick={() => {
+                        setEditing(tool);
+                        setFormOpen(true);
+                      }}
+                      className="ap-icon-btn"
+                      aria-label={`${copy.editTitle}: ${tool.title}`}
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      <span className="sr-only">{copy.delete}</span>
+                      <Pencil aria-hidden="true" />
                     </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      )}
-    </>
+                    <form
+                      action={async () => {
+                        if (window.confirm(copy.deleteConfirm)) {
+                          await deleteTool(tool.id);
+                          router.refresh();
+                        }
+                      }}
+                    >
+                      <button
+                        type="submit"
+                        className="ap-icon-btn"
+                        data-danger="true"
+                        aria-label={`${copy.delete}: ${tool.title}`}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        )}
+      </section>
+    </div>
   );
 }

@@ -4,13 +4,9 @@ import { Moon, Sun } from "lucide-react";
 import { setTheme } from "@/lib/theme";
 
 /**
- * Admin theme toggle.
- *
- * The public ThemeToggle depends on next-intl, which the admin area (a second
- * root layout with no locale prefix) does not provide. This standalone toggle
- * uses the same data-theme + localStorage contract as ThemeScript so the two
- * areas stay in sync. The icon is swapped with CSS from the pre-paint theme
- * attribute, keeping server and client markup identical.
+ * Admin theme toggle. Uses the same data-theme + localStorage contract as the
+ * pre-paint script. Both glyphs stay in the DOM and cross-fade with CSS so
+ * server and client markup are identical.
  */
 export function AdminThemeToggle({ label }: { label: string }) {
   function toggleTheme() {
@@ -23,12 +19,12 @@ export function AdminThemeToggle({ label }: { label: string }) {
     <button
       type="button"
       onClick={toggleTheme}
+      className="ap-icon-btn ap-icon-btn--plain"
       aria-label={label}
       title={label}
-      className="tp-admin-icon"
     >
-      <Moon className="h-[18px] w-[18px] tp-theme-icon--moon" aria-hidden="true" />
-      <Sun className="h-[18px] w-[18px] tp-theme-icon--sun" aria-hidden="true" />
+      <Moon className="tp-theme-icon--moon" aria-hidden="true" />
+      <Sun className="tp-theme-icon--sun" aria-hidden="true" />
     </button>
   );
 }

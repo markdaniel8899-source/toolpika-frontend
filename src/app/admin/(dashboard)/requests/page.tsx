@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminRequestsPage() {
   const requests = await getRequests();
   const t = adminMessages.requests;
+  const common = adminMessages.common;
 
   return (
     <>
@@ -18,8 +19,9 @@ export default async function AdminRequestsPage() {
         copy={{
           toolName: t.toolName,
           userEmail: t.userEmail,
-          date: adminMessages.common.date,
-          status: adminMessages.common.status,
+          date: t.date,
+          status: common.status,
+          statusLabel: t.statusLabel,
           typeLabel: t.typeLabel,
           typeToolRequest: t.typeToolRequest,
           typeContact: t.typeContact,
@@ -32,9 +34,9 @@ export default async function AdminRequestsPage() {
           statusRejected: t.statusRejected,
           empty: t.empty,
           statusNote: t.statusNote,
-          actions: adminMessages.common.actions,
-          delete: adminMessages.common.delete,
-          confirmDelete: adminMessages.common.confirmDelete,
+          actions: common.actions,
+          delete: common.delete,
+          confirmDelete: common.confirmDelete,
         }}
         className="w-full"
       />

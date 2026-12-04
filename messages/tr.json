@@ -3060,5 +3060,11 @@
     "retry": "Tekrar dene",
     "home": "Tüm araçlara dön",
     "detail": "Hata referansı: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} dk okuma",
+    "verifiedGuide": "Doğrulanmış araç rehberi",
+    "tryLive": "{tool} aracını canlı deneyin",
+    "launchToolTitle": "{tool} aracını açın"
   }
 }

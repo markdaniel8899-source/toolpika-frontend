@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
@@ -12,14 +13,20 @@ export interface AdminLoginCopy {
   passwordPlaceholder: string;
   submit: string;
   sending: string;
+  backToSite: string;
+  errorGeneric: string;
 }
 
 function SubmitButton({ copy }: { copy: AdminLoginCopy }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="tp-admin-btn tp-admin-login-submit">
+    <button
+      type="submit"
+      disabled={pending}
+      className="ap-btn ap-btn--primary ap-login-submit"
+    >
       {pending ? copy.sending : copy.submit}
-      <ArrowRight className="tp-icon" aria-hidden="true" />
+      <ArrowRight aria-hidden="true" />
     </button>
   );
 }
@@ -28,53 +35,61 @@ const initialState: AdminLoginState = { status: "idle" };
 
 export function AdminLoginForm({ copy }: { copy: AdminLoginCopy }) {
   const [state, formAction] = useActionState(adminLogin, initialState);
-  const error = state.status === "error" ? state.message : undefined;
+
+  const rawError = state.status === "error" ? (state.message ?? "") : "";
+  const error = rawError
+    ? /invalid login credentials|invalid email|bad credentials/i.test(rawError)
+      ? copy.errorGeneric
+      : rawError
+    : null;
 
   return (
-    <form action={formAction} className="tp-admin-login-form">
-      <div className="tp-admin-login-field">
-        <label htmlFor="admin-email" className="tp-admin-login-label">
-          {copy.emailLabel}
+    <>
+      <form action={formAction} className="ap-login-form">
+        <label className="ap-field" htmlFor="admin-email">
+          <span className="ap-label">{copy.emailLabel}</span>
+          <span className="ap-login-input">
+            <Mail aria-hidden="true" />
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="username"
+              placeholder={copy.emailPlaceholder}
+              className="ap-input"
+            />
+          </span>
         </label>
-        <span className="tp-admin-login-input-wrap">
-          <Mail className="tp-icon" aria-hidden="true" />
-          <input
-            id="admin-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="username"
-            placeholder={copy.emailPlaceholder}
-            className="tp-atlas-input"
-          />
-        </span>
-      </div>
 
-      <div className="tp-admin-login-field">
-        <label htmlFor="admin-password" className="tp-admin-login-label">
-          {copy.passwordLabel}
+        <label className="ap-field" htmlFor="admin-password">
+          <span className="ap-label">{copy.passwordLabel}</span>
+          <span className="ap-login-input">
+            <LockKeyhole aria-hidden="true" />
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              placeholder={copy.passwordPlaceholder}
+              className="ap-input"
+            />
+          </span>
         </label>
-        <span className="tp-admin-login-input-wrap">
-          <LockKeyhole className="tp-icon" aria-hidden="true" />
-          <input
-            id="admin-password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            placeholder={copy.passwordPlaceholder}
-            className="tp-atlas-input"
-          />
-        </span>
-      </div>
 
-      {error ? (
-        <p role="alert" className="tp-admin-login-error">
-          {error}
-        </p>
-      ) : null}
+        {error ? (
+          <p role="alert" className="ap-alert ap-alert--error">
+            {error}
+          </p>
+        ) : null}
 
-      <SubmitButton copy={copy} />
-    </form>
+        <SubmitButton copy={copy} />
+      </form>
+
+      <p className="ap-login-foot">
+        <Link href="/">{copy.backToSite}</Link>
+      </p>
+    </>
   );
 }

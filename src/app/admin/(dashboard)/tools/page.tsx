@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminToolsPage() {
   const [tools, categories] = await Promise.all([getTools(), getCategories()]);
   const t = adminMessages.tools;
+  const common = adminMessages.common;
 
   return (
     <>
@@ -21,18 +22,20 @@ export default async function AdminToolsPage() {
         }))}
         copy={{
           ...t,
-          title: adminMessages.common.name,
-          category: adminMessages.common.category,
-          status: adminMessages.common.status,
-          actions: adminMessages.common.actions,
-          cancel: adminMessages.common.cancel,
-          save: adminMessages.common.save,
-          saving: adminMessages.common.saving,
-          delete: adminMessages.common.delete,
-          errorMissing: adminMessages.common.errorMissingFields,
-          errorSlug: adminMessages.common.errorSlug,
-          errorSave: adminMessages.common.error,
-          saved: adminMessages.common.saved,
+          name: common.name,
+          category: common.category,
+          allCategories: common.allCategories,
+          filterLabel: common.filter,
+          status: common.status,
+          actions: common.actions,
+          cancel: common.cancel,
+          save: common.save,
+          saving: common.saving,
+          delete: common.delete,
+          errorMissing: common.errorMissingFields,
+          errorSlug: common.errorSlug,
+          errorSave: common.error,
+          saved: common.saved,
         }}
       />
     </>

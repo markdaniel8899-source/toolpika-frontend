@@ -1,30 +1,37 @@
-import { AlertTriangle } from "lucide-react";
+import { Database } from "lucide-react";
 import { adminMessages } from "@/lib/admin/messages";
 
-/**
- * Shown when Supabase environment variables are missing.
- *
- * The dashboard stays reachable so a fresh clone explains what to do instead
- * of crashing with an opaque error. Every string lives in messages/admin.json.
- */
+/** Shown when Supabase environment variables are missing, so a fresh clone
+ * explains what to do instead of crashing with an opaque error. */
 export function AdminSetupNotice() {
   const t = adminMessages.setup;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center px-6 py-16">
-      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-8">
-        <div className="mb-4 flex items-center gap-2 text-[var(--danger)]">
-          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          <h1 className="font-sans text-[26px] tracking-[-0.02em] text-[var(--text)]">
-            {t.title}
-          </h1>
+    <main className="ap-login">
+      <div className="ap-aurora" aria-hidden="true">
+        <span className="ap-orb ap-orb--one" />
+        <span className="ap-orb ap-orb--two" />
+        <span className="ap-orb ap-orb--three" />
+      </div>
+
+      <div className="ap-card ap-glass w-full max-w-2xl">
+        <div className="ap-card-head">
+          <div className="flex items-start gap-3">
+            <span className="ap-stat-icon" aria-hidden="true">
+              <Database />
+            </span>
+            <div>
+              <h1 className="ap-card-title">{t.title}</h1>
+              <p className="ap-card-desc">{t.body}</p>
+            </div>
+          </div>
         </div>
-        <p className="mb-4 leading-[1.6] text-[var(--muted)]">{t.body}</p>
-        <pre className="mb-4 overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-4 text-[13px] leading-[1.6] text-[var(--text)]">
+
+        <pre className="mb-4 overflow-x-auto rounded-xl border border-[var(--ap-line)] bg-[var(--ap-field)] p-4 text-[12.5px] leading-[1.6]">
           {t.command}
         </pre>
-        <p className="mb-3 leading-[1.6] text-[var(--muted)]">{t.after}</p>
-        <pre className="overflow-x-auto rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-4 text-[13px] leading-[1.6] text-[var(--text)]">
+        <p className="ap-hint mb-3">{t.after}</p>
+        <pre className="overflow-x-auto rounded-xl border border-[var(--ap-line)] bg-[var(--ap-field)] p-4 text-[12.5px] leading-[1.6]">
           {t.promote}
         </pre>
       </div>

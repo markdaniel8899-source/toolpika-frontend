@@ -1,3 +1,39 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { adminMessages } from "@/lib/admin/messages";
+
+/**
+ * Shared building blocks for the admin workspace.
+ * Visual styling lives in app/admin/admin.css — these components only decide
+ * structure and wording.
+ */
+
+const STATUS_TONES: Record<string, string> = {
+  live: "success",
+  published: "success",
+  resolved: "success",
+  reviewed: "success",
+  new: "accent",
+  building: "accent",
+  in_progress: "warning",
+  rejected: "danger",
+  draft: "neutral",
+  hidden: "neutral",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  live: adminMessages.tools.statusLive,
+  published: adminMessages.blog.statusPublished,
+  new: adminMessages.requests.statusNew,
+  in_progress: adminMessages.requests.statusInProgress,
+  resolved: adminMessages.requests.statusResolved,
+  building: adminMessages.ideas.building,
+  rejected: adminMessages.ideas.rejected,
+  reviewed: adminMessages.ideas.reviewed,
+  draft: adminMessages.blog.statusDraft,
+  hidden: adminMessages.tools.statusHidden,
+};
+
 export function PageHeader({
   title,
   subtitle,
@@ -8,18 +44,12 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <header className="ap-page-head ap-rise">
       <div className="min-w-0">
-        <h1 className="font-sans text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[32px]">
-          {title}
-        </h1>
-        {subtitle ? (
-          <p className="mt-2 max-w-2xl text-[13px] leading-[1.6] text-muted-foreground">
-            {subtitle}
-          </p>
-        ) : null}
+        <h1 className="ap-page-title">{title}</h1>
+        {subtitle ? <p className="ap-page-subtitle">{subtitle}</p> : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="ap-page-actions">{action}</div> : null}
     </header>
   );
 }
@@ -28,32 +58,29 @@ export function StatCard({
   label,
   value,
   hint,
+  icon,
+  className,
 }: {
   label: string;
   value: number | string;
   hint?: string;
+  icon?: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-background p-5 shadow-xs sm:p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-3 font-sans text-[32px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
-        {value}
-      </p>
-      {hint ? (
-        <p className="mt-2.5 text-xs leading-[1.5] text-muted-foreground">{hint}</p>
-      ) : null}
+    <div className={`ap-stat ap-glass ap-card--hover ap-rise ${className ?? ""}`}>
+      <div className="ap-stat-top">
+        <span className="ap-stat-label">{label}</span>
+        {icon ? <span className="ap-stat-icon">{icon}</span> : null}
+      </div>
+      <p className="ap-stat-value">{value}</p>
+      {hint ? <p className="ap-stat-hint">{hint}</p> : null}
     </div>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
-  return (
-    <p className="rounded-xl border border-dashed border-border bg-muted px-5 py-8 text-center text-[13px] leading-[1.6] text-muted-foreground">
-      {message}
-    </p>
-  );
+  return <p className="ap-empty">{message}</p>;
 }
 
 export function SectionCard({
@@ -61,44 +88,38 @@ export function SectionCard({
   description,
   children,
   className,
+  action,
 }: {
   title?: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
+  action?: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-background p-5 shadow-xs sm:p-6 ${className ?? ""}`}>
-      {title ? (
-        <h2 className="font-sans text-[18px] font-semibold leading-snug tracking-tight text-foreground">
-          {title}
-        </h2>
+    <section className={`ap-card ap-glass ${className ?? ""}`}>
+      {title || description || action ? (
+        <div className="ap-card-head">
+          <div className="min-w-0">
+            {title ? <h2 className="ap-card-title">{title}</h2> : null}
+            {description ? <p className="ap-card-desc">{description}</p> : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
       ) : null}
-      {description ? (
-        <p className="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground">
-          {description}
-        </p>
-      ) : null}
-      <div className={title || description ? "mt-5" : ""}>{children}</div>
+      {children}
     </section>
   );
 }
 
-const STATUS_TONES: Record<string, string> = {
-  live: "success",
-  published: "success",
-  launched: "success",
-  new: "accent",
-  building: "accent",
-  rejected: "danger",
-  draft: "neutral",
-  hidden: "neutral",
-};
-
 export function StatusPill({ status }: { status: string }) {
   return (
-    <span className="tp-status-pill" data-tone={STATUS_TONES[status] ?? "neutral"}>
-      {status}
+    <span
+      className="ap-pill"
+      data-tone={STATUS_TONES[status] ?? "neutral"}
+      title={status}
+    >
+      {STATUS_LABELS[status] ?? status}
     </span>
   );
 }
@@ -111,16 +132,12 @@ export function DataTable({
   children: React.ReactNode;
 }) {
   return (
-    <div data-ui className="-mx-5 overflow-x-auto sm:-mx-6">
-      <table className="tp-admin-table w-full min-w-[640px] border-collapse text-left text-[13px]">
+    <div className="ap-table-wrap">
+      <table className="ap-table">
         <thead>
-          <tr data-ui className="border-b border-border">
+          <tr>
             {headers.map((header) => (
-              <th
-                key={header}
-                scope="col"
-                className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground first:pl-0 last:pr-0"
-              >
+              <th key={header} scope="col">
                 {header}
               </th>
             ))}
@@ -129,5 +146,20 @@ export function DataTable({
         <tbody>{children}</tbody>
       </table>
     </div>
+  );
+}
+
+export function QuickLink({
+  href,
+  label,
+}: {
+  href: string;
+  label: string;
+}) {
+  return (
+    <Link href={href} prefetch className="ap-quick-link">
+      <span>{label}</span>
+      <ArrowRight aria-hidden="true" />
+    </Link>
   );
 }

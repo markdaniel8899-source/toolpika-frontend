@@ -2910,5 +2910,11 @@
     "retry": "Riprova",
     "home": "Torna a tutti gli strumenti",
     "detail": "Riferimento errore: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} min di lettura",
+    "verifiedGuide": "Guida dello strumento verificata",
+    "tryLive": "Prova {tool} in tempo reale",
+    "launchToolTitle": "Apri {tool}"
   }
 }

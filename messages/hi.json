@@ -2801,5 +2801,11 @@
     "retry": "पुनः प्रयास करें",
     "home": "सभी टूल्स पर वापस जाएं",
     "detail": "त्रुटि संदर्भ: {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} मिनट पढ़ना",
+    "verifiedGuide": "सत्यापित टूल गाइड",
+    "tryLive": "{tool} को लाइव आज़माएँ",
+    "launchToolTitle": "{tool} खोलें"
   }
 }

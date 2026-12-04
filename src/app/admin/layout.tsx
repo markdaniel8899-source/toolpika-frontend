@@ -3,14 +3,15 @@ import { inter } from "@/lib/fonts";
 import { ThemeScript } from "@/components/theme-script";
 import { adminMessages } from "@/lib/admin/messages";
 import "@/app/globals.css";
+import "./admin.css";
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover" as const,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c0f" },
+    { media: "(prefers-color-scheme: light)", color: "#e9eff5" },
+    { media: "(prefers-color-scheme: dark)", color: "#080e1a" },
   ],
 };
 
@@ -41,11 +42,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Root layout for the admin area.
- *
- * The public site uses app/[locale]/layout.tsx as its own root layout, so
- * Next.js renders this as a second root layout. That is intentional: admin
- * has no locale prefix (admin.md §1) and must not inherit the public shell.
+ * Root layout for /admin. It is intentionally a second root layout: admin has
+ * no locale prefix and does not inherit the public site's shell or styles.
  */
 export default function AdminRootLayout({
   children,
@@ -57,7 +55,7 @@ export default function AdminRootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body data-cursor="default" className="min-h-dvh bg-[var(--bg)] font-sans text-[var(--text)] antialiased">
+      <body className="ap-root" data-cursor="default">
         {children}
       </body>
     </html>

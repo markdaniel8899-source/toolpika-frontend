@@ -2901,5 +2901,11 @@
     "retry": "Réessayer",
     "home": "Retour à tous les outils",
     "detail": "Référence de l'erreur : {digest}"
+  },
+  "blog": {
+    "readTime": "{minutes} min de lecture",
+    "verifiedGuide": "Guide d'outil vérifié",
+    "tryLive": "Essayez {tool} en direct",
+    "launchToolTitle": "Lancer {tool}"
   }
 }

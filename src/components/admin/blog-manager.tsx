@@ -1,16 +1,19 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Admin thumbnails come from arbitrary external URLs (Supabase storage / user input), which next/image cannot optimize without unbounded remotePatterns. */
+/* eslint-disable @next/next/no-img-element -- Cover images come from arbitrary external URLs that next/image cannot optimize without unbounded remotePatterns. */
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import {
   Check,
-  ExternalLink,
+  Eye,
+  FileText,
+  Gauge,
   Pencil,
   Plus,
   RefreshCw,
   Search,
+  Send,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,16 +27,24 @@ import { getSeoChecks, scoreSeo } from "@/lib/admin/seo";
 import { getTool } from "@/lib/tools/registry";
 import type { AdminPost } from "@/lib/admin/row-types";
 
+export interface BlogManagerStats {
+  total: number;
+  published: number;
+  drafts: number;
+  covered: number;
+  totalTools: number;
+  averageScore: number;
+  totalViews: number;
+}
+
 export interface PostEditorCopy {
   add: string;
   title: string;
+  status: string;
+  actions: string;
   slug: string;
-  contentLabel: string;
-  contentPlaceholder: string;
-  seoTitle: string;
-  seoDescription: string;
-  publish: string;
-  unpublish: string;
+  viewsLabel: string;
+  noneOptional: string;
   save: string;
   saving: string;
   cancel: string;
@@ -48,41 +59,76 @@ export interface PostEditorCopy {
   category: string;
   coverImage: string;
   quickAnswer: string;
+  quickAnswerHint: string;
+  quickAnswerWords: string;
   readingTime: string;
-  status: string;
-  actions: string;
-  seoScore: string;
-  views: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoHeadings: string;
+  contentLabel: string;
+  contentPlaceholder: string;
+  contentEditor: string;
+  faqJson: string;
+  liveScore: string;
+  publish: string;
+  unpublish: string;
+  empty: string;
+  searchPlaceholder: string;
+  allStatuses: string;
+  allCategories: string;
+  statusPublished: string;
+  statusDraft: string;
+  preview: string;
+  edit: string;
+  revalidate: string;
+  editorTitle: string;
+  editorSubtitle: string;
+  stats: {
+    total: string;
+    published: string;
+    drafts: string;
+    coverage: string;
+    coverageHint: string;
+    score: string;
+    scoreHint: string;
+    views: string;
+    viewsHint: string;
+  };
+  table: {
+    article: string;
+    linkedTool: string;
+    category: string;
+    seoScore: string;
+    status: string;
+    viewsDate: string;
+    actions: string;
+  };
 }
 
-export interface BlogManagerStats {
-  total: number;
-  published: number;
-  drafts: number;
-  covered: number;
-  totalTools: number;
-  averageScore: number;
-  totalViews: number;
-}
+const CATEGORY_OPTIONS = [
+  "converter",
+  "calculator",
+  "code",
+  "security",
+  "text",
+  "image",
+  "file",
+];
 
-const CATEGORY_OPTIONS = ["converter", "calculator", "code", "security", "text", "image", "file"];
-const inputClass =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-400 focus:border-accent focus:ring-2 focus:ring-accent/10";
-
-function SubmitButton({ saveLabel, savingLabel }: { saveLabel: string; savingLabel: string }) {
+function SubmitButton({ copy }: { copy: PostEditorCopy }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="tp-admin-btn">
-      {pending ? savingLabel : saveLabel}
+    <button type="submit" disabled={pending} className="ap-btn ap-btn--primary">
+      {pending ? copy.saving : copy.save}
     </button>
   );
 }
 
-function scoreColor(score: number | null) {
+function scoreTone(score: number | null) {
   const value = score ?? 0;
-  if (value >= 85) return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  if (value >= 70) return "bg-amber-50 text-amber-700 border-amber-200";
-  return "bg-rose-50 text-rose-700 border-rose-200";
+  if (value >= 85) return "success";
+  if (value >= 70) return "warning";
+  return "danger";
 }
 
 function formatDate(value: string | null) {
@@ -90,7 +136,11 @@ function formatDate(value: string | null) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "—"
-    : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    : date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
 }
 
 export function BlogManager({
@@ -104,7 +154,9 @@ export function BlogManager({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [state, formAction] = useActionState(savePost, { status: "idle" as const });
+  const [state, formAction] = useActionState(savePost, {
+    status: "idle" as const,
+  });
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
@@ -152,6 +204,7 @@ export function BlogManager({
       }),
     [form.title, form.seoTitle, form.seoDescription, form.content],
   );
+
   const liveScore = useMemo(
     () =>
       scoreSeo({
@@ -163,8 +216,12 @@ export function BlogManager({
     [form.title, form.seoTitle, form.seoDescription, form.content],
   );
 
-  const coverage = stats.totalTools ? Math.round((stats.covered / stats.totalTools) * 100) : 0;
-  const quickWords = form.quickAnswer.trim() ? form.quickAnswer.trim().split(/\s+/).length : 0;
+  const coverage = stats.totalTools
+    ? Math.round((stats.covered / stats.totalTools) * 100)
+    : 0;
+  const quickWords = form.quickAnswer.trim()
+    ? form.quickAnswer.trim().split(/\s+/).length
+    : 0;
 
   const update = (key: keyof typeof form, value: string) =>
     setForm((previous) => ({ ...previous, [key]: value }));
@@ -231,393 +288,508 @@ export function BlogManager({
             : copy.errorSave
       : null;
 
-  const BlogRow = ({ post }: { post: AdminPost }) => {
-    const tool = post.tool_slug ? getTool(post.tool_slug) : null;
-    const category = post.category ?? tool?.category ?? "—";
+  const checkLabels = [copy.seoTitle, copy.seoDescription, copy.seoHeadings];
 
-    return (
-      <tr key={post.id} className="border-b border-border last:border-0 hover:bg-muted/40">
-        <td className="px-4 py-3">
-          <div className="flex items-center gap-3">
-            {post.cover_image_url ? (
-              <img
-                src={post.cover_image_url}
-                alt=""
-                className="h-7 w-12 shrink-0 rounded border border-border object-cover"
-              />
-            ) : (
-              <span className="h-7 w-12 shrink-0 rounded border border-border bg-muted" />
-            )}
-            <div className="min-w-0">
-              <p className="truncate font-medium text-foreground">{post.title}</p>
-              <a
-                href={`/en/blog/${post.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Preview live"
-                className="text-[11px] text-muted-foreground hover:text-accent"
-              >
-                /en/blog/{post.slug} ↗
-              </a>
-            </div>
-          </div>
-        </td>
-        <td className="px-4 py-3">
-          {post.tool_slug ? (
-            <a
-              href={`/en/tools/${post.tool_slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md bg-accent-50 px-2 py-1 text-xs font-medium text-accent-700 hover:bg-accent-100"
-            >
-              {post.tool_slug}
-            </a>
-          ) : (
-            <span className="text-xs text-muted-foreground">—</span>
-          )}
-        </td>
-        <td className="px-4 py-3">
-          <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium capitalize text-muted-foreground">
-            {category}
-          </span>
-        </td>
-        <td className="px-4 py-3">
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${scoreColor(post.seo_score)}`}>
-            {post.seo_score ?? 0}
-          </span>
-        </td>
-        <td className="px-4 py-3">
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() =>
-              run(() =>
-                togglePostStatus(
-                  post.id,
-                  post.status === "published" ? "draft" : "published"
-                )
-              )
-            }
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-              post.status === "published"
-                ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "bg-muted text-slate-600 hover:bg-muted/80"
-            }`}
-          >
-            {post.status === "published" ? "Published" : "Draft"}
-          </button>
-        </td>
-        <td className="px-4 py-3 text-xs text-muted-foreground">
-          <p className="font-medium text-foreground">
-            {(post.views || 0).toLocaleString()} views
-          </p>
-          <p>{formatDate(post.published_at ?? post.created_at)}</p>
-        </td>
-        <td className="px-4 py-3">
-          <div className="flex items-center justify-end gap-1">
-            <a
-              href={`/en/blog/${post.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Preview live"
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-accent"
-            >
-              <ExternalLink className="h-4 w-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => openEdit(post)}
-              title="Edit"
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-accent"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => run(() => revalidatePost(post.id))}
-              title="Revalidate"
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-accent"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => {
-                if (window.confirm(copy.deleteConfirm)) {
-                  run(() => deletePost(post.id));
-                }
-              }}
-              title="Delete"
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        </td>
-      </tr>
-    );
-  };
+  const statusTabs = [
+    { value: "all" as const, label: copy.allStatuses },
+    { value: "published" as const, label: copy.statusPublished },
+    { value: "draft" as const, label: copy.statusDraft },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Row 1: KPI cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-border bg-background p-5 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Total Articles
-          </p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-            {stats.total}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            <span className="font-medium text-emerald-600">{stats.published}</span> published ·
-            {stats.drafts} drafts
-          </p>
-        </div>
-        <div className="rounded-xl border border-border bg-background p-5 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Tool Coverage
-          </p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-            {stats.covered}
-            <span className="text-base font-normal text-muted-foreground"> / {stats.totalTools}</span>
-          </p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-accent-600" style={{ width: `${coverage}%` }} />
+    <div className="flex flex-col gap-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="ap-stat ap-glass ap-card--hover">
+          <div className="ap-stat-top">
+            <span className="ap-stat-label">{copy.stats.total}</span>
+            <span className="ap-stat-icon"><FileText aria-hidden="true" /></span>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{coverage}% of live tools covered</p>
+          <p className="ap-stat-value">{stats.total}</p>
+          <p className="ap-stat-hint">
+            <span className="font-bold text-[var(--ap-success)]">{stats.published}</span>{" "}
+            {copy.stats.published} · {stats.drafts} {copy.stats.drafts.toLowerCase()}
+          </p>
         </div>
-        <div className="rounded-xl border border-border bg-background p-5 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Avg. SEO / GEO Score
+
+        <div className="ap-stat ap-glass ap-card--hover">
+          <div className="ap-stat-top">
+            <span className="ap-stat-label">{copy.stats.coverage}</span>
+            <span className="ap-stat-icon"><Send aria-hidden="true" /></span>
+          </div>
+          <p className="ap-stat-value">
+            {stats.covered}
+            <span className="text-base font-medium text-[var(--ap-muted)]">
+              {" "}/ {stats.totalTools}
+            </span>
           </p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-            {stats.averageScore}
+          <div className="ap-bar-track mt-3">
+            <span className="ap-bar-fill" style={{ width: `${coverage}%` }} />
+          </div>
+          <p className="ap-stat-hint">
+            {coverage}% {copy.stats.coverageHint}
           </p>
-          <p className="mt-2 text-xs text-muted-foreground">Across scored articles</p>
         </div>
-        <div className="rounded-xl border border-border bg-background p-5 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Total Blog Views
-          </p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-            {stats.totalViews.toLocaleString()}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">All-time article views</p>
+
+        <div className="ap-stat ap-glass ap-card--hover">
+          <div className="ap-stat-top">
+            <span className="ap-stat-label">{copy.stats.score}</span>
+            <span className="ap-stat-icon"><Gauge aria-hidden="true" /></span>
+          </div>
+          <p className="ap-stat-value">{stats.averageScore}</p>
+          <p className="ap-stat-hint">{copy.stats.scoreHint}</p>
+        </div>
+
+        <div className="ap-stat ap-glass ap-card--hover">
+          <div className="ap-stat-top">
+            <span className="ap-stat-label">{copy.stats.views}</span>
+            <span className="ap-stat-icon"><Eye aria-hidden="true" /></span>
+          </div>
+          <p className="ap-stat-value">{stats.totalViews.toLocaleString()}</p>
+          <p className="ap-stat-hint">{copy.stats.viewsHint}</p>
         </div>
       </section>
 
-      {/* Row 3: Posts table */}
-      <section className="rounded-xl border border-border bg-background shadow-xs">
-        <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <section className="ap-card ap-glass ap-card--flush">
+        <div className="ap-toolbar px-4 py-4 sm:px-5">
+          <div className="ap-toolbar-group">
+            <label className="ap-search">
+              <Search aria-hidden="true" />
+              <span className="sr-only">{copy.searchPlaceholder}</span>
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by title or tool slug..."
-                className={`${inputClass} pl-9`}
+                placeholder={copy.searchPlaceholder}
+                className="ap-input"
               />
             </label>
-            <div className="flex gap-1 rounded-lg border border-border p-1">
-              {(["all", "published", "draft"] as const).map((value) => (
+            <div className="ap-tabs" role="tablist" aria-label={copy.status}>
+              {statusTabs.map((tab) => (
                 <button
-                  key={value}
+                  key={tab.value}
                   type="button"
-                  onClick={() => setStatusFilter(value)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize ${
-                    statusFilter === value ? "bg-accent-50 text-accent-700" : "text-muted-foreground hover:text-slate-900"
-                  }`}
+                  role="tab"
+                  aria-selected={statusFilter === tab.value}
+                  onClick={() => setStatusFilter(tab.value)}
+                  className="ap-tab"
                 >
-                  {value === "all" ? "All" : value === "published" ? "Published" : "Drafts"}
+                  {tab.label}
                 </button>
               ))}
-              <select
-                value={categoryFilter}
-                onChange={(event) => setCategoryFilter(event.target.value)}
-                className={`${inputClass} sm:w-44`}
-                aria-label="Filter by category"
-              >
-                <option value="all">All categories</option>
-                {CATEGORY_OPTIONS.map((value) => (
-                  <option key={value} value={value}>{value}</option>
-                ))}
-              </select>
             </div>
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="ap-select"
+              style={{ width: "auto", minWidth: 170 }}
+              aria-label={copy.category}
+            >
+              <option value="all">{copy.allCategories}</option>
+              {CATEGORY_OPTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
           </div>
-          <button type="button" onClick={openCreate} className="tp-admin-btn shrink-0">
-            <Plus className="h-4 w-4" aria-hidden="true" />
+          <button type="button" onClick={openCreate} className="ap-btn ap-btn--primary">
+            <Plus aria-hidden="true" />
             {copy.add}
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-full border-collapse text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="px-4 py-3 font-semibold text-muted-foreground first:pl-0 last:pr-0">
-                  Article
-                </th>
-                <th className="px-4 py-3 font-semibold text-muted-foreground">
-                  Linked Tool
-                </th>
-                <th className="px-4 py-3 font-semibold text-muted-foreground">
-                  Category
-                </th>
-                <th className="px-4 py-3 font-semibold text-muted-foreground">
-                  SEO Score
-                </th>
-                <th className="px-4 py-3 font-semibold text-muted-foreground">
-                  Status
-                </th>
-                <th className="px-4 py-3 font-semibold text-muted-foreground">
-                  Views & Date
-                </th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((post) => (
-                <BlogRow key={post.id} post={post} />
-              ))}
-            </tbody>
-          </table>
+        {filtered.length === 0 ? (
+          <div className="p-4 sm:p-6">
+            <p className="ap-empty">{copy.empty}</p>
           </div>
-          {filtered.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              No posts yet.
-            </p>
-          ) : null}
-        </section>
+        ) : (
+          <div className="ap-table-wrap">
+            <table className="ap-table">
+              <thead>
+                <tr>
+                  <th>{copy.table.article}</th>
+                  <th>{copy.table.linkedTool}</th>
+                  <th>{copy.table.category}</th>
+                  <th>{copy.table.seoScore}</th>
+                  <th>{copy.table.status}</th>
+                  <th>{copy.table.viewsDate}</th>
+                  <th className="text-right">{copy.table.actions}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((post) => {
+                  const tool = post.tool_slug ? getTool(post.tool_slug) : null;
+                  const category = post.category ?? tool?.category ?? "—";
+                  const published = post.status === "published";
 
-        {/* Row 4: Slide-over editor */}
-        {formOpen ? (
-          <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40" role="dialog" aria-modal="true">
-            <div className="h-full w-full max-w-2xl overflow-y-auto bg-background shadow-2xl">
-              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border pb-6 bg-background px-6">
-                <div>
-                  <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">
-                    {editing ? "Edit post" : "New post"}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    Every field syncs directly with Supabase.
-                  </p>
-                </div>
-                <button type="button" onClick={closeEditor} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-slate-500 hover:text-slate-900" aria-label="Close editor">
-                  <X className="h-4 w-4" />
-                </button>
+                  return (
+                    <tr key={post.id}>
+                      <td className="min-w-[240px]">
+                        <div className="flex items-center gap-3">
+                          {post.cover_image_url ? (
+                            <img
+                              src={post.cover_image_url}
+                              alt=""
+                              className="h-9 w-14 shrink-0 rounded-lg border border-[var(--ap-line)] object-cover"
+                            />
+                          ) : (
+                            <span className="h-9 w-14 shrink-0 rounded-lg border border-[var(--ap-line)] bg-[var(--ap-hover)]" />
+                          )}
+                          <span className="min-w-0">
+                            <span className="ap-table-primary block truncate">{post.title}</span>
+                            <a
+                              href={`/en/blog/${post.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ap-table-secondary block truncate hover:text-[var(--ap-accent)]"
+                              title={copy.preview}
+                            >
+                              /en/blog/{post.slug} ↗
+                            </a>
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        {post.tool_slug ? (
+                          <a
+                            href={`/en/tools/${post.tool_slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ap-pill"
+                            data-tone="accent"
+                          >
+                            {post.tool_slug}
+                          </a>
+                        ) : (
+                          <span className="text-[var(--ap-muted)]">—</span>
+                        )}
+                      </td>
+                      <td>
+                        <span className="ap-pill" data-tone="neutral">{category}</span>
+                      </td>
+                      <td>
+                        <span className="ap-pill" data-tone={scoreTone(post.seo_score)}>
+                          {post.seo_score ?? 0}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() =>
+                            run(() =>
+                              togglePostStatus(post.id, published ? "draft" : "published")
+                            )
+                          }
+                          className="ap-pill"
+                          data-tone={published ? "success" : "neutral"}
+                          title={published ? copy.unpublish : copy.publish}
+                        >
+                          {published ? copy.statusPublished : copy.statusDraft}
+                        </button>
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <span className="ap-table-primary block">
+                          {(post.views || 0).toLocaleString()} {copy.viewsLabel}
+                        </span>
+                        <span className="ap-table-secondary block">
+                          {formatDate(post.published_at ?? post.created_at)}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="ap-table-actions">
+                          <a
+                            href={`/en/blog/${post.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ap-icon-btn ap-icon-btn--plain"
+                            aria-label={`${copy.preview}: ${post.title}`}
+                            title={copy.preview}
+                          >
+                            <Eye aria-hidden="true" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(post)}
+                            className="ap-icon-btn ap-icon-btn--plain"
+                            aria-label={`${copy.edit}: ${post.title}`}
+                            title={copy.edit}
+                          >
+                            <Pencil aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => run(() => revalidatePost(post.id))}
+                            className="ap-icon-btn ap-icon-btn--plain"
+                            aria-label={`${copy.revalidate}: ${post.title}`}
+                            title={copy.revalidate}
+                          >
+                            <RefreshCw aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => {
+                              if (window.confirm(copy.deleteConfirm)) {
+                                run(() => deletePost(post.id));
+                              }
+                            }}
+                            className="ap-icon-btn ap-icon-btn--plain"
+                            data-danger="true"
+                            aria-label={`${copy.delete}: ${post.title}`}
+                            title={copy.delete}
+                          >
+                            <Trash2 aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {formOpen ? (
+        <div className="ap-overlay" role="dialog" aria-modal="true" aria-label={copy.editorTitle}>
+          <div className="ap-panel">
+            <div className="ap-panel-head">
+              <div className="min-w-0">
+                <h2 className="ap-card-title">{copy.editorTitle}</h2>
+                <p className="ap-card-desc">
+                  {editing ? `${copy.edit}: ${editing.title}` : copy.add}
+                </p>
+                <p className="ap-hint mt-1">{copy.editorSubtitle}</p>
               </div>
+              <button
+                type="button"
+                onClick={closeEditor}
+                className="ap-icon-btn"
+                aria-label={copy.cancel}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
 
-              <form action={formAction} className="space-y-5 p-6">
+            <form action={formAction} className="flex min-h-0 flex-1 flex-col">
+              <div className="ap-panel-body flex flex-col gap-6">
                 <input type="hidden" name="id" value={form.id} />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Title</span>
-                    <input name="title" value={form.title} onChange={(event) => update("title", event.target.value)} className={inputClass} required />
+
+                <div className="ap-form-grid">
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.title}</span>
+                    <input
+                      name="title"
+                      value={form.title}
+                      onChange={(event) => update("title", event.target.value)}
+                      className="ap-input"
+                      required
+                    />
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Slug</span>
-                    <input name="slug" value={form.slug} onChange={(event) => update("slug", event.target.value)} className={inputClass} required />
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.slug}</span>
+                    <input
+                      name="slug"
+                      value={form.slug}
+                      onChange={(event) => update("slug", event.target.value)}
+                      className="ap-input"
+                      required
+                    />
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Linked Tool Slug</span>
-                    <input name="toolSlug" value={form.toolSlug} onChange={(event) => update("toolSlug", event.target.value)} className={inputClass} placeholder="password-generator" />
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.toolSlug}</span>
+                    <input
+                      name="toolSlug"
+                      value={form.toolSlug}
+                      onChange={(event) => update("toolSlug", event.target.value)}
+                      className="ap-input"
+                      placeholder="password-generator"
+                    />
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Category</span>
-                    <select name="category" value={form.category} onChange={(event) => update("category", event.target.value)} className={inputClass}>
-                      <option value="">None</option>
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.category}</span>
+                    <select
+                      name="category"
+                      value={form.category}
+                      onChange={(event) => update("category", event.target.value)}
+                      className="ap-select"
+                    >
+                      <option value="">{copy.noneOptional}</option>
                       {CATEGORY_OPTIONS.map((value) => (
-                        <option key={value} value={value}>{value}</option>
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
                       ))}
                     </select>
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Status</span>
-                    <select name="status" value={form.status} onChange={(event) => update("status", event.target.value)} className={inputClass}>
-                      <option value="draft">Draft</option>
-                      <option value="published">Published</option>
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.status}</span>
+                    <select
+                      name="status"
+                      value={form.status}
+                      onChange={(event) =>
+                        update("status", event.target.value as "draft" | "published")
+                      }
+                      className="ap-select"
+                    >
+                      <option value="draft">{copy.statusDraft}</option>
+                      <option value="published">{copy.statusPublished}</option>
                     </select>
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-700">Reading Time (mins)</span>
-                    <input name="readingTimeMins" type="number" min={1} value={form.readingTimeMins} onChange={(event) => update("readingTimeMins", event.target.value)} className={inputClass} />
+                  <label className="ap-field">
+                    <span className="ap-label">{copy.readingTime}</span>
+                    <input
+                      name="readingTimeMins"
+                      type="number"
+                      min={1}
+                      value={form.readingTimeMins}
+                      onChange={(event) => update("readingTimeMins", event.target.value)}
+                      className="ap-input"
+                    />
                   </label>
                 </div>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-slate-700">Cover Image URL</span>
-                  <input name="coverImageUrl" value={form.coverImageUrl} onChange={(event) => update("coverImageUrl", event.target.value)} className={inputClass} placeholder="https://.../cover.png" />
+                <div className="ap-field">
+                  <label className="ap-label" htmlFor="cover-image">
+                    {copy.coverImage}
+                  </label>
+                  <input
+                    id="cover-image"
+                    name="coverImageUrl"
+                    value={form.coverImageUrl}
+                    onChange={(event) => update("coverImageUrl", event.target.value)}
+                    className="ap-input"
+                    placeholder="https://…/cover.png"
+                  />
                   {form.coverImageUrl ? (
-                    <img src={form.coverImageUrl} alt="Cover preview" className="mt-3 h-28 w-full rounded-lg border border-border object-cover" />
+                    <img
+                      src={form.coverImageUrl}
+                      alt=""
+                      className="mt-3 h-28 w-full rounded-xl border border-[var(--ap-line)] object-cover"
+                    />
                   ) : null}
-                </label>
+                </div>
 
-                <label className="block">
-                  <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-700">
-                    Quick Answer (GEO/AEO)
-                    <span className={quickWords >= 45 && quickWords <= 60 ? "text-emerald-600" : "text-amber-600"}>{quickWords} words</span>
+                <div className="ap-field">
+                  <span className="ap-label flex flex-wrap items-center justify-between gap-2">
+                    {copy.quickAnswer}
+                    <span
+                      className={
+                        quickWords >= 45 && quickWords <= 60
+                          ? "text-[var(--ap-success)]"
+                          : "text-[var(--ap-warning)]"
+                      }
+                    >
+                      {quickWords} {copy.quickAnswerWords}
+                    </span>
                   </span>
-                  <textarea name="quickAnswer" value={form.quickAnswer} onChange={(event) => update("quickAnswer", event.target.value)} rows={4} className={`${inputClass} h-auto py-2`} />
-                </label>
+                  <textarea
+                    name="quickAnswer"
+                    value={form.quickAnswer}
+                    onChange={(event) => update("quickAnswer", event.target.value)}
+                    rows={4}
+                    className="ap-textarea"
+                  />
+                  <span className="ap-hint">{copy.quickAnswerHint}</span>
+                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-700">
-                      SEO Title <span className={form.seoTitle.length >= 50 && form.seoTitle.length <= 60 ? "text-emerald-600" : "text-slate-400"}>{form.seoTitle.length}/60</span>
+                <div className="ap-form-grid">
+                  <label className="ap-field">
+                    <span className="ap-label flex items-center justify-between gap-2">
+                      {copy.seoTitle}
+                      <span className="ap-hint">{form.seoTitle.length}/60</span>
                     </span>
-                    <input name="seoTitle" value={form.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} className={inputClass} />
+                    <input
+                      name="seoTitle"
+                      value={form.seoTitle}
+                      onChange={(event) => update("seoTitle", event.target.value)}
+                      className="ap-input"
+                    />
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-700">
-                      SEO Description <span className={form.seoDescription.length >= 135 && form.seoDescription.length <= 155 ? "text-emerald-600" : "text-slate-400"}>{form.seoDescription.length}/155</span>
+                  <label className="ap-field">
+                    <span className="ap-label flex items-center justify-between gap-2">
+                      {copy.seoDescription}
+                      <span className="ap-hint">{form.seoDescription.length}/155</span>
                     </span>
-                    <textarea name="seoDescription" value={form.seoDescription} onChange={(event) => update("seoDescription", event.target.value)} rows={3} className={`${inputClass} h-auto py-2`} />
+                    <textarea
+                      name="seoDescription"
+                      value={form.seoDescription}
+                      onChange={(event) => update("seoDescription", event.target.value)}
+                      rows={3}
+                      className="ap-textarea"
+                    />
                   </label>
                 </div>
 
-                <div className="rounded-lg border border-border bg-muted p-3">
-                  <p className="mb-2 text-xs font-semibold text-foreground">Live SEO score: {liveScore}/100</p>
-                  <div className="flex flex-wrap gap-2">
+                <div className="ap-score-box">
+                  <div className="ap-score-head">
+                    <span>{copy.liveScore}</span>
+                    <span className="ap-pill" data-tone={scoreTone(liveScore)}>
+                      {liveScore}/100
+                    </span>
+                  </div>
+                  <div className="ap-checks">
                     {checks.map((check, index) => (
-                      <span key={check.id} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${check.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-background text-slate-500"}`}>
-                        {check.ok ? <Check className="h-3 w-3" /> : null}{" "}
-                        {["SEO Title", "SEO Description", "Headings"][index]}
+                      <span
+                        key={check.id}
+                        className="ap-check"
+                        data-ok={check.ok ? "true" : "false"}
+                      >
+                        {check.ok ? <Check aria-hidden="true" /> : null}
+                        {checkLabels[index] ?? check.id}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-slate-700">HTML Content Editor</span>
-                  <textarea name="content" value={form.content} onChange={(event) => update("content", event.target.value)} rows={14} className={`${inputClass} h-auto py-3 font-mono text-xs`} required />
+                <label className="ap-field">
+                  <span className="ap-label">{copy.contentEditor}</span>
+                  <textarea
+                    name="content"
+                    value={form.content}
+                    onChange={(event) => update("content", event.target.value)}
+                    rows={14}
+                    className="ap-textarea ap-textarea--code"
+                    placeholder={copy.contentPlaceholder}
+                    required
+                  />
                 </label>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-slate-700">FAQ JSON</span>
-                  <textarea name="faqJson" value={form.faqJson} onChange={(event) => update("faqJson", event.target.value)} rows={6} className={`${inputClass} h-auto py-3 font-mono text-xs`} />
+                <label className="ap-field">
+                  <span className="ap-label">{copy.faqJson}</span>
+                  <textarea
+                    name="faqJson"
+                    value={form.faqJson}
+                    onChange={(event) => update("faqJson", event.target.value)}
+                    rows={6}
+                    className="ap-textarea ap-textarea--code"
+                  />
                 </label>
 
                 {errorMessage ? (
-                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{errorMessage}</p>
+                  <p role="alert" className="ap-alert ap-alert--error">
+                    {errorMessage}
+                  </p>
                 ) : null}
                 {state.status === "success" ? (
-                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{copy.saved}</p>
+                  <p role="status" className="ap-alert ap-alert--success">
+                    {copy.saved}
+                  </p>
                 ) : null}
+              </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
-                  <button type="button" onClick={closeEditor} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-slate-600 hover:bg-muted">
-                    {copy.cancel}
-                  </button>
-                  <SubmitButton saveLabel={copy.save} savingLabel={copy.saving} />
-                </div>
-              </form>
-            </div>
+              <div className="ap-panel-foot">
+                <button type="button" onClick={closeEditor} className="ap-btn ap-btn--ghost">
+                  {copy.cancel}
+                </button>
+                <SubmitButton copy={copy} />
+              </div>
+            </form>
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
