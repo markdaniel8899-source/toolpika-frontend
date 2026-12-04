@@ -11,6 +11,20 @@ export const BACKEND_URL_ENV = "NEXT_PUBLIC_BACKEND_API_URL";
 
 export type IdeaStatus = "new" | "reviewed" | "rejected" | "building";
 
+/** One real source a scouted idea came from. */
+export interface IdeaReference {
+  title: string;
+  url: string;
+}
+
+/** How a scouted tool would be built in the browser. */
+export interface ImplementationPlan {
+  tech_stack: string;
+  inputs: string;
+  key_features: string[];
+  target_keyword: string;
+}
+
 export interface ToolIdea {
   id: string;
   tool_name: string;
@@ -25,6 +39,8 @@ export interface ToolIdea {
     competition?: string;
     target_audience?: string;
     estimated_difficulty?: string;
+    references?: IdeaReference[];
+    implementation_plan?: ImplementationPlan;
     [key: string]: unknown;
   } | null;
   status: IdeaStatus | string;

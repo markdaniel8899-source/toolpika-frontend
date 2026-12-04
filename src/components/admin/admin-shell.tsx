@@ -113,6 +113,10 @@ export function AdminShell({
 
   const current = nav.find((item) => isActive(item.href))?.label ?? copy.dashboard;
 
+  // The Ideas screen is a full-height chat canvas, so it drops the normal
+  // page padding and manages its own scroll areas.
+  const isCanvas = pathname === "/admin/ideas" || pathname.startsWith("/admin/ideas");
+
   const sidebar = (
     <div className="ap-sidebar ap-glass">
       <div className="px-2">
@@ -209,7 +213,7 @@ export function AdminShell({
 
         <aside className="sticky top-0 hidden h-dvh lg:block">{sidebar}</aside>
 
-        <main className="ap-main">
+        <main className={isCanvas ? "ap-main ap-main--canvas" : "ap-main"}>
           <div className="ap-main-inner">
             <div className="ap-topbar">
               <p className="ap-topbar-label">
