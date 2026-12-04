@@ -6,12 +6,15 @@ import { Check, ChevronDown, Copy, LoaderCircle, Send } from "lucide-react";
 import { adminMessages } from "@/lib/admin/messages";
 import { PageHeader } from "@/components/admin/ui";
 import {
-  BackendError,
-  chatWithStrategist,
   listIdeas,
   updateIdeaStatus,
-  type ChatTurn,
   type ToolIdea,
+} from "@/lib/admin/ideas-client";
+import {
+  BackendError,
+  checkBackendStatus,
+  chatWithStrategist,
+  type ChatTurn,
 } from "@/lib/backend-client";
 
 const t = adminMessages.ideas;
@@ -41,6 +44,19 @@ function difficultyTone(value: string): string {
   }
 }
 
+type BackendState = "checking" | "connected" | "offline";
+
+function backendTone(state: BackendState): string {
+  switch (state) {
+    case "connected":
+      return "success";
+    case "offline":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
 function formatDate(value?: string | null): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -56,10 +72,12 @@ export default function AdminIdeasPage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
+  const [backendState, setBackendState] = useState<BackendState>("checking");
   const [toast, setToast] = useState<{ tone: "success" | "error"; text: string } | null>(
     null,
   );
   const chatRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [ideas, setIdeas] = useState<ToolIdea[]>([]);
   const [loadingIdeas, setLoadingIdeas] = useState(true);
@@ -73,6 +91,13 @@ export default function AdminIdeasPage() {
     },
     [],
   );
+
+  const backendLabel =
+    backendState === "connected"
+      ? t.backendConnected
+      : backendState === "offline"
+        ? t.backendOffline
+        : t.backendChecking;
 
   const handleError = useCallback(
     (error: unknown) => {
@@ -90,11 +115,20 @@ export default function AdminIdeasPage() {
     [notify],
   );
 
+  /** Health check: a light endpoint that never touches the database. */
+  const checkBackend = useCallback(async () => {
+    setBackendState("checking");
+    const status = await checkBackendStatus();
+    setBackendState(status.reachable && status.ok ? "connected" : "offline");
+    // Only a genuine network failure blocks the chat. An HTTP error still
+    // means the service is reachable and can answer the next message.
+    setUnreachable(!status.reachable);
+  }, []);
+
   const loadIdeas = useCallback(async () => {
     setLoadingIdeas(true);
     try {
       setIdeas(await listIdeas());
-      setUnreachable(false);
     } catch (error) {
       handleError(error);
     } finally {
@@ -113,9 +147,22 @@ export default function AdminIdeasPage() {
   }, [loadIdeas]);
 
   useEffect(() => {
-    const element = chatRef.current;
-    if (element) element.scrollTop = element.scrollHeight;
+    void checkBackend();
+  }, [checkBackend]);
+
+  // Keep the conversation pinned to the newest message.
+  useEffect(() => {
+    const element = messagesEndRef.current;
+    if (!element) return;
+    element.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
+
+  // Refresh the saved ideas whenever the results tab is opened, so a research
+  // run that finished in the background shows up immediately.
+  useEffect(() => {
+    if (activeTab !== "results") return;
+    void loadIdeas();
+  }, [activeTab, loadIdeas]);
 
   async function handleSend(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,6 +181,12 @@ export default function AdminIdeasPage() {
         { role: "assistant", content: result.reply },
       ]);
       setUnreachable(false);
+      setBackendState("connected");
+
+      // A research run saves new ideas, so refresh the list straight away.
+      if (result.action === "run_research") {
+        await loadIdeas();
+      }
     } catch (error) {
       setMessages((previous) => [
         ...previous,
@@ -205,9 +258,16 @@ export default function AdminIdeasPage() {
             {t.reportsTitle}
           </button>
         </div>
-        <p className="ap-hint">
-          {activeTab === "strategy" ? t.chatSubtitle : t.reportsSubtitle}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          {activeTab === "strategy" ? (
+            <span className="ap-pill" data-tone={backendTone(backendState)}>
+              {backendLabel}
+            </span>
+          ) : null}
+          <p className="ap-hint">
+            {activeTab === "strategy" ? t.chatSubtitle : t.reportsSubtitle}
+          </p>
+        </div>
       </div>
 
       {activeTab === "strategy" ? (
@@ -230,6 +290,8 @@ export default function AdminIdeasPage() {
                 {t.researching}
               </div>
             ) : null}
+            {/* Anchor for the auto-scroll effect. */}
+            <div ref={messagesEndRef} aria-hidden="true" />
           </div>
 
           <form onSubmit={handleSend} className="ap-chat-form">

@@ -122,15 +122,17 @@ export async function getPostViews(): Promise<AdminPostView[]> {
 export async function getOverviewStats(): Promise<OverviewStats> {
   const supabase = await createClient();
   const admin = await createAdminClient();
-  const [tools, requests, posts, views] = await Promise.all([
-    rows<AdminTool>(supabase.from("tools").select("id")),
+  const [requests, posts, views] = await Promise.all([
     rows<AdminRequest>(supabase.from("inbox_messages").select("id, status")),
     rows<{ id: string }>(admin.from("posts").select("id")),
     safeRows<{ views: number }>(admin.from("post_views").select("views")),
   ]);
 
   return {
-    totalTools: tools.length,
+    // The registry is the source of truth for live tools. Supabase only holds
+    // admin overrides and usage counters, so counting database rows would
+    // report a handful of tools instead of the real catalogue.
+    totalTools: getLiveTools().length,
     pendingRequests: requests.filter(
       (request) => request.status === "new" || request.status === "in_progress",
     ).length,

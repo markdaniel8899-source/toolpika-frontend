@@ -230,8 +230,6 @@ html:has([data-admin="true"]) {
   flex-direction: column;
   gap: 3px;
   margin-top: 28px;
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .ap-nav-caption {

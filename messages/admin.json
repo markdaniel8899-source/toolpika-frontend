@@ -292,6 +292,9 @@
     "newBadge": "New",
     "highDemand": "High demand",
     "backendDown": "The research service is unreachable. Check the backend.",
+    "backendChecking": "Checking the research service…",
+    "backendConnected": "Research service online",
+    "backendOffline": "Research service offline",
     "reviewed": "Reviewed",
     "building": "Building",
     "rejected": "Rejected"

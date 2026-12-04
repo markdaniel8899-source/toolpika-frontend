@@ -1,8 +1,10 @@
 /**
- * Client for the lightweight research-scout backend.
+ * Client for the research-scout backend.
  *
- * The backend only researches ideas and stores them for manual review. There
- * are no pipeline, translation, generation or Studio endpoints any more.
+ * The backend researches ideas and stores them for manual review. The saved
+ * ideas themselves are read from Supabase through `/api/admin/ideas`, so this
+ * client only covers the parts that genuinely live on the backend: the
+ * strategist chat and the service health check.
  */
 
 export const BACKEND_URL_ENV = "NEXT_PUBLIC_BACKEND_API_URL";
@@ -41,14 +43,6 @@ export interface ChatResponse {
   ideas: ToolIdea[];
   research?: { sources_count?: number; queries_run?: number };
   context_tool_count?: number;
-}
-
-export interface ResearchResult {
-  success: boolean;
-  ideas: ToolIdea[];
-  sources_count: number;
-  queries_run: number;
-  detail?: string;
 }
 
 export class BackendError extends Error {
@@ -111,12 +105,42 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 15_000):
   return (await response.json()) as T;
 }
 
-/** Trigger one research scout run, optionally focused on a topic. */
-export function runResearch(topic?: string): Promise<ResearchResult> {
-  return request<ResearchResult>(
-    "/api/pipeline/research",
-    { method: "POST", body: JSON.stringify({ topic: topic?.trim() || null }) },
-    180_000,
+/** Result of one backend health check. */
+export interface BackendStatus {
+  ok: boolean;
+  reachable: boolean;
+  detail: string;
+  registryTools?: number;
+  providers?: Record<string, boolean>;
+}
+
+interface RawBackendStatus {
+  ok?: boolean;
+  registry_tools?: number;
+  providers?: Record<string, boolean>;
+}
+
+/**
+ * Check that the research backend is reachable and configured.
+ *
+ * `reachable` means "the service answered", so an HTTP error (for example a
+ * missing status route on an older deployment) still counts as reachable and
+ * must not disable the chat. Only a network-level failure sets it to false.
+ */
+export function checkBackendStatus(): Promise<BackendStatus> {
+  return request<RawBackendStatus>("/api/admin/status", undefined, 8_000).then(
+    (payload) => ({
+      ok: Boolean(payload.ok),
+      reachable: true,
+      detail: payload.ok ? "connected" : "not-configured",
+      registryTools: payload.registry_tools,
+      providers: payload.providers,
+    }),
+    (error: unknown) => ({
+      ok: false,
+      reachable: error instanceof BackendError && error.status > 0,
+      detail: error instanceof Error ? error.message : String(error),
+    }),
   );
 }
 
@@ -134,17 +158,4 @@ export function chatWithStrategist(
     },
     180_000,
   );
-}
-
-/** Fetch all scouted ideas, newest first. */
-export function listIdeas(): Promise<ToolIdea[]> {
-  return request<ToolIdea[]>("/api/admin/ideas");
-}
-
-/** Update an idea's review status. */
-export function updateIdeaStatus(id: string, status: IdeaStatus): Promise<ToolIdea> {
-  return request<ToolIdea>(`/api/admin/ideas/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body: JSON.stringify({ status }),
-  });
 }
