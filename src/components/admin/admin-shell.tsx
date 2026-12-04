@@ -186,7 +186,7 @@ export function AdminShell({
         <span className="ap-orb ap-orb--three" />
       </div>
 
-      <div className="ap-layout">
+      <div className={isCanvas ? "ap-layout ap-layout--canvas" : "ap-layout"}>
         <header className="ap-mobile-head">
           <Brand name={copy.brand} workspace={copy.workspace} compact />
           <div className="flex items-center gap-1">

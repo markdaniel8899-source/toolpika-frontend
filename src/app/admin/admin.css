@@ -1403,12 +1403,24 @@ html:has([data-admin="true"]) {
 /* ---------- Chat (ideas) ---------- */
 
 /* The ideas screen is a full-height app canvas instead of a boxed widget. */
+.ap-layout--canvas {
+  height: 100dvh;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
 .ap-main--canvas {
   display: flex;
   height: 100dvh;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
+}
+
+/* The canvas row already reserves the space of the mobile header. */
+.ap-layout--canvas .ap-main--canvas {
+  height: auto;
+  min-height: 0;
 }
 
 .ap-main--canvas .ap-main-inner {
