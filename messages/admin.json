@@ -23,9 +23,9 @@
     "overview": "Overview",
     "tools": "Tools",
     "requests": "Requests",
-    "blog": "Blog",
+    "blog": "Auto Blog",
     "analytics": "Analytics",
-    "ideas": "Research Ideas",
+    "ideas": "Research",
     "settings": "Settings",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
@@ -130,8 +130,8 @@
     "statusNote": "Changing a status does not send an email. Reply from your own mail client so the message is one you control."
   },
   "blog": {
-    "title": "Blog",
-    "subtitle": "Guides and articles.",
+    "title": "Auto Blog",
+    "subtitle": "AI-generated, verified guides and articles.",
     "add": "New post",
     "empty": "No posts yet.",
     "postTitle": "Title",
@@ -214,7 +214,7 @@
     "back": "Back to overview"
   },
   "ideas": {
-    "title": "Tool Research Inbox",
+    "title": "Research",
     "subtitle": "AI scouts the web for trending tool ideas. Review them and build the best ones manually.",
     "chatTitle": "Strategy Chat",
     "chatSubtitle": "Ask for advice or request research. The AI already knows our live tools.",

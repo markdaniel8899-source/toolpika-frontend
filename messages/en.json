@@ -2133,6 +2133,8 @@
       "secretPlaceholder": "Enter your secret key",
       "paste": "Paste",
       "uppercaseLabel": "Uppercase digest",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Bits",
       "bytes": "Bytes",
       "computing": "Computing HMAC...",

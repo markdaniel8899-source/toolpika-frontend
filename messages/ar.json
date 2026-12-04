@@ -2060,6 +2060,8 @@
       "secretPlaceholder": "أدخل المفتاح السري",
       "paste": "لصق",
       "uppercaseLabel": "موجز بأحرف كبيرة",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "بتات",
       "bytes": "بايتات",
       "computing": "جاري حساب HMAC...",

@@ -1376,6 +1376,8 @@
       "secretPlaceholder": "Inserisci la tua chiave segreta",
       "paste": "Incolla",
       "uppercaseLabel": "Digest in maiuscolo",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Bit",
       "bytes": "Byte",
       "computing": "Calcolo HMAC in corso…",

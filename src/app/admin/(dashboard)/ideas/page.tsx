@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertCircle,
   Check,
   ChevronDown,
   Copy,
@@ -22,10 +21,6 @@ import {
 } from "@/lib/backend-client";
 
 const t = adminMessages.ideas;
-const RESEARCH_INTENT =
-  /(research|scout|trend(?:ing|s)?|find\s+(?:trending\s+)?(?:tool\s+)?ideas?)/i;
-
-type Toast = { tone: "success" | "error"; text: string } | null;
 
 function statusClasses(value: string): string {
   switch (value.toLowerCase()) {
@@ -56,20 +51,27 @@ function formatDate(value?: string | null): string {
 }
 
 export default function AdminIdeasPage() {
+  const [activeTab, setActiveTab] = useState<"strategy" | "results">("strategy");
+
+  // Strategy tab state
   const [messages, setMessages] = useState<ChatTurn[]>([
     { role: "assistant", content: t.chatEmpty },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [unreachable, setUnreachable] = useState(false);
+  const [toast, setToast] = useState<{ tone: "success" | "error"; text: string } | null>(
+    null,
+  );
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  // Research results tab state
   const [ideas, setIdeas] = useState<ToolIdea[]>([]);
   const [loadingIdeas, setLoadingIdeas] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [toast, setToast] = useState<Toast>(null);
-  const [unreachable, setUnreachable] = useState(false);
-  const chatRef = useRef<HTMLDivElement>(null);
 
-  const notify = useCallback((next: Toast) => {
+  const notify = useCallback((next: { tone: "success" | "error"; text: string }) => {
     setToast(next);
     if (next) window.setTimeout(() => setToast(null), 4000);
   }, []);
@@ -131,18 +133,13 @@ export default function AdminIdeasPage() {
     try {
       const result = await chatWithStrategist(
         text,
-        RESEARCH_INTENT.test(text) ? "research" : "chat",
+        "chat",
         history,
       );
       setMessages((previous) => [
         ...previous,
         { role: "assistant", content: result.reply },
       ]);
-      if (result.action === "run_research") {
-        setIdeas(await listIdeas());
-        setOpenId(null);
-        notify({ tone: "success", text: result.reply });
-      }
       setUnreachable(false);
     } catch (error) {
       setMessages((previous) => [
@@ -193,238 +190,253 @@ export default function AdminIdeasPage() {
               : "border-[var(--danger)] bg-[var(--danger)]/10 text-[var(--danger)]"
           }`}
         >
-          {toast.tone === "success" ? (
-            <Check className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <AlertCircle className="h-4 w-4" aria-hidden="true" />
-          )}
+          <Check className="h-4 w-4" aria-hidden="true" />
           {toast.text}
         </div>
       ) : null}
 
-      {/* 40% - Strategy chat */}
-      <section className="mb-6 flex min-h-[320px] flex-col rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-sans text-[17px] font-semibold tracking-[-0.02em]">
-              {t.chatTitle}
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[var(--muted)]">
-              {t.chatSubtitle}
-            </p>
-          </div>
-        </div>
-
-        <div
-          ref={chatRef}
-          className="flex max-h-[280px] min-h-[180px] flex-1 flex-col gap-3 overflow-y-auto pr-2"
+      {/* Tab bar */}
+      <div className="mb-6 flex gap-1 rounded-lg border border-border bg-muted">
+        <button
+          type="button"
+          onClick={() => setActiveTab("strategy")}
+          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === "strategy"
+              ? "bg-accent text-accent-foreground shadow-sm"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
         >
-          {messages.map((item, index) => (
-            <div
-              key={`${item.role}-${index}`}
-              className={`max-w-[85%] rounded-[12px] px-4 py-2.5 text-[13px] leading-[1.6] ${
-                item.role === "user"
-                  ? "self-end bg-[var(--accent)] text-[var(--accent-fg)]"
-                  : "self-start border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
-              }`}
-            >
-              <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] opacity-70">
-                {item.role === "user" ? t.you : t.assistant}
+          {t.chatTitle}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("results")}
+          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === "results"
+              ? "bg-accent text-accent-foreground shadow-sm"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          {t.reportsTitle}
+        </button>
+      </div>
+
+      {activeTab === "strategy" ? (
+        <section className="flex min-h-[320px] flex-col rounded-[16px] border border-border bg-background p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-sans text-[17px] font-semibold tracking-[-0.02em]">
+                {t.chatTitle}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">
+                {t.chatSubtitle}
               </p>
-              <p className="whitespace-pre-wrap break-words">{item.content}</p>
             </div>
-          ))}
-          {busy ? (
-            <div className="flex items-center gap-2 self-start rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-[12px] text-[var(--muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              {t.researching}
-            </div>
-          ) : null}
-        </div>
-
-        <form onSubmit={handleSend} className="mt-4 flex items-center gap-2">
-          <input
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={t.chatPlaceholder}
-            aria-label={t.chatPlaceholder}
-            className="tp-field-input flex-1"
-            disabled={busy || unreachable}
-          />
-          <button
-            type="submit"
-            className="tp-admin-btn shrink-0"
-            disabled={busy || !input.trim() || unreachable}
-          >
-            {busy ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Send className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">{busy ? t.thinking : t.send}</span>
-          </button>
-        </form>
-      </section>
-
-      {/* 60% - Research reports */}
-      <section>
-        <div className="mb-4">
-          <h2 className="font-sans text-[17px] font-semibold tracking-[-0.02em]">
-            {t.reportsTitle}
-          </h2>
-          <p className="mt-0.5 text-[12px] text-[var(--muted)]">
-            {t.reportsSubtitle}
-          </p>
-        </div>
-
-        {loadingIdeas ? (
-          <div className="flex items-center gap-2 py-10 text-[13px] text-[var(--muted)]">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {adminMessages.common.loading}
           </div>
-        ) : ideas.length === 0 ? (
-          <p className="rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-5 py-12 text-center text-[13px] text-[var(--muted)]">
-            {t.empty}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {ideas.map((idea) => {
-              const open = openId === idea.id;
-              const details = idea.report_details ?? {};
-              const volume = idea.search_volume || details.search_volume || "N/A";
-              const competition =
-                idea.competition || details.competition || "N/A";
-              const audience = details.target_audience || "—";
-              return (
-                <article
-                  key={idea.id}
-                  className="overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(open ? null : idea.id)}
-                    aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
-                  >
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-300 ${
-                          open ? "rotate-180" : ""
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate text-[15px] font-semibold">
-                        {idea.tool_name}
-                      </span>
-                      <span
-                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClasses(idea.status)}`}
-                      >
-                        {idea.status === "new" ? t.newBadge : idea.status}
-                      </span>
-                      {String(volume).toLowerCase() === "high" ? (
-                        <span className="inline-flex rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--success)]">
-                          {t.highDemand}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${difficultyClasses(idea.estimated_difficulty)}`}
-                    >
-                      {idea.estimated_difficulty}
-                    </span>
-                  </button>
 
-                  <div
-                    className={`grid transition-all duration-300 ease-out ${
-                      open
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "grid-rows-[0fr] opacity-0"
-                    }`}
+          <div
+            ref={chatRef}
+            className="flex max-h-[320px] min-h-[180px] flex-1 flex-col gap-3 overflow-y-auto pr-2"
+          >
+            {messages.map((item, index) => (
+              <div
+                key={`${item.role}-${index}`}
+                className={`max-w-[85%] rounded-[12px] px-4 py-2.5 text-[13px] leading-[1.6] ${
+                  item.role === "user"
+                    ? "self-end bg-accent text-accent-foreground"
+                    : "self-start border border-border bg-surface-2 text-foreground"
+                }`}
+              >
+                <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] opacity-70">
+                  {item.role === "user" ? t.you : t.assistant}
+                </p>
+                <p className="whitespace-pre-wrap break-words">{item.content}</p>
+              </div>
+            ))}
+            {busy ? (
+              <div className="flex items-center gap-2 self-start rounded-[12px] border border-border bg-surface-2 px-4 py-2.5 text-[12px] text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                {t.researching}
+              </div>
+            ) : null}
+          </div>
+
+          <form onSubmit={handleSend} className="mt-4 flex items-center gap-2">
+            <input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={t.chatPlaceholder}
+              aria-label={t.chatPlaceholder}
+              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-slate-400 focus:border-accent focus:ring-2 focus:ring-accent/10"
+              disabled={busy || unreachable}
+            />
+            <button
+              type="submit"
+              className="tp-admin-btn shrink-0"
+              disabled={busy || !input.trim() || unreachable}
+            >
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {busy ? t.thinking : t.send}
+              </span>
+            </button>
+          </form>
+        </section>
+      ) : (
+        <section>
+          {loadingIdeas ? (
+            <div className="flex items-center gap-2 py-10 text-[13px] text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              {adminMessages.common.loading}
+            </div>
+          ) : ideas.length === 0 ? (
+            <p className="rounded-[14px] border border-dashed border-border bg-surface-2 px-5 py-12 text-center text-[13px] text-muted-foreground">
+              {t.empty}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {ideas.map((idea) => {
+                const open = openId === idea.id;
+                const details = idea.report_details ?? {};
+                const volume = idea.search_volume || details.search_volume || "N/A";
+                const competition =
+                  idea.competition || details.competition || "N/A";
+                const audience = details.target_audience || "—";
+                return (
+                  <article
+                    key={idea.id}
+                    className="overflow-hidden rounded-[14px] border border-border bg-background"
                   >
-                    <div className="overflow-hidden">
-                      <div className="flex flex-col gap-4 border-t border-[var(--border)] px-5 py-5">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
-                            {t.purpose}
-                          </p>
-                          <p className="mt-1 text-[13px] leading-[1.6]">
-                            {idea.short_description}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
-                            {t.whyTrending}
-                          </p>
-                          <p className="mt-1 text-[13px] italic leading-[1.6] text-[var(--muted)]">
-                            {idea.why_trending}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
-                            {t.stats}
-                          </p>
-                          <div className="grid gap-2 sm:grid-cols-3">
-                            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
-                              <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                                {t.searchVolume}
-                              </p>
-                              <p className="mt-0.5 text-[13px] font-semibold">
-                                {volume}
-                              </p>
-                            </div>
-                            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
-                              <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                                {t.competition}
-                              </p>
-                              <p className="mt-0.5 text-[13px] font-semibold">
-                                {competition}
-                              </p>
-                            </div>
-                            <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
-                              <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                                {t.audience}
-                              </p>
-                              <p className="mt-0.5 text-[13px] font-semibold">
-                                {audience}
-                              </p>
-                            </div>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(open ? null : idea.id)}
+                      aria-expanded={open}
+                      className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+                    >
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ${
+                            open ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-[15px] font-semibold">
+                          {idea.tool_name}
+                        </span>
+                        <span
+                          className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClasses(idea.status)}`}
+                        >
+                          {idea.status === "new" ? t.newBadge : idea.status}
+                        </span>
+                        {String(volume).toLowerCase() === "high" ? (
+                          <span className="inline-flex rounded-full border border-emerald-500 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                            {t.highDemand}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${difficultyClasses(idea.estimated_difficulty)}`}
+                      >
+                        {idea.estimated_difficulty}
+                      </span>
+                    </button>
+
+                    <div
+                      className={`grid transition-all duration-300 ease-out ${
+                        open
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="flex flex-col gap-4 border-t border-border px-5 py-5">
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                              {t.purpose}
+                            </p>
+                            <p className="mt-1 text-[13px] leading-[1.6] text-foreground">
+                              {idea.short_description}
+                            </p>
                           </div>
-                          <p className="mt-2 text-[11px] text-[var(--muted)]">
-                            {formatDate(idea.created_at)}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => void handleCopy(idea)}
-                            className="tp-admin-btn"
-                          >
-                            {copiedId === idea.id ? (
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                              {t.whyTrending}
+                            </p>
+                            <p className="mt-1 text-[13px] italic leading-[1.6] text-muted-foreground">
+                              {idea.why_trending}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                              {t.stats}
+                            </p>
+                            <div className="grid gap-2 sm:grid-cols-3">
+                              <div className="rounded-[10px] border border-border bg-surface-2 px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                                  {t.searchVolume}
+                                </p>
+                                <p className="mt-0.5 text-[13px] font-semibold">
+                                  {volume}
+                                </p>
+                              </div>
+                              <div className="rounded-[10px] border border-border bg-surface-2 px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                                  {t.competition}
+                                </p>
+                                <p className="mt-0.5 text-[13px] font-semibold">
+                                  {competition}
+                                </p>
+                              </div>
+                              <div className="rounded-[10px] border border-border bg-surface-2 px-3 py-2">
+                                <p className="text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                                  {t.audience}
+                                </p>
+                                <p className="mt-0.5 text-[13px] font-semibold">
+                                  {audience}
+                                </p>
+                              </div>
+                            </div>
+                            <p className="mt-2 text-[11px] text-muted-foreground">
+                              {formatDate(idea.created_at)}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void handleCopy(idea)}
+                              className="tp-admin-btn"
+                            >
+                              {copiedId === idea.id ? (
+                                <Check className="h-4 w-4" aria-hidden="true" />
+                              ) : (
+                                <Copy className="h-4 w-4" aria-hidden="true" />
+                              )}
+                              {copiedId === idea.id ? t.copied : t.copyIdea}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleReviewed(idea)}
+                              disabled={idea.status === "reviewed"}
+                              className="tp-admin-btn tp-admin-btn-secondary"
+                            >
                               <Check className="h-4 w-4" aria-hidden="true" />
-                            ) : (
-                              <Copy className="h-4 w-4" aria-hidden="true" />
-                            )}
-                            {copiedId === idea.id ? t.copied : t.copyIdea}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleReviewed(idea)}
-                            disabled={idea.status === "reviewed"}
-                            className="tp-admin-btn tp-admin-btn-secondary"
-                          >
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            {t.markReviewed}
-                          </button>
+                              {t.markReviewed}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </>
   );
 }

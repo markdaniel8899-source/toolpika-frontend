@@ -74,9 +74,11 @@ function TypeBadge({
 export function RequestsInbox({
   requests,
   copy,
+  className,
 }: {
   requests: AdminRequest[];
   copy: RequestsCopy;
+  className?: string;
 }) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
@@ -99,10 +101,10 @@ export function RequestsInbox({
       option === "new"
         ? copy.statusNew
         : option === "in_progress"
-          ? copy.statusInProgress
-          : option === "resolved"
-            ? copy.statusResolved
-            : copy.statusRejected,
+        ? copy.statusInProgress
+        : option === "resolved"
+        ? copy.statusResolved
+        : copy.statusRejected,
   }));
 
   const setStatus = (id: string, status: InboxStatus) => {
@@ -113,11 +115,7 @@ export function RequestsInbox({
   };
 
   return (
-    <>
-      <p className="mb-4 text-sm leading-[1.6] text-[var(--muted)]">
-        {copy.statusNote}
-      </p>
-
+    <div className={className}>
       <div
         role="tablist"
         aria-label={copy.typeLabel}
@@ -158,7 +156,7 @@ export function RequestsInbox({
           {visible.map((request) => (
             <tr
               key={request.id}
-              data-ui className="border-b border-[var(--border)] align-top last:border-0"
+              data-ui className="border-b border-border align-top last:border-0"
             >
               <td className="px-3 py-3 first:pl-0">
                 <TypeBadge type={request.type} copy={copy} />
@@ -167,14 +165,14 @@ export function RequestsInbox({
                 <p className="font-medium">
                   {request.tool_name ?? request.name ?? "Message"}
                 </p>
-                <p className="mt-1 max-w-md text-xs leading-[1.6] text-[var(--muted)]">
+                <p className="mt-1 max-w-md text-xs leading-[1.6] text-muted-foreground">
                   {request.description}
                 </p>
               </td>
-              <td className="px-3 py-3 text-[var(--muted)]">
+              <td className="px-3 py-3 text-muted-foreground">
                 {request.email ?? ""}
               </td>
-              <td className="px-3 py-3 text-[var(--muted)]">
+              <td className="px-3 py-3 text-muted-foreground">
                 <time dateTime={request.created_at}>
                   {formatDate(request.created_at)}
                 </time>
@@ -185,8 +183,7 @@ export function RequestsInbox({
                   value={request.status}
                   options={statusOptions}
                   onChange={(value) =>
-                    setStatus(request.id, value as InboxStatus)
-                  }
+                    setStatus(request.id, value as InboxStatus)}
                   ariaLabel={copy.status}
                   triggerClassName="tp-admin-status-trigger"
                   menuClassName="tp-admin-status-menu"
@@ -218,6 +215,6 @@ export function RequestsInbox({
           ))}
         </DataTable>
       )}
-    </>
+    </div>
   );
 }

@@ -36,6 +36,7 @@ export default async function AdminRequestsPage() {
           delete: adminMessages.common.delete,
           confirmDelete: adminMessages.common.confirmDelete,
         }}
+        className="w-full"
       />
     </>
   );

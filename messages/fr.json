@@ -2060,6 +2060,8 @@
       "secretPlaceholder": "Saisissez votre clé secrète",
       "paste": "Coller",
       "uppercaseLabel": "Digest en majuscules",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Bits",
       "bytes": "Octets",
       "computing": "Calcul HMAC en cours…",

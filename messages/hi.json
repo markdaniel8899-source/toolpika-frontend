@@ -2298,6 +2298,8 @@
       "secretPlaceholder": "अपनी गुप्त कुंजी दर्ज करें",
       "paste": "पेस्ट करें",
       "uppercaseLabel": "बड़े अक्षरों में डाइजेस्ट",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "बिट्स",
       "bytes": "बाइट्स",
       "computing": "HMAC की गणना की जा रही है...",

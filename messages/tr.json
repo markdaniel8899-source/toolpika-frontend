@@ -2060,6 +2060,8 @@
       "secretPlaceholder": "Gizli anahtarınızı girin",
       "paste": "Yapıştır",
       "uppercaseLabel": "Büyük harfli özet",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Bit",
       "bytes": "Bayt",
       "computing": "HMAC hesaplanıyor...",

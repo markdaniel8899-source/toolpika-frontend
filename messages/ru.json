@@ -2310,6 +2310,8 @@
       "secretPlaceholder": "Введите секретный ключ",
       "paste": "Вставить",
       "uppercaseLabel": "Даджест в верхнем регистре",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Биты",
       "bytes": "Байты",
       "computing": "Вычисление HMAC...",

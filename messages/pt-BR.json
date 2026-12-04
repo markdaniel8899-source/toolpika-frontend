@@ -2058,6 +2058,8 @@
       "secretPlaceholder": "Digite sua chave secreta",
       "paste": "Colar",
       "uppercaseLabel": "Resumo em maiúsculas",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "bits",
       "bytes": "bytes",
       "computing": "Calculando HMAC...",

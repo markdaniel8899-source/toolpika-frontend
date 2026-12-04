@@ -2082,6 +2082,8 @@
       "secretPlaceholder": "Geheimen Schlüssel eingeben",
       "paste": "Einfügen",
       "uppercaseLabel": "Digest in Großbuchstaben",
+      "outputHex": "Hex",
+      "outputBase64": "Base64",
       "bits": "Bits",
       "bytes": "Bytes",
       "computing": "HMAC wird berechnet…",
