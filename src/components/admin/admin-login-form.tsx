@@ -15,6 +15,9 @@ export interface AdminLoginCopy {
   sending: string;
   backToSite: string;
   errorGeneric: string;
+  errorInvalid: string;
+  errorMissingFields: string;
+  errorMissingConfig: string;
 }
 
 function SubmitButton({ copy }: { copy: AdminLoginCopy }) {
@@ -36,12 +39,19 @@ const initialState: AdminLoginState = { status: "idle" };
 export function AdminLoginForm({ copy }: { copy: AdminLoginCopy }) {
   const [state, formAction] = useActionState(adminLogin, initialState);
 
-  const rawError = state.status === "error" ? (state.message ?? "") : "";
-  const error = rawError
-    ? /invalid login credentials|invalid email|bad credentials/i.test(rawError)
-      ? copy.errorGeneric
-      : rawError
-    : null;
+  const error = ((): string | null => {
+    if (state.status !== "error" || !state.message) return null;
+    switch (state.message) {
+      case "missing_fields":
+        return copy.errorMissingFields;
+      case "missing_config":
+        return copy.errorMissingConfig;
+      case "invalid_credentials":
+        return copy.errorInvalid;
+      default:
+        return copy.errorGeneric;
+    }
+  })();
 
   return (
     <>

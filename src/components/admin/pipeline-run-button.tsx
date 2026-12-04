@@ -12,7 +12,6 @@ export interface PipelineCopy {
   published: string;
   finished: string;
   error: string;
-  failed: string;
 }
 
 export function PipelineRunButton({ copy }: { copy: PipelineCopy }) {

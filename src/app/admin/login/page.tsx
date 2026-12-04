@@ -1,15 +1,28 @@
 import Link from "next/link";
 import { Check, Zap } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { AdminSetupNotice } from "@/components/admin/admin-setup-notice";
 import { adminMessages } from "@/lib/admin/messages";
 
 export const metadata = {
   title: { absolute: adminMessages.meta.title },
 };
 
+/** Without these the sign-in action cannot run at all, so the page explains
+ *  the setup instead of offering a form that would only fail. */
+function hasSupabaseConfig(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+}
+
 export default function AdminLoginPage() {
   const t = adminMessages.login;
   const b = adminMessages.brand;
+
+  if (!hasSupabaseConfig()) {
+    return <AdminSetupNotice />;
+  }
 
   return (
     <main className="ap-login">
@@ -66,6 +79,9 @@ export default function AdminLoginPage() {
               sending: t.sending,
               backToSite: t.backToSite,
               errorGeneric: t.errorGeneric,
+              errorInvalid: t.errorInvalid,
+              errorMissingFields: t.errorMissingFields,
+              errorMissingConfig: t.errorMissingConfig,
             }}
           />
         </div>

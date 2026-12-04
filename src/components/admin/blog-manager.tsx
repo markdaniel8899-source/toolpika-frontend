@@ -65,7 +65,6 @@ export interface PostEditorCopy {
   seoTitle: string;
   seoDescription: string;
   seoHeadings: string;
-  contentLabel: string;
   contentPlaceholder: string;
   contentEditor: string;
   faqJson: string;

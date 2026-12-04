@@ -34,17 +34,23 @@ export async function adminLogin(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { status: "error", message: "Email and password are required." };
+    return { status: "error", message: "missing_fields" };
   }
 
-  const supabase = await createClient();
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  try {
+    supabase = await createClient();
+  } catch {
+    return { status: "error", message: "missing_config" };
+  }
+
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    return { status: "error", message: "invalid_credentials" };
   }
 
   redirect("/admin");
