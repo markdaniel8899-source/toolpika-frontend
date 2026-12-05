@@ -5,6 +5,10 @@
  * through the app's own `/api/admin/ideas` route, which uses the service-role
  * key. That keeps the Saved ideas tab independent from the research backend:
  * the backend only produces ideas, the database stores them.
+ *
+ * Every request is sent with `cache: "no-store"` so the tab and its counter
+ * always show the rows that are in the database right now - never a stale
+ * list that would leave the counter at "Saved Research 0".
  */
 
 import type { ToolIdea } from "@/lib/backend-client";
@@ -27,6 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response = await fetch(path, {
       ...init,
       cache: "no-store",
+      credentials: "same-origin",
       headers: {
         Accept: "application/json",
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
@@ -39,7 +44,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   const payload = (await response.json().catch(() => null)) as
-    | { ok?: boolean; error?: string; ideas?: ToolIdea[]; idea?: ToolIdea }
+    | {
+        ok?: boolean;
+        error?: string;
+        ideas?: ToolIdea[];
+        idea?: ToolIdea;
+        source?: string;
+      }
     | null;
 
   if (!response.ok || !payload?.ok) {
@@ -68,4 +79,31 @@ export async function updateIdeaStatus(
     body: JSON.stringify({ id, status }),
   });
   return payload.idea;
+}
+
+/**
+ * Merge freshly saved ideas into the current list.
+ *
+ * The research response already contains the saved rows, so the counter can
+ * move the moment the run finishes. Rows that are already in the list are
+ * replaced, and the newest rows stay at the top.
+ */
+export function mergeIdeas(
+  current: ToolIdea[],
+  incoming: ToolIdea[],
+): ToolIdea[] {
+  if (!incoming.length) return current;
+
+  const byId = new Map(current.map((idea) => [idea.id, idea]));
+  for (const idea of incoming) {
+    if (!idea?.id) continue;
+    byId.set(idea.id, { ...byId.get(idea.id), ...idea });
+  }
+
+  return [...byId.values()].sort((a, b) => {
+    const left = String(a.created_at ?? "");
+    const right = String(b.created_at ?? "");
+    if (left === right) return 0;
+    return left < right ? 1 : -1;
+  });
 }

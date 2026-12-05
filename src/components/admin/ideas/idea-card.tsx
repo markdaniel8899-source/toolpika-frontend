@@ -44,9 +44,9 @@ function competitionTone(value: string): string {
 function demandTone(value: string): string {
   switch (value.trim().toLowerCase()) {
     case "high":
-      return "info";
-    case "medium":
       return "accent";
+    case "medium":
+      return "info";
     case "low":
       return "neutral";
     default:
@@ -57,11 +57,11 @@ function demandTone(value: string): string {
 function statusTone(value: string): string {
   switch (value.trim().toLowerCase()) {
     case "new":
-      return "accent";
+      return "info";
     case "reviewed":
       return "success";
     case "building":
-      return "info";
+      return "accent";
     case "rejected":
       return "danger";
     default:

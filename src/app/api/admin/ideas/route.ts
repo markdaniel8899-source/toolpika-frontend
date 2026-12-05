@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  SUPABASE_UNAVAILABLE,
-  isSupabaseConfigured,
-} from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getBackendUrl } from "@/lib/backend-client";
 import type {
   IdeaReference,
   ImplementationPlan,
@@ -12,11 +10,16 @@ import type {
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 /**
  * The scouted tool ideas live in the Supabase `tool_ideas` table. The admin
  * dashboard reads and writes them directly here, so the Saved Research tab
  * keeps working even when the research backend is slow or restarting.
+ *
+ * The route never serves a cached response: `dynamic = "force-dynamic"` plus
+ * `fetchCache = "force-no-store"` and a `cache: "no-store"` fetch guarantee a
+ * fresh read, so the Saved Research count always matches the database.
  */
 
 const IDEA_COLUMNS =
@@ -113,15 +116,8 @@ function normalizeIdea(row: Record<string, unknown>): ToolIdea {
   };
 }
 
-/** GET /api/admin/ideas - every idea, newest first. */
-export async function GET() {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { ok: false, error: SUPABASE_UNAVAILABLE },
-      { status: 503 },
-    );
-  }
-
+/** Read the ideas straight from Supabase with the service-role key. */
+async function readFromSupabase(): Promise<ToolIdea[]> {
   const supabase = await createAdminClient();
   const { data, error } = await supabase
     .from("tool_ideas")
@@ -129,15 +125,108 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("[admin/ideas] list failed:", error.message);
-    return NextResponse.json(
-      { ok: false, error: "Could not load the saved ideas." },
-      { status: 500 },
-    );
+    throw new Error(error.message);
   }
 
-  const ideas = (data ?? []).map((row) => normalizeIdea(row as Record<string, unknown>));
-  return NextResponse.json({ ok: true, ideas }, { status: 200 });
+  return (data ?? []).map((row) => normalizeIdea(row as Record<string, unknown>));
+}
+
+/**
+ * Read the ideas through the research backend.
+ *
+ * The backend already holds a service-role key, so this path keeps the Saved
+ * Research tab working when the deployment is missing the frontend secret
+ * key. Without it the tab used to sit at "Saved Research 0" even though the
+ * agent had saved ideas.
+ */
+async function readFromBackend(): Promise<ToolIdea[]> {
+  const base = getBackendUrl();
+  const response = await fetch(`${base}/api/admin/ideas`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`The research backend returned ${response.status}.`);
+  }
+
+  const payload = (await response.json()) as unknown;
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as { ideas?: unknown[] } | null)?.ideas)
+      ? (payload as { ideas: unknown[] }).ideas
+      : [];
+
+  return rows.map((row) => normalizeIdea(row as Record<string, unknown>));
+}
+
+/** GET /api/admin/ideas - every idea, newest first. */
+export async function GET() {
+  const attempts: string[] = [];
+
+  if (isSupabaseConfigured()) {
+    try {
+      const ideas = await readFromSupabase();
+      return NextResponse.json(
+        { ok: true, ideas, source: "supabase" },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      attempts.push(
+        `supabase: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      console.error("[admin/ideas] list failed on supabase:", error);
+    }
+  } else {
+    attempts.push("supabase: not configured");
+  }
+
+  try {
+    const ideas = await readFromBackend();
+    return NextResponse.json(
+      { ok: true, ideas, source: "backend" },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    attempts.push(
+      `backend: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    console.error("[admin/ideas] list failed on the backend:", error);
+  }
+
+  return NextResponse.json(
+    {
+      ok: false,
+      error: "Could not load the saved ideas.",
+      detail: attempts.join(" | "),
+    },
+    { status: 502, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+/** Update one idea through the research backend. */
+async function updateViaBackend(
+  id: string,
+  status: string,
+): Promise<ToolIdea> {
+  const base = getBackendUrl();
+  const response = await fetch(`${base}/api/admin/ideas/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`The research backend returned ${response.status}.`);
+  }
+
+  return normalizeIdea((await response.json()) as Record<string, unknown>);
 }
 
 /** PATCH /api/admin/ideas - update the review status of one idea. */
@@ -158,34 +247,48 @@ export async function PATCH(request: Request) {
   if (!IDEA_STATUSES.has(status)) {
     return NextResponse.json({ ok: false, error: "Unknown idea status." }, { status: 400 });
   }
-  if (!isSupabaseConfigured()) {
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createAdminClient();
+      const { data, error } = await supabase
+        .from("tool_ideas")
+        .update({ status })
+        .eq("id", id)
+        .select(IDEA_COLUMNS)
+        .maybeSingle();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+      if (!data) {
+        return NextResponse.json({ ok: false, error: "Idea not found." }, { status: 404 });
+      }
+
+      return NextResponse.json(
+        { ok: true, idea: normalizeIdea(data as Record<string, unknown>) },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      console.error("[admin/ideas] update failed on supabase:", error);
+    }
+  }
+
+  try {
+    const idea = await updateViaBackend(id, status);
     return NextResponse.json(
-      { ok: false, error: SUPABASE_UNAVAILABLE },
-      { status: 503 },
+      { ok: true, idea },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("[admin/ideas] update failed on the backend:", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Could not update that idea.",
+        detail: error instanceof Error ? error.message : String(error),
+      },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
     );
   }
-
-  const supabase = await createAdminClient();
-  const { data, error } = await supabase
-    .from("tool_ideas")
-    .update({ status })
-    .eq("id", id)
-    .select(IDEA_COLUMNS)
-    .maybeSingle();
-
-  if (error) {
-    console.error("[admin/ideas] update failed:", error.message);
-    return NextResponse.json(
-      { ok: false, error: "Could not update that idea." },
-      { status: 500 },
-    );
-  }
-  if (!data) {
-    return NextResponse.json({ ok: false, error: "Idea not found." }, { status: 404 });
-  }
-
-  return NextResponse.json(
-    { ok: true, idea: normalizeIdea(data as Record<string, unknown>) },
-    { status: 200 },
-  );
 }

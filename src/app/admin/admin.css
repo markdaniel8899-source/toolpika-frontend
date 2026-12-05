@@ -1,68 +1,74 @@
 /*
- * Admin workspace — "Aurora Glass"
+ * Admin workspace — "Indigo Studio"
  *
  * A self-contained design system for /admin. Nothing here is imported by the
  * public site: the palette, tokens and classes are prefixed `ap-` so the two
  * areas can evolve independently. Light and dark are designed together.
+ *
+ * Palette: Toolpika Indigo (#4f46e5) is the single accent. The canvas is a
+ * crisp white (dark mode #09090b) and the only colour comes from two very
+ * soft ambient blobs - light peach and soft sky blue - for a premium
+ * Stripe/Linear feel. There is no green anywhere in this workspace.
  */
 
 :root {
-  --ap-bg: #e9eff5;
-  --ap-panel: rgba(255, 255, 255, 0.72);
+  --ap-bg: #ffffff;
+  --ap-panel: rgba(255, 255, 255, 0.78);
   --ap-panel-solid: #ffffff;
-  --ap-panel-strong: rgba(255, 255, 255, 0.9);
-  --ap-border: rgba(255, 255, 255, 0.92);
+  --ap-panel-strong: rgba(255, 255, 255, 0.92);
+  --ap-border: rgba(15, 23, 42, 0.08);
   --ap-line: rgba(15, 23, 42, 0.09);
   --ap-ink: #0f172a;
   --ap-muted: #5d6b7e;
-  --ap-accent: #0d9488;
-  --ap-accent-hover: #0b7d73;
+  --ap-accent: #4f46e5;
+  --ap-accent-hover: #4338ca;
   --ap-accent-ink: #ffffff;
-  --ap-accent-soft: rgba(13, 148, 136, 0.1);
-  --ap-accent-ring: rgba(13, 148, 136, 0.24);
-  --ap-field: rgba(255, 255, 255, 0.78);
+  --ap-accent-soft: rgba(79, 70, 229, 0.09);
+  --ap-accent-ring: rgba(99, 102, 241, 0.2);
+  --ap-field: rgba(15, 23, 42, 0.025);
   --ap-hover: rgba(15, 23, 42, 0.05);
-  --ap-row: rgba(15, 23, 42, 0.035);
-  --ap-success: #0e8f63;
-  --ap-warning: #a46810;
-  --ap-danger: #ce3d59;
+  --ap-row: rgba(15, 23, 42, 0.03);
+  --ap-success: #6d28d9;
+  --ap-warning: #b45309;
+  --ap-danger: #dc2626;
   --ap-info: #2563eb;
-  --ap-orb-1: rgba(45, 212, 191, 0.36);
-  --ap-orb-2: rgba(96, 165, 250, 0.3);
-  --ap-orb-3: rgba(167, 139, 250, 0.27);
-  --ap-shadow: 0 18px 44px -26px rgba(15, 23, 42, 0.3);
-  --ap-shadow-lift: 0 26px 56px -26px rgba(15, 23, 42, 0.38);
+  /* Ambient mesh: light peach + soft sky blue, nothing else. */
+  --ap-orb-1: rgba(255, 228, 214, 0.55);
+  --ap-orb-2: rgba(219, 234, 254, 0.5);
+  --ap-orb-3: rgba(224, 231, 255, 0.45);
+  --ap-shadow: 0 18px 44px -26px rgba(15, 23, 42, 0.18);
+  --ap-shadow-lift: 0 26px 56px -26px rgba(15, 23, 42, 0.24);
   --ap-radius: 18px;
   --ap-radius-sm: 12px;
   --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
-  --ap-bg: #080e1a;
-  --ap-panel: rgba(19, 29, 47, 0.68);
-  --ap-panel-solid: #111b2c;
-  --ap-panel-strong: rgba(25, 37, 57, 0.88);
-  --ap-border: rgba(165, 198, 232, 0.14);
-  --ap-line: rgba(165, 198, 232, 0.13);
-  --ap-ink: #eaf2fb;
-  --ap-muted: #9aadc3;
-  --ap-accent: #5eead4;
-  --ap-accent-hover: #85f2e1;
-  --ap-accent-ink: #06251f;
-  --ap-accent-soft: rgba(94, 234, 212, 0.12);
-  --ap-accent-ring: rgba(94, 234, 212, 0.28);
-  --ap-field: rgba(8, 14, 26, 0.58);
-  --ap-hover: rgba(165, 198, 232, 0.08);
-  --ap-row: rgba(165, 198, 232, 0.05);
-  --ap-success: #34d399;
+  --ap-bg: #09090b;
+  --ap-panel: rgba(24, 24, 27, 0.72);
+  --ap-panel-solid: #18181b;
+  --ap-panel-strong: rgba(39, 39, 42, 0.88);
+  --ap-border: rgba(255, 255, 255, 0.08);
+  --ap-line: rgba(255, 255, 255, 0.09);
+  --ap-ink: #fafafa;
+  --ap-muted: #a1a1aa;
+  --ap-accent: #6366f1;
+  --ap-accent-hover: #818cf8;
+  --ap-accent-ink: #ffffff;
+  --ap-accent-soft: rgba(99, 102, 241, 0.16);
+  --ap-accent-ring: rgba(99, 102, 241, 0.3);
+  --ap-field: rgba(255, 255, 255, 0.035);
+  --ap-hover: rgba(255, 255, 255, 0.06);
+  --ap-row: rgba(255, 255, 255, 0.04);
+  --ap-success: #a78bfa;
   --ap-warning: #fbbf24;
-  --ap-danger: #fb7185;
+  --ap-danger: #f87171;
   --ap-info: #60a5fa;
-  --ap-orb-1: rgba(20, 184, 166, 0.22);
-  --ap-orb-2: rgba(59, 130, 246, 0.2);
-  --ap-orb-3: rgba(139, 92, 246, 0.19);
-  --ap-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.82);
-  --ap-shadow-lift: 0 30px 72px -28px rgba(0, 0, 0, 0.92);
+  --ap-orb-1: rgba(255, 228, 214, 0.07);
+  --ap-orb-2: rgba(219, 234, 254, 0.07);
+  --ap-orb-3: rgba(224, 231, 255, 0.06);
+  --ap-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.78);
+  --ap-shadow-lift: 0 30px 72px -28px rgba(0, 0, 0, 0.88);
 }
 
 /* ---------- Shell ---------- */
@@ -101,40 +107,40 @@ html:has([data-admin="true"]) {
 .ap-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
+  filter: blur(110px);
   will-change: transform;
-  animation: ap-drift 20s var(--ap-ease) infinite alternate;
+  animation: ap-drift 24s var(--ap-ease) infinite alternate;
 }
 
 .ap-orb--one {
-  top: -18vw;
-  left: -8vw;
-  width: 48vw;
-  height: 48vw;
+  top: -22vw;
+  left: -10vw;
+  width: 52vw;
+  height: 52vw;
   background: var(--ap-orb-1);
 }
 
 .ap-orb--two {
-  top: 12vh;
-  right: -14vw;
-  width: 44vw;
-  height: 44vw;
+  top: 8vh;
+  right: -18vw;
+  width: 48vw;
+  height: 48vw;
   background: var(--ap-orb-2);
-  animation-delay: -7s;
+  animation-delay: -9s;
 }
 
 .ap-orb--three {
-  bottom: -24vw;
-  left: 28vw;
-  width: 52vw;
-  height: 52vw;
+  bottom: -28vw;
+  left: 26vw;
+  width: 56vw;
+  height: 56vw;
   background: var(--ap-orb-3);
-  animation-delay: -13s;
+  animation-delay: -16s;
 }
 
 @keyframes ap-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(4vw, 3vw, 0) scale(1.14); }
+  to { transform: translate3d(3vw, 2vw, 0) scale(1.08); }
 }
 
 .ap-layout {
@@ -1431,20 +1437,6 @@ html:has([data-admin="true"]) {
   flex-direction: column;
 }
 
-.ap-main--canvas .ap-topbar {
-  flex: none;
-  margin: 0;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--ap-line);
-  background: var(--ap-panel);
-}
-
-@media (min-width: 640px) {
-  .ap-main--canvas .ap-topbar {
-    padding: 16px 32px;
-  }
-}
-
 .ap-chat-canvas {
   display: flex;
   min-height: 0;
@@ -1458,13 +1450,15 @@ html:has([data-admin="true"]) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--ap-line);
+  background: var(--ap-panel);
+  backdrop-filter: blur(16px);
 }
 
 @media (min-width: 640px) {
   .ap-chat-topbar {
-    padding: 14px 24px;
+    padding: 16px 24px;
   }
 }
 
@@ -1530,7 +1524,7 @@ html:has([data-admin="true"]) {
 .ap-chat-empty svg {
   width: 28px;
   height: 28px;
-  color: #6366f1;
+  color: var(--ap-accent);
 }
 
 .ap-chat-empty-title {
@@ -1570,9 +1564,9 @@ html:has([data-admin="true"]) {
 }
 
 .ap-chat-suggestions button:hover {
-  border-color: #6366f1;
-  background: color-mix(in srgb, #6366f1 10%, transparent);
-  color: #4f46e5;
+  border-color: var(--ap-accent);
+  background: var(--ap-accent-soft);
+  color: var(--ap-accent);
 }
 
 .ap-msg {
@@ -1585,20 +1579,54 @@ html:has([data-admin="true"]) {
   justify-content: flex-end;
 }
 
+/* The Toolpika brand badge: indigo tile with the lightning mark. While the
+   assistant is working a light sweep travels across it. */
 .ap-msg-avatar {
+  position: relative;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex: none;
   place-items: center;
+  overflow: hidden;
   border-radius: 10px;
-  background: color-mix(in srgb, #6366f1 14%, transparent);
-  color: #6366f1;
+  background: var(--ap-accent);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px var(--ap-accent);
 }
 
 .ap-msg-avatar svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
+}
+
+.ap-msg-avatar::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -130%;
+  width: 55%;
+  height: 220%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  transform: rotate(14deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ap-msg-avatar[data-busy="true"]::after {
+  animation: ap-shimmer 1.7s var(--ap-ease) infinite;
+}
+
+@keyframes ap-shimmer {
+  0% { left: -130%; opacity: 0; }
+  25% { opacity: 1; }
+  65% { opacity: 1; }
+  100% { left: 150%; opacity: 0; }
 }
 
 .ap-msg-body {
@@ -1617,10 +1645,10 @@ html:has([data-admin="true"]) {
 .ap-msg-text {
   margin: 0;
   border-radius: 18px 18px 4px 18px;
-  background: #4f46e5;
+  background: var(--ap-accent);
   color: #ffffff;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.75;
   padding: 10px 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1629,21 +1657,43 @@ html:has([data-admin="true"]) {
 .ap-msg-pending {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   margin: 0;
+  padding: 4px 0;
   color: var(--ap-muted);
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-.ap-msg-pending svg {
-  width: 15px;
-  height: 15px;
+/* Three bouncing dots instead of a spinner. */
+.ap-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap-dots--small {
+  gap: 3px;
+}
+
+.ap-dot-typing {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ap-accent);
+  animation-duration: 900ms;
+}
+
+.ap-dots--small .ap-dot-typing {
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .ap-md {
   color: var(--ap-ink);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 .ap-msg-error .ap-md {
@@ -1660,7 +1710,7 @@ html:has([data-admin="true"]) {
 
 .ap-md-heading {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -1681,7 +1731,7 @@ html:has([data-admin="true"]) {
 .ap-previews {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin-top: 14px;
 }
 
@@ -1690,7 +1740,7 @@ html:has([data-admin="true"]) {
 }
 
 .ap-preview {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-radius-sm);
   background: var(--ap-field);
@@ -1707,7 +1757,7 @@ html:has([data-admin="true"]) {
   width: 15px;
   height: 15px;
   flex: none;
-  color: #6366f1;
+  color: var(--ap-accent);
 }
 
 .ap-preview-name {
@@ -1769,12 +1819,14 @@ html:has([data-admin="true"]) {
   border-radius: 999px;
   background: var(--ap-field);
   box-shadow: var(--ap-shadow);
-  transition: border-color 180ms var(--ap-ease), box-shadow 180ms var(--ap-ease);
+  transition: border-color 200ms var(--ap-ease), box-shadow 200ms var(--ap-ease),
+    background-color 200ms var(--ap-ease);
 }
 
+/* A soft 2px indigo ring - never a hard, thick outline. */
 .ap-composer-field:focus-within {
   border-color: #6366f1;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #6366f1 16%, transparent);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
 }
 
 .ap-composer-input {
@@ -1784,10 +1836,17 @@ html:has([data-admin="true"]) {
   background: transparent;
   color: var(--ap-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  padding: 8px 0;
+  padding: 9px 0;
   outline: none;
+  box-shadow: none;
+}
+
+.ap-composer-input:focus,
+.ap-composer-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .ap-composer-input::placeholder {
@@ -1803,13 +1862,13 @@ html:has([data-admin="true"]) {
   place-items: center;
   border: 0;
   border-radius: 999px;
-  background: #4f46e5;
+  background: var(--ap-accent);
   color: #ffffff;
   transition: background-color 180ms var(--ap-ease), transform 180ms var(--ap-ease), opacity 180ms var(--ap-ease);
 }
 
 .ap-composer-send:hover:not(:disabled) {
-  background: #4338ca;
+  background: var(--ap-accent-hover);
 }
 
 .ap-composer-send:active:not(:disabled) {
@@ -1859,15 +1918,15 @@ html:has([data-admin="true"]) {
 }
 
 .ap-ref:hover {
-  border-color: #6366f1;
-  color: #4f46e5;
+  border-color: var(--ap-accent);
+  color: var(--ap-accent);
 }
 
 .ap-ref-host {
   flex: none;
   border-radius: 999px;
-  background: color-mix(in srgb, #6366f1 12%, transparent);
-  color: #4f46e5;
+  background: var(--ap-accent-soft);
+  color: var(--ap-accent);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;

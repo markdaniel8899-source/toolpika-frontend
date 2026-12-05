@@ -3,19 +3,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  LoaderCircle,
   MessageSquarePlus,
   Send,
-  Sparkles,
+  Zap,
 } from "lucide-react";
 
 import { adminMessages } from "@/lib/admin/messages";
 import {
   listIdeas,
+  mergeIdeas,
   updateIdeaStatus,
   type ToolIdea,
 } from "@/lib/admin/ideas-client";
 import { isResearchRequest } from "@/lib/admin/research-intent";
+import {
+  clearStoredChat,
+  readStoredChat,
+  writeStoredChat,
+} from "@/lib/admin/chat-storage";
 import { IdeaPreviewCard, SavedIdeaCard } from "@/components/admin/ideas/idea-card";
 import { Markdown } from "@/components/admin/ideas/markdown";
 import {
@@ -45,9 +50,27 @@ function newId(): string {
   return `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Three bouncing dots, staggered so they ripple instead of pulsing. */
+function TypingDots({ small = false }: { small?: boolean }) {
+  return (
+    <span className={small ? "ap-dots ap-dots--small" : "ap-dots"} aria-hidden="true">
+      <span className="ap-dot-typing animate-bounce" style={{ animationDelay: "0ms" }} />
+      <span
+        className="ap-dot-typing animate-bounce"
+        style={{ animationDelay: "120ms" }}
+      />
+      <span
+        className="ap-dot-typing animate-bounce"
+        style={{ animationDelay: "240ms" }}
+      />
+    </span>
+  );
+}
+
 export default function AdminIdeasPage() {
   const [tab, setTab] = useState<"chat" | "saved">("chat");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [restored, setRestored] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{
@@ -71,19 +94,22 @@ export default function AdminIdeasPage() {
     [],
   );
 
-  const loadIdeas = useCallback(async () => {
-    setLoadingIdeas(true);
-    try {
-      setIdeas(await listIdeas());
-    } catch (error) {
-      notify({
-        tone: "error",
-        text: error instanceof Error ? error.message : String(error),
-      });
-    } finally {
-      setLoadingIdeas(false);
-    }
-  }, [notify]);
+  const loadIdeas = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoadingIdeas(true);
+      try {
+        setIdeas(await listIdeas());
+      } catch (error) {
+        notify({
+          tone: "error",
+          text: error instanceof Error ? error.message : String(error),
+        });
+      } finally {
+        if (!options?.silent) setLoadingIdeas(false);
+      }
+    },
+    [notify],
+  );
 
   useEffect(() => {
     let active = true;
@@ -95,6 +121,28 @@ export default function AdminIdeasPage() {
     };
   }, [loadIdeas]);
 
+  // Restore the conversation saved in this browser (24 hour window).
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      const stored = readStoredChat<ChatMessage>();
+      if (stored.length) {
+        setMessages(stored);
+      }
+      setRestored(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Keep the conversation in localStorage so a refresh never loses it.
+  useEffect(() => {
+    if (!restored) return;
+    writeStoredChat(messages);
+  }, [messages, restored]);
+
   // Keep the conversation pinned to the newest message.
   useEffect(() => {
     const anchor = messagesEndRef.current;
@@ -105,6 +153,7 @@ export default function AdminIdeasPage() {
   function handleNewChat() {
     setMessages([]);
     setInput("");
+    clearStoredChat();
     inputRef.current?.focus();
   }
 
@@ -151,9 +200,13 @@ export default function AdminIdeasPage() {
         ),
       );
 
-      // A research run saves new ideas, so refresh the list straight away.
+      // A research run saves new ideas: move the counter at once, then
+      // reconcile with the database so the Saved Research tab is complete.
       if (result.action === "run_research") {
-        await loadIdeas();
+        if (result.ideas?.length) {
+          setIdeas((previous) => mergeIdeas(previous, result.ideas));
+        }
+        await loadIdeas({ silent: true });
       }
     } catch (error) {
       const down = error instanceof BackendError && error.status === 0;
@@ -249,7 +302,7 @@ export default function AdminIdeasPage() {
             <div className="ap-chat-inner">
               {messages.length === 0 ? (
                 <div className="ap-chat-empty">
-                  <Sparkles aria-hidden="true" />
+                  <Zap aria-hidden="true" />
                   <p className="ap-chat-empty-title">{t.chatEmptyTitle}</p>
                   <p className="ap-chat-empty-copy">{t.chatEmptyBody}</p>
                   <ul className="ap-chat-suggestions">
@@ -280,15 +333,19 @@ export default function AdminIdeasPage() {
                   }
                 >
                   {message.role === "assistant" ? (
-                    <span className="ap-msg-avatar" aria-hidden="true">
-                      <Sparkles />
+                    <span
+                      className="ap-msg-avatar"
+                      data-busy={message.pending ? "true" : "false"}
+                      aria-hidden="true"
+                    >
+                      <Zap />
                     </span>
                   ) : null}
 
                   <div className="ap-msg-body">
                     {message.pending ? (
                       <p className="ap-msg-pending" role="status">
-                        <LoaderCircle className="animate-spin" aria-hidden="true" />
+                        <TypingDots />
                         {message.pending === "scouting"
                           ? t.loadingScouting
                           : t.loadingThinking}
@@ -356,7 +413,7 @@ export default function AdminIdeasPage() {
                   title={t.send}
                 >
                   {busy ? (
-                    <LoaderCircle className="animate-spin" aria-hidden="true" />
+                    <TypingDots small />
                   ) : (
                     <Send aria-hidden="true" />
                   )}
@@ -369,7 +426,7 @@ export default function AdminIdeasPage() {
       ) : loadingIdeas ? (
         <div className="ap-chat-stream">
           <p className="ap-hint flex items-center gap-2 py-10">
-            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <TypingDots />
             {adminMessages.common.loading}
           </p>
         </div>

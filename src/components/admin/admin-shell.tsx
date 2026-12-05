@@ -215,17 +215,22 @@ export function AdminShell({
 
         <main className={isCanvas ? "ap-main ap-main--canvas" : "ap-main"}>
           <div className="ap-main-inner">
-            <div className="ap-topbar">
-              <p className="ap-topbar-label">
-                {copy.brand} <span aria-hidden="true">/</span> <strong>{current}</strong>
-              </p>
-              <div className="ap-topbar-actions">
-                <Link href="/" className="ap-topbar-link">
-                  {copy.viewSite}
-                  <ExternalLink aria-hidden="true" />
-                </Link>
+            {/* The Ideas screen is a chat canvas: it owns the full viewport
+                height, so the breadcrumb bar is left out entirely. */}
+            {isCanvas ? null : (
+              <div className="ap-topbar">
+                <p className="ap-topbar-label">
+                  {copy.brand} <span aria-hidden="true">/</span>{" "}
+                  <strong>{current}</strong>
+                </p>
+                <div className="ap-topbar-actions">
+                  <Link href="/" className="ap-topbar-link">
+                    {copy.viewSite}
+                    <ExternalLink aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-            </div>
+            )}
             {children}
           </div>
         </main>
