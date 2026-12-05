@@ -181,7 +181,7 @@ export function SavedIdeasWorkspace({
       </p>
 
       {visible.length ? (
-        <div className="ap-chat-inner ap-chat-inner--saved">
+        <div className="grid w-full grid-cols-1 gap-5 px-5 pb-2 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((idea) => (
             <SavedIdeaCard
               key={idea.id}
@@ -192,7 +192,7 @@ export function SavedIdeasWorkspace({
           ))}
         </div>
       ) : (
-        <div className="ap-chat-inner">
+        <div className="w-full px-5 py-6">
           <p className="ap-empty">{t.noMatches}</p>
         </div>
       )}

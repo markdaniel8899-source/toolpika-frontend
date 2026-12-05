@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
-  ChevronDown,
   ExternalLink,
-  Hammer,
   Lightbulb,
   ListChecks,
   X,
 } from "lucide-react";
 
 import { adminMessages } from "@/lib/admin/messages";
-import type { IdeaReference, ToolIdea } from "@/lib/backend-client";
+import type {
+  IdeaReference,
+  ImplementationPlan,
+  ToolIdea,
+} from "@/lib/backend-client";
 
 const t = adminMessages.ideas;
 
@@ -81,6 +83,12 @@ function statusLabel(value: string): string {
     default:
       return t.newBadge;
   }
+}
+
+/** "Medium" becomes "Med" so the compact metric badge fits one line. */
+function shortStat(value: string): string {
+  if (value.trim().toLowerCase() === "medium") return "Med";
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 export function IdeaPill({
@@ -167,10 +175,111 @@ export function IdeaPreviewCard({ idea }: { idea: ToolIdea }) {
   );
 }
 
+/** Full evidence and build plan, opened by the card's Details button. */
+function IdeaDetailsModal({
+  idea,
+  references,
+  plan,
+  onClose,
+}: {
+  idea: ToolIdea;
+  references: IdeaReference[];
+  plan: ImplementationPlan | undefined;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={idea.tool_name}
+        className="relative z-10 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">{idea.tool_name}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{idea.category}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-[var(--ap-hover)] hover:text-foreground"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+
+        <p className="mt-4 text-sm text-muted-foreground">{idea.short_description}</p>
+
+        <section className="mt-5">
+          <h3 className="ap-label">{t.whyTrending}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            {idea.why_trending}
+          </p>
+        </section>
+
+        <section className="mt-5">
+          <h3 className="ap-label">{t.references}</h3>
+          <div className="mt-2">
+            <References references={references} />
+          </div>
+        </section>
+
+        {plan ? (
+          <section className="mt-5">
+            <h3 className="ap-label">{t.implementationPlan}</h3>
+            <dl className="ap-plan mt-2">
+              <div>
+                <dt>{t.planTechStack}</dt>
+                <dd>{plan.tech_stack}</dd>
+              </div>
+              <div>
+                <dt>{t.planInputs}</dt>
+                <dd>{plan.inputs}</dd>
+              </div>
+              <div>
+                <dt>{t.planFeatures}</dt>
+                <dd>
+                  <ul className="ap-plan-features">
+                    {plan.key_features.map((feature, index) => (
+                      <li key={`${idea.id}-feature-${index}`}>
+                        <Check aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+              <div>
+                <dt>{t.planKeyword}</dt>
+                <dd>{plan.target_keyword}</dd>
+              </div>
+            </dl>
+          </section>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 /**
- * Saved Research card. The header and a two-line summary stay visible so a
- * whole page of ideas can be scanned without opening each one; the drawer holds
- * the evidence, build plan and review actions.
+ * Compact card for the 3-column Saved Research grid. Badges, title and a
+ * two-line summary make it scannable; quick actions and Details sit in the
+ * bottom bar.
  */
 export function SavedIdeaCard({
   idea,
@@ -181,7 +290,7 @@ export function SavedIdeaCard({
   onAction: (idea: ToolIdea, status: "reviewed" | "building" | "rejected") => void;
   busy?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const details = idea.report_details ?? {};
   const references = details.references ?? [];
   const plan = details.implementation_plan;
@@ -189,126 +298,75 @@ export function SavedIdeaCard({
   const demand = String(idea.search_volume || details.search_volume || "").trim();
   const status = String(idea.status || "new").trim();
 
-  const showCompetition = ["low", "medium", "high"].includes(competition.toLowerCase());
-  const showDemand = ["high", "medium"].includes(demand.toLowerCase());
+  const metric = [
+    competition ? `${shortStat(competition)} ${t.compShort}` : "",
+    demand ? `${shortStat(demand)} ${t.demandPrefix}` : "",
+  ]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
-    <article className="ap-card ap-glass ap-idea">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        className="ap-idea-head"
-      >
-        <span className="ap-idea-head-row">
-          <span className="ap-idea-heading">
-            <ChevronDown
-              className="ap-idea-chevron"
-              data-open={open ? "true" : "false"}
-              aria-hidden="true"
-            />
-            <span className="ap-idea-title">{idea.tool_name}</span>
-            <IdeaPill>{idea.category}</IdeaPill>
-          </span>
-
-          <span className="ap-idea-badges">
-            {showCompetition ? (
-              <IdeaPill tone={competitionTone(competition)}>
-                {competition.charAt(0).toUpperCase() + competition.slice(1)} {t.competition}
-              </IdeaPill>
-            ) : null}
-            {showDemand ? (
-              <IdeaPill tone={demandTone(demand)}>
-                {demand.charAt(0).toUpperCase() + demand.slice(1)} {t.demandPrefix}
-              </IdeaPill>
-            ) : null}
+    <article className="flex flex-col justify-between rounded-xl border bg-card p-5 shadow-xs hover:border-indigo-300 transition-all">
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="ap-pill" data-tone="neutral">
+              {idea.category}
+            </span>
             <IdeaPill tone={statusTone(status)}>{statusLabel(status)}</IdeaPill>
-          </span>
-        </span>
-
-        <span className="ap-idea-summary text-sm text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2">
-          {idea.short_description}
-        </span>
-      </button>
-
-      <div className="ap-idea-detail" data-open={open ? "true" : "false"}>
-        <div className="ap-idea-detail-inner">
-          <div className="ap-idea-content">
-            <div>
-              <p className="ap-label">{t.whyTrending}</p>
-              <p className="ap-idea-copy text-[var(--ap-muted)]">{idea.why_trending}</p>
-            </div>
-
-            <div>
-              <p className="ap-label">{t.references}</p>
-              <References references={references} />
-            </div>
-
-            {plan ? (
-              <div>
-                <p className="ap-label">{t.implementationPlan}</p>
-                <dl className="ap-plan">
-                  <div>
-                    <dt>{t.planTechStack}</dt>
-                    <dd>{plan.tech_stack}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.planInputs}</dt>
-                    <dd>{plan.inputs}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.planFeatures}</dt>
-                    <dd>
-                      <ul className="ap-plan-features">
-                        {plan.key_features.map((feature, index) => (
-                          <li key={`${idea.id}-feature-${index}`}>
-                            <Check aria-hidden="true" />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.planKeyword}</dt>
-                    <dd>{plan.target_keyword}</dd>
-                  </div>
-                </dl>
-              </div>
-            ) : null}
-
-            <div className="ap-form-actions">
-              <button
-                type="button"
-                onClick={() => onAction(idea, "reviewed")}
-                disabled={busy || status === "reviewed"}
-                className="ap-btn ap-btn--primary"
-              >
-                <Check aria-hidden="true" />
-                {t.approve}
-              </button>
-              <button
-                type="button"
-                onClick={() => onAction(idea, "building")}
-                disabled={busy || status === "building"}
-                className="ap-btn ap-btn--ghost"
-              >
-                <Hammer aria-hidden="true" />
-                {t.markBuilding}
-              </button>
-              <button
-                type="button"
-                onClick={() => onAction(idea, "rejected")}
-                disabled={busy || status === "rejected"}
-                className="ap-btn ap-btn--danger"
-              >
-                <X aria-hidden="true" />
-                {t.dismiss}
-              </button>
-            </div>
           </div>
+          {metric ? (
+            <span className="ap-pill shrink-0" data-tone="neutral">
+              {metric}
+            </span>
+          ) : null}
+        </div>
+
+        <h3 className="text-base font-semibold text-foreground line-clamp-1 mt-3">
+          {idea.tool_name}
+        </h3>
+        <p className="text-sm text-muted-foreground line-clamp-2 mt-1.5">
+          {idea.short_description}
+        </p>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          className="ap-btn ap-btn--ghost text-xs font-medium px-2.5 py-1.5"
+        >
+          {t.details}
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onAction(idea, "reviewed")}
+            disabled={busy || status === "reviewed"}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {t.approve}
+          </button>
+          <button
+            type="button"
+            onClick={() => onAction(idea, "rejected")}
+            disabled={busy || status === "rejected"}
+            className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-medium px-2.5 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {t.remove}
+          </button>
         </div>
       </div>
+
+      {detailsOpen ? (
+        <IdeaDetailsModal
+          idea={idea}
+          references={references}
+          plan={plan}
+          onClose={() => setDetailsOpen(false)}
+        />
+      ) : null}
     </article>
   );
 }
