@@ -1064,6 +1064,31 @@ html:has([data-admin="true"]) {
   text-align: left;
 }
 
+/* Blog table fits all seven columns (including actions) without scrolling. */
+.ap-table-wrap--blog {
+  overflow-x: visible;
+}
+
+.ap-table--blog {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.ap-table--blog th,
+.ap-table--blog td {
+  padding: 10px 12px;
+}
+
+.ap-table--blog th:first-child,
+.ap-table--blog td:first-child {
+  width: 26%;
+}
+
+.ap-table--blog th:last-child,
+.ap-table--blog td:last-child {
+  width: 132px;
+}
+
 .ap-table th {
   padding: 12px 16px;
   border-bottom: 1px solid var(--ap-line);

@@ -401,8 +401,8 @@ export function BlogManager({
             <p className="ap-empty">{copy.empty}</p>
           </div>
         ) : (
-          <div className="ap-table-wrap">
-            <table className="ap-table">
+          <div className="ap-table-wrap ap-table-wrap--blog">
+            <table className="ap-table ap-table--blog">
               <thead>
                 <tr>
                   <th>{copy.table.article}</th>
@@ -417,12 +417,14 @@ export function BlogManager({
               <tbody>
                 {filtered.map((post) => {
                   const tool = post.tool_slug ? getTool(post.tool_slug) : null;
-                  const category = post.category ?? tool?.category ?? "—";
+                  // Backfill the badge from the tool registry when the post row's
+                  // category is empty (older autoblog posts).
+                  const category = post.category || tool?.category || "—";
                   const published = post.status === "published";
 
                   return (
                     <tr key={post.id}>
-                      <td className="min-w-[240px]">
+                      <td className="min-w-[170px]">
                         <div className="flex items-center gap-3">
                           {post.cover_image_url ? (
                             <img
