@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  MessageSquarePlus,
+  Eraser,
   Send,
   Zap,
 } from "lucide-react";
@@ -15,7 +15,7 @@ import {
   updateIdeaStatus,
   type ToolIdea,
 } from "@/lib/admin/ideas-client";
-import { isResearchRequest } from "@/lib/admin/research-intent";
+import { classifyUltronIntent, type UltronMode } from "@/lib/admin/ultron-intent";
 import {
   clearStoredChat,
   readStoredChat,
@@ -32,14 +32,12 @@ import {
 
 const t = adminMessages.ideas;
 
-type PendingState = "thinking" | "scouting";
-
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   /** Set while the assistant is still answering. */
-  pending?: PendingState;
+  pending?: UltronMode;
   /** Ideas returned by a research run, shown as inline preview cards. */
   ideas?: ChatToolIdea[];
   /** True when the message reports a failure. */
@@ -65,6 +63,20 @@ function TypingDots({ small = false }: { small?: boolean }) {
       />
     </span>
   );
+}
+
+/** The label shown inside the loading pill for each Ultron mode. */
+function pendingLabel(mode: UltronMode): string {
+  switch (mode) {
+    case "web_research":
+      return t.loadingScouting;
+    case "site_audit":
+      return t.loadingAudit;
+    case "competitor_compare":
+      return t.loadingCompare;
+    default:
+      return t.loadingThinking;
+  }
 }
 
 export default function AdminIdeasPage() {
@@ -169,9 +181,10 @@ export default function AdminIdeasPage() {
     const text = input.trim();
     if (!text || busy) return;
 
-    // The loading state is decided before the request is sent: a research
-    // prompt scouts the web, everything else is a normal conversation.
-    const pending: PendingState = isResearchRequest(text) ? "scouting" : "thinking";
+    // The loading state is guessed from the message so the pill is right
+    // immediately. The backend re-routes with its LLM intent router and
+    // answers with the mode it actually used.
+    const pending = classifyUltronIntent(text);
     const history: ChatTurn[] = messages
       .filter((message) => !message.pending && message.content)
       .map((message) => ({ role: message.role, content: message.content }));
@@ -186,7 +199,7 @@ export default function AdminIdeasPage() {
     setBusy(true);
 
     try {
-      const result = await chatWithStrategist(text, "chat", history);
+      const result = await chatWithStrategist(text, undefined, history);
       setMessages((previous) =>
         previous.map((message) =>
           message.id === pendingId
@@ -202,7 +215,7 @@ export default function AdminIdeasPage() {
 
       // A research run saves new ideas: move the counter at once, then
       // reconcile with the database so the Saved Research tab is complete.
-      if (result.action === "run_research") {
+      if (result.action === "web_research" || result.action === "run_research") {
         if (result.ideas?.length) {
           setIdeas((previous) => mergeIdeas(previous, result.ideas));
         }
@@ -253,7 +266,7 @@ export default function AdminIdeasPage() {
   return (
     <div className="ap-chat-canvas">
       <header className="ap-chat-topbar">
-        <div className="ap-tabs" role="tablist" aria-label={t.title}>
+        <div className="ap-tabs ap-tabs--segmented" role="tablist" aria-label={t.title}>
           <button
             type="button"
             role="tab"
@@ -278,12 +291,11 @@ export default function AdminIdeasPage() {
         <button
           type="button"
           onClick={handleNewChat}
-          className="ap-icon-btn"
-          aria-label={t.newChat}
-          title={t.newChat}
-          disabled={busy}
+          className="ap-btn ap-btn--ghost ap-clear-chat"
+          disabled={busy || messages.length === 0}
         >
-          <MessageSquarePlus aria-hidden="true" />
+          <Eraser aria-hidden="true" />
+          {t.clearChat}
         </button>
       </header>
 
@@ -344,12 +356,10 @@ export default function AdminIdeasPage() {
 
                   <div className="ap-msg-body">
                     {message.pending ? (
-                      <p className="ap-msg-pending" role="status">
+                      <span className="ap-thinking-pill" role="status">
                         <TypingDots />
-                        {message.pending === "scouting"
-                          ? t.loadingScouting
-                          : t.loadingThinking}
-                      </p>
+                        {pendingLabel(message.pending)}
+                      </span>
                     ) : message.role === "assistant" ? (
                       <>
                         <div className={message.failed ? "ap-msg-error" : undefined}>

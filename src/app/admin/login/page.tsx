@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
 
       <div className="ap-login-grid ap-glass">
         <div className="ap-login-story">
-          <div>
+          <div className="justify-center space-y-6 px-12">
             <Link href="/" className="ap-brand" aria-label={b.name}>
               <span className="ap-brand-mark">
                 <Zap aria-hidden="true" />
@@ -45,26 +45,24 @@ export default function AdminLoginPage() {
               </span>
             </Link>
 
-            <h2 className="ap-login-story-title">{t.storyTitle}</h2>
-            <p className="ap-login-story-text">{t.storyText}</p>
-          </div>
+            <div>
+              <h2 className="ap-login-story-title">{t.storyTitle}</h2>
+              <p className="ap-login-story-text">{t.storyText}</p>
+            </div>
 
-          <ul className="ap-login-features">
-            {[t.featureTools, t.featureRequests, t.featureInsights].map((item) => (
-              <li key={item} className="ap-login-feature">
-                <span><Check aria-hidden="true" /></span>
-                {item}
-              </li>
-            ))}
-          </ul>
+            <ul className="ap-login-features">
+              {[t.featureTools, t.featureRequests, t.featureInsights].map((item) => (
+                <li key={item} className="ap-login-feature">
+                  <span><Check aria-hidden="true" /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="ap-login-card ap-glass">
           <div className="ap-login-head">
-            <span className="ap-login-mark" aria-hidden="true">
-              <Zap />
-            </span>
-            <p className="ap-login-eyebrow">{t.eyebrow}</p>
             <h1 className="ap-login-title">{t.title}</h1>
             <p className="ap-login-desc">{t.description}</p>
           </div>
@@ -72,9 +70,7 @@ export default function AdminLoginPage() {
           <AdminLoginForm
             copy={{
               emailLabel: t.emailLabel,
-              emailPlaceholder: t.emailPlaceholder,
               passwordLabel: t.passwordLabel,
-              passwordPlaceholder: t.passwordPlaceholder,
               submit: t.submit,
               sending: t.sending,
               backToSite: t.backToSite,

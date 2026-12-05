@@ -238,13 +238,6 @@ html:has([data-admin="true"]) {
   margin-top: 28px;
 }
 
-.ap-nav-caption {
-  margin: 0 0 8px 12px;
-  color: var(--ap-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .ap-nav-link {
   position: relative;
   display: flex;
@@ -1444,13 +1437,16 @@ html:has([data-admin="true"]) {
   flex-direction: column;
 }
 
+/* One slim bar: segmented tabs on the left, a subtle clear action on the
+   right. No oversized header block above the chat. */
 .ap-chat-topbar {
   display: flex;
+  height: 3rem;
   flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--ap-line);
   background: var(--ap-panel);
   backdrop-filter: blur(16px);
@@ -1458,26 +1454,79 @@ html:has([data-admin="true"]) {
 
 @media (min-width: 640px) {
   .ap-chat-topbar {
-    padding: 16px 24px;
+    padding: 0 16px;
   }
+}
+
+/* Compact segmented tabs. */
+.ap-tabs--segmented {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ap-hover);
+}
+
+.ap-tabs--segmented .ap-tab {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.ap-tabs--segmented .ap-tab:hover {
+  background: transparent;
+  color: var(--ap-ink);
+}
+
+.ap-tabs--segmented .ap-tab[aria-selected="true"] {
+  background: var(--ap-panel-solid);
+  color: var(--ap-accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.ap-clear-chat {
+  flex: none;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ap-muted);
+}
+
+.ap-clear-chat svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ap-clear-chat:hover:not(:disabled) {
+  color: var(--ap-ink);
+  background: var(--ap-hover);
+}
+
+.ap-clear-chat:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .ap-tab-count {
   display: inline-flex;
-  min-width: 20px;
-  height: 20px;
+  min-width: 18px;
+  height: 18px;
   align-items: center;
   justify-content: center;
-  margin-left: 7px;
-  padding: 0 6px;
+  margin-left: 6px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--ap-hover);
-  font-size: 11px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
-.ap-tab[aria-selected="true"] .ap-tab-count {
-  background: color-mix(in srgb, var(--ap-accent-ink) 20%, transparent);
+.ap-tabs--segmented .ap-tab[aria-selected="true"] .ap-tab-count {
+  background: var(--ap-accent-soft);
+  color: var(--ap-accent);
 }
 
 .ap-chat-alert {
@@ -1490,6 +1539,33 @@ html:has([data-admin="true"]) {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ap-accent) 32%, transparent) transparent;
+}
+
+/* An ultra-thin, arrowless scrollbar for the chat column. */
+.ap-chat-stream::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ap-chat-stream::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ap-chat-stream::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ap-accent) 30%, transparent);
+}
+
+.ap-chat-stream::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ap-accent) 48%, transparent);
+}
+
+/* Hide the start/end up-down scrollbar buttons. */
+.ap-chat-stream::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .ap-chat-inner {
@@ -1654,15 +1730,22 @@ html:has([data-admin="true"]) {
   overflow-wrap: anywhere;
 }
 
-.ap-msg-pending {
+/* The loading pill: a soft indigo chip that holds the bouncing dots and the
+   status line. */
+.ap-thinking-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 4px 0;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ap-accent) 8%, transparent);
   color: var(--ap-muted);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-theme="dark"] .ap-thinking-pill {
+  background: color-mix(in srgb, var(--ap-accent) 18%, transparent);
 }
 
 /* Three bouncing dots instead of a spinner. */
@@ -2183,9 +2266,8 @@ html:has([data-admin="true"]) {
 .ap-login-story {
   display: none;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 42px;
+  justify-content: center;
+  padding: 48px 0;
 }
 
 @media (min-width: 900px) {
@@ -2205,7 +2287,7 @@ html:has([data-admin="true"]) {
 
 .ap-login-story-text {
   max-width: 400px;
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   color: var(--ap-muted);
   font-size: 14.5px;
   line-height: 1.65;
@@ -2257,29 +2339,6 @@ html:has([data-admin="true"]) {
 
 .ap-login-head {
   margin-bottom: 26px;
-}
-
-.ap-login-mark {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--ap-accent);
-  color: var(--ap-accent-ink);
-  margin-bottom: 18px;
-}
-
-.ap-login-mark svg {
-  width: 21px;
-  height: 21px;
-}
-
-.ap-login-eyebrow {
-  margin: 0 0 6px;
-  color: var(--ap-accent);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .ap-login-title {

@@ -124,7 +124,6 @@ export function AdminShell({
       </div>
 
       <nav className="ap-nav" aria-label={copy.navLabel}>
-        <p className="ap-nav-caption">{copy.workspace}</p>
         {nav.map((item) => {
           const Icon = ADMIN_ICON_MAP[item.iconName];
           const active = isActive(item.href);

@@ -52,10 +52,19 @@ export interface ChatTurn {
   content: string;
 }
 
+/** The mode Ultron routed the turn to. */
+export type UltronMode =
+  | "general_chat"
+  | "site_audit"
+  | "competitor_compare"
+  | "web_research";
+
 export interface ChatResponse {
   reply: string;
-  action: "chat" | "run_research" | string;
+  action: "chat" | "web_research" | "competitor_compare" | string;
+  mode?: UltronMode | string;
   topic?: string | null;
+  target?: string | null;
   ideas: ToolIdea[];
   research?: { sources_count?: number; queries_run?: number };
   context_tool_count?: number;
@@ -160,10 +169,15 @@ export function checkBackendStatus(): Promise<BackendStatus> {
   );
 }
 
-/** Chat with the RAG-aware strategist; research commands run the scout. */
+/**
+ * Chat with Ultron.
+ *
+ * The backend routes the turn itself with its LLM intent router, so `mode` is
+ * optional: pass one only when the UI already knows what the owner asked for.
+ */
 export function chatWithStrategist(
   message: string,
-  mode?: "chat" | "research",
+  mode?: UltronMode | "chat" | "research",
   history: ChatTurn[] = [],
 ): Promise<ChatResponse> {
   return request<ChatResponse>(

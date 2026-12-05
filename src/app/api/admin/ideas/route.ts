@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getBackendUrl } from "@/lib/backend-client";
 import type {
@@ -20,7 +21,30 @@ export const fetchCache = "force-no-store";
  * The route never serves a cached response: `dynamic = "force-dynamic"` plus
  * `fetchCache = "force-no-store"` and a `cache: "no-store"` fetch guarantee a
  * fresh read, so the Saved Research count always matches the database.
+ *
+ * The route reads with the service-role key, so it checks the admin session
+ * itself: the proxy matcher skips `/api`, so it cannot protect this route.
  */
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/** Whether the request carries a signed-in admin session. */
+async function isAuthorised(): Promise<boolean> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    return !error && Boolean(data.user);
+  } catch {
+    return false;
+  }
+}
+
+function unauthorised(): NextResponse {
+  return NextResponse.json(
+    { ok: false, error: "Sign in to the admin workspace to use this route." },
+    { status: 401, headers: NO_STORE },
+  );
+}
 
 const IDEA_COLUMNS =
   "id, tool_name, category, why_trending, short_description, estimated_difficulty, search_volume, competition, report_details, status, created_at";
@@ -163,6 +187,10 @@ async function readFromBackend(): Promise<ToolIdea[]> {
 
 /** GET /api/admin/ideas - every idea, newest first. */
 export async function GET() {
+  if (!(await isAuthorised())) {
+    return unauthorised();
+  }
+
   const attempts: string[] = [];
 
   if (isSupabaseConfigured()) {
@@ -231,6 +259,10 @@ async function updateViaBackend(
 
 /** PATCH /api/admin/ideas - update the review status of one idea. */
 export async function PATCH(request: Request) {
+  if (!(await isAuthorised())) {
+    return unauthorised();
+  }
+
   let body: { id?: unknown; status?: unknown };
   try {
     body = (await request.json()) as { id?: unknown; status?: unknown };

@@ -8,9 +8,7 @@ import { adminLogin, type AdminLoginState } from "@/app/admin/actions";
 
 export interface AdminLoginCopy {
   emailLabel: string;
-  emailPlaceholder: string;
   passwordLabel: string;
-  passwordPlaceholder: string;
   submit: string;
   sending: string;
   backToSite: string;
@@ -66,7 +64,6 @@ export function AdminLoginForm({ copy }: { copy: AdminLoginCopy }) {
               type="email"
               required
               autoComplete="username"
-              placeholder={copy.emailPlaceholder}
               className="ap-input"
             />
           </span>
@@ -82,7 +79,6 @@ export function AdminLoginForm({ copy }: { copy: AdminLoginCopy }) {
               type="password"
               required
               autoComplete="current-password"
-              placeholder={copy.passwordPlaceholder}
               className="ap-input"
             />
           </span>
