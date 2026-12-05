@@ -78,8 +78,27 @@ export async function getCategories(): Promise<AdminCategory[]> {
   }));
 }
 
+/** Slugs the admin removed, so the static registry cannot resurrect them. */
+async function getHiddenToolSlugs(): Promise<Set<string>> {
+  if (!isSupabaseConfigured()) return new Set();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "hidden_tools")
+    .maybeSingle();
+  if (error || !data?.value) return new Set();
+  return new Set(
+    String(data.value)
+      .split(",")
+      .map((slug) => slug.trim())
+      .filter(Boolean),
+  );
+}
+
 export async function getTools(): Promise<AdminTool[]> {
   const supabase = await createClient();
+  const hidden = await getHiddenToolSlugs();
   const dbTools = await rows<AdminTool>(
     supabase.from("tools").select("*").order("title", { ascending: true }),
   );
@@ -89,7 +108,9 @@ export async function getTools(): Promise<AdminTool[]> {
   // The registry is the source of truth for live tools. Rows that have not
   // been created in Supabase yet still appear in the admin list with a
   // placeholder id; editing one upserts it by slug.
-  const fromRegistry: AdminTool[] = getLiveTools().map((tool) => {
+  const fromRegistry: AdminTool[] = getLiveTools()
+    .filter((tool) => !hidden.has(tool.slug))
+    .map((tool) => {
     registrySlugs.add(tool.slug);
     const existing = bySlug.get(tool.slug);
     return {

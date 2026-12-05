@@ -68,6 +68,7 @@ export interface ChatResponse {
   ideas: ToolIdea[];
   research?: { sources_count?: number; queries_run?: number };
   context_tool_count?: number;
+  pending_action?: { kind: string; id: string; label: string } | null;
 }
 
 export class BackendError extends Error {

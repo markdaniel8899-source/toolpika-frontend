@@ -44,10 +44,12 @@ export function SavedIdeasWorkspace({
   ideas,
   updatingId,
   onAction,
+  onRemoveAll,
 }: {
   ideas: ToolIdea[];
   updatingId: string | null;
   onAction: (idea: ToolIdea, status: "reviewed" | "building" | "rejected") => void;
+  onRemoveAll: (targets: ToolIdea[]) => void;
 }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -116,7 +118,7 @@ export function SavedIdeasWorkspace({
     );
     if (!targets.length) return;
     if (!window.confirm(`${t.removeAllConfirm} (${targets.length})`)) return;
-    targets.forEach((idea) => onAction(idea, "rejected"));
+    onRemoveAll(targets);
   }
 
   return (

@@ -345,7 +345,10 @@
     "approve": "Approve",
     "markBuilt": "Mark built",
     "dismiss": "Dismiss",
-    "actionSaved": "Idea updated."
+    "actionSaved": "Idea updated.",
+    "removed": "Idea removed.",
+    "removedMany": "Removed {count} ideas.",
+    "confirmRemove": "Confirm remove",
   },
   "pipeline": {
     "title": "Autoblog pipeline",

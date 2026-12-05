@@ -255,6 +255,84 @@ export async function GET() {
   );
 }
 
+/** DELETE /api/admin/ideas - permanently remove ideas from the inbox. */
+export async function DELETE(request: Request) {
+  if (!(await isAuthorised())) {
+    return unauthorised();
+  }
+
+  let body: { ids?: unknown };
+  try {
+    body = (await request.json()) as { ids?: unknown };
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
+
+  const ids = Array.isArray(body.ids)
+    ? [
+        ...new Set(
+          body.ids.filter(
+            (id): id is string => typeof id === "string" && id.trim().length > 0,
+          ),
+        ),
+      ]
+    : [];
+  if (!ids.length) {
+    return NextResponse.json({ ok: false, error: "No idea ids were given." }, { status: 400 });
+  }
+  if (ids.length > 15) {
+    return NextResponse.json(
+      { ok: false, error: "Remove at most 15 ideas at a time." },
+      { status: 400 },
+    );
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createAdminClient();
+      const { error } = await supabase.from("tool_ideas").delete().in("id", ids);
+      if (error) throw new Error(error.message);
+      return NextResponse.json(
+        { ok: true, ids },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      console.error("[admin/ideas] delete failed on supabase:", error);
+    }
+  }
+
+  try {
+    const base = getBackendUrl();
+    const response = await fetch(`${base}/api/admin/ideas`, {
+      method: "DELETE",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ids }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      throw new Error(`The research backend returned ${response.status}.`);
+    }
+    return NextResponse.json(
+      { ok: true, ids },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("[admin/ideas] delete failed on the backend:", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Could not remove those ideas.",
+        detail: error instanceof Error ? error.message : String(error),
+      },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
+
 /** Update one idea through the research backend. */
 async function updateViaBackend(
   id: string,

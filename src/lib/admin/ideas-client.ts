@@ -81,6 +81,14 @@ export async function updateIdeaStatus(
   return payload.idea;
 }
 
+/** Permanently remove ideas from the inbox (15 at a time). */
+export async function deleteIdeas(ids: string[]): Promise<void> {
+  await request<{ ok: true; ids: string[] }>("/api/admin/ideas", {
+    method: "DELETE",
+    body: JSON.stringify({ ids }),
+  });
+}
+
 /**
  * Merge freshly saved ideas into the current list.
  *

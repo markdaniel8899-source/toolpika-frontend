@@ -139,9 +139,40 @@ export async function saveTool(
 
 export async function deleteTool(id: string): Promise<void> {
   const supabase = await requireUser();
-  // Registry-backed rows have no database row yet, so there is nothing to delete.
-  if (id.startsWith("registry-")) return;
-  await supabase.from("tools").delete().eq("id", id);
+
+  let slug = "";
+  if (id.startsWith("registry-")) {
+    // Placeholder rows have no database record - hide the registry slug instead.
+    slug = id.slice("registry-".length);
+  } else {
+    const { data: row } = await supabase
+      .from("tools")
+      .select("slug")
+      .eq("id", id)
+      .maybeSingle();
+    slug = String(row?.slug || "");
+    const { error } = await supabase.from("tools").delete().eq("id", id);
+    if (error) throw new Error(`Could not delete tool: ${error.message}`);
+  }
+
+  if (slug) {
+    const { data: setting } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "hidden_tools")
+      .maybeSingle();
+    const hidden = String(setting?.value || "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (!hidden.includes(slug)) hidden.push(slug);
+    const { error: settingError } = await supabase
+      .from("site_settings")
+      .upsert({ key: "hidden_tools", value: hidden.join(",") }, { onConflict: "key" });
+    if (settingError) {
+      throw new Error(`Tool deleted, but it may reappear: ${settingError.message}`);
+    }
+  }
 
   revalidatePath("/admin/tools");
   revalidatePath("/admin");
@@ -168,7 +199,11 @@ export async function updateRequestStatus(
   if (!REQUEST_STATUSES.includes(status)) return;
 
   const supabase = await createClient();
-  await supabase.from("inbox_messages").update({ status }).eq("id", id);
+  const { error } = await supabase
+    .from("inbox_messages")
+    .update({ status })
+    .eq("id", id);
+  if (error) throw new Error(`Could not update request: ${error.message}`);
 
   revalidatePath("/admin/requests");
   revalidatePath("/admin");
@@ -178,7 +213,8 @@ export async function updateRequestStatus(
 export async function deleteRequest(id: string): Promise<void> {
   const supabase = await requireUser();
 
-  await supabase.from("inbox_messages").delete().eq("id", id);
+  const { error } = await supabase.from("inbox_messages").delete().eq("id", id);
+  if (error) throw new Error(`Could not delete message: ${error.message}`);
 
   revalidatePath("/admin/requests");
   revalidatePath("/admin");
@@ -297,23 +333,38 @@ export async function savePost(
 export async function deletePost(id: string): Promise<void> {
   await requireUser();
   const supabase = await createAdminClient();
-  await supabase.from("posts").delete().eq("id", id);
+  const { data: existing } = await supabase
+    .from("posts")
+    .select("slug")
+    .eq("id", id)
+    .maybeSingle();
+  const { error } = await supabase.from("posts").delete().eq("id", id);
+  if (error) throw new Error(`Could not delete post: ${error.message}`);
 
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
   revalidatePath("/en/blog");
+  if (existing?.slug) revalidatePath(`/en/blog/${existing.slug}`);
 }
 
 export async function togglePostStatus(id: string, status: "draft" | "published"): Promise<void> {
   await requireUser();
   const supabase = await createAdminClient();
-  await supabase
+  let publishedAt: string | null = null;
+  if (status === "published") {
+    // Keep the first publish date instead of resetting it on every toggle.
+    const { data: existing } = await supabase
+      .from("posts")
+      .select("published_at")
+      .eq("id", id)
+      .maybeSingle();
+    publishedAt = existing?.published_at || new Date().toISOString();
+  }
+  const { error } = await supabase
     .from("posts")
-    .update({
-      status,
-      published_at: status === "published" ? new Date().toISOString() : null,
-    })
+    .update({ status, published_at: publishedAt })
     .eq("id", id);
+  if (error) throw new Error(`Could not update post: ${error.message}`);
 
   revalidatePath("/admin/blog");
   revalidatePath("/admin");

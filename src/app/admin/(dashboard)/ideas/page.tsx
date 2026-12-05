@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 
 import { adminMessages } from "@/lib/admin/messages";
+import { deletePost, deleteRequest, deleteTool } from "@/app/admin/actions";
 import {
+  deleteIdeas,
   listIdeas,
   mergeIdeas,
   updateIdeaStatus,
@@ -41,6 +43,8 @@ interface ChatMessage {
   pending?: UltronMode;
   /** Ideas returned by a research run, shown as inline preview cards. */
   ideas?: ChatToolIdea[];
+  /** A removal Ultron found, waiting for the admin to approve it. */
+  confirmDelete?: { kind: string; id: string; label: string };
   /** True when the message reports a failure. */
   failed?: boolean;
 }
@@ -186,9 +190,12 @@ export default function AdminIdeasPage() {
     }
   }
 
-  async function handleSend(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = input.trim();
+  async function handleSend(
+    event: React.FormEvent<HTMLFormElement> | null,
+    overrideText?: string,
+  ) {
+    if (event) event.preventDefault();
+    const text = (overrideText ?? input).trim();
     if (!text || busy) return;
 
     // The loading state is guessed from the message so the pill is right
@@ -218,6 +225,10 @@ export default function AdminIdeasPage() {
                 role: "assistant",
                 content: result.reply,
                 ideas: result.ideas?.length ? result.ideas : undefined,
+                confirmDelete:
+                  result.action === "delete_confirm" && result.pending_action?.id
+                    ? result.pending_action
+                    : undefined,
               }
             : message,
         ),
@@ -230,6 +241,10 @@ export default function AdminIdeasPage() {
           setIdeas((previous) => mergeIdeas(previous, result.ideas));
         }
         await loadIdeas({ silent: true, merge: true });
+      }
+
+      if (result.action === "delete_approved" && result.pending_action?.id) {
+        await executeDelete(result.pending_action);
       }
     } catch (error) {
       const down = error instanceof BackendError && error.status === 0;
@@ -252,10 +267,71 @@ export default function AdminIdeasPage() {
     }
   }
 
+  // The backend only proposes a removal. Execution happens here, through the
+  // authenticated admin actions, so the database and the UI change together.
+  async function executeDelete(action: {
+    kind: string;
+    id: string;
+    label: string;
+  }) {
+    try {
+      if (action.kind === "idea") {
+        await deleteIdeas([action.id]);
+        setIdeas((previous) => previous.filter((idea) => idea.id !== action.id));
+      } else if (action.kind === "post") {
+        await deletePost(action.id);
+      } else if (action.kind === "tool") {
+        await deleteTool(action.id);
+      } else if (action.kind === "message") {
+        await deleteRequest(action.id);
+      }
+      notify({ tone: "success", text: `${action.label} removed.` });
+    } catch (error) {
+      notify({
+        tone: "error",
+        text: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  async function removeIdeas(targets: ToolIdea[]) {
+    const ids = targets.map((idea) => idea.id).filter(Boolean);
+    if (!ids.length) return;
+    setUpdatingId(ids[0]);
+    try {
+      // The API removes at most 15 rows per call - one full page at a time.
+      for (let index = 0; index < ids.length; index += 15) {
+        await deleteIdeas(ids.slice(index, index + 15));
+      }
+      const removed = new Set(ids);
+      setIdeas((previous) => previous.filter((idea) => !removed.has(idea.id)));
+      notify({
+        tone: "success",
+        text:
+          ids.length === 1
+            ? t.removed
+            : t.removedMany.replace("{count}", String(ids.length)),
+      });
+    } catch (error) {
+      notify({
+        tone: "error",
+        text: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   async function handleAction(
     idea: ToolIdea,
     status: "reviewed" | "building" | "rejected",
   ) {
+    // Remove really deletes the row, so the tab counter and the AI's context
+    // (which reads the same table) both drop it immediately.
+    if (status === "rejected") {
+      await removeIdeas([idea]);
+      return;
+    }
     setUpdatingId(idea.id);
     try {
       const updated = await updateIdeaStatus(idea.id, status);
@@ -391,6 +467,19 @@ export default function AdminIdeasPage() {
                             </button>
                           </div>
                         ) : null}
+
+                        {message.confirmDelete ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void handleSend(null, `confirm delete ${message.confirmDelete!.kind} ${message.confirmDelete!.id}`)
+                            }
+                            className="ap-btn ap-btn--danger ap-confirm-remove"
+                          >
+                            {t.confirmRemove}: {message.confirmDelete.label}
+                          </button>
+                        ) : null}
                       </>
                     ) : (
                       <p className="ap-msg-text">{message.content}</p>
@@ -460,6 +549,7 @@ export default function AdminIdeasPage() {
             ideas={ideas}
             updatingId={updatingId}
             onAction={(target, status) => void handleAction(target, status)}
+            onRemoveAll={(targets) => void removeIdeas(targets)}
           />
         </div>
       )}
