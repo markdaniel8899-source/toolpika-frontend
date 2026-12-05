@@ -301,6 +301,8 @@
     "markBuilding": "Mark Building",
     "details": "Details",
     "remove": "Remove",
+    "removeAll": "Remove All",
+    "removeAllConfirm": "Remove all ideas shown on this page?",
     "close": "Close",
     "compShort": "Comp",
     "showing": "Showing",

@@ -62,7 +62,10 @@ export function SavedIdeasWorkspace({
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return ideas.filter((idea) => {
+    const matches = ideas.filter((idea) => {
+      const ideaStatus = String(idea.status || "new").trim();
+      // Dismissed ideas leave the triage list; the Dismissed filter shows them.
+      if (status === "all" && ideaStatus === "rejected") return false;
       if (category !== "all" && idea.category.toLowerCase() !== category) {
         return false;
       }
@@ -74,7 +77,7 @@ export function SavedIdeasWorkspace({
       if (competition !== "all" && ideaCompetition !== competition) {
         return false;
       }
-      if (status !== "all" && String(idea.status || "new") !== status) {
+      if (status !== "all" && ideaStatus !== status) {
         return false;
       }
       if (query) {
@@ -90,6 +93,14 @@ export function SavedIdeasWorkspace({
       }
       return true;
     });
+
+    // Fresh ideas stay on top, newest first within every status group.
+    return matches.sort((a, b) => {
+      const aNew = String(a.status || "new") === "new" ? 0 : 1;
+      const bNew = String(b.status || "new") === "new" ? 0 : 1;
+      if (aNew !== bNew) return aNew - bNew;
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    });
   }, [ideas, search, category, competition, status]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -98,6 +109,15 @@ export function SavedIdeasWorkspace({
   const visible = filtered.slice(start, start + PAGE_SIZE);
   const from = filtered.length ? start + 1 : 0;
   const to = Math.min(start + PAGE_SIZE, filtered.length);
+
+  function handleRemoveAll() {
+    const targets = visible.filter(
+      (idea) => String(idea.status || "new") !== "rejected",
+    );
+    if (!targets.length) return;
+    if (!window.confirm(`${t.removeAllConfirm} (${targets.length})`)) return;
+    targets.forEach((idea) => onAction(idea, "rejected"));
+  }
 
   return (
     <div className="ap-idea-workspace">
@@ -174,6 +194,15 @@ export function SavedIdeasWorkspace({
             ))}
           </select>
         </label>
+
+        <button
+          type="button"
+          onClick={handleRemoveAll}
+          disabled={!visible.some((idea) => String(idea.status || "new") !== "rejected")}
+          className="ap-btn ap-btn--danger text-xs font-medium px-3 py-1.5 ml-auto"
+        >
+          {t.removeAll}
+        </button>
       </div>
 
       <p className="ap-idea-count" aria-live="polite">

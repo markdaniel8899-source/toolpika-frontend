@@ -330,7 +330,7 @@ export function SavedIdeaCard({
         </p>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+      <div className="mt-4 pt-1 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setDetailsOpen(true)}
