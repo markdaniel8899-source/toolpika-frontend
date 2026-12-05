@@ -44,6 +44,22 @@ async function safeRows<T>(
   }
 }
 
+type AdminClient = Awaited<ReturnType<typeof createAdminClient>>;
+
+/**
+ * A missing service-role key must never turn /admin into a server render
+ * error (React error #441). Dashboard loaders degrade to empty data instead;
+ * the core anon-backed queries still report real errors through rows().
+ */
+async function safeAdminClient(): Promise<AdminClient | null> {
+  try {
+    return await createAdminClient();
+  } catch (error) {
+    console.warn("[admin] service-role client unavailable:", error);
+    return null;
+  }
+}
+
 export interface AdminCategory {
   id: string;
   slug: string;
@@ -108,24 +124,33 @@ export async function getRequests(): Promise<AdminRequest[]> {
 
 export async function getPosts(): Promise<AdminPost[]> {
   // Service-role client bypasses RLS that hides backend-published posts.
-  const supabase = await createAdminClient();
+  // A missing service-role key degrades to an empty list, never a page crash.
+  const supabase = await safeAdminClient();
+  if (!supabase) return [];
   return rows<AdminPost>(
     supabase.from("posts").select("*").order("created_at", { ascending: false }),
   );
 }
 
 export async function getPostViews(): Promise<AdminPostView[]> {
-  const supabase = await createAdminClient();
+  const supabase = await safeAdminClient();
+  if (!supabase) return [];
   return safeRows<AdminPostView>(supabase.from("post_views").select("*"));
 }
 
 export async function getOverviewStats(): Promise<OverviewStats> {
   const supabase = await createClient();
-  const admin = await createAdminClient();
+  const admin = await safeAdminClient();
+  const emptyIds: { id: string }[] = [];
+  const emptyViews: { views: number }[] = [];
   const [requests, posts, views] = await Promise.all([
     rows<AdminRequest>(supabase.from("inbox_messages").select("id, status")),
-    rows<{ id: string }>(admin.from("posts").select("id")),
-    safeRows<{ views: number }>(admin.from("post_views").select("views")),
+    admin
+      ? rows<{ id: string }>(admin.from("posts").select("id"))
+      : Promise.resolve(emptyIds),
+    admin
+      ? safeRows<{ views: number }>(admin.from("post_views").select("views"))
+      : Promise.resolve(emptyViews),
   ]);
 
   return {
