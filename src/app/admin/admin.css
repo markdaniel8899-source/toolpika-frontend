@@ -2141,6 +2141,108 @@ html:has([data-admin="true"]) {
   flex: 1;
 }
 
+/* ---------- Saved Research triage workspace ---------- */
+
+.ap-idea-workspace {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.ap-idea-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ap-line);
+  background: var(--ap-panel-solid);
+}
+
+.ap-idea-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 240px;
+  min-width: 200px;
+  align-items: center;
+}
+
+.ap-idea-search > svg {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--ap-muted);
+  pointer-events: none;
+}
+
+.ap-idea-search .ap-input {
+  height: 38px;
+  padding-left: 36px;
+  font-size: 13px;
+}
+
+.ap-idea-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-filter-label {
+  color: var(--ap-muted);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ap-idea-filter .ap-select {
+  width: auto;
+  min-width: 104px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.ap-idea-count {
+  margin: 0;
+  padding: 12px 18px 0;
+  color: var(--ap-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-idea-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 18px 24px;
+  color: var(--ap-muted);
+  font-size: 12.5px;
+}
+
+.ap-idea-pager .ap-btn {
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.ap-idea-pager .ap-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ap-idea-pager .ap-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ap-idea-page {
+  font-variant-numeric: tabular-nums;
+}
+
 .ap-idea {
   overflow: hidden;
   border-radius: var(--ap-radius);
@@ -2149,11 +2251,39 @@ html:has([data-admin="true"]) {
 .ap-idea-head {
   display: flex;
   width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 16px 18px 14px;
+  text-align: left;
+}
+
+.ap-idea-head-row {
+  display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 17px 20px;
-  text-align: left;
+  gap: 12px;
+}
+
+.ap-idea-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-idea-badges {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ap-idea-summary {
+  display: block;
 }
 
 .ap-idea-title {

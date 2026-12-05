@@ -69,6 +69,20 @@ function statusTone(value: string): string {
   }
 }
 
+/** Review status uses plain, scannable words instead of raw database values. */
+function statusLabel(value: string): string {
+  switch (value.trim().toLowerCase()) {
+    case "reviewed":
+      return t.approved;
+    case "building":
+      return t.building;
+    case "rejected":
+      return t.dismissed;
+    default:
+      return t.newBadge;
+  }
+}
+
 export function IdeaPill({
   children,
   tone = "neutral",
@@ -154,8 +168,9 @@ export function IdeaPreviewCard({ idea }: { idea: ToolIdea }) {
 }
 
 /**
- * Full research card in the Saved Research tab: evidence, build plan and the
- * review actions.
+ * Saved Research card. The header and a two-line summary stay visible so a
+ * whole page of ideas can be scanned without opening each one; the drawer holds
+ * the evidence, build plan and review actions.
  */
 export function SavedIdeaCard({
   idea,
@@ -170,9 +185,12 @@ export function SavedIdeaCard({
   const details = idea.report_details ?? {};
   const references = details.references ?? [];
   const plan = details.implementation_plan;
-  const competition = idea.competition || details.competition || "N/A";
-  const demand = idea.search_volume || details.search_volume || "N/A";
-  const status = String(idea.status || "new");
+  const competition = String(idea.competition || details.competition || "").trim();
+  const demand = String(idea.search_volume || details.search_volume || "").trim();
+  const status = String(idea.status || "new").trim();
+
+  const showCompetition = ["low", "medium", "high"].includes(competition.toLowerCase());
+  const showDemand = ["high", "medium"].includes(demand.toLowerCase());
 
   return (
     <article className="ap-card ap-glass ap-idea">
@@ -182,26 +200,34 @@ export function SavedIdeaCard({
         aria-expanded={open}
         className="ap-idea-head"
       >
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <ChevronDown
-            className="ap-idea-chevron"
-            data-open={open ? "true" : "false"}
-            aria-hidden="true"
-          />
-          <span className="ap-idea-title">{idea.tool_name}</span>
-          <IdeaPill>{idea.category}</IdeaPill>
-          <IdeaPill tone={competitionTone(competition)}>
-            {t.competitionPrefix}: {competition}
-          </IdeaPill>
-          <IdeaPill tone={demandTone(demand)}>
-            {t.demandPrefix}: {demand}
-          </IdeaPill>
-          <IdeaPill tone={statusTone(status)}>
-            {status === "new" ? t.newBadge : status}
-          </IdeaPill>
+        <span className="ap-idea-head-row">
+          <span className="ap-idea-heading">
+            <ChevronDown
+              className="ap-idea-chevron"
+              data-open={open ? "true" : "false"}
+              aria-hidden="true"
+            />
+            <span className="ap-idea-title">{idea.tool_name}</span>
+            <IdeaPill>{idea.category}</IdeaPill>
+          </span>
+
+          <span className="ap-idea-badges">
+            {showCompetition ? (
+              <IdeaPill tone={competitionTone(competition)}>
+                {competition.charAt(0).toUpperCase() + competition.slice(1)} {t.competition}
+              </IdeaPill>
+            ) : null}
+            {showDemand ? (
+              <IdeaPill tone={demandTone(demand)}>
+                {demand.charAt(0).toUpperCase() + demand.slice(1)} {t.demandPrefix}
+              </IdeaPill>
+            ) : null}
+            <IdeaPill tone={statusTone(status)}>{statusLabel(status)}</IdeaPill>
+          </span>
         </span>
-        <span className="ap-pill shrink-0" data-tone="neutral">
-          {idea.estimated_difficulty}
+
+        <span className="ap-idea-summary text-sm text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2">
+          {idea.short_description}
         </span>
       </button>
 
@@ -209,15 +235,8 @@ export function SavedIdeaCard({
         <div className="ap-idea-detail-inner">
           <div className="ap-idea-content">
             <div>
-              <p className="ap-label">{t.purpose}</p>
-              <p className="ap-idea-copy">{idea.short_description}</p>
-            </div>
-
-            <div>
               <p className="ap-label">{t.whyTrending}</p>
-              <p className="ap-idea-copy text-[var(--ap-muted)]">
-                {idea.why_trending}
-              </p>
+              <p className="ap-idea-copy text-[var(--ap-muted)]">{idea.why_trending}</p>
             </div>
 
             <div>
@@ -258,23 +277,6 @@ export function SavedIdeaCard({
               </div>
             ) : null}
 
-            <div className="ap-idea-metrics">
-              <div className="ap-metric">
-                <p className="ap-metric-label">{t.searchVolume}</p>
-                <p className="ap-metric-value">{demand}</p>
-              </div>
-              <div className="ap-metric">
-                <p className="ap-metric-label">{t.competition}</p>
-                <p className="ap-metric-value">{competition}</p>
-              </div>
-              <div className="ap-metric">
-                <p className="ap-metric-label">{t.audience}</p>
-                <p className="ap-metric-value">
-                  {details.target_audience || "—"}
-                </p>
-              </div>
-            </div>
-
             <div className="ap-form-actions">
               <button
                 type="button"
@@ -292,7 +294,7 @@ export function SavedIdeaCard({
                 className="ap-btn ap-btn--ghost"
               >
                 <Hammer aria-hidden="true" />
-                {t.markBuilt}
+                {t.markBuilding}
               </button>
               <button
                 type="button"

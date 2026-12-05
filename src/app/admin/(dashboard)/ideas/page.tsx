@@ -21,7 +21,8 @@ import {
   readStoredChat,
   writeStoredChat,
 } from "@/lib/admin/chat-storage";
-import { IdeaPreviewCard, SavedIdeaCard } from "@/components/admin/ideas/idea-card";
+import { IdeaPreviewCard } from "@/components/admin/ideas/idea-card";
+import { SavedIdeasWorkspace } from "@/components/admin/ideas/saved-ideas-workspace";
 import { Markdown } from "@/components/admin/ideas/markdown";
 import {
   BackendError,
@@ -444,7 +445,7 @@ export default function AdminIdeasPage() {
         </>
       ) : loadingIdeas ? (
         <div className="ap-chat-stream">
-          <p className="ap-hint flex items-center gap-2 py-10">
+          <p className="ap-hint flex items-center gap-2 px-5 py-4">
             <TypingDots />
             {adminMessages.common.loading}
           </p>
@@ -455,16 +456,11 @@ export default function AdminIdeasPage() {
         </div>
       ) : (
         <div className="ap-chat-stream">
-          <div className="ap-chat-inner ap-chat-inner--saved">
-            {ideas.map((idea) => (
-              <SavedIdeaCard
-                key={idea.id}
-                idea={idea}
-                busy={updatingId === idea.id}
-                onAction={(target, status) => void handleAction(target, status)}
-              />
-            ))}
-          </div>
+          <SavedIdeasWorkspace
+            ideas={ideas}
+            updatingId={updatingId}
+            onAction={(target, status) => void handleAction(target, status)}
+          />
         </div>
       )}
     </div>
