@@ -192,14 +192,22 @@ export async function GET() {
   }
 
   const attempts: string[] = [];
+  let supabaseIdeas: ToolIdea[] | null = null;
 
   if (isSupabaseConfigured()) {
     try {
       const ideas = await readFromSupabase();
-      return NextResponse.json(
-        { ok: true, ideas, source: "supabase" },
-        { status: 200, headers: { "Cache-Control": "no-store" } },
-      );
+      if (ideas.length) {
+        return NextResponse.json(
+          { ok: true, ideas, source: "supabase" },
+          { status: 200, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      // An empty read is not proof that the inbox is empty: with RLS enabled
+      // on `tool_ideas`, a non-service-role client gets 200 + [] instead of an
+      // error. Fall through to the backend, which holds the rows it just saved.
+      supabaseIdeas = ideas;
+      attempts.push("supabase: returned no rows");
     } catch (error) {
       attempts.push(
         `supabase: ${error instanceof Error ? error.message : String(error)}`,
@@ -221,6 +229,20 @@ export async function GET() {
       `backend: ${error instanceof Error ? error.message : String(error)}`,
     );
     console.error("[admin/ideas] list failed on the backend:", error);
+  }
+
+  // The backend may be down while Supabase answered with zero rows. Return a
+  // clean empty state rather than turning the whole tab into a hard failure.
+  if (supabaseIdeas) {
+    return NextResponse.json(
+      {
+        ok: true,
+        ideas: supabaseIdeas,
+        source: "supabase",
+        detail: attempts.join(" | "),
+      },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   return NextResponse.json(

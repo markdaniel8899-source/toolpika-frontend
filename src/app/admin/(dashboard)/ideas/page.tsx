@@ -107,10 +107,19 @@ export default function AdminIdeasPage() {
   );
 
   const loadIdeas = useCallback(
-    async (options?: { silent?: boolean }) => {
+    async (options?: { silent?: boolean; merge?: boolean }) => {
       if (!options?.silent) setLoadingIdeas(true);
       try {
-        setIdeas(await listIdeas());
+        const fetched = await listIdeas();
+        if (options?.merge) {
+          // Keep ideas returned by a research run even if the database read
+          // comes back empty (for example a stale or anon connection).
+          setIdeas((previous) =>
+            fetched.length ? mergeIdeas(previous, fetched) : previous,
+          );
+        } else {
+          setIdeas(fetched);
+        }
       } catch (error) {
         notify({
           tone: "error",
@@ -219,7 +228,7 @@ export default function AdminIdeasPage() {
         if (result.ideas?.length) {
           setIdeas((previous) => mergeIdeas(previous, result.ideas));
         }
-        await loadIdeas({ silent: true });
+        await loadIdeas({ silent: true, merge: true });
       }
     } catch (error) {
       const down = error instanceof BackendError && error.status === 0;
