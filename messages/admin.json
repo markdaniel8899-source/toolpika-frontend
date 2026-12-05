@@ -348,7 +348,7 @@
     "actionSaved": "Idea updated.",
     "removed": "Idea removed.",
     "removedMany": "Removed {count} ideas.",
-    "confirmRemove": "Confirm remove",
+    "confirmRemove": "Confirm remove"
   },
   "pipeline": {
     "title": "Autoblog pipeline",
