@@ -72,7 +72,7 @@ export function BiBox({ label, side, options, ctx, value }: {
     <div className="tp-conv-box" data-side={side}>
       <label>{label}</label>
       <div className="tp-conv-box-controls">
-        <input type="number" step="any" value={value ?? ctx.get(side)}
+        <input type="number" step="any" placeholder="0" value={value ?? ctx.get(side)}
           onFocus={() => ctx.setSide(side)}
           onChange={(e) => { ctx.setSide(side); ctx.set(side, e.target.value); }} />
         <select className="tp-conv-select" value={ctx.get(unitKey)} aria-label={`${label} unit`}
