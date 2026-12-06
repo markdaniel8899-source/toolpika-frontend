@@ -187,135 +187,136 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
       />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
-        {/* One continuous editorial sheet - no disconnected boxes. */}
+        {/* The article sits directly on the page canvas. Only the callouts,
+            figures and tool CTAs carry a surface of their own. */}
         <article className="min-w-0 lg:col-span-8">
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10 shadow-xs">
-            <header>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                {post.title}
-              </h1>
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <time dateTime={post.published_at ?? undefined}>{published}</time>
-                <span aria-hidden="true">•</span>
-                <span>
-                  {t("readTime", {
-                    minutes: post.reading_time_mins ?? readingTime(post.content),
-                  })}
-                </span>
-                <span aria-hidden="true">•</span>
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                  {t("verifiedGuide")}
-                </span>
+          <header>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+              {post.title}
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <time dateTime={post.published_at ?? undefined}>{published}</time>
+              <span aria-hidden="true">•</span>
+              <span>
+                {t("readTime", {
+                  minutes: post.reading_time_mins ?? readingTime(post.content),
+                })}
+              </span>
+              <span aria-hidden="true">•</span>
+              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                {t("verifiedGuide")}
+              </span>
+            </div>
+          </header>
+
+          {post.cover_image_url ? (
+            <img
+              src={post.cover_image_url}
+              alt=""
+              className="aspect-[1200/630] w-full rounded-xl object-cover my-6"
+            />
+          ) : null}
+
+          {quickPoints.length > 0 ? (
+            <section className="my-6 rounded-xl border-l-4 border-indigo-600 bg-indigo-50/60 p-5 dark:bg-indigo-950/30">
+              <h2 className="text-base font-bold text-foreground">{t("quickAnswer")}</h2>
+              <ol className="mt-3 flex flex-col gap-2.5">
+                {quickPoints.map((point, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-600 text-[10px] font-bold tabular-nums text-white">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-sm leading-relaxed text-foreground">
+                      {point}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {tool && post.tool_slug ? (
+            <Link
+              href={`/tools/${tool.slug}`}
+              className="my-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-slate-50/60 px-4 py-3 text-sm font-medium text-indigo-600 hover:border-indigo-300 dark:bg-slate-900/40 dark:text-indigo-400"
+            >
+              <span>Try {tool.title} Free in Browser</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : null}
+
+          <div
+            className="blog-article"
+            dangerouslySetInnerHTML={{ __html: contentHtml }}
+          />
+
+          {faqs.length > 0 ? (
+            <section className="mt-10">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                {t("frequentlyAsked")}
+              </h2>
+              <div className="mt-4 flex flex-col">
+                {faqs.map((faq, index) => (
+                  <details
+                    key={index}
+                    className="group border-b border-border last:border-0"
+                  >
+                    <summary className="cursor-pointer list-none py-3 text-sm font-medium text-foreground hover:text-indigo-600">
+                      {faq.question}
+                    </summary>
+                    <p className="pb-3 text-sm leading-relaxed text-muted-foreground">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
               </div>
-            </header>
+            </section>
+          ) : null}
 
-            {post.cover_image_url ? (
-              <img
-                src={post.cover_image_url}
-                alt=""
-                className="aspect-[1200/630] w-full rounded-xl object-cover my-6"
-              />
-            ) : null}
+          {pageSources.length > 0 ? (
+            <section className="mt-10">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                {t("verifiedSources")}
+              </h2>
+              <ol className="mt-4 flex flex-col gap-2">
+                {pageSources.map((source, index) => (
+                  <li key={index} className="text-sm leading-relaxed">
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 underline underline-offset-4 dark:text-indigo-400"
+                    >
+                      [{index + 1}] {source.title} ↗
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
 
-            {quickPoints.length > 0 ? (
-              <section className="bg-indigo-50/60 dark:bg-indigo-950/30 border-l-4 border-indigo-600 rounded-r-xl p-5 my-6">
-                <h2 className="text-base font-bold text-foreground">{t("quickAnswer")}</h2>
-                <ol className="mt-3 flex flex-col gap-2.5">
-                  {quickPoints.map((point, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-600 text-[10px] font-bold tabular-nums text-white">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="text-sm leading-relaxed text-foreground">
-                        {point}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ) : null}
-
-            {tool && post.tool_slug ? (
+          {tool ? (
+            <section className="mt-10 rounded-xl bg-indigo-600 px-6 py-8 text-center text-white">
+              <h2 className="text-lg font-semibold">{t("readyToTry")}</h2>
+              <p className="mt-2 text-sm text-indigo-100">
+                {t("tryToolDescription", { tool: tool.title })}
+              </p>
               <Link
                 href={`/tools/${tool.slug}`}
-                className="my-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-slate-50/60 dark:bg-slate-900/40 px-4 py-3 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:border-indigo-300"
+                className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
               >
-                <span>Try {tool.title} Free in Browser</span>
-                <span aria-hidden="true">→</span>
+                {t("openTool")} →
               </Link>
-            ) : null}
-
-            <div
-              className="blog-article"
-              dangerouslySetInnerHTML={{ __html: contentHtml }}
-            />
-
-            {faqs.length > 0 ? (
-              <section className="mt-10">
-                <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                  {t("frequentlyAsked")}
-                </h2>
-                <div className="mt-4 flex flex-col gap-2">
-                  {faqs.map((faq, index) => (
-                    <details
-                      key={index}
-                      className="group rounded-xl border border-border bg-card"
-                    >
-                      <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-foreground hover:text-indigo-600">
-                        {faq.question}
-                      </summary>
-                      <p className="px-4 pb-3 text-sm leading-relaxed text-muted-foreground">
-                        {faq.answer}
-                      </p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {pageSources.length > 0 ? (
-              <section className="mt-10">
-                <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                  {t("verifiedSources")}
-                </h2>
-                <ol className="mt-4 flex flex-col gap-2">
-                  {pageSources.map((source, index) => (
-                    <li key={index} className="text-sm leading-relaxed">
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-indigo-600 dark:text-indigo-400 underline underline-offset-4"
-                      >
-                        [{index + 1}] {source.title} ↗
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ) : null}
-
-            {tool ? (
-              <section className="mt-10 rounded-xl bg-indigo-600 px-6 py-8 text-center text-white">
-                <h2 className="text-lg font-semibold">{t("readyToTry")}</h2>
-                <p className="mt-2 text-sm text-indigo-100">
-                  {t("tryToolDescription", { tool: tool.title })}
-                </p>
-                <Link
-                  href={`/tools/${tool.slug}`}
-                  className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
-                >
-                  {t("openTool")} →
-                </Link>
-              </section>
-            ) : null}
-          </div>
+            </section>
+          ) : null}
         </article>
 
         <aside className="min-w-0 lg:col-span-4">
-          <div className="sticky top-24 flex flex-col gap-6">
+          {/* One rail instead of three stacked cards: the sections are
+              separated by hairline dividers, not by their own borders. */}
+          <div className="sticky top-24 divide-y divide-border rounded-2xl border border-border/80 bg-card/80 backdrop-blur-xs">
             {headings.length > 0 ? (
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="p-5">
                 <h2 className="mb-4 text-xs font-semibold tracking-wider text-muted-foreground">
                   {t("onThisPage")}
                 </h2>
@@ -324,7 +325,7 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
                     <li key={index}>
                       <a
                         href={`#heading-${index}`}
-                        className="flex gap-2.5 rounded-lg px-2.5 py-2 text-[13px] leading-snug text-muted-foreground transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-indigo-600"
+                        className="flex gap-2.5 rounded-lg px-2.5 py-2 text-[13px] leading-snug text-muted-foreground transition-colors hover:bg-slate-50 hover:text-indigo-600 dark:hover:bg-slate-900/40"
                       >
                         <span className="shrink-0 font-semibold tabular-nums text-indigo-600">
                           {String(index + 1).padStart(2, "0")}
@@ -338,7 +339,7 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
             ) : null}
 
             {tool ? (
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="p-5">
                 <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   {t("launchToolTitle", { tool: tool.title })}
                 </h2>
@@ -354,16 +355,16 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
               </div>
             ) : null}
 
-            <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+            <div className="p-5">
               <h2 className="mb-4 text-xs font-semibold tracking-wider text-muted-foreground">
                 {t("relatedTools")}
               </h2>
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-1">
                 {relatedTools.map((related, index) => (
                   <Link
                     key={related.slug}
                     href={`/tools/${related.slug}`}
-                    className="flex items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 transition-colors hover:border-indigo-300"
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40"
                   >
                     <span className="shrink-0 text-[11px] font-bold tabular-nums text-indigo-600">
                       {String(index + 1).padStart(2, "0")}

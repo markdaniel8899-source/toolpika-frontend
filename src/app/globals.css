@@ -1895,6 +1895,32 @@ html.theme-transition .tp-tool-arrow {
   color: var(--muted-2);
 }
 
+/* Tailwind 3.x has no backdrop-blur-xs utility. Keep the requested class
+   working on every version with a light frosted-glass blur. */
+.backdrop-blur-xs {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* The blog guide search uses the same quiet focus as the other fields.
+   Without this, the global :focus-visible outline draws a heavy solid ring
+   around the input the moment it is clicked. */
+.tp-blog-search {
+  outline: 0;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.tp-blog-search:hover:not(:focus) {
+  border-color: var(--border-strong);
+}
+
+.tp-blog-search:focus,
+.tp-blog-search:focus-visible {
+  outline: 0;
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--focus-ring), var(--field-shadow);
+}
+
 /* Reveal wrappers create stacking contexts (filter/transform). Lift the
    search wrapper above the following trust row so the dropdown is not
    overlapped by it. Kept below the sticky header (z-index 50). */

@@ -141,7 +141,7 @@ export function BlogExplorer({
               setPage(1);
             }}
             placeholder="Search guides..."
-            className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-indigo-500"
+            className="tp-blog-search h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground"
           />
         </label>
       </div>
