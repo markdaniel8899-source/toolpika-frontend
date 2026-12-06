@@ -34,17 +34,6 @@ function readingTime(html: string): number {
   return Math.max(1, Math.round(text.trim().split(/\s+/).length / 200));
 }
 
-/** Break a long answer into short, readable points. */
-function toPoints(text: string | null): string[] {
-  if (!text?.trim()) return [];
-  return text
-    .replace(/([.!?])\s+/g, "$1|")
-    .split("|")
-    .map((point) => point.trim())
-    .filter(Boolean)
-    .slice(0, 5);
-}
-
 /** Give each h2 a stable id so the table of contents actually navigates. */
 function withHeadingIds(html: string): string {
   let index = 0;
@@ -113,7 +102,6 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
 
   const headings = extractHeadings(post.content);
   const contentHtml = withHeadingIds(post.content);
-  const quickPoints = toPoints(post.quick_answer);
   const faqs: Array<{ question: string; answer: string }> =
     Array.isArray(post.faq_json) ? post.faq_json : [];
   const tool = post.tool_slug ? await getVisibleTool(post.tool_slug) : null;
@@ -217,21 +205,12 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
             />
           ) : null}
 
-          {quickPoints.length > 0 ? (
+          {post.quick_answer?.trim() ? (
             <section className="my-6 rounded-xl border-l-4 border-indigo-600 bg-indigo-50/60 p-5 dark:bg-indigo-950/30">
               <h2 className="text-base font-bold text-foreground">{t("quickAnswer")}</h2>
-              <ol className="mt-3 flex flex-col gap-2.5">
-                {quickPoints.map((point, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-600 text-[10px] font-bold tabular-nums text-white">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-sm leading-relaxed text-foreground">
-                      {point}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <p className="mt-3 text-sm leading-relaxed text-foreground">
+                {post.quick_answer}
+              </p>
             </section>
           ) : null}
 
