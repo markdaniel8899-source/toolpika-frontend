@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/site-url";
-import { categories, getLiveTools, isCategoryIndexable } from "@/lib/tools/registry";
+import { categories } from "@/lib/tools/registry";
+import { getVisibleTools } from "@/lib/tools/visibility";
 import { createClient } from "@/lib/supabase/server";
 
 const SITE_URL = getSiteUrl();
@@ -18,7 +19,11 @@ interface BlogPost {
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales = routing.locales;
-  const tools = getLiveTools();
+  const tools = await getVisibleTools();
+  const indexableCategories = categories.filter(
+    (category) =>
+      tools.filter((tool) => tool.category === category.slug).length >= 3,
+  );
 
   // Fetch published blog posts from Supabase (gracefully degraded if unavailable).
   let blogPosts: BlogPost[] = [];
@@ -48,9 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/privacy",
       "/terms",
       "/contact",
-      ...categories
-        .filter((category) => isCategoryIndexable(category.slug))
-        .map((category) => `/category/${category.slug}`),
+      ...indexableCategories.map(
+        (category) => `/category/${category.slug}`,
+      ),
       ...tools.map((tool) => `/tools/${tool.slug}`),
       // Blog index and individual posts.
       "/blog",

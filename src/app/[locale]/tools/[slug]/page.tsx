@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getSiteUrl } from "@/lib/site-url";
 import {
-  getTool,
   getLiveTools,
-  getToolsByCategory,
   toolTitleKey,
   toolSeoTitleKey,
   toolSeoDescriptionKey,
 } from "@/lib/tools/registry";
+import {
+  getVisibleTool,
+  getVisibleTools,
+  getVisibleToolsByCategory,
+} from "@/lib/tools/visibility";
 import { getToolPageContent } from "@/lib/tools/tool-content";
 import { buildToolSchemas } from "@/lib/tools/tool-schema";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
@@ -265,7 +268,7 @@ export async function generateMetadata({
   params,
 }: LocalePageProps): Promise<Metadata> {
   const { slug, locale } = await params;
-  const tool = getTool(slug);
+  const tool = await getVisibleTool(slug);
   const t = await getTranslations({ locale, namespace: "tools" });
   if (!tool) return { title: t("notFound") };
 
@@ -324,7 +327,7 @@ function getCategoryLabel(
 
 export default async function ToolPage({ params }: LocalePageProps) {
   const { slug, locale } = await params;
-  const tool = getTool(slug);
+  const tool = await getVisibleTool(slug);
   if (!tool) notFound();
 
   const t = await getTranslations({ locale, namespace: "tools" });
@@ -342,18 +345,23 @@ export default async function ToolPage({ params }: LocalePageProps) {
 
   // Hand-picked related tools where they exist; same-category tools first
   // otherwise, with top popular as a fallback when fewer than three.
+  const visibleTools = await getVisibleTools();
+  const visibleToolsBySlug = new Map(
+    visibleTools.map((visibleTool) => [visibleTool.slug, visibleTool]),
+  );
+  const categoryTools = await getVisibleToolsByCategory(tool.category);
   const related = (() => {
     const curated = (CURATED_RELATED[slug] ?? [])
-      .map((relatedSlug) => getTool(relatedSlug))
+      .map((relatedSlug) => visibleToolsBySlug.get(relatedSlug))
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
     if (curated.length > 0) return curated;
 
-    const list = getToolsByCategory(tool.category)
+    const list = categoryTools
       .filter((item) => item.slug !== tool.slug)
       .slice(0, 4);
     if (list.length < 3) {
       const seen = new Set([tool.slug, ...list.map((item) => item.slug)]);
-      for (const fallback of getLiveTools()) {
+      for (const fallback of visibleTools) {
         if (list.length >= 4) break;
         if (!seen.has(fallback.slug)) {
           list.push(fallback);
@@ -367,7 +375,7 @@ export default async function ToolPage({ params }: LocalePageProps) {
   const contextualSlug = CONTEXTUAL_TOOL[slug];
   const contextualToolBase =
     related.find((item) => item.slug === contextualSlug) ??
-    (contextualSlug ? getTool(contextualSlug) : undefined) ??
+    (contextualSlug ? visibleToolsBySlug.get(contextualSlug) : undefined) ??
     related[0];
   const contextualTool = contextualToolBase
     ? {

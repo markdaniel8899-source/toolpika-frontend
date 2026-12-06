@@ -1,10 +1,14 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { scoreSeo } from "@/lib/admin/seo";
+import { getBackendUrl } from "@/lib/backend-client";
+import { routing } from "@/i18n/routing";
+import { getTool } from "@/lib/tools/registry";
+import { TOOLS_CACHE_TAG } from "@/lib/tools/visibility";
 import type { FormState } from "@/lib/admin/types";
 
 async function requireUser() {
@@ -14,6 +18,22 @@ async function requireUser() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
   return supabase;
+}
+
+/**
+ * A client that can write.
+ *
+ * The service-role client is preferred because it is not affected by RLS, but
+ * a deployment without the secret key still has to work: the admin's own
+ * session is used instead.
+ */
+async function writeClient() {
+  await requireUser();
+  try {
+    return await createAdminClient();
+  } catch {
+    return await createClient();
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -137,45 +157,167 @@ export async function saveTool(
   return { status: "success" };
 }
 
-export async function deleteTool(id: string): Promise<void> {
-  const supabase = await requireUser();
+/** Registry-backed rows carry this prefix until they have a database id. */
+const REGISTRY_ID_PREFIX = "registry-";
 
-  let slug = "";
-  if (id.startsWith("registry-")) {
-    // Placeholder rows have no database record - hide the registry slug instead.
-    slug = id.slice("registry-".length);
-  } else {
-    const { data: row } = await supabase
+/**
+ * Expire every public page that shows the tool catalogue.
+ *
+ * A removed tool has to disappear from the live site immediately, so the
+ * cached catalogue data and the cached pages are both expired.
+ */
+function revalidatePublicToolRoutes(slugs: string[]) {
+  // The cached catalogue data is expired first, so the next render reads the
+  // fresh hidden set instead of the old one.
+  updateTag(TOOLS_CACHE_TAG);
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/all-tools`);
+    revalidatePath(`/${locale}/categories`);
+    revalidatePath(`/${locale}/category/[slug]`, "page");
+    revalidatePath(`/${locale}/tools/[slug]`, "page");
+    revalidatePath(`/${locale}/popular`);
+    revalidatePath(`/${locale}/new`);
+  }
+  revalidatePath("/sitemap.xml");
+
+  for (const slug of slugs) {
+    revalidatePath(`/en/tools/${slug}`);
+  }
+}
+
+/**
+ * Hide tool slugs from the live catalogue.
+ *
+ * The registry ships most of the catalogue, so a shipped tool is never
+ * deleted: its Supabase row is upserted with `status = "hidden"` and the slug
+ * is added to `site_settings.hidden_tools`. Both are read by the public site.
+ */
+async function hideToolSlugs(
+  admin: Awaited<ReturnType<typeof createAdminClient>>,
+  slugs: string[],
+) {
+  const unique = [...new Set(slugs.map((slug) => slug.trim()).filter(Boolean))];
+  if (!unique.length) return;
+
+  const { data: existing, error: readError } = await admin
+    .from("tools")
+    .select("slug")
+    .in("slug", unique);
+  if (readError) {
+    throw new Error(`Could not read the tool: ${readError.message}`);
+  }
+
+  const known = new Set((existing ?? []).map((row) => String(row.slug ?? "")));
+  const missing = unique.filter((slug) => !known.has(slug));
+
+  if (missing.length) {
+    const rows = missing.map((slug) => {
+      const registryTool = getTool(slug);
+      return {
+        slug,
+        title: registryTool?.title ?? slug,
+        category: registryTool?.category ?? "other",
+        description: registryTool?.description ?? "",
+        status: "hidden",
+      };
+    });
+    const { error } = await admin.from("tools").insert(rows);
+    if (error) throw new Error(`Could not hide the tool: ${error.message}`);
+  }
+
+  for (const slug of unique) {
+    const { error } = await admin
+      .from("tools")
+      .update({ status: "hidden", updated_at: new Date().toISOString() })
+      .eq("slug", slug);
+    if (error) throw new Error(`Could not hide the tool: ${error.message}`);
+  }
+
+  // The slug list is the second source of truth the public site reads.
+  const { data: setting } = await admin
+    .from("site_settings")
+    .select("value")
+    .eq("key", "hidden_tools")
+    .maybeSingle();
+  const hidden = new Set(
+    String(setting?.value || "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+  for (const slug of unique) hidden.add(slug);
+
+  const { error: settingError } = await admin
+    .from("site_settings")
+    .upsert(
+      {
+        key: "hidden_tools",
+        value: [...hidden].join(","),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "key" },
+    );
+  if (settingError) {
+    throw new Error(`Tool hidden, but it may reappear: ${settingError.message}`);
+  }
+}
+
+/** Removes one tool from the live catalogue. */
+export async function deleteTool(id: string): Promise<void> {
+  await deleteTools([id]);
+}
+
+/**
+ * Removes tools from the live catalogue.
+ *
+ * Registry-backed tools ship in `registry.ts`, so removing one means hiding
+ * the slug. Database-only tools are deleted outright. Either way the public
+ * pages are revalidated, so the tool disappears from the live site at once.
+ */
+export async function deleteTools(ids: string[]): Promise<number> {
+  const admin = await writeClient();
+
+  const registrySlugs: string[] = [];
+  let deleted = 0;
+
+  for (const raw of ids) {
+    const id = raw.trim();
+    if (!id) continue;
+
+    if (id.startsWith(REGISTRY_ID_PREFIX)) {
+      registrySlugs.push(id.slice(REGISTRY_ID_PREFIX.length));
+      continue;
+    }
+
+    const { data: row } = await admin
       .from("tools")
       .select("slug")
       .eq("id", id)
       .maybeSingle();
-    slug = String(row?.slug || "");
-    const { error } = await supabase.from("tools").delete().eq("id", id);
-    if (error) throw new Error(`Could not delete tool: ${error.message}`);
-  }
+    const slug = String(row?.slug || "");
 
-  if (slug) {
-    const { data: setting } = await supabase
-      .from("site_settings")
-      .select("value")
-      .eq("key", "hidden_tools")
-      .maybeSingle();
-    const hidden = String(setting?.value || "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-    if (!hidden.includes(slug)) hidden.push(slug);
-    const { error: settingError } = await supabase
-      .from("site_settings")
-      .upsert({ key: "hidden_tools", value: hidden.join(",") }, { onConflict: "key" });
-    if (settingError) {
-      throw new Error(`Tool deleted, but it may reappear: ${settingError.message}`);
+    if (slug && getTool(slug)) {
+      // A shipped tool is hidden, not deleted: its overrides stay in the row.
+      registrySlugs.push(slug);
+      continue;
     }
+
+    const { error } = await admin.from("tools").delete().eq("id", id);
+    if (error) throw new Error(`Could not delete tool: ${error.message}`);
+    deleted += 1;
   }
 
+  if (registrySlugs.length) {
+    await hideToolSlugs(admin, registrySlugs);
+  }
+
+  revalidatePublicToolRoutes(registrySlugs);
   revalidatePath("/admin/tools");
   revalidatePath("/admin");
+
+  return deleted + registrySlugs.length;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -211,13 +353,21 @@ export async function updateRequestStatus(
 
 /** Permanently removes a tool request or contact message from the inbox. */
 export async function deleteRequest(id: string): Promise<void> {
-  const supabase = await requireUser();
+  await deleteRequests([id]);
+}
 
-  const { error } = await supabase.from("inbox_messages").delete().eq("id", id);
+/** Permanently removes several inbox messages in one go. */
+export async function deleteRequests(ids: string[]): Promise<number> {
+  const admin = await writeClient();
+  const clean = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+  if (!clean.length) return 0;
+
+  const { error } = await admin.from("inbox_messages").delete().in("id", clean);
   if (error) throw new Error(`Could not delete message: ${error.message}`);
 
   revalidatePath("/admin/requests");
   revalidatePath("/admin");
+  return clean.length;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -330,21 +480,64 @@ export async function savePost(
   return { status: "success" };
 }
 
+/**
+ * Ask the backend to remove the stored cover image for a post.
+ *
+ * The object store credentials live in the research backend, so the cleanup
+ * goes through its admin endpoint. A failure here must never keep the post
+ * itself from being deleted, so the error is logged and swallowed.
+ */
+async function deletePostCover(slug: string): Promise<void> {
+  try {
+    const base = getBackendUrl();
+    await fetch(`${base}/api/admin/posts/cover`, {
+      method: "DELETE",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ slug }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (error) {
+    console.warn("[admin] could not remove the post cover:", error);
+  }
+}
+
+/** Removes one blog post and its stored cover image. */
 export async function deletePost(id: string): Promise<void> {
-  await requireUser();
-  const supabase = await createAdminClient();
-  const { data: existing } = await supabase
+  await deletePosts([id]);
+}
+
+/** Removes several blog posts and their stored cover images. */
+export async function deletePosts(ids: string[]): Promise<number> {
+  const admin = await writeClient();
+  const clean = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+  if (!clean.length) return 0;
+
+  const { data: rows, error: readError } = await admin
     .from("posts")
-    .select("slug")
-    .eq("id", id)
-    .maybeSingle();
-  const { error } = await supabase.from("posts").delete().eq("id", id);
+    .select("id,slug")
+    .in("id", clean);
+  if (readError) throw new Error(`Could not read the post: ${readError.message}`);
+
+  const { error } = await admin.from("posts").delete().in("id", clean);
   if (error) throw new Error(`Could not delete post: ${error.message}`);
+
+  // The cover image lives in object storage, so it is removed separately.
+  for (const row of rows ?? []) {
+    const slug = String(row.slug || "");
+    if (slug) await deletePostCover(slug);
+  }
 
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
-  revalidatePath("/en/blog");
-  if (existing?.slug) revalidatePath(`/en/blog/${existing.slug}`);
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}/blog`);
+    revalidatePath(`/${locale}/blog/[slug]`, "page");
+  }
+  return clean.length;
 }
 
 export async function togglePostStatus(id: string, status: "draft" | "published"): Promise<void> {

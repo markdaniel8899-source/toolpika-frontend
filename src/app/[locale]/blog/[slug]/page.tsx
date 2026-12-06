@@ -5,7 +5,7 @@ import { localizedAlternates } from "@/lib/seo/alternates";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-import { getLiveTools, getTool } from "@/lib/tools/registry";
+import { getVisibleTool, getVisibleTools } from "@/lib/tools/visibility";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 
@@ -116,19 +116,19 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
   const quickPoints = toPoints(post.quick_answer);
   const faqs: Array<{ question: string; answer: string }> =
     Array.isArray(post.faq_json) ? post.faq_json : [];
-  const tool = post.tool_slug ? getTool(post.tool_slug) : null;
+  const tool = post.tool_slug ? await getVisibleTool(post.tool_slug) : null;
   const pageSources: Array<{ title: string; url: string }> =
     Array.isArray(post.sources_json) ? post.sources_json : [];
   const categoryLabel = post.category
     ? CATEGORY_LABELS[post.category] ?? post.category
     : "";
 
-  const liveTools = getLiveTools();
-  const sameCategory = liveTools.filter(
+  const visibleTools = await getVisibleTools();
+  const sameCategory = visibleTools.filter(
     (candidate) =>
       candidate.category === post.category && candidate.slug !== post.tool_slug,
   );
-  const others = liveTools.filter(
+  const others = visibleTools.filter(
     (candidate) =>
       candidate.slug !== post.tool_slug &&
       !sameCategory.some((item) => item.slug === candidate.slug),

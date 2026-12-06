@@ -7,10 +7,10 @@ import { AllToolsBrowser } from "@/components/tools/all-tools-browser";
 import { PillCta } from "@/components/ui/pill-cta";
 import {
   categories,
-  getLiveTools,
   categoryKey,
   toolTitleKey,
 } from "@/lib/tools/registry";
+import { getVisibleTools } from "@/lib/tools/visibility";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildToolListSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
@@ -34,7 +34,7 @@ export default async function AllToolsPage({ params }: LocalePageProps) {
   const home = await getTranslations({ locale, namespace: "home" });
   const allTools = await getTranslations({ locale, namespace: "allTools" });
   const tTools = await getTranslations({ locale, namespace: "tools" });
-  const tools = getLiveTools();
+  const tools = await getVisibleTools();
   const siteUrl = getSiteUrl();
   const schemas = buildToolListSchemas({
     locale,
@@ -67,7 +67,7 @@ export default async function AllToolsPage({ params }: LocalePageProps) {
       </section>
 
       <div style={{ maxWidth: 680, margin: "0 auto 16px" }}>
-        <SearchBar />
+        <SearchBar tools={tools} />
       </div>
 
       <AllToolsBrowser

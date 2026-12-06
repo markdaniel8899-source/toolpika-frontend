@@ -9,11 +9,10 @@ import { HeroDemo } from "@/components/hero/HeroDemo";
 import { PillCta } from "@/components/ui/pill-cta";
 import {
   categories,
-  getLiveTools,
-  getPopularTools,
   categoryKey,
   toolTitleKey,
 } from "@/lib/tools/registry";
+import { getVisibleTools } from "@/lib/tools/visibility";
 import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 import { JsonLdScripts } from "@/components/seo/json-ld";
@@ -29,8 +28,8 @@ export default async function HomePage({ params }: LocalePageProps) {
   const t = await getTranslations({ locale, namespace: "home" });
   const tTools = await getTranslations({ locale, namespace: "tools" });
   const tMeta = await getTranslations({ locale, namespace: "meta" });
-  const tools = getLiveTools();
-  const featuredTools = getPopularTools(4);
+  const tools = await getVisibleTools();
+  const featuredTools = tools.slice(0, 4);
   const siteUrl = getSiteUrl();
   const schemas = buildToolListSchemas({
     locale,
@@ -64,7 +63,7 @@ export default async function HomePage({ params }: LocalePageProps) {
             <p className="tp-lede">{t("subtitle")}</p>
           </Reveal>
           <Reveal delay={450} className="tp-search-reveal">
-            <SearchBar />
+            <SearchBar tools={tools} />
           </Reveal>
           <Reveal delay={560}>
             <div className="tp-trust" aria-label={t("promisesLabel")}>

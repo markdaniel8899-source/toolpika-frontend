@@ -59,6 +59,27 @@ export type UltronMode =
   | "competitor_compare"
   | "web_research";
 
+/** The kind of record an Ultron deletion proposal covers. */
+export type PendingDeleteEntity = "post" | "tool" | "message" | "idea";
+
+/** How many records a proposal covers. */
+export type PendingDeleteScope = "one" | "all" | "category";
+
+/**
+ * A removal Ultron proposed.
+ *
+ * The backend never deletes anything: it proposes the exact records and the
+ * admin UI runs the removal itself, only after an explicit Allow.
+ */
+export interface PendingDeleteAction {
+  op: "delete";
+  entity: PendingDeleteEntity;
+  scope: PendingDeleteScope;
+  ids: string[];
+  labels: string[];
+  count: number;
+}
+
 export interface ChatResponse {
   reply: string;
   action: "chat" | "web_research" | "competitor_compare" | string;
@@ -68,7 +89,9 @@ export interface ChatResponse {
   ideas: ToolIdea[];
   research?: { sources_count?: number; queries_run?: number };
   context_tool_count?: number;
-  pending_action?: { kind: string; id: string; label: string } | null;
+  pending_action?: PendingDeleteAction | null;
+  /** The routed intent: greet, advice, research, audit, delete or chat. */
+  intent?: string;
 }
 
 export class BackendError extends Error {
@@ -175,17 +198,33 @@ export function checkBackendStatus(): Promise<BackendStatus> {
  *
  * The backend routes the turn itself with its LLM intent router, so `mode` is
  * optional: pass one only when the UI already knows what the owner asked for.
+ *
+ * `sessionId` identifies the conversation in the backend's 24-hour memory, so
+ * "teno ko remove ker do" can still resolve the records listed a moment ago,
+ * even after a refresh or on another device.
+ *
+ * `pendingAction` is the removal card that is currently open. Sending it
+ * keeps the follow-up wording ("all of them", "teno") pointing at exactly the
+ * records the admin is looking at.
  */
 export function chatWithStrategist(
   message: string,
   mode?: UltronMode | "chat" | "research",
   history: ChatTurn[] = [],
+  sessionId?: string,
+  pendingAction?: PendingDeleteAction | null,
 ): Promise<ChatResponse> {
   return request<ChatResponse>(
     "/api/admin/chat",
     {
       method: "POST",
-      body: JSON.stringify({ message, mode: mode ?? null, history }),
+      body: JSON.stringify({
+        message,
+        mode: mode ?? null,
+        history,
+        session_id: sessionId ?? null,
+        pending_action: pendingAction ?? null,
+      }),
     },
     180_000,
   );

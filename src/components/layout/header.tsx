@@ -16,12 +16,10 @@ import { useRecentlyUsed } from "@/hooks/use-recently-used";
 import { HeaderSearch } from "@/components/layout/header-search";
 import {
   categories,
-  getLiveTools,
-  getPopularTools,
-  getTool,
   categoryKey,
   toolTitleKey,
   toolDescriptionKey,
+  type Tool,
 } from "@/lib/tools/registry";
 
 const LOCALES: { code: Locale; label: string }[] = [
@@ -37,7 +35,9 @@ const LOCALES: { code: Locale; label: string }[] = [
   { code: "hi", label: "हिन्दी" },
 ];
 
-export function Header() {
+const EMPTY_TOOLS: Tool[] = [];
+
+export function Header({ tools = EMPTY_TOOLS }: { tools?: Tool[] }) {
   const t = useTranslations("nav");
   const tTools = useTranslations("tools");
   const tFooter = useTranslations("footer");
@@ -108,19 +108,19 @@ export function Header() {
 
   const savedTools = isLoaded
     ? wishlist
-        .map((slug) => getTool(slug))
-        .filter((tool): tool is NonNullable<ReturnType<typeof getTool>> => Boolean(tool))
+        .map((slug) => tools.find((tool) => tool.slug === slug))
+        .filter((tool): tool is Tool => Boolean(tool))
     : [];
   const recentTools = recentLoaded
     ? recent
-        .map((slug) => getTool(slug))
-        .filter((tool): tool is NonNullable<ReturnType<typeof getTool>> => Boolean(tool))
+        .map((slug) => tools.find((tool) => tool.slug === slug))
+        .filter((tool): tool is Tool => Boolean(tool))
     : [];
   const searchLabel = (key: string, fallback: string) =>
     tSearch.has(key) ? tSearch(key) : fallback;
 
-  const allTools = getLiveTools();
-  const popularTools = getPopularTools(5);
+  const allTools = tools;
+  const popularTools = allTools.slice(0, 5);
   const toolGroups = categories.map((category) => ({
     slug: category.slug,
     Icon: category.Icon,
@@ -235,7 +235,7 @@ export function Header() {
         </nav>
 
         <div className="tp-header-actions">
-          <HeaderSearch />
+          <HeaderSearch tools={tools} />
 
           <Dropdown
             id="site-language"

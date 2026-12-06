@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/alternates";
 import { getTranslations } from "next-intl/server";
 import { ToolCard } from "@/components/tools/tool-card";
-import { categories, getToolsByCategory, categoryKey } from "@/lib/tools/registry";
+import { categories, categoryKey } from "@/lib/tools/registry";
+import { getVisibleToolsByCategory } from "@/lib/tools/visibility";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildToolListSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
@@ -26,6 +27,12 @@ export default async function CategoriesPage({ params }: LocalePageProps) {
   const category = await getTranslations({ locale, namespace: "category" });
   const tTools = await getTranslations({ locale, namespace: "tools" });
   const siteUrl = getSiteUrl();
+  const categoryTools = await Promise.all(
+    categories.map(async (item) => ({
+      item,
+      tools: await getVisibleToolsByCategory(item.slug),
+    })),
+  );
   const schemas = buildToolListSchemas({
     locale,
     siteUrl,
@@ -53,21 +60,18 @@ export default async function CategoriesPage({ params }: LocalePageProps) {
       </section>
 
       <div className="tp-category-sections">
-        {categories.map((item) => {
-          const tools = getToolsByCategory(item.slug);
-          return (
-            <section key={item.slug} className="tp-category-section">
-              <div className="tp-category-section-head">
-                <h2>{tTools(categoryKey(item.slug))}</h2>
-              </div>
-              <div className="tp-tool-grid">
-                {tools.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        {categoryTools.map(({ item, tools }) => (
+          <section key={item.slug} className="tp-category-section">
+            <div className="tp-category-section-head">
+              <h2>{tTools(categoryKey(item.slug))}</h2>
+            </div>
+            <div className="tp-tool-grid">
+              {tools.map((tool) => (
+                <ToolCard key={tool.slug} tool={tool} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </main>
   );

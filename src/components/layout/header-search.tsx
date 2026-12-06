@@ -4,12 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { getLiveTools, getTool, toolTitleKey } from "@/lib/tools/registry";
+import { toolTitleKey, type Tool } from "@/lib/tools/registry";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useRecentlyUsed } from "@/hooks/use-recently-used";
 
+const EMPTY_TOOLS: Tool[] = [];
+
 /** Header search with a browser-local "Recently used" list when input is empty. */
-export function HeaderSearch() {
+export function HeaderSearch({ tools = EMPTY_TOOLS }: { tools?: Tool[] }) {
   const t = useTranslations("search");
   const tTools = useTranslations("tools");
   const router = useRouter();
@@ -22,7 +24,6 @@ export function HeaderSearch() {
   const label = (key: string, fallback: string) =>
     t.has(key) ? t(key) : fallback;
 
-  const tools = useMemo(() => getLiveTools(), []);
   const results = useMemo(() => {
     const value = query.trim().toLowerCase();
     if (!value) return [];
@@ -34,10 +35,12 @@ export function HeaderSearch() {
       .slice(0, 6);
   }, [query, tools, tTools]);
 
-  const recentTools = useMemo(
-    () => recent.map((slug) => getTool(slug)).filter((tool) => Boolean(tool)),
-    [recent],
-  );
+  const recentTools = useMemo(() => {
+    const toolsBySlug = new Map(tools.map((tool) => [tool.slug, tool]));
+    return recent
+      .map((slug) => toolsBySlug.get(slug))
+      .filter((tool): tool is Tool => Boolean(tool));
+  }, [recent, tools]);
 
   useEffect(() => {
     if (!open) return;

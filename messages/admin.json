@@ -348,7 +348,22 @@
     "actionSaved": "Idea updated.",
     "removed": "Idea removed.",
     "removedMany": "Removed {count} ideas.",
-    "confirmRemove": "Confirm remove"
+    "confirmRemove": "Confirm remove",
+    "allowRemoval": "Allow removal",
+    "denyRemoval": "Deny",
+    "deleteCardTitle": "Remove {count} {entity}?",
+    "deleteCardMore": "+{count} more",
+    "removedRecords": "Removed {count} {entity}.",
+    "removalAllowed": "Removal allowed - the records are gone.",
+    "removalDenied": "Denied - nothing was removed.",
+    "entityPost": "post",
+    "entityPosts": "posts",
+    "entityTool": "tool",
+    "entityTools": "tools",
+    "entityMessage": "message",
+    "entityMessages": "messages",
+    "entityIdea": "idea",
+    "entityIdeas": "ideas"
   },
   "pipeline": {
     "title": "Autoblog pipeline",

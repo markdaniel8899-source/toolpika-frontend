@@ -1848,6 +1848,97 @@ html:has([data-admin="true"]) {
   font-size: 12px;
 }
 
+/* The single Allow / Deny card for a proposed removal. */
+.ap-delete-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--ap-danger) 28%, var(--ap-line));
+  border-radius: var(--ap-radius-sm);
+  background: color-mix(in srgb, var(--ap-danger) 6%, var(--ap-field));
+}
+
+.ap-delete-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ap-danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ap-delete-card-head svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.ap-delete-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow-y: auto;
+  list-style: none;
+  color: var(--ap-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ap-delete-card-list li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.ap-delete-card-list li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ap-danger) 60%, transparent);
+}
+
+.ap-delete-card-more {
+  color: var(--ap-muted);
+  font-style: italic;
+}
+
+.ap-delete-card-more::before {
+  display: none;
+}
+
+.ap-delete-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ap-delete-card-actions .ap-btn {
+  font-size: 12px;
+}
+
+/* The line that reports what the Allow / Deny press did. */
+.ap-delete-outcome {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ap-delete-outcome--allowed {
+  color: var(--ap-success);
+}
+
+.ap-delete-outcome--denied {
+  color: var(--ap-muted);
+}
+
 .ap-previews-link {
   align-self: flex-start;
 }

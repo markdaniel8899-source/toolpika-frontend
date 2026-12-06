@@ -9,7 +9,11 @@ import {
 } from "lucide-react";
 
 import { adminMessages } from "@/lib/admin/messages";
-import { deletePost, deleteRequest, deleteTool } from "@/app/admin/actions";
+import {
+  deletePosts,
+  deleteRequests,
+  deleteTools,
+} from "@/app/admin/actions";
 import {
   deleteIdeas,
   listIdeas,
@@ -19,17 +23,21 @@ import {
 } from "@/lib/admin/ideas-client";
 import { classifyUltronIntent, type UltronMode } from "@/lib/admin/ultron-intent";
 import {
+  clearChatSessionId,
   clearStoredChat,
+  readChatSessionId,
   readStoredChat,
   writeStoredChat,
 } from "@/lib/admin/chat-storage";
 import { IdeaPreviewCard } from "@/components/admin/ideas/idea-card";
 import { SavedIdeasWorkspace } from "@/components/admin/ideas/saved-ideas-workspace";
+import { DeleteConfirmCard, entityLabel } from "@/components/admin/ideas/delete-confirm-card";
 import { Markdown } from "@/components/admin/ideas/markdown";
 import {
   BackendError,
   chatWithStrategist,
   type ChatTurn,
+  type PendingDeleteAction,
   type ToolIdea as ChatToolIdea,
 } from "@/lib/backend-client";
 
@@ -43,8 +51,10 @@ interface ChatMessage {
   pending?: UltronMode;
   /** Ideas returned by a research run, shown as inline preview cards. */
   ideas?: ChatToolIdea[];
-  /** A removal Ultron found, waiting for the admin to approve it. */
-  confirmDelete?: { kind: string; id: string; label: string };
+  /** A removal Ultron found, waiting for the admin to allow or deny it. */
+  deleteAction?: PendingDeleteAction;
+  /** Set once the admin resolved the removal card. */
+  deleteOutcome?: "allowed" | "denied";
   /** True when the message reports a failure. */
   failed?: boolean;
 }
@@ -180,6 +190,9 @@ export default function AdminIdeasPage() {
     setMessages([]);
     setInput("");
     clearStoredChat();
+    // A new conversation starts with a new session, so the backend's
+    // 24-hour memory never leaks into it.
+    clearChatSessionId();
     inputRef.current?.focus();
   }
 
@@ -188,6 +201,22 @@ export default function AdminIdeasPage() {
     if (next === "saved") {
       void loadIdeas();
     }
+  }
+
+  /** The prior turns that are sent to the backend as context. */
+  function chatHistory(): ChatTurn[] {
+    return messages
+      .filter((message) => !message.pending && message.content)
+      .map((message) => ({ role: message.role, content: message.content }));
+  }
+
+  /** The removal card that is currently open, if there is one. */
+  function openDeleteAction(): PendingDeleteAction | undefined {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const action = messages[index].deleteAction;
+      if (action) return action;
+    }
+    return undefined;
   }
 
   async function handleSend(
@@ -202,9 +231,7 @@ export default function AdminIdeasPage() {
     // immediately. The backend re-routes with its LLM intent router and
     // answers with the mode it actually used.
     const pending = classifyUltronIntent(text);
-    const history: ChatTurn[] = messages
-      .filter((message) => !message.pending && message.content)
-      .map((message) => ({ role: message.role, content: message.content }));
+    const history = chatHistory();
 
     const pendingId = newId();
     setMessages((previous) => [
@@ -216,7 +243,16 @@ export default function AdminIdeasPage() {
     setBusy(true);
 
     try {
-      const result = await chatWithStrategist(text, undefined, history);
+      const result = await chatWithStrategist(
+        text,
+        undefined,
+        history,
+        readChatSessionId(),
+        openDeleteAction(),
+      );
+      const approved = result.action === "delete_approved";
+      const denied = result.action === "delete_denied";
+
       setMessages((previous) =>
         previous.map((message) =>
           message.id === pendingId
@@ -225,9 +261,17 @@ export default function AdminIdeasPage() {
                 role: "assistant",
                 content: result.reply,
                 ideas: result.ideas?.length ? result.ideas : undefined,
-                confirmDelete:
-                  result.action === "delete_confirm" && result.pending_action?.id
+                deleteAction:
+                  !approved &&
+                  !denied &&
+                  result.pending_action?.op === "delete" &&
+                  result.pending_action.ids.length
                     ? result.pending_action
+                    : undefined,
+                deleteOutcome: approved
+                  ? "allowed"
+                  : denied
+                    ? "denied"
                     : undefined,
               }
             : message,
@@ -243,7 +287,7 @@ export default function AdminIdeasPage() {
         await loadIdeas({ silent: true, merge: true });
       }
 
-      if (result.action === "delete_approved" && result.pending_action?.id) {
+      if (approved && result.pending_action?.op === "delete") {
         await executeDelete(result.pending_action);
       }
     } catch (error) {
@@ -267,25 +311,86 @@ export default function AdminIdeasPage() {
     }
   }
 
+  /**
+   * Resolve the open removal card.
+   *
+   * Allow runs the removal through the authenticated admin actions; Deny
+   * leaves the database untouched. Either way the backend is told what
+   * happened, so its 24-hour memory never keeps a stale proposal alive.
+   */
+  async function resolveDelete(
+    messageId: string,
+    decision: "allow" | "deny",
+  ) {
+    if (busy) return;
+    const card = messages.find((message) => message.id === messageId)?.deleteAction;
+    setBusy(true);
+
+    try {
+      const result = await chatWithStrategist(
+        decision === "allow" ? "allow" : "no",
+        undefined,
+        chatHistory(),
+        readChatSessionId(),
+        card,
+      );
+
+      if (decision === "allow") {
+        const action =
+          result.pending_action?.op === "delete" && result.pending_action.ids.length
+            ? result.pending_action
+            : card;
+        if (action) await executeDelete(action);
+      }
+
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === messageId
+            ? {
+                ...message,
+                content: result.reply || message.content,
+                deleteAction: undefined,
+                deleteOutcome: decision === "allow" ? "allowed" : "denied",
+              }
+            : message,
+        ),
+      );
+    } catch (error) {
+      notify({
+        tone: "error",
+        text: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // The backend only proposes a removal. Execution happens here, through the
   // authenticated admin actions, so the database and the UI change together.
-  async function executeDelete(action: {
-    kind: string;
-    id: string;
-    label: string;
-  }) {
+  async function executeDelete(action: PendingDeleteAction) {
+    const ids = action.ids.filter(Boolean);
+    if (!ids.length) return;
     try {
-      if (action.kind === "idea") {
-        await deleteIdeas([action.id]);
-        setIdeas((previous) => previous.filter((idea) => idea.id !== action.id));
-      } else if (action.kind === "post") {
-        await deletePost(action.id);
-      } else if (action.kind === "tool") {
-        await deleteTool(action.id);
-      } else if (action.kind === "message") {
-        await deleteRequest(action.id);
+      if (action.entity === "idea") {
+        // The API removes at most 15 rows per call - one page at a time.
+        for (let index = 0; index < ids.length; index += 15) {
+          await deleteIdeas(ids.slice(index, index + 15));
+        }
+        const removed = new Set(ids);
+        setIdeas((previous) => previous.filter((idea) => !removed.has(idea.id)));
+      } else if (action.entity === "post") {
+        await deletePosts(ids);
+      } else if (action.entity === "tool") {
+        await deleteTools(ids);
+      } else if (action.entity === "message") {
+        await deleteRequests(ids);
       }
-      notify({ tone: "success", text: `${action.label} removed.` });
+      notify({
+        tone: "success",
+        text: t.removedRecords
+          .replace("{count}", String(ids.length))
+          .replace("{entity}", entityLabel(action.entity, ids.length)),
+      });
     } catch (error) {
       notify({
         tone: "error",
@@ -468,17 +573,23 @@ export default function AdminIdeasPage() {
                           </div>
                         ) : null}
 
-                        {message.confirmDelete ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              void handleSend(null, `confirm delete ${message.confirmDelete!.kind} ${message.confirmDelete!.id}`)
-                            }
-                            className="ap-btn ap-btn--danger ap-confirm-remove"
+                        {message.deleteAction ? (
+                          <DeleteConfirmCard
+                            action={message.deleteAction}
+                            busy={busy}
+                            onAllow={() => void resolveDelete(message.id, "allow")}
+                            onDeny={() => void resolveDelete(message.id, "deny")}
+                          />
+                        ) : null}
+
+                        {message.deleteOutcome ? (
+                          <p
+                            className={`ap-delete-outcome ap-delete-outcome--${message.deleteOutcome}`}
                           >
-                            {t.confirmRemove}: {message.confirmDelete.label}
-                          </button>
+                            {message.deleteOutcome === "allowed"
+                              ? t.removalAllowed
+                              : t.removalDenied}
+                          </p>
                         ) : null}
                       </>
                     ) : (

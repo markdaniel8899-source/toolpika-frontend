@@ -13,6 +13,7 @@ import { SiteTransitions } from "@/components/site-transitions";
 import { CookieBanner } from "@/components/ui/CookieBanner";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { getVisibleTools } from "@/lib/tools/visibility";
 import "@/app/globals.css";
 
 type LocaleLayoutProps = {
@@ -81,6 +82,7 @@ export default async function LocaleLayout({
   }
 
   const messages = await getMessages();
+  const visibleTools = await getVisibleTools();
   const siteSchemas = buildSiteSchemas({ locale, siteUrl: getSiteUrl() });
 
   return (
@@ -99,7 +101,7 @@ export default async function LocaleLayout({
           <SiteMotion />
           <SiteTransitions />
           <div className="flex min-h-screen flex-col">
-            <Header />
+            <Header tools={visibleTools} />
             <div className="flex-1">{children}</div>
             <Footer />
           </div>

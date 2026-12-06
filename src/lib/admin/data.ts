@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { assertSupabaseConfigured, isSupabaseConfigured } from "@/lib/supabase/config";
 import { categories, getLiveTools } from "@/lib/tools/registry";
+import { getHiddenToolSlugs as getVisibleHiddenToolSlugs } from "@/lib/tools/visibility";
 import type {
   AdminPost,
   AdminPostView,
@@ -78,22 +79,16 @@ export async function getCategories(): Promise<AdminCategory[]> {
   }));
 }
 
-/** Slugs the admin removed, so the static registry cannot resurrect them. */
+/**
+ * Slugs the admin removed, so the static registry cannot resurrect them.
+ *
+ * The shared visibility helper is the single source of truth: it reads both
+ * `site_settings.hidden_tools` and the `tools.status = "hidden"` rows, with
+ * the service-role key, so the admin list and the public site always agree.
+ */
 async function getHiddenToolSlugs(): Promise<Set<string>> {
   if (!isSupabaseConfigured()) return new Set();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "hidden_tools")
-    .maybeSingle();
-  if (error || !data?.value) return new Set();
-  return new Set(
-    String(data.value)
-      .split(",")
-      .map((slug) => slug.trim())
-      .filter(Boolean),
-  );
+  return new Set(await getVisibleHiddenToolSlugs());
 }
 
 export async function getTools(): Promise<AdminTool[]> {
@@ -129,8 +124,16 @@ export async function getTools(): Promise<AdminTool[]> {
     };
   });
 
-  return [...fromRegistry, ...dbTools.filter((tool) => !registrySlugs.has(tool.slug))]
-    .sort((a, b) => a.title.localeCompare(b.title));
+  // A removed tool must not come back through its database row either, so the
+  // hidden slug list and the hidden status both filter the database rows.
+  const extras = dbTools.filter(
+    (tool) =>
+      !registrySlugs.has(tool.slug) &&
+      !hidden.has(tool.slug) &&
+      String(tool.status ?? "live").toLowerCase() !== "hidden",
+  );
+
+  return [...fromRegistry, ...extras].sort((a, b) => a.title.localeCompare(b.title));
 }
 
 export async function getRequests(): Promise<AdminRequest[]> {
@@ -162,6 +165,7 @@ export async function getPostViews(): Promise<AdminPostView[]> {
 export async function getOverviewStats(): Promise<OverviewStats> {
   const supabase = await createClient();
   const admin = await safeAdminClient();
+  const hidden = await getHiddenToolSlugs();
   const emptyIds: { id: string }[] = [];
   const emptyViews: { views: number }[] = [];
   const [requests, posts, views] = await Promise.all([
@@ -177,8 +181,9 @@ export async function getOverviewStats(): Promise<OverviewStats> {
   return {
     // The registry is the source of truth for live tools. Supabase only holds
     // admin overrides and usage counters, so counting database rows would
-    // report a handful of tools instead of the real catalogue.
-    totalTools: getLiveTools().length,
+    // report a handful of tools instead of the real catalogue. Removed tools
+    // are not counted either, so the dashboard matches the live site.
+    totalTools: getLiveTools().filter((tool) => !hidden.has(tool.slug)).length,
     pendingRequests: requests.filter(
       (request) => request.status === "new" || request.status === "in_progress",
     ).length,

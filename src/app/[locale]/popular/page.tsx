@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { ToolCard } from "@/components/tools/tool-card";
-import { getPopularTools, toolTitleKey } from "@/lib/tools/registry";
+import { toolTitleKey } from "@/lib/tools/registry";
+import { getVisibleTools } from "@/lib/tools/visibility";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildToolListSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
@@ -29,7 +30,7 @@ export default async function PopularPage({ params }: LocalePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "popular" });
   const nav = await getTranslations({ locale, namespace: "nav" });
-  const tools = getPopularTools(8);
+  const tools = (await getVisibleTools()).slice(0, 8);
   const tTools = await getTranslations({ locale, namespace: "tools" });
   const siteUrl = getSiteUrl();
   const schemas = buildToolListSchemas({

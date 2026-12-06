@@ -5,25 +5,26 @@ import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
-  getLiveTools,
   categoryKey,
   toolTitleKey,
   toolDescriptionKey,
+  type Tool,
 } from "@/lib/tools/registry";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { cn } from "@/lib/utils";
 
-export function SearchBar() {
+const EMPTY_TOOLS: Tool[] = [];
+
+export function SearchBar({ tools = EMPTY_TOOLS }: { tools?: Tool[] }) {
   const t = useTranslations("search");
   const tTools = useTranslations("tools");
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<ReturnType<typeof getLiveTools>>([]);
+  const [results, setResults] = useState<Tool[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = "tool-search-results";
-  const tools = getLiveTools();
 
   const handleInput = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {

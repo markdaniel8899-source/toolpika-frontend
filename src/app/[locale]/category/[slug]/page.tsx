@@ -8,11 +8,10 @@ import { JsonLdScripts } from "@/components/seo/json-ld";
 import { CategoryBrowser } from "@/components/tools/category-browser";
 import {
   categories,
-  getToolsByCategory,
-  isCategoryIndexable,
   categoryKey,
   toolTitleKey,
 } from "@/lib/tools/registry";
+import { getVisibleToolsByCategory } from "@/lib/tools/visibility";
 
 type LocalePageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -31,12 +30,13 @@ export async function generateMetadata({
   const tTools = await getTranslations({ locale, namespace: "tools" });
   if (!category) return { title: t("notFound") };
   const label = tTools(categoryKey(slug));
+  const visibleTools = await getVisibleToolsByCategory(category.slug);
   return {
     title: t("title", { name: label }),
     description: t("description", { name: label }),
     alternates: localizedAlternates(locale, `/category/${slug}`),
     robots: {
-      index: isCategoryIndexable(slug),
+      index: visibleTools.length >= 3,
       follow: true,
     },
   };
@@ -52,7 +52,7 @@ export default async function CategoryPage({ params }: LocalePageProps) {
 
   const siteUrl = getSiteUrl();
   const label = tTools(categoryKey(slug));
-  const tools = getToolsByCategory(category.slug);
+  const tools = await getVisibleToolsByCategory(category.slug);
   const categorySchemas = buildCategorySchemas({
     locale,
     siteUrl,
@@ -68,14 +68,16 @@ export default async function CategoryPage({ params }: LocalePageProps) {
 
   // All category data is sent once; tab clicks swap it client-side so only
   // the pill highlight moves instead of reloading the whole route.
-  const views = categories.map((item) => ({
-    slug: item.slug,
-    label: tTools(categoryKey(item.slug)),
-    eyebrow: t("eyebrow"),
-    description: t("description", { name: tTools(categoryKey(item.slug)) }),
-    empty: t("empty"),
-    tools: getToolsByCategory(item.slug),
-  }));
+  const views = await Promise.all(
+    categories.map(async (item) => ({
+      slug: item.slug,
+      label: tTools(categoryKey(item.slug)),
+      eyebrow: t("eyebrow"),
+      description: t("description", { name: tTools(categoryKey(item.slug)) }),
+      empty: t("empty"),
+      tools: await getVisibleToolsByCategory(item.slug),
+    })),
+  );
 
   return (
     <>

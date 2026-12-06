@@ -3,7 +3,8 @@ import { localizedAlternates } from "@/lib/seo/alternates";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ToolCard } from "@/components/tools/tool-card";
-import { getNewTools, toolTitleKey } from "@/lib/tools/registry";
+import { toolTitleKey } from "@/lib/tools/registry";
+import { getVisibleNewTools } from "@/lib/tools/visibility";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildToolListSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
@@ -28,7 +29,7 @@ export default async function NewToolsPage({ params }: LocalePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "new" });
   const nav = await getTranslations({ locale, namespace: "nav" });
-  const tools = getNewTools();
+  const tools = await getVisibleNewTools();
   const tTools = await getTranslations({ locale, namespace: "tools" });
   const siteUrl = getSiteUrl();
   const schemas = buildToolListSchemas({
