@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Check, Divider, Group, MiniBtn, Seg, Stat, Toolbar } from "./converter-ui";
+import { DatePartsPicker } from "@/components/tools/workspace-ui";
 import { cmykRgb, contrast, fmt, frac, hexToRgb, hslRgb, mix, num, oklchRgb, parseQty, rgbCmyk, rgbHex, rgbHsl, rgbOklch, type RGB } from "./converter-utils";
 import type { ToolDef } from "./converter-tools-a";
 
@@ -177,7 +178,7 @@ const TOOLS: Record<string, ToolDef> = {
         return (
           <>
             <Toolbar><Group label="Mode"><Seg group="mode" items={[["diff", "Date Difference"], ["add", "Add / Subtract Days"]]} ctx={c} /></Group></Toolbar>
-            <div className="tp-conv-section"><div className="tp-conv-row"><div className="tp-conv-field"><label className="tp-conv-label">Start Date</label><input className="tp-conv-input" type="date" value={c.get("start2")} onChange={(e) => c.set("start2", e.target.value)} /></div><div className="tp-conv-field"><label className="tp-conv-label">Days</label><input className="tp-conv-input" type="number" step="1" value={c.get("days")} onChange={(e) => c.set("days", e.target.value)} /></div></div>
+            <div className="tp-conv-section"><div className="tp-conv-row"><DatePartsPicker id="dt-start2" label="Start Date" value={c.get("start2")} onChange={(v) => c.set("start2", v)} locale={c.locale} todayLabel="Today" onToday={() => c.set("start2", new Date().toISOString().slice(0, 10))} /><div className="tp-conv-field"><label className="tp-conv-label">Days</label><input className="tp-conv-input" type="number" step="1" value={c.get("days")} onChange={(e) => c.set("days", e.target.value)} /></div></div>
               <div className="tp-conv-group"><span className="tp-conv-glabel">Operation</span><Seg group="op" items={[["add", "Add"], ["sub", "Subtract"]]} ctx={c} /></div>
               <div className="tp-conv-hero">{result}</div>
             </div>
@@ -202,8 +203,8 @@ const TOOLS: Record<string, ToolDef> = {
           <div className="tp-conv-build">
             <div className="tp-conv-build-pane">
               <div className="tp-conv-row">
-                <div className="tp-conv-field"><label className="tp-conv-label">Start Date</label><div className="tp-conv-inline"><input className="tp-conv-input" type="date" value={a} onChange={(e) => c.set("start", e.target.value)} /><MiniBtn onClick={() => c.set("start", new Date().toISOString().slice(0, 10))}>Today</MiniBtn></div></div>
-                <div className="tp-conv-field"><label className="tp-conv-label">End Date</label><div className="tp-conv-inline"><input className="tp-conv-input" type="date" value={b} onChange={(e) => c.set("end", e.target.value)} /><MiniBtn onClick={() => c.set("end", new Date().toISOString().slice(0, 10))}>Today</MiniBtn></div></div>
+                <DatePartsPicker id="dt-start" label="Start Date" value={a} onChange={(v) => c.set("start", v)} locale={c.locale} todayLabel="Today" onToday={() => c.set("start", new Date().toISOString().slice(0, 10))} />
+                <DatePartsPicker id="dt-end" label="End Date" value={b} onChange={(v) => c.set("end", v)} locale={c.locale} todayLabel="Today" onToday={() => c.set("end", new Date().toISOString().slice(0, 10))} />
               </div>
               <Check name="inclusive" label="Include End Date" ctx={c} />
             </div>

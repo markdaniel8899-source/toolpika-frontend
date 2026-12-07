@@ -8,6 +8,7 @@ export type Ctx = {
   opts: Record<string, string>;
   checks: Record<string, boolean>;
   side: "a" | "b";
+  locale: string;
   get: (k: string) => string;
   set: (k: string, val: string) => void;
   opt: (k: string, fallback?: string) => string;
@@ -27,12 +28,15 @@ export function Group({ label, children }: { label: string; children: ReactNode 
 export function Divider() {
   return <span className="tp-conv-divider" aria-hidden="true" />;
 }
-export function Seg({ group, items, ctx }: { group: string; items: Array<[string, string]>; ctx: Ctx }) {
+export function Seg({ group, items, ctx, onChange }: {
+  group: string; items: Array<[string, string]>; ctx: Ctx; onChange?: (value: string) => void;
+}) {
   const active = ctx.opt(group, items[0][0]);
   return (
     <div className="tp-conv-seg" role="group" aria-label={group}>
       {items.map(([value, label]) => (
-        <button key={value} type="button" aria-pressed={active === value} onClick={() => ctx.setOpt(group, value)}>
+        <button key={value} type="button" aria-pressed={active === value}
+          onClick={() => { ctx.setOpt(group, value); onChange?.(value); }}>
           {label}
         </button>
       ))}
@@ -106,7 +110,7 @@ export function BiBox({ label, side, options, ctx, value }: {
         <input type="number" step="any" placeholder="0" value={value ?? ctx.get(side)}
           onFocus={() => ctx.setSide(side)}
           onChange={(e) => { ctx.setSide(side); ctx.set(side, e.target.value); }} />
-        <UnitSelect label={`${label} unit`} value={ctx.get(unitKey)} options={options}
+        <UnitSelect label={`${label} unit`} value={ctx.get(unitKey) || options[side === "a" ? 0 : 1][0]} options={options}
           onChange={(v) => ctx.set(unitKey, v)} />
       </div>
     </div>

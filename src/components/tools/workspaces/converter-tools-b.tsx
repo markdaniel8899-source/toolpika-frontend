@@ -21,7 +21,8 @@ const TOOLS: Record<string, ToolDef> = {
       const options = g.map((u) => [u[0], UNIT_LABELS[u[0]] || u[0]] as [string, string]);
       return (
         <>
-          <Toolbar><Group label="Category"><Seg group="cat" items={[["Length", "Length"], ["Weight", "Weight"], ["Temperature", "Temperature"], ["Area", "Area"], ["Speed", "Speed"], ["Volume", "Volume"]]} ctx={c} /></Group></Toolbar>
+          <Toolbar><Group label="Category"><Seg group="cat" items={[["Length", "Length"], ["Weight", "Weight"], ["Temperature", "Temperature"], ["Area", "Area"], ["Speed", "Speed"], ["Volume", "Volume"]]} ctx={c}
+            onChange={(v) => { c.set("a", ""); c.set("b", ""); c.setSide("a"); const g = GROUPS[v]; c.set("ua", v === "Temperature" ? "C" : g[0][0]); c.set("ub", v === "Temperature" ? "F" : (g[1]?.[0] || g[0][0])); }} /></Group></Toolbar>
           <div className="tp-conv-wrap">
             <div className="tp-conv-bi">
               <BiBox label="From" side="a" options={options} ctx={c} value={outA} />
@@ -51,7 +52,8 @@ const TOOLS: Record<string, ToolDef> = {
       const options = arr.map((u) => [u[0], UNIT_LABELS[u[0]] || u[0]] as [string, string]);
       return (
         <>
-          <Toolbar><Group label="Standard"><Seg group="standard" items={[["binary", "Binary IEC 1024: KiB, MiB, GiB"], ["decimal", "Decimal SI 1000: KB, MB, GB"]]} ctx={c} /></Group></Toolbar>
+          <Toolbar><Group label="Standard"><Seg group="standard" items={[["binary", "Binary IEC 1024: KiB, MiB, GiB"], ["decimal", "Decimal SI 1000: KB, MB, GB"]]} ctx={c}
+            onChange={(v) => { c.set("a", ""); c.set("b", ""); c.setSide("a"); const a = STORAGE[v]; c.set("ua", a[0][0]); c.set("ub", a[2][0]); }} /></Group></Toolbar>
           <div className="tp-conv-wrap">
             <div className="tp-conv-bi">
               <BiBox label="From" side="a" options={options} ctx={c} value={outA} />
@@ -81,7 +83,8 @@ const TOOLS: Record<string, ToolDef> = {
       const options = arr.map((u) => [u[0], COOK_LABELS[u[0]] || u[0]] as [string, string]);
       return (
         <>
-          <Toolbar><Group label="Mode"><Seg group="mode" items={[["volume", "Volume"], ["weight", "Weight"]]} ctx={c} /></Group></Toolbar>
+          <Toolbar><Group label="Mode"><Seg group="mode" items={[["volume", "Volume"], ["weight", "Weight"]]} ctx={c}
+            onChange={(v) => { c.set("a", ""); c.set("b", ""); c.setSide("a"); const a = v === "weight" ? WEIGHT : VOLUME; c.set("ua", a[0][0]); c.set("ub", a[1][0]); }} /></Group></Toolbar>
           <div className="tp-conv-wrap">
             <div className="tp-conv-bi">
               <BiBox label="Amount" side="a" options={options} ctx={c} value={outA} />

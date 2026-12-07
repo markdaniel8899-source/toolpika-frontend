@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ShareLinkButton } from "@/components/tools/share-link-button";
@@ -18,6 +19,7 @@ export default function ConverterPrototype({ slug }: { slug: string }) {
   const [opts, setOpts] = useState<Record<string, string>>({});
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [tick, setTick] = useState(0);
+  const locale = useLocale();
 
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
@@ -32,7 +34,7 @@ export default function ConverterPrototype({ slug }: { slug: string }) {
   const copy = (text: string) => { if (text) navigator.clipboard.writeText(text).catch(() => undefined); };
 
   const ctx: Ctx = {
-    v, opts, checks, side,
+    v, opts, checks, side, locale,
     get: (k) => k === "clock"
       ? (opts.paused === "1" ? v.clockFrozen || "" : String(Math.floor(Date.now() / 1000)))
       : (v[k] ?? ""),
