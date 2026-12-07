@@ -150,7 +150,7 @@ export default function KeywordDensityChecker() {
             />
           </div>
 
-          <div className="tp-tool-group">
+          <div className="tp-tool-group !gap-2 !p-2.5">
             <p className="tp-tool-group-title">{tw("keyword-density-checker.optionsTitle")}</p>
             <ToolField
               label={tw("keyword-density-checker.minWordLengthLabel")}
@@ -170,27 +170,29 @@ export default function KeywordDensityChecker() {
                 className="[&_input]:[appearance:textfield] [&_input::-webkit-inner-spin-button]:appearance-none [&_input::-webkit-outer-spin-button]:appearance-none"
               />
             </ToolField>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-density-ignore-case"
-                label={tw("keyword-density-checker.ignoreCase")}
-                checked={options.ignoreCase}
-                onChange={() => update({ ignoreCase: !options.ignoreCase })}
-              />
-              <label htmlFor="tp-density-ignore-case" className="tp-check-label">
-                {tw("keyword-density-checker.ignoreCase")}
-              </label>
-            </div>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-density-stopwords"
-                label={tw("keyword-density-checker.excludeStopwords")}
-                checked={options.excludeStopwords}
-                onChange={() => update({ excludeStopwords: !options.excludeStopwords })}
-              />
-              <label htmlFor="tp-density-stopwords" className="tp-check-label">
-                {tw("keyword-density-checker.excludeStopwords")}
-              </label>
+            <div className="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
+              <div className="tp-check-row">
+                <ToggleSwitch
+                  id="tp-density-ignore-case"
+                  label={tw("keyword-density-checker.ignoreCase")}
+                  checked={options.ignoreCase}
+                  onChange={() => update({ ignoreCase: !options.ignoreCase })}
+                />
+                <label htmlFor="tp-density-ignore-case" className="tp-check-label">
+                  {tw("keyword-density-checker.ignoreCase")}
+                </label>
+              </div>
+              <div className="tp-check-row">
+                <ToggleSwitch
+                  id="tp-density-stopwords"
+                  label={tw("keyword-density-checker.excludeStopwords")}
+                  checked={options.excludeStopwords}
+                  onChange={() => update({ excludeStopwords: !options.excludeStopwords })}
+                />
+                <label htmlFor="tp-density-stopwords" className="tp-check-label">
+                  {tw("keyword-density-checker.excludeStopwords")}
+                </label>
+              </div>
             </div>
           </div>
 
@@ -254,8 +256,8 @@ export default function KeywordDensityChecker() {
                 />
               ) : (
                 <>
-                  <dl className="flex flex-wrap gap-3 m-0">
-                    <div className="min-w-[150px] flex-1 rounded-xl bg-[var(--accent-wash)] px-4 py-3">
+                  <dl className="m-0 grid grid-cols-2 gap-3">
+                    <div className="min-w-0 rounded-xl border border-[var(--accent)] bg-[var(--accent-wash)] px-4 py-3">
                       <dt className="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                         {tw("keyword-density-checker.reportTotal")}
                       </dt>
@@ -263,7 +265,7 @@ export default function KeywordDensityChecker() {
                         {result.total}
                       </dd>
                     </div>
-                    <div className="min-w-[150px] flex-1 rounded-xl bg-[var(--accent-wash)] px-4 py-3">
+                    <div className="min-w-0 rounded-xl border border-[var(--accent)] bg-[var(--accent-wash)] px-4 py-3">
                       <dt className="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                         {tw("keyword-density-checker.uniqueWords")}
                       </dt>
@@ -306,10 +308,10 @@ export default function KeywordDensityChecker() {
                           <span role="cell" className="min-w-0 break-words font-medium text-[var(--text)]">
                             {row.word}
                           </span>
-                          <span role="cell" className="text-right font-semibold tabular-nums text-[var(--text)]">
+                          <span role="cell" className="text-right font-semibold tabular-nums text-[var(--accent)]">
                             {row.count}
                           </span>
-                          <span role="cell" className="text-right font-semibold tabular-nums text-[var(--text)]">
+                          <span role="cell" className="text-right font-semibold tabular-nums text-[var(--accent)]">
                             {row.percent}%
                           </span>
                         </div>

@@ -67,9 +67,9 @@ const SHORT_TAGS: Readonly<Record<number, string>> = {
   0xfeff: "BOM",
 };
 
-/** Indigo copy action with white text, overriding the shared secondary button. */
+/** Solid indigo with true white text when active; a readable neutral when idle. */
 const COPY_BUTTON_CLASS =
-  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)] disabled:!border-[var(--border)] disabled:!bg-[var(--surface)] disabled:!text-[var(--muted)] disabled:!opacity-100";
 
 function shortTag(info: CharacterInfo): string {
   return SHORT_TAGS[info.codePoint] ?? (info.category === "control" ? "CTRL" : info.hex);
@@ -84,7 +84,7 @@ function utf8Hex(character: string): string {
 /** Borderless empty state: no decorative dashed frame around quiet messages. */
 function QuietEmpty({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+    <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-[12px] bg-[var(--bg)] p-4 text-center" role="status">
       <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
       <span className="tp-tool-hint">{hint}</span>
     </div>
@@ -145,57 +145,59 @@ export default function UnicodeInspector() {
       ribbonNote={tw("unicode-inspector.privacyRibbon")}
       input={
         <ToolPane id="tp-unicode-input-title" title={tw("unicode-inspector.inputTitle")} hint={tw("unicode-inspector.inputHint")}>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="tp-unicode-source" className="text-sm font-medium text-[var(--text)]">
-              {tw("unicode-inspector.textLabel")}
-            </label>
-            <textarea
-              id="tp-unicode-source"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder={tw("unicode-inspector.placeholder")}
-              spellCheck={false}
-              dir="ltr"
-              rows={4}
-              className="tp-tool-editor"
-            />
-          </div>
+          <div className="-mt-1 flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="tp-unicode-source" className="text-sm font-medium text-[var(--text)]">
+                {tw("unicode-inspector.textLabel")}
+              </label>
+              <textarea
+                id="tp-unicode-source"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder={tw("unicode-inspector.placeholder")}
+                spellCheck={false}
+                dir="ltr"
+                rows={3}
+                className="tp-tool-editor !min-h-[112px]"
+              />
+            </div>
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">{tw("unicode-inspector.stripTitle")}</span>
-            <div className="flex flex-wrap gap-2">
-              {CATEGORY_KEYS.map((category) => (
+            <div className="tp-tool-group tp-tool-group--flush !gap-1.5">
+              <span className="tp-tool-group-title">{tw("unicode-inspector.stripTitle")}</span>
+              <div className="flex flex-wrap gap-2">
+                {CATEGORY_KEYS.map((category) => (
+                  <Button
+                    key={category.key}
+                    type="button"
+                    size="sm"
+                    variant={strip[category.key] ? "default" : "secondary"}
+                    aria-pressed={strip[category.key]}
+                    onClick={() => update({ [category.key]: !strip[category.key] } as Partial<StripOptions>)}
+                  >
+                    {tw(category.label)}
+                  </Button>
+                ))}
                 <Button
-                  key={category.key}
                   type="button"
                   size="sm"
-                  variant={strip[category.key] ? "default" : "secondary"}
-                  aria-pressed={strip[category.key]}
-                  onClick={() => update({ [category.key]: !strip[category.key] } as Partial<StripOptions>)}
+                  variant="secondary"
+                  disabled={flagged === 0}
+                  onClick={handleStrip}
                 >
-                  {tw(category.label)}
+                  {tw("unicode-inspector.stripHidden")}
                 </Button>
-              ))}
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                disabled={flagged === 0}
-                onClick={handleStrip}
-              >
-                {tw("unicode-inspector.stripHidden")}
-              </Button>
+              </div>
             </div>
-          </div>
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <span className="tp-tool-group-title">Legend</span>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              {LEGEND.map((item) => (
-                <span key={item.tags} className="text-[11.5px] leading-[1.5] text-[var(--muted)]">
-                  <strong className="font-mono font-semibold text-[var(--text)]">{item.tags}</strong> — {item.label}
-                </span>
-              ))}
+            <div className="tp-tool-group tp-tool-group--flush !gap-1.5">
+              <span className="tp-tool-group-title">Legend</span>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {LEGEND.map((item) => (
+                  <span key={item.tags} className="text-[11.5px] leading-[1.5] text-[var(--muted)]">
+                    <strong className="font-mono font-semibold text-[var(--text)]">{item.tags}</strong> — {item.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </ToolPane>
@@ -218,19 +220,19 @@ export default function UnicodeInspector() {
           }
         >
           {inspection ? (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result !gap-2" aria-live="polite">
               <HeroValue
                 label={tw("unicode-inspector.cleanLabel")}
                 value={cleanedPreview}
                 note={`${tw("unicode-inspector.heroLabel")}: ${flagged}`}
               />
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats !mb-0">
                 <Stat label={tw("unicode-inspector.statTotal")} value={inspection.total} />
                 <Stat label={tw("unicode-inspector.statUnique")} value={inspection.unique} />
                 <Stat label={tw("unicode-inspector.statCleaned")} value={Array.from(cleaned).length} />
               </dl>
 
-              <div className="tp-tool-group tp-tool-group--flush">
+              <div className="tp-tool-group tp-tool-group--flush !gap-1">
                 <span className="tp-tool-group-title">{tw("unicode-inspector.tokenStripTitle")}</span>
                 <div className="flex flex-wrap items-center gap-1" dir="ltr">
                   {inspection.characters.map((character) => (
@@ -251,7 +253,7 @@ export default function UnicodeInspector() {
               </div>
 
               {inspection.issues.length > 0 ? (
-                <div className="tp-tool-group tp-tool-group--flush">
+                <div className="tp-tool-group tp-tool-group--flush !gap-1">
                   <span className="tp-tool-group-title">{tw("unicode-inspector.tableTitle")}</span>
                   <div
                     className="flex flex-col overflow-hidden rounded-[10px] border border-[var(--border)]"
@@ -285,10 +287,10 @@ export default function UnicodeInspector() {
                 <QuietEmpty title={tw("unicode-inspector.allClearTitle")} hint={tw("unicode-inspector.allClearHint")} />
               )}
 
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-label">{tw("unicode-inspector.cleanLabel")}</span>
+              <div className="tp-tool-group tp-tool-group--flush !gap-1">
+                <span className="tp-tool-label !mb-0">{tw("unicode-inspector.cleanLabel")}</span>
                 <div
-                  className="tp-output-viewer"
+                  className="tp-output-viewer tp-output-viewer--compact"
                   role="region"
                   aria-label={tw("unicode-inspector.cleanLabel")}
                 >

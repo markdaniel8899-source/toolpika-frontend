@@ -19,14 +19,14 @@ import { calculateReverseText, type ReverseMode } from "./reverse-text.logic";
 
 const ERROR_ID = "tp-reverse-text-error";
 
-/** Indigo copy action with white text, overriding the shared secondary button. */
+/** Solid indigo with true white text when active; a readable neutral when idle. */
 const COPY_BUTTON_CLASS =
-  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)] disabled:!border-[var(--border)] disabled:!bg-[var(--surface)] disabled:!text-[var(--muted)] disabled:!opacity-100";
 
 /** Borderless empty state: no decorative dashed frame around quiet messages. */
 function QuietEmpty({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+    <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-[12px] bg-[var(--bg)] p-4 text-center" role="status">
       <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
       <span className="tp-tool-hint">{hint}</span>
     </div>
@@ -99,48 +99,54 @@ export default function ReverseText() {
       ribbonNote={tw("reverse-text.privacyRibbon")}
       input={
         <ToolPane id="tp-reverse-text-input-title" title={tw("reverse-text.inputTitle")} hint={tw("reverse-text.inputHint")}>
-          <ToolField label={tw("reverse-text.textLabel")} htmlFor="tp-reverse-text-text" hint={tw("reverse-text.textHint")}>
-            <textarea
-              id="tp-reverse-text-text"
-              className="tp-field-input tp-tool-editor"
-              value={text}
-              rows={5}
-              placeholder={tw("reverse-text.textPlaceholder")}
-              aria-describedby={describedBy}
-              onChange={(event) => setText(event.target.value)}
-              spellCheck={false}
-            />
-          </ToolField>
+          <div className="-mt-1 flex flex-col gap-2">
+            <ToolField label={tw("reverse-text.textLabel")} htmlFor="tp-reverse-text-text" hint={tw("reverse-text.textHint")}>
+              <textarea
+                id="tp-reverse-text-text"
+                className="tp-field-input tp-tool-editor !min-h-[120px]"
+                value={text}
+                rows={4}
+                placeholder={tw("reverse-text.textPlaceholder")}
+                aria-describedby={describedBy}
+                onChange={(event) => setText(event.target.value)}
+                spellCheck={false}
+              />
+            </ToolField>
 
-          <div className="tp-tool-group tp-tool-group--flush">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="tp-tool-group-title">{tw("reverse-text.modeLabel")}</span>
-              <button
-                type="button"
-                className="tp-date-today"
-                onClick={() => update({ mode: mode === "characters" ? "words" : "characters" })}
-              >
-                {mode === "characters" ? "Use words" : "Use characters"}
-              </button>
+            <div className="tp-tool-group tp-tool-group--flush !gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="tp-tool-group-title">{tw("reverse-text.modeLabel")}</span>
+                <button
+                  type="button"
+                  className="tp-date-today"
+                  onClick={() => update({ mode: mode === "characters" ? "words" : "characters" })}
+                >
+                  {mode === "characters" ? "Use words" : "Use characters"}
+                </button>
+              </div>
+              <div className="[&_.tp-tool-segment]:!flex [&_.tp-tool-segment]:!w-full [&_.tp-tool-segment>button]:!flex-1 [&_.tp-tool-segment>button]:!text-center">
+                <SegmentedControl<ReverseMode>
+                  label={tw("reverse-text.modeLabel")}
+                  value={mode}
+                  options={[
+                    { value: "characters", label: tw("reverse-text.modeCharacters") },
+                    { value: "words", label: tw("reverse-text.modeWords") },
+                    { value: "lines", label: tw("reverse-text.modeLines") },
+                    { value: "letters", label: tw("reverse-text.modeLetters") },
+                  ]}
+                  onChange={(next) => update({ mode: next })}
+                />
+              </div>
+
+              <span className="tp-tool-group-title mt-0.5">Options</span>
+              <div className="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
+                <CheckboxRow id="tp-reverse-text-trim" label={tw("reverse-text.trimLabel")} checked={options.trimWhitespace} onChange={(checked) => update({ trimWhitespace: checked })} />
+                <CheckboxRow id="tp-reverse-text-case" label={tw("reverse-text.preserveCaseLabel")} checked={options.preserveCase} onChange={(checked) => update({ preserveCase: checked })} />
+              </div>
             </div>
-            <SegmentedControl<ReverseMode>
-              label={tw("reverse-text.modeLabel")}
-              value={mode}
-              options={[
-                { value: "characters", label: tw("reverse-text.modeCharacters") },
-                { value: "words", label: tw("reverse-text.modeWords") },
-                { value: "lines", label: tw("reverse-text.modeLines") },
-                { value: "letters", label: tw("reverse-text.modeLetters") },
-              ]}
-              onChange={(next) => update({ mode: next })}
-            />
 
-            <span className="tp-tool-group-title mt-4">Options</span>
-            <CheckboxRow id="tp-reverse-text-trim" label={tw("reverse-text.trimLabel")} checked={options.trimWhitespace} onChange={(checked) => update({ trimWhitespace: checked })} />
-            <CheckboxRow id="tp-reverse-text-case" label={tw("reverse-text.preserveCaseLabel")} checked={options.preserveCase} onChange={(checked) => update({ preserveCase: checked })} />
+            {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
           </div>
-
-          {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
         </ToolPane>
       }
       result={
@@ -155,16 +161,16 @@ export default function ReverseText() {
               <QuietEmpty title={errorText ? tw("reverse-text.errorTitle") : tw("reverse-text.emptyTitle")} hint={errorText ? tw("reverse-text.errorHint") : tw("reverse-text.emptyHint")} />
             </div>
           ) : (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result !gap-2" aria-live="polite">
               <HeroValue label={tw("reverse-text.heroLabel")} value={outputPreview} note={modeLabel} />
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats !mb-0">
                 <Stat label={tw("reverse-text.charactersLabel")} value={nf.format(value.characters)} />
                 <Stat label={tw("reverse-text.wordsLabel")} value={nf.format(value.words)} />
                 <Stat label={tw("reverse-text.outputCharactersLabel")} value={nf.format(value.outputCharacters)} />
               </dl>
-              <div className="tp-tool-group tp-tool-group--flush">
-                <span className="tp-tool-label">{tw("reverse-text.previewLabel")}</span>
-                <div className="tp-tool-code whitespace-pre-line"><code dir="ltr">{value.output}</code></div>
+              <div className="tp-tool-group tp-tool-group--flush !gap-1">
+                <span className="tp-tool-label !mb-0">{tw("reverse-text.previewLabel")}</span>
+                <div className="tp-tool-code whitespace-pre-line !min-h-[96px]"><code dir="ltr">{value.output}</code></div>
               </div>
             </div>
           )}

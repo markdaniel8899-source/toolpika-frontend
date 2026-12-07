@@ -32,6 +32,15 @@ const ERROR_ID = "tp-water-error";
 // Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
 const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
+// Compact calculator panes: no stacked 22px + 20px padding and no 232px min-height.
+const COMPACT_PANE =
+  "!p-4 [&_.tp-tool-pane-head]:!mb-1 [&_.tp-tool-pane-body]:!min-h-0 [&_.tp-tool-pane-body]:!p-0";
+const COMPACT_STACK = "flex flex-col gap-3";
+
+// The shared pill CSS paints a light lavender gradient; clear it before setting the wash.
+const RESULT_VALUE =
+  "tp-tool-pill !bg-none !bg-[var(--accent-wash)] !text-[var(--accent)] !border-[var(--accent)]";
+
 function parseValue(raw: string): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -50,8 +59,8 @@ export default function WaterIntakeCalculator() {
   );
   const unit = options.unit;
 
-  const [weight, setWeight] = useState(() => String(unit === "kg" ? DEFAULTS.kg : DEFAULTS.lb));
-  const [activity, setActivity] = useState<ActivityLevel>(DEFAULTS.activity);
+  const [weight, setWeight] = useState("");
+  const [activity, setActivity] = useState<ActivityLevel | "">("");
   const [exerciseBoost, setExerciseBoost] = useState(false);
   const [climateBoost, setClimateBoost] = useState(false);
 
@@ -60,7 +69,7 @@ export default function WaterIntakeCalculator() {
 
   const calculation = useMemo(
     () =>
-      parsedWeight !== null
+      parsedWeight !== null && activity !== ""
         ? calculateWaterIntake({
             weight: parsedWeight,
             unit,
@@ -80,7 +89,7 @@ export default function WaterIntakeCalculator() {
       : errorCode === "OUT_OF_RANGE"
         ? `${tw("water-intake-calculator.errorRange")} ${tw("water-intake-calculator.fixRange")}`
         : "";
-  const ready = weight.trim().length > 0 && !!calculation && !calculation.error && !invalid;
+  const ready = weight.trim().length > 0 && activity !== "" && !!calculation && !calculation.error && !invalid;
   const describedBy = errorText ? ERROR_ID : undefined;
 
   const formatter = useMemo(
@@ -144,18 +153,17 @@ export default function WaterIntakeCalculator() {
   const handleReset = () => {
     resetOptions();
     setWeight("");
-    setActivity(DEFAULTS.activity);
+    setActivity("");
     setExerciseBoost(false);
     setClimateBoost(false);
   };
 
   const handleUnitChange = (next: WeightUnit) => {
     const parsed = parseValue(weight);
-    const starting = next === "kg" ? DEFAULTS.kg : DEFAULTS.lb;
     setWeight(
       parsed !== null && parsed > 0
         ? String(Math.round(convertWeight(parsed, unit, next)))
-        : String(starting),
+        : "",
     );
     update({ unit: next });
   };
@@ -177,8 +185,9 @@ export default function WaterIntakeCalculator() {
         <ToolPane
           id="tp-water-input-title"
           title={tw("water-intake-calculator.inputTitle")}
+          className={COMPACT_PANE}
         >
-          <div className="flex flex-col gap-4">
+          <div className={COMPACT_STACK}>
             <div className="tp-tool-group tp-tool-group--flush">
               <SegmentedControl<WeightUnit>
                 label={tw("water-intake-calculator.unitLabel")}
@@ -208,7 +217,7 @@ export default function WaterIntakeCalculator() {
             </ToolField>
 
             <div className="tp-tool-group tp-tool-group--flush">
-              <SegmentedControl<ActivityLevel>
+              <SegmentedControl<ActivityLevel | "">
                 label={tw("water-intake-calculator.activityLabel")}
                 value={activity}
                 options={ACTIVITY_LEVELS.map((level) => ({
@@ -259,6 +268,7 @@ export default function WaterIntakeCalculator() {
         <ToolPane
           id="tp-water-result-title"
           title={t("result")}
+          className={COMPACT_PANE}
           result
           actions={
             <CopyButton
@@ -285,13 +295,10 @@ export default function WaterIntakeCalculator() {
               />
             </div>
           ) : (
-            <div className="tp-tool-result flex flex-col gap-4" aria-live="polite">
+            <div className="tp-tool-result flex flex-col gap-3" aria-live="polite">
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("water-intake-calculator.totalLabel")}</span>
-                <output
-                  dir="ltr"
-                  className="tp-tool-pill !border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white"
-                >
+                <output dir="ltr" className={RESULT_VALUE}>
                   {formatter.format(calculation.totalMl)} {tw("water-intake-calculator.unitMl")}
                 </output>
               </div>

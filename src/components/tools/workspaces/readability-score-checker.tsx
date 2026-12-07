@@ -71,7 +71,7 @@ function ResultEmpty({
 /** Compact stat card with an indigo value, aligned across the row. */
 function ResultStat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="min-w-0 rounded-xl bg-[var(--surface-raised)] px-3 py-2.5">
+    <div className="min-w-0 rounded-xl bg-[var(--surface-raised)] px-3 py-2">
       <dt className="m-0 text-[11px] font-medium leading-[1.35] text-[var(--muted)]">
         {label}
       </dt>
@@ -191,7 +191,7 @@ export default function ReadabilityScoreChecker() {
           id="readability-input-title"
           title={tw("readability-score-checker.inputTitle")}
         >
-          <div className="tp-tool-group">
+          <div className="tp-tool-group !gap-1.5 !p-2.5">
             <label className="tp-tool-label" htmlFor="readability-input">
               {tw("readability-score-checker.textLabel")}
             </label>
@@ -228,8 +228,8 @@ export default function ReadabilityScoreChecker() {
           ) : null}
 
           {result ? (
-            <div className="tp-tool-result" aria-live="polite">
-              <div className="rounded-xl bg-[var(--accent-wash)] px-5 py-4">
+            <div className="tp-tool-result !gap-3" aria-live="polite">
+              <div className="rounded-xl border border-[var(--accent)] bg-[var(--accent-wash)] px-5 py-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                     {tw("readability-score-checker.scoreLabel")}
@@ -256,14 +256,7 @@ export default function ReadabilityScoreChecker() {
                 {labels.explain[result.band]}
               </p>
 
-              <dl
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(132px, 1fr))",
-                  gap: 10,
-                  margin: 0,
-                }}
-              >
+              <dl className="m-0 grid grid-cols-2 gap-2 min-[520px]:grid-cols-3">
                 <ResultStat
                   label={tw("readability-score-checker.statWords")}
                   value={result.words}

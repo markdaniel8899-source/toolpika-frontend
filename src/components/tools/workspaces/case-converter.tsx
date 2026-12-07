@@ -97,7 +97,7 @@ export default function CaseConverter() {
       onSample={handleSample}
       statusRight={result ? `${result.length} ${t("characters")}` : undefined}
       input={
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <Textarea
             value={text}
             onChange={(event) => {
@@ -115,7 +115,7 @@ export default function CaseConverter() {
         </div>
       }
       output={
-        <div className="flex flex-col gap-4" aria-live="polite">
+        <div className="flex flex-col gap-3" aria-live="polite">
           <div className="grid grid-cols-1 gap-2 min-[460px]:grid-cols-2">
             {transforms.map((transform) => (
               <Button
@@ -124,6 +124,7 @@ export default function CaseConverter() {
                 variant={active === transform.id ? "default" : "secondary"}
                 aria-pressed={active === transform.id}
                 disabled={!text}
+                className={active === transform.id ? "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white" : undefined}
                 onClick={() => apply(transform.id, transform.run)}
               >
                 {transform.label}
@@ -136,13 +137,13 @@ export default function CaseConverter() {
               value={result}
               readOnly
               aria-label={t("result")}
-              className="min-h-[160px] bg-[var(--bg)]"
+              className="min-h-[160px] bg-[var(--bg)] text-[var(--text)]"
             />
           ) : (
             <OutputEmpty message={tw("resultEmpty")} />
           )}
 
-          <div className="tp-workspace-inline-actions" style={{ marginTop: 0 }}>
+          <div className="tp-workspace-inline-actions !mt-0">
             <CopyButton text={result} label={t("copy")} copiedLabel={t("copied")} />
             <Button
               type="button"

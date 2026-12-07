@@ -183,62 +183,64 @@ export default function CharacterFrequencyCounter() {
           id="cfc-input-title"
           title={tw("character-frequency-counter.inputTitle")}
         >
-          <div>
-            <label className="tp-tool-label" htmlFor="cfc-text">
-              {tw("character-frequency-counter.textLabel")}
-            </label>
-            <textarea
-              id="cfc-text"
-              className="tp-tool-editor"
-              value={text}
-              onChange={(event) => {
-                setText(event.target.value);
-                resetCopy();
-              }}
-              placeholder={t("startTyping")}
-              aria-describedby={describedBy}
-              spellCheck={false}
-            />
-          </div>
-
-          <div className="tp-tool-group">
-            <p className="tp-tool-group-title">{tw("character-frequency-counter.optionsTitle")}</p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <InlineSwitch
-                id="cfc-case"
-                label={tw("character-frequency-counter.ignoreCase")}
-                checked={options.ignoreCase}
-                onChange={() => {
-                  update({ ignoreCase: !options.ignoreCase });
+          <div className="flex flex-1 flex-col gap-2">
+            <div>
+              <label className="tp-tool-label" htmlFor="cfc-text">
+                {tw("character-frequency-counter.textLabel")}
+              </label>
+              <textarea
+                id="cfc-text"
+                className="tp-tool-editor"
+                value={text}
+                onChange={(event) => {
+                  setText(event.target.value);
                   resetCopy();
                 }}
-              />
-              <InlineSwitch
-                id="cfc-spaces"
-                label={tw("character-frequency-counter.ignoreSpaces")}
-                checked={options.ignoreSpaces}
-                onChange={() => {
-                  update({ ignoreSpaces: !options.ignoreSpaces });
-                  resetCopy();
-                }}
-              />
-              <InlineSwitch
-                id="cfc-punctuation"
-                label={tw("character-frequency-counter.includePunctuation")}
-                checked={options.includePunctuation}
-                onChange={() => {
-                  update({ includePunctuation: !options.includePunctuation });
-                  resetCopy();
-                }}
+                placeholder={t("startTyping")}
+                aria-describedby={describedBy}
+                spellCheck={false}
               />
             </div>
-          </div>
 
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
+            <div className="tp-tool-group !gap-1.5 !p-2.5">
+              <p className="tp-tool-group-title">{tw("character-frequency-counter.optionsTitle")}</p>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 min-[420px]:grid-cols-2">
+                <InlineSwitch
+                  id="cfc-case"
+                  label={tw("character-frequency-counter.ignoreCase")}
+                  checked={options.ignoreCase}
+                  onChange={() => {
+                    update({ ignoreCase: !options.ignoreCase });
+                    resetCopy();
+                  }}
+                />
+                <InlineSwitch
+                  id="cfc-spaces"
+                  label={tw("character-frequency-counter.ignoreSpaces")}
+                  checked={options.ignoreSpaces}
+                  onChange={() => {
+                    update({ ignoreSpaces: !options.ignoreSpaces });
+                    resetCopy();
+                  }}
+                />
+                <InlineSwitch
+                  id="cfc-punctuation"
+                  label={tw("character-frequency-counter.includePunctuation")}
+                  checked={options.includePunctuation}
+                  onChange={() => {
+                    update({ includePunctuation: !options.includePunctuation });
+                    resetCopy();
+                  }}
+                />
+              </div>
+            </div>
+
+            {errorText ? (
+              <p id={ERROR_ID} className="tp-tool-error" role="alert">
+                {errorText}
+              </p>
+            ) : null}
+          </div>
         </ToolPane>
       }
       result={
@@ -296,7 +298,7 @@ export default function CharacterFrequencyCounter() {
                 />
               ) : (
                 <>
-                  <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl bg-[var(--accent-wash)] px-4 py-3">
+                  <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-wash)] px-4 py-3">
                     <div>
                       <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                         {tw("character-frequency-counter.columnCount")}

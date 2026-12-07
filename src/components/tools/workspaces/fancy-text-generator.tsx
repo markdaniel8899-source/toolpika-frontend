@@ -43,14 +43,14 @@ const STYLE_LABEL_KEYS: Record<string, string> = {
   strikethrough: "fancy-text-generator.styleStrikethrough",
 };
 
-/** Indigo copy action with white text, overriding the shared secondary button. */
+/** Solid indigo with true white text when active; a readable neutral when idle. */
 const COPY_BUTTON_CLASS =
-  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)] disabled:!border-[var(--border)] disabled:!bg-[var(--surface)] disabled:!text-[var(--muted)] disabled:!opacity-100";
 
 /** Borderless empty state: no decorative dashed frame around quiet messages. */
 function QuietEmpty({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+    <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-[12px] bg-[var(--bg)] p-4 text-center" role="status">
       <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
       <span className="tp-tool-hint">{hint}</span>
     </div>
@@ -164,7 +164,7 @@ export default function FancyTextGenerator() {
       ribbonNote={tw("fancy-text-generator.privacyRibbon")}
       input={
         <ToolPane id="tp-fancy-text-input-title" title={tw("fancy-text-generator.inputTitle")} hint={tw("fancy-text-generator.inputHint")}>
-          <div className="flex flex-col gap-2">
+          <div className="-mt-1 flex flex-col gap-1.5">
             <label htmlFor="tp-fancy-text-input" className="text-sm font-medium text-[var(--text)]">
               {tw("fancy-text-generator.inputLabel")}
             </label>
@@ -228,15 +228,15 @@ export default function FancyTextGenerator() {
           }
         >
           {ready ? (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result !gap-2" aria-live="polite">
               <HeroValue
                 label={selectedLabel ? "Last copied" : tw("fancy-text-generator.resultTitle")}
                 value={heroStyle ? heroStyle.text.slice(0, 64) : ""}
                 note={heroStyle?.name ?? ""}
               />
 
-              <div className="tp-tool-group tp-tool-group--flush">
-                <label htmlFor="tp-fancy-style-search" className="tp-tool-label">Filter styles</label>
+              <div className="tp-tool-group tp-tool-group--flush !gap-1.5">
+                <label htmlFor="tp-fancy-style-search" className="tp-tool-label !mb-0">Filter styles</label>
                 <input
                   id="tp-fancy-style-search"
                   type="search"

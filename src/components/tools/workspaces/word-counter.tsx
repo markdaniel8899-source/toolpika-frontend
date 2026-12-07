@@ -228,7 +228,7 @@ export default function WordCounter() {
 
       <div className="tp-wc-body">
         <section className="tp-wc-editor" aria-labelledby="tp-wc-input-label">
-          <div className="tp-wc-pane-head">
+          <div className="tp-wc-pane-head !mb-2">
             <div className="tp-wc-pane-title">
               <h2 id="tp-wc-input-label">{t("yourText")}</h2>
             </div>
@@ -257,8 +257,8 @@ export default function WordCounter() {
           ) : null}
         </section>
 
-        <aside className="tp-wc-insights" aria-labelledby="tp-wc-result-label">
-          <div className="tp-wc-pane-head">
+        <aside className="tp-wc-insights !gap-2.5" aria-labelledby="tp-wc-result-label">
+          <div className="tp-wc-pane-head !mb-2">
             <div className="tp-wc-pane-title">
               <h2 id="tp-wc-result-label">{t("results")}</h2>
             </div>

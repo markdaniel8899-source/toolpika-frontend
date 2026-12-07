@@ -96,45 +96,147 @@ const TOOLS: Record<string, ToolDef> = {
       const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
       const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
       const fmtDate = (d: Date) => new Intl.DateTimeFormat("en", { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+      const fmtNext = (d: Date) => new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric" }).format(d);
+      const SCHEDULES: Array<{ id: string; title: string; hint: string; icon: "timer" | "clock" | "calendar" | "calendar-days" | "calendar-check" | "sliders" }> = [
+        { id: "minute", title: "Every minute", hint: "Runs 60 times an hour", icon: "timer" },
+        { id: "hour", title: "Every hour", hint: "Runs once an hour on the hour", icon: "clock" },
+        { id: "daily", title: "Every day", hint: "Runs once a day", icon: "calendar" },
+        { id: "week", title: "Every week", hint: "Runs on one weekday", icon: "calendar-days" },
+        { id: "month", title: "Every month", hint: "Runs on one day each month", icon: "calendar-check" },
+        { id: "custom", title: "Custom", hint: "Write the five fields yourself", icon: "sliders" },
+      ];
+      const ICON_PATHS: Record<string, string> = {
+        timer: "M10 2h4M12 14l3-3M12 6v6M4.5 6.5a8 8 0 1 0 15 0 8 8 0 0 0-15 0Z",
+        clock: "M12 7v5l3 2M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z",
+        calendar: "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z",
+        "calendar-days": "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 13h2M14 13h2M8 17h2",
+        "calendar-check": "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM9 15l2 2 4-4",
+        sliders: "M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6",
+      };
       const examples: Array<[string, string, string, string]> = [
-        ["Every day 4pm", "daily", "16", "0"],
-        ["Every Monday 9am", "week", "9", "0"],
+        ["Every day at 4pm", "daily", "16", "0"],
+        ["Every Monday at 9am", "week", "9", "0"],
         ["Every 15 minutes", "custom", "*", "0"],
       ];
       return (
         <div className="tp-code-build">
           <div className="tp-code-build-pane">
-            <div className="tp-code-section-head"><h4>1. When should it run?</h4></div>
-            <div className="tp-code-pills">
-              {[["minute", "Every minute"], ["hour", "Every hour"], ["daily", "Every day"], ["week", "Every week"], ["month", "Every month"], ["custom", "Custom"]].map(([v, l]) => (
-                <button key={v} type="button" className={`tp-code-pill${when === v ? " is-on" : ""}`} onClick={() => c.setOpt("when", v)}>{l}</button>
+            <div className="tp-code-section-head"><h4>1. Pick a schedule</h4></div>
+            <div className="tp-cron-cards">
+              {SCHEDULES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`tp-cron-card${when === s.id ? " is-on" : ""}`}
+                  aria-pressed={when === s.id}
+                  onClick={() => c.setOpt("when", s.id)}
+                >
+                  <span className="tp-cron-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={ICON_PATHS[s.icon]} />
+                    </svg>
+                  </span>
+                  <span className="tp-cron-card-title">{s.title}</span>
+                  <span className="tp-cron-card-hint">{s.hint}</span>
+                </button>
               ))}
             </div>
             {(when === "daily" || when === "week" || when === "month") ? (
               <div className="tp-code-section-gap">
-                <div className="tp-code-section-head"><h4>2. At what time?</h4></div>
-                <div className="tp-code-inline">
-                  <label className="tp-code-label">Hour</label>
-                  <select className="tp-code-input short" value={hour} onChange={(e) => c.set("hour", e.target.value)}>{hours.map((h) => <option key={h} value={h}>{h}</option>)}</select>
-                  <span className="tp-code-glabel">:</span>
-                  <label className="tp-code-label">Minute</label>
-                  <select className="tp-code-input short" value={minute} onChange={(e) => c.set("minute", e.target.value)}>{minutes.map((m) => <option key={m} value={m}>{m}</option>)}</select>
+                <div className="tp-code-section-head"><h4>2. Set the time</h4></div>
+                <div className="tp-cron-time">
+                  <div className="tp-cron-time-field">
+                    <label htmlFor="tp-cron-hour">Hour</label>
+                    <select id="tp-cron-hour" value={hour} onChange={(e) => c.set("hour", e.target.value)}>
+                      {hours.map((h) => <option key={h} value={h}>{h}:00</option>)}
+                    </select>
+                  </div>
+                  <span className="tp-cron-time-sep" aria-hidden="true">:</span>
+                  <div className="tp-cron-time-field">
+                    <label htmlFor="tp-cron-minute">Minute</label>
+                    <select id="tp-cron-minute" value={minute} onChange={(e) => c.set("minute", e.target.value)}>
+                      {minutes.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
                 </div>
-                {when === "week" ? <div className="tp-code-inline"><label className="tp-code-label">Day</label><select className="tp-code-input short" value={dow} onChange={(e) => c.set("dow", e.target.value)}>{dayNames.map((d, i) => <option key={d} value={String(i)}>{d}</option>)}</select></div> : null}
-                {when === "month" ? <Field label="Day of month" name="dom" ctx={c} type="number" /> : null}
+                {when === "week" ? (
+                  <div className="tp-code-section-gap">
+                    <div className="tp-code-section-head"><h4>3. Pick the weekday</h4></div>
+                    <div className="tp-code-time">
+                      <div className="tp-cron-time-field">
+                        <label htmlFor="tp-cron-dow">Day of week</label>
+                        <select id="tp-cron-dow" value={dow} onChange={(e) => c.set("dow", e.target.value)}>
+                          {dayNames.map((d, i) => <option key={d} value={String(i)}>{d}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+                {when === "month" ? (
+                  <div className="tp-code-section-gap">
+                    <div className="tp-code-section-head"><h4>3. Pick the day of month</h4></div>
+                    <Field label="Day of month" name="dom" ctx={c} type="number" />
+                  </div>
+                ) : null}
               </div>
             ) : null}
-            {when === "hour" ? <div className="tp-code-section-gap"><div className="tp-code-inline"><label className="tp-code-label">At minute</label><select className="tp-code-input short" value={minute} onChange={(e) => c.set("minute", e.target.value)}>{minutes.map((m) => <option key={m} value={m}>{m}</option>)}</select></div></div> : null}
-            {when === "custom" ? <details className="tp-code-details" open><summary>Edit the five cron fields</summary><div className="tp-code-row five">{[["min", "Minute"], ["h", "Hour"], ["dom", "Day"], ["mon", "Month"], ["dow", "Weekday"]].map(([k, l]) => <Field key={k} label={l} name={k} ctx={c} />)}</div></details> : null}
-            <div className="tp-code-section-gap"><div className="tp-code-section-head"><h4>Quick examples</h4></div><div className="tp-code-pills">{examples.map(([label, w, h, m]) => <button key={label} type="button" className="tp-code-pill" onClick={() => { c.setOpt("when", w); c.set("hour", h); c.set("minute", m); }}>{label}</button>)}</div></div>
+            {when === "hour" ? (
+              <div className="tp-code-section-gap">
+                <div className="tp-code-section-head"><h4>2. Set the minute</h4></div>
+                <div className="tp-cron-time">
+                  <div className="tp-cron-time-field">
+                    <label htmlFor="tp-cron-minute-hour">Minute past the hour</label>
+                    <select id="tp-cron-minute-hour" value={minute} onChange={(e) => c.set("minute", e.target.value)}>
+                      {minutes.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            {when === "custom" ? (
+              <div className="tp-code-section-gap">
+                <div className="tp-code-section-head"><h4>2. Edit the five cron fields</h4></div>
+                <p className="tp-code-hint !mt-0">Minute, hour, day of month, month, weekday. Use * for every value.</p>
+                <div className="tp-code-row five">
+                  {[["min", "Minute"], ["h", "Hour"], ["dom", "Day"], ["mon", "Month"], ["dow", "Weekday"]].map(([k, l]) => <Field key={k} label={l} name={k} ctx={c} />)}
+                </div>
+              </div>
+            ) : null}
+            <div className="tp-code-section-gap">
+              <div className="tp-code-section-head"><h4>Quick examples</h4></div>
+              <div className="tp-code-pills">
+                {examples.map(([label, w, h, m]) => (
+                  <button key={label} type="button" className="tp-code-pill" onClick={() => { c.setOpt("when", w); c.set("hour", h); c.set("minute", m); }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="tp-code-build-pane out">
             <div className="tp-code-section-head"><h4>What this means</h4></div>
-            <div className="tp-code-human">{sentence}</div>
-            <div className="tp-code-section-head"><h4>Cron expression</h4><MiniBtn onClick={() => c.copy(expr)}>Copy</MiniBtn></div>
-            <div className="tp-code-view short" data-f="out">{expr}</div>
-            {next.length ? <div className="tp-code-section-gap"><div className="tp-code-section-head"><h4>Next 3 runs</h4></div><div className="tp-code-pills">{next.map((d, i) => <span className="tp-code-pill" key={i}>{fmtDate(d)}</span>)}</div></div> : null}
-            <p className="tp-code-hint">You never have to write the expression yourself. Pick a schedule above and it updates instantly.</p>
+            <div className="tp-cron-sentence">
+              <span className="tp-cron-sentence-label">In plain English</span>
+              <span className="tp-cron-sentence-text">{sentence}</span>
+            </div>
+            <div className="tp-code-section-gap">
+              <div className="tp-code-section-head"><h4>Cron expression</h4><MiniBtn onClick={() => c.copy(expr)}>Copy</MiniBtn></div>
+              <div className="tp-code-view short" data-f="out">{expr}</div>
+            </div>
+            {next.length ? (
+              <div className="tp-code-section-gap">
+                <div className="tp-code-section-head"><h4>Next 3 runs</h4></div>
+                <div className="tp-cron-next">
+                  {next.map((d, i) => (
+                    <div className="tp-cron-next-item" key={i}>
+                      <b>{fmtDate(d)}</b>
+                      <span>{fmtNext(d)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <p className="tp-code-hint">Pick a schedule and the expression updates instantly. You never have to remember the five-field syntax.</p>
           </div>
         </div>
       );

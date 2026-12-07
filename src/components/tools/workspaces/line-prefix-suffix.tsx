@@ -36,7 +36,7 @@ const COPY_BUTTON_CLASS =
 /** Borderless empty state: no decorative dashed frame around quiet messages. */
 function QuietEmpty({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+    <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 rounded-[12px] bg-[var(--bg)] p-4 text-center" role="status">
       <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
       <span className="tp-tool-hint">{hint}</span>
     </div>
@@ -130,16 +130,16 @@ export default function LinePrefixSuffix() {
       ribbonNote={tw("line-prefix-suffix.privacyRibbon")}
       input={
         <ToolPane id="tp-line-input-title" title={tw("line-prefix-suffix.inputTitle")} hint={tw("line-prefix-suffix.inputHint")}>
-          <div className="flex flex-col gap-2">
+          <div className="-mt-1 flex flex-col gap-2">
             <label htmlFor="tp-line-text" className="text-sm font-medium text-[var(--text)]">
               {tw("line-prefix-suffix.textLabel")}
             </label>
             <textarea
               id="tp-line-text"
               ref={inputRef}
-              className="tp-tool-editor"
+              className="tp-tool-editor !min-h-[150px]"
               value={text}
-              rows={10}
+              rows={8}
               placeholder={t("startTyping")}
               aria-describedby={describedBy}
               onChange={(event) => setText(event.target.value)}
@@ -156,10 +156,10 @@ export default function LinePrefixSuffix() {
             </p>
           ) : null}
 
-          <div className="tp-tool-group tp-tool-group--flush">
+          <div className="tp-tool-group tp-tool-group--flush !gap-2">
             <span className="tp-tool-group-title">Affixes</span>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
                 <label htmlFor="tp-line-prefix" className="text-sm font-medium text-[var(--text)]">
                   {tw("line-prefix-suffix.prefixLabel")}
                 </label>
@@ -175,7 +175,7 @@ export default function LinePrefixSuffix() {
                   autoComplete="off"
                 />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <label htmlFor="tp-line-suffix" className="text-sm font-medium text-[var(--text)]">
                   {tw("line-prefix-suffix.suffixLabel")}
                 </label>
@@ -193,8 +193,8 @@ export default function LinePrefixSuffix() {
               </div>
             </div>
 
-            <span className="tp-tool-group-title mt-4">Line options</span>
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <span className="tp-tool-group-title mt-1">Line options</span>
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5">
               <CheckboxRow
                 id="tp-line-skip-empty"
                 label={tw("line-prefix-suffix.skipEmptyLabel")}
@@ -215,12 +215,12 @@ export default function LinePrefixSuffix() {
               />
             </div>
 
-            <details className="mt-2">
+            <details className="mt-1">
               <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
                 {tw("line-prefix-suffix.advancedTitle")}
               </summary>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
+              <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
                   <label htmlFor="tp-line-start" className="text-sm font-medium text-[var(--text)]">
                     {tw("line-prefix-suffix.startLabel")}
                   </label>
@@ -237,7 +237,7 @@ export default function LinePrefixSuffix() {
                   />
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {QUICK_STARTS.map((quick) => (
                   <Button
                     key={quick}
@@ -273,18 +273,18 @@ export default function LinePrefixSuffix() {
           }
         >
           {ready ? (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result !gap-2" aria-live="polite">
               <HeroValue
                 label={tw("line-prefix-suffix.previewLabel")}
                 value={outputPreview}
                 note={`${tw("line-prefix-suffix.heroLabel")}: ${nf.format(result.outputLines)}`}
               />
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats !mb-0">
                 <Stat label={t("lines")} value={nf.format(result.inputLines)} />
                 <Stat label={tw("line-prefix-suffix.heroLabel")} value={nf.format(result.outputLines)} />
               </dl>
               <div
-                className="tp-output-viewer whitespace-pre-line"
+                className="tp-output-viewer tp-output-viewer--compact whitespace-pre-line"
                 role="region"
                 aria-label={tw("line-prefix-suffix.resultTitle")}
                 aria-live="polite"

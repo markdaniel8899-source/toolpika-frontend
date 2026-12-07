@@ -31,6 +31,10 @@ import {
 // Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
 const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
+// Match the calculators: no 22px pane padding or 232px empty body min-height.
+const COMPACT_PANE =
+  "!p-4 [&_.tp-tool-pane-head]:!mb-1 [&_.tp-tool-pane-body]:!min-h-0";
+
 export default function LoremIpsumGenerator() {
   const tw = useTranslations("tools");
   const t = useTranslations("toolUi");
@@ -104,6 +108,7 @@ export default function LoremIpsumGenerator() {
         <ToolPane
           id="lorem-settings-title"
           title={tw("lorem-ipsum-generator.settingsTitle")}
+          className={COMPACT_PANE}
         >
           <div className="tp-tool-group">
             <p className="tp-tool-group-title">
@@ -170,6 +175,7 @@ export default function LoremIpsumGenerator() {
         <ToolPane
           id="lorem-result-title"
           title={tw("lorem-ipsum-generator.resultTitle")}
+          className={COMPACT_PANE}
           result
           actions={
             <>

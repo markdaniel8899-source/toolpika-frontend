@@ -30,6 +30,15 @@ const ERROR_ID = "tp-sleep-error";
 // Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
 const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
+// Compact calculator panes: no stacked 22px + 20px padding and no 232px min-height.
+const COMPACT_PANE =
+  "!p-4 [&_.tp-tool-pane-head]:!mb-1 [&_.tp-tool-pane-body]:!min-h-0 [&_.tp-tool-pane-body]:!p-0";
+const COMPACT_STACK = "flex flex-col gap-3";
+
+// The shared pill CSS paints a light lavender gradient; clear it before setting the wash.
+const RESULT_VALUE =
+  "tp-tool-pill !bg-none !bg-[var(--accent-wash)] !text-[var(--accent)] !border-[var(--accent)]";
+
 export default function SleepCycleCalculator() {
   const t = useTranslations("toolUi");
   const tw = useTranslations("tools");
@@ -152,8 +161,9 @@ export default function SleepCycleCalculator() {
         <ToolPane
           id="tp-sleep-input-title"
           title={tw("sleep-cycle-calculator.inputTitle")}
+          className={COMPACT_PANE}
         >
-          <div className="flex flex-col gap-4">
+          <div className={COMPACT_STACK}>
             <div className="tp-tool-group tp-tool-group--flush">
               <SegmentedControl<SleepMode>
                 label={tw("sleep-cycle-calculator.modeLabel")}
@@ -219,6 +229,7 @@ export default function SleepCycleCalculator() {
         <ToolPane
           id="tp-sleep-result-title"
           title={t("result")}
+          className={COMPACT_PANE}
           result
           actions={
             <CopyButton
@@ -245,13 +256,10 @@ export default function SleepCycleCalculator() {
               />
             </div>
           ) : (
-            <div className="tp-tool-result flex flex-col gap-4" aria-live="polite">
+            <div className="tp-tool-result flex flex-col gap-3" aria-live="polite">
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("sleep-cycle-calculator.recommendedLabel")}</span>
-                <output
-                  dir="ltr"
-                  className="tp-tool-pill !border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white"
-                >
+                <output dir="ltr" className={RESULT_VALUE}>
                   {formatTime(recommended.minutes)}
                 </output>
               </div>
