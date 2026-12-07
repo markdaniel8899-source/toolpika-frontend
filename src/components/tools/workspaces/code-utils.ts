@@ -73,8 +73,8 @@ export function jsonTree(v: unknown, key: string, depth = 0): string {
   const pad = "  ".repeat(depth);
   if (v && typeof v === "object") {
     const isArr = Array.isArray(v), keys = Object.keys(v as Record<string, unknown>);
-    if (!depth) return keys.map((k) => jsonTree((v as Record<string, unknown>)[k], k, depth + 1)).join("\n");
-    return `${pad}<details${depth < 3 ? " open" : ""}><summary>${esc(key || (isArr ? `[${keys.length}]` : `{${keys.length}}`))}</summary>\n${keys.map((k) => jsonTree((v as Record<string, unknown>)[k], k, depth + 1)).join("\n")}\n${pad}</details>`;
+    if (!depth) return keys.map((k) => jsonTree((v as Record<string, unknown>)[k], k, depth + 1)).join("");
+    return `${pad}<details${depth < 4 ? " open" : ""}><summary>${esc(key || (isArr ? `[${keys.length}]` : `{${keys.length}}`))}</summary>${keys.map((k) => jsonTree((v as Record<string, unknown>)[k], k, depth + 1)).join("")}</details>`;
   }
   return `${pad}<div><span>${esc(key)}: </span><b>${esc(String(v))}</b></div>`;
 }

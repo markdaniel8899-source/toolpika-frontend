@@ -28,29 +28,63 @@ const TOOLS: Record<string, ToolDef> = {
     },
   },
   "css-gradient-generator": {
-    sample: (c) => { c.set("c1", "#5b4bff"); c.set("c2", "#efedff"); c.set("angle", "135"); c.set("stop", "50"); },
-    clear: (c) => { ["c1", "c2", "angle", "stop"].forEach((k) => c.set(k, "")); c.set("out", ""); },
+    sample: (c) => { c.set("stops", JSON.stringify([{ id: "s0", c: "#5b4bff", p: 0 }, { id: "s1", c: "#efedff", p: 100 }])); c.set("active", "s0"); c.set("angle", "135"); },
+    clear: (c) => { c.set("stops", ""); c.set("active", ""); c.set("angle", ""); },
     render: (c) => {
+      const fallback = [{ id: "s0", c: "#5b4bff", p: 0 }, { id: "s1", c: "#efedff", p: 100 }];
+      let stops: Array<{ id: string; c: string; p: number }> = fallback;
+      try { const parsed = JSON.parse(c.get("stops")); if (Array.isArray(parsed) && parsed.length >= 2) stops = parsed; } catch { /* keep fallback */ }
+      const activeId = c.get("active") || stops[0].id;
+      const active = stops.find((s) => s.id === activeId) || stops[0];
       const type = c.opt("type", "linear");
-      const css = type === "radial"
-        ? `radial-gradient(circle, ${c.get("c1")} 0%, ${c.get("c2")} ${c.get("stop")}%)`
-        : `linear-gradient(${c.get("angle")}deg, ${c.get("c1")} 0%, ${c.get("c2")} ${c.get("stop")}%)`;
+      const sorted = [...stops].sort((a, b) => a.p - b.p);
+      const list = sorted.map((s) => `${s.c} ${Math.round(s.p)}%`).join(", ");
+      const css = type === "radial" ? `radial-gradient(circle, ${list})` : `linear-gradient(${c.get("angle") || "135"}deg, ${list})`;
       const output = `background: ${css};`;
+      const save = (next: typeof stops) => c.set("stops", JSON.stringify(next));
+      const position = (e: React.PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>) => {
+        const bar = e.currentTarget.parentElement;
+        if (!bar) return 0;
+        const r = bar.getBoundingClientRect();
+        return Math.max(0, Math.min(100, Math.round(((e.clientX - r.left) / r.width) * 100)));
+      };
       return (
         <div className="tp-code-build">
-          <div className="tp-code-build-pane"><div className="tp-code-section-head"><h4>Gradient</h4></div>
+          <div className="tp-code-build-pane">
+            <div className="tp-code-section-head"><h4>Gradient</h4></div>
             <Group label="Type"><Seg group="type" items={[["linear", "Linear"], ["radial", "Radial"]]} ctx={c} /></Group>
-            <div className="tp-code-row"><Field label="Color 1" name="c1" ctx={c} type="color" /><Field label="Color 2" name="c2" ctx={c} type="color" /></div>
-            <Field label="Angle" name="angle" ctx={c} type="number" /><Field label="Stop %" name="stop" ctx={c} type="number" />
+            {type === "linear" ? <Field label="Angle" name="angle" ctx={c} type="number" /> : null}
+            <div className="tp-code-section-gap"><div className="tp-code-section-head"><h4>Color stops</h4><MiniBtn onClick={() => { const id = `s${Date.now()}`; save([...stops, { id, c: "#ffffff", p: 50 }]); c.set("active", id); }}>Add stop</MiniBtn></div></div>
+            <div className="tp-code-grad-bar" style={{ background: css }}
+              onClick={(e) => { const id = `s${Date.now()}`; save([...stops, { id, c: "#ffffff", p: position(e) }]); c.set("active", id); }}>
+              {stops.map((s) => (
+                <button key={s.id} type="button" className={`tp-code-grad-stop${s.id === activeId ? " is-active" : ""}`}
+                  style={{ left: `${s.p}%`, background: s.c }} aria-label={`Color stop at ${s.p}%`}
+                  onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); c.set("active", s.id); e.stopPropagation(); }}
+                  onPointerMove={(e) => { if (!e.buttons) return; const p = position(e); save(stops.map((x) => (x.id === s.id ? { ...x, p } : x))); }}
+                  onClick={(e) => { e.stopPropagation(); c.set("active", s.id); }} />
+              ))}
+            </div>
+            <div className="tp-code-grad-ctrl">
+              <input type="color" value={active.c} aria-label="Selected stop color"
+                onChange={(e) => save(stops.map((x) => (x.id === active.id ? { ...x, c: e.target.value.toUpperCase() } : x)))} />
+              <input type="number" min="0" max="100" value={Math.round(active.p)} aria-label="Selected stop position"
+                onChange={(e) => save(stops.map((x) => (x.id === active.id ? { ...x, p: Math.max(0, Math.min(100, Number(e.target.value) || 0)) } : x)))} />
+              <MiniBtn onClick={() => { if (stops.length > 2) { save(stops.filter((x) => x.id !== active.id)); c.set("active", stops[0].id); } }}>Delete stop</MiniBtn>
+            </div>
+            <p className="tp-code-hint">Click the bar to add a stop. Drag a point to move it.</p>
           </div>
-          <div className="tp-code-build-pane out"><div className="tp-code-section-head"><h4>Preview</h4><MiniBtn onClick={() => c.copy(output)}>Copy CSS</MiniBtn></div>
+          <div className="tp-code-build-pane out">
+            <div className="tp-code-section-head"><h4>Preview &amp; CSS</h4><MiniBtn onClick={() => c.copy(output)}>Copy CSS</MiniBtn></div>
             <div className="tp-code-gradient" style={{ background: css }} />
             <div className="tp-code-view short" data-f="out">{output}</div>
-            <div className="tp-code-foot">{type} gradient</div></div>
+            <div className="tp-code-foot">{stops.length} stops</div>
+          </div>
         </div>
       );
     },
   },
+
 };
 
 export default TOOLS;

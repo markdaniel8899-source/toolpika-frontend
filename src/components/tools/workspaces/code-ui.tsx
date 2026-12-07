@@ -93,7 +93,7 @@ export function Dual({ ctx, toolbar, src, placeholder, output, outText = "", tab
   };
   return (
     <>
-      <Toolbar>{toolbar}</Toolbar>
+      {toolbar ? <Toolbar>{toolbar}</Toolbar> : null}
       <div className="tp-code-body eq">
         <div className="tp-code-pane">
           <div className="tp-code-pane-head"><span>Input</span><MiniBtn onClick={paste}>Paste</MiniBtn></div>
@@ -117,11 +117,12 @@ export function Dual({ ctx, toolbar, src, placeholder, output, outText = "", tab
               {downloadExt ? <MiniBtn primary onClick={() => downloadText(resultText, `converter.${downloadExt}`)}>Download</MiniBtn> : null}
             </div>
           </div>
-          <div className="tp-code-editwrap">
-            <div className="tp-code-gutter" hidden={Boolean(extraPanels && active === "tree")}>{lines(outText)}</div>
-            <div className="tp-code-view" data-f={copyKey} aria-live="polite">{output}</div>
-          </div>
-          {extraPanels && active === "tree" ? extraPanels.tree : null}
+          {extraPanels && active === "tree" ? extraPanels.tree : (
+            <div className="tp-code-editwrap">
+              <div className="tp-code-gutter">{lines(outText)}</div>
+              <div className="tp-code-view" data-f={copyKey} aria-live="polite">{output}</div>
+            </div>
+          )}
           <div className="tp-code-foot">{outMeta}</div>
         </div>
       </div>

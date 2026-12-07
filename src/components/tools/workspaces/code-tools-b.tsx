@@ -76,32 +76,49 @@ const TOOLS: Record<string, ToolDef> = {
     },
   },
   "cron-expression-generator": {
-    sample: (c) => { ["min", "hour", "day", "month", "week"].forEach((k, i) => c.set(k, ["0", "9", "*", "*", "*"][i])); },
-    clear: (c) => ["min", "hour", "day", "month", "week"].forEach((k) => c.set(k, "")),
-    action: (c, _a, v) => {
-      if (!v) return;
-      const p = v.split(" ");
-      ["min", "hour", "day", "month", "week"].forEach((k, i) => c.set(k, p[i] || "*"));
-    },
+    sample: (c) => { c.setOpt("preset", "daily"); c.set("hour", "16"); c.set("minute", "0"); },
+    clear: (c) => { ["hour", "minute", "min", "h", "dom", "mon", "dow"].forEach((k) => c.set(k, "")); },
     render: (c) => {
-      const expr = ["min", "hour", "day", "month", "week"].map((k) => c.get(k) || "*").join(" ");
-      const human = expr === "* * * * *" ? "Runs every minute."
-        : expr === "0 9 * * *" ? "Runs daily at 09:00."
-          : `Runs at minute ${c.get("min")}, hour ${c.get("hour")}, day ${c.get("day")}.`;
-      const presets: Array<[string, string]> = [["* * * * *", "Every minute"], ["0 * * * *", "Hourly"], ["0 9 * * *", "Daily 9am"], ["0 9 * * 1", "Weekly"]];
+      const preset = c.opt("preset", "daily");
+      const hour = c.get("hour") || "16", minute = c.get("minute") || "0";
+      const pad = (n: string) => n.padStart(2, "0");
+      let expr: string, human: string;
+      if (preset === "minute") { expr = "* * * * *"; human = "Every minute"; }
+      else if (preset === "hour") { expr = `${minute} * * * *`; human = `Every hour at minute ${pad(minute)}`; }
+      else if (preset === "weekday") { expr = `${minute} ${hour} * * 1-5`; human = `Every weekday (Mon-Fri) at ${pad(hour)}:${pad(minute)}`; }
+      else if (preset === "custom") {
+        expr = ["min", "h", "dom", "mon", "dow"].map((k) => c.get(k) || "*").join(" ");
+        human = "Custom schedule - edit the five fields below";
+      } else { expr = `${minute} ${hour} * * *`; human = `Every day at ${pad(hour)}:${pad(minute)}`; }
+      const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+      const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+      const setPreset = (v: string) => { c.setOpt("preset", v); if (v === "hour") c.set("minute", "0"); };
       return (
         <>
-          <Toolbar><div className="tp-code-pills">{presets.map(([v, l]) => <button key={v} type="button" className="tp-code-pill" onClick={() => c.action?.("preset", v)}>{l}</button>)}</div></Toolbar>
-          <div className="tp-code-section">
-            <div className="tp-code-row five">
-              {[["min", "Minute"], ["hour", "Hour"], ["day", "Day"], ["month", "Month"], ["week", "Weekday"]].map(([k, l]) => (
-                <Field key={k} label={l} name={k} ctx={c} />
-              ))}
+          <Toolbar><Group label="Run"><Seg group="preset" items={[["minute", "Every minute"], ["hour", "Every hour"], ["daily", "Every day"], ["weekday", "Weekdays"], ["custom", "Custom"]]} ctx={c} onChange={setPreset} /></Group></Toolbar>
+          {(preset === "daily" || preset === "weekday") ? (
+            <div className="tp-code-section">
+              <div className="tp-code-section-head"><h4>At what time?</h4></div>
+              <div className="tp-code-inline">
+                <label className="tp-code-label">Hour</label>
+                <select className="tp-code-input" value={hour} onChange={(e) => c.set("hour", e.target.value)}>{hours.map((h) => <option key={h} value={h}>{h}</option>)}</select>
+                <span className="tp-code-glabel">:</span>
+                <label className="tp-code-label">Minute</label>
+                <select className="tp-code-input" value={minute} onChange={(e) => c.set("minute", e.target.value)}>{minutes.map((m) => <option key={m} value={m}>{m}</option>)}</select>
+              </div>
             </div>
-            <SectionHead title="Expression" right={<MiniBtn onClick={() => c.copy(expr)}>Copy</MiniBtn>} />
+          ) : null}
+          <div className="tp-code-section">
+            <div className="tp-code-human">{human}</div>
+            <div className="tp-code-section-head"><h4>Cron expression</h4><MiniBtn onClick={() => c.copy(expr)}>Copy</MiniBtn></div>
             <div className="tp-code-view short" data-f="out">{expr}</div>
-            <p className="tp-code-hint">{human}</p>
           </div>
+          <details className="tp-code-details">
+            <summary>Edit the expression manually</summary>
+            <div className="tp-code-row five">
+              {[["min", "Minute"], ["h", "Hour"], ["dom", "Day of month"], ["mon", "Month"], ["dow", "Day of week"]].map(([k, l]) => <Field key={k} label={l} name={k} ctx={c} />)}
+            </div>
+          </details>
         </>
       );
     },
