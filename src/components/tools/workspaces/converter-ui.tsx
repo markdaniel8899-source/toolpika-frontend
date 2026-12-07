@@ -107,7 +107,7 @@ export function BiBox({ label, side, options, ctx, value }: {
           onFocus={() => ctx.setSide(side)}
           onChange={(e) => { ctx.setSide(side); ctx.set(side, e.target.value); }} />
         <UnitSelect label={`${label} unit`} value={ctx.get(unitKey)} options={options}
-          onChange={(v) => { ctx.setSide(side); ctx.set(unitKey, v); }} />
+          onChange={(v) => ctx.set(unitKey, v)} />
       </div>
     </div>
   );
