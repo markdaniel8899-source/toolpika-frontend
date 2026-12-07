@@ -351,7 +351,7 @@ export default async function ToolPage({ params }: LocalePageProps) {
   );
   const categoryTools = await getVisibleToolsByCategory(tool.category);
   const related = (() => {
-    const curated = (CURATED_RELATED[slug] ?? [])
+    const curated = Array.from(new Set(CURATED_RELATED[slug] ?? []))
       .map((relatedSlug) => visibleToolsBySlug.get(relatedSlug))
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
     if (curated.length > 0) return curated;
