@@ -11911,6 +11911,10 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-code-grad-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tp-code-grad-ctrl input[type="color"]{width:44px;height:36px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer}
 .tp-code-grad-ctrl input[type="number"]{width:82px;height:36px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:var(--surface);color:var(--text)}
+
+/* No browser spinner arrows on numeric fields anywhere in tool workspaces. */
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 @media (max-width:800px){
   .tp-code-body,.tp-code-build,.tp-code-row,.tp-code-row.five{grid-template-columns:minmax(0,1fr)}
   .tp-code-pane+.tp-code-pane,.tp-code-build-pane+.tp-code-build-pane{border-left:0;border-top:1px solid var(--border)}

@@ -9,7 +9,6 @@ import {
   HeroValue,
   SegmentedControl,
   Stat,
-  ToolEmpty,
   ToolField,
   ToolPane,
   ToolShell,
@@ -19,6 +18,20 @@ import {
 import { calculateReverseText, type ReverseMode } from "./reverse-text.logic";
 
 const ERROR_ID = "tp-reverse-text-error";
+
+/** Indigo copy action with white text, overriding the shared secondary button. */
+const COPY_BUTTON_CLASS =
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+
+/** Borderless empty state: no decorative dashed frame around quiet messages. */
+function QuietEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+      <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
+      <span className="tp-tool-hint">{hint}</span>
+    </div>
+  );
+}
 
 export default function ReverseText() {
   const t = useTranslations("toolUi");
@@ -83,6 +96,7 @@ export default function ReverseText() {
       resetLabel={tw("reverse-text.reset")}
       onSample={handleSample}
       onReset={handleReset}
+      ribbonNote={tw("reverse-text.privacyRibbon")}
       input={
         <ToolPane id="tp-reverse-text-input-title" title={tw("reverse-text.inputTitle")} hint={tw("reverse-text.inputHint")}>
           <ToolField label={tw("reverse-text.textLabel")} htmlFor="tp-reverse-text-text" hint={tw("reverse-text.textHint")}>
@@ -99,6 +113,16 @@ export default function ReverseText() {
           </ToolField>
 
           <div className="tp-tool-group tp-tool-group--flush">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="tp-tool-group-title">{tw("reverse-text.modeLabel")}</span>
+              <button
+                type="button"
+                className="tp-date-today"
+                onClick={() => update({ mode: mode === "characters" ? "words" : "characters" })}
+              >
+                {mode === "characters" ? "Use words" : "Use characters"}
+              </button>
+            </div>
             <SegmentedControl<ReverseMode>
               label={tw("reverse-text.modeLabel")}
               value={mode}
@@ -110,10 +134,10 @@ export default function ReverseText() {
               ]}
               onChange={(next) => update({ mode: next })}
             />
+
+            <span className="tp-tool-group-title mt-4">Options</span>
             <CheckboxRow id="tp-reverse-text-trim" label={tw("reverse-text.trimLabel")} checked={options.trimWhitespace} onChange={(checked) => update({ trimWhitespace: checked })} />
-            <p className="tp-tool-hint">{tw("reverse-text.trimHint")}</p>
             <CheckboxRow id="tp-reverse-text-case" label={tw("reverse-text.preserveCaseLabel")} checked={options.preserveCase} onChange={(checked) => update({ preserveCase: checked })} />
-            <p className="tp-tool-hint">{tw("reverse-text.preserveCaseHint")}</p>
           </div>
 
           {errorText ? <p id={ERROR_ID} className="tp-tool-error" role="alert">{errorText}</p> : null}
@@ -124,11 +148,11 @@ export default function ReverseText() {
           id="tp-reverse-text-result-title"
           title={t("result")}
           result
-          actions={<CopyButton text={ready && value ? value.output : ""} label={t("copy")} copiedLabel={t("copied")} />}
+          actions={<CopyButton className={COPY_BUTTON_CLASS} text={ready && value ? value.output : ""} label={t("copy")} copiedLabel={t("copied")} />}
         >
           {!ready || !value ? (
             <div aria-live="polite">
-              <ToolEmpty icon={<ArrowDownUp aria-hidden="true" />} title={errorText ? tw("reverse-text.errorTitle") : tw("reverse-text.emptyTitle")} hint={errorText ? tw("reverse-text.errorHint") : tw("reverse-text.emptyHint")} />
+              <QuietEmpty title={errorText ? tw("reverse-text.errorTitle") : tw("reverse-text.emptyTitle")} hint={errorText ? tw("reverse-text.errorHint") : tw("reverse-text.emptyHint")} />
             </div>
           ) : (
             <div className="tp-tool-result" aria-live="polite">

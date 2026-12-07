@@ -1,14 +1,19 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
-import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
-import { CopyButton, DownloadButton, ToolEmpty, selectClassName, useCopyFeedback, useCopyShortcut } from "@/components/tools/workspace-ui";
+import {
+  CopyButton,
+  DownloadButton,
+  HeroValue,
+  ToolPane,
+  ToolShell,
+  selectClassName,
+  useCopyFeedback,
+  useCopyShortcut,
+} from "@/components/tools/workspace-ui";
 import {
   buildFancyResult,
   buildStylePage,
@@ -38,12 +43,27 @@ const STYLE_LABEL_KEYS: Record<string, string> = {
   strikethrough: "fancy-text-generator.styleStrikethrough",
 };
 
+/** Indigo copy action with white text, overriding the shared secondary button. */
+const COPY_BUTTON_CLASS =
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+
+/** Borderless empty state: no decorative dashed frame around quiet messages. */
+function QuietEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+      <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
+      <span className="tp-tool-hint">{hint}</span>
+    </div>
+  );
+}
+
 export default function FancyTextGenerator() {
   const t = useTranslations("toolUi");
   const tw = useTranslations("tools");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [text, setText] = useState("");
   const [offset, setOffset] = useState(0);
+  const [query, setQuery] = useState("");
   const [selectedStyle, setSelectedStyle] = useState<{ id: string; name: string; text: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { copied, copy, reset: resetCopy } = useCopyFeedback();
@@ -66,8 +86,22 @@ export default function FancyTextGenerator() {
 
   const ready = result.variants.length > 0 && !errorText;
   const pageStyles = useMemo(() => buildStylePage(text, offset, 20), [text, offset]);
+
+  // Filter across the full catalogue when searching; otherwise keep the
+  // existing 20-style page so typing stays fast and Regenerate keeps working.
+  const allStyles = useMemo(
+    () => (query.trim() ? buildStylePage(text, 0, STYLE_CATEGORY_COUNT) : []),
+    [query, text],
+  );
+  const displayStyles = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return pageStyles;
+    return allStyles.filter((style) => style.name.toLowerCase().includes(needle)).slice(0, 48);
+  }, [allStyles, pageStyles, query]);
+
   const selectedText = selectedStyle?.text ?? "";
   const selectedLabel = selectedStyle?.name ?? "";
+  const heroStyle = selectedStyle ?? (ready ? displayStyles[0] : undefined);
 
   const reportText = useMemo(
     () => (ready
@@ -97,6 +131,7 @@ export default function FancyTextGenerator() {
     setText(tw("fancy-text-generator.sampleText"));
     setSelectedStyle(null);
     setCopiedId(null);
+    setQuery("");
     resetCopy();
     inputRef.current?.focus();
   };
@@ -105,69 +140,48 @@ export default function FancyTextGenerator() {
     setText("");
     setSelectedStyle(null);
     setCopiedId(null);
+    setQuery("");
     resetCopy();
     inputRef.current?.focus();
   };
 
   const handleTextChange = (value: string) => {
     setText(value);
+    setSelectedStyle(null);
     setCopiedId(null);
     resetCopy();
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="Sparkles" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
-          <WishlistButton slug="fancy-text-generator" title={tw("fancy-text-generator.title")} />
-          <ShareLinkButton />
-          <button type="button" className="tp-pc-sample" onClick={handleSample}>
-            {tw("fancy-text-generator.trySample")}
-          </button>
-          <button type="button" className="tp-pc-reset" onClick={handleClear}>
-            {t("clear")}
-          </button>
-        </div>
-      </div>
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-12 lg:sticky lg:top-4 lg:z-10"
-          aria-labelledby="tp-fancy-text-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-fancy-text-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("fancy-text-generator.inputTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("fancy-text-generator.inputHint")}</p>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
-            </div>
+    <ToolShell
+      slug="fancy-text-generator"
+      title={tw("fancy-text-generator.title")}
+      icon="Sparkles"
+      sampleLabel={tw("fancy-text-generator.trySample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("fancy-text-generator.privacyRibbon")}
+      input={
+        <ToolPane id="tp-fancy-text-input-title" title={tw("fancy-text-generator.inputTitle")} hint={tw("fancy-text-generator.inputHint")}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="tp-fancy-text-input" className="text-sm font-medium text-[var(--text)]">
+              {tw("fancy-text-generator.inputLabel")}
+            </label>
+            <input
+              id="tp-fancy-text-input"
+              ref={inputRef}
+              type="text"
+              autoComplete="off"
+              className={`${selectClassName} font-mono`}
+              value={text}
+              placeholder={t("startTyping")}
+              aria-invalid={Boolean(errorText) || undefined}
+              aria-describedby={errorText ? ERROR_ID : undefined}
+              onChange={(event) => handleTextChange(event.target.value)}
+              spellCheck={false}
+            />
           </div>
-
-          <label htmlFor="tp-fancy-text-input" className="text-sm font-medium text-[var(--text)]">
-            {tw("fancy-text-generator.inputLabel")}
-          </label>
-          <input
-            id="tp-fancy-text-input"
-            ref={inputRef}
-            type="text"
-            autoComplete="off"
-            className={`${selectClassName} font-mono`}
-            value={text}
-            placeholder={t("startTyping")}
-            aria-invalid={Boolean(errorText) || undefined}
-            aria-describedby={errorText ? ERROR_ID : undefined}
-            onChange={(event) => handleTextChange(event.target.value)}
-            spellCheck={false}
-          />
 
           <div className="tp-meta-pill" aria-live="polite">
             <span>{t("characters")}</span>
@@ -188,77 +202,89 @@ export default function FancyTextGenerator() {
               {errorText}
             </p>
           ) : null}
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-12"
-          aria-labelledby="tp-fancy-text-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-fancy-text-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("fancy-text-generator.resultTitle")}
-              </h3>
-              <p className="tp-tool-hint">{tw("fancy-text-generator.stylesHint")}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={regenerate}>
-                {tw("fancy-text-generator.regenerate")}
-              </Button>
-              <CopyButton
-                text={selectedText}
-                label={t("copy")}
-                copiedLabel={t("copied")}
-              />
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="tp-fancy-text-result-title"
+          title={tw("fancy-text-generator.resultTitle")}
+          hint={tw("fancy-text-generator.styleCountBadge", { count: displayStyles.length })}
+          result
+          actions={
+            <>
+              {!query.trim() ? (
+                <Button type="button" variant="secondary" size="sm" onClick={regenerate}>
+                  {tw("fancy-text-generator.regenerate")}
+                </Button>
+              ) : null}
+              <CopyButton className={COPY_BUTTON_CLASS} text={selectedText} label={t("copy")} copiedLabel={t("copied")} />
               <DownloadButton
                 content={reportText || null}
                 fileName={tw("fancy-text-generator.downloadFileName")}
                 label={t("download")}
-                variant="default"
+                variant="secondary"
               />
-            </div>
-          </div>
-
+            </>
+          }
+        >
           {ready ? (
-            <div
-              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              aria-live="polite"
-            >
-              {pageStyles.map((variant) => {
-                const label = variant.name;
-                const isCopied = copiedId === variant.id && copied;
-                return (
-                  <div
-                    key={variant.id}
-                    className="flex min-w-0 flex-col gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-3"
-                  >
-                    <div className="tp-industrial-bar">
-                      <span className="tp-tool-label">{label}</span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={isCopied ? "default" : "secondary"}
-                        aria-label={`${t("copy")} ${label}`}
-                        onClick={() => void handleVariant(variant.id, variant.name, variant.text)}
+            <div className="tp-tool-result" aria-live="polite">
+              <HeroValue
+                label={selectedLabel ? "Last copied" : tw("fancy-text-generator.resultTitle")}
+                value={heroStyle ? heroStyle.text.slice(0, 64) : ""}
+                note={heroStyle?.name ?? ""}
+              />
+
+              <div className="tp-tool-group tp-tool-group--flush">
+                <label htmlFor="tp-fancy-style-search" className="tp-tool-label">Filter styles</label>
+                <input
+                  id="tp-fancy-style-search"
+                  type="search"
+                  className={selectClassName}
+                  value={query}
+                  placeholder="Search bold, script, circled…"
+                  autoComplete="off"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+
+              {displayStyles.length > 0 ? (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {displayStyles.map((variant) => {
+                    const label = variant.name;
+                    const isCopied = copiedId === variant.id && copied;
+                    return (
+                      <div
+                        key={variant.id}
+                        className="flex min-w-0 flex-col gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] p-3"
                       >
-                        {isCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-                        {isCopied ? t("copied") : t("copy")}
-                      </Button>
-                    </div>
-                    <output dir="ltr" className="block min-w-0 break-words font-mono text-sm leading-relaxed text-[var(--text)]">
-                      {variant.text}
-                    </output>
-                    {selectedStyle?.id === variant.id ? (
-                      <span className="tp-tool-hint">{tw("fancy-text-generator.selectedHint")}</span>
-                    ) : null}
-                  </div>
-                );
-              })}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="tp-tool-label">{label}</span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={isCopied ? "default" : "secondary"}
+                            aria-label={`${t("copy")} ${label}`}
+                            onClick={() => void handleVariant(variant.id, variant.name, variant.text)}
+                          >
+                            {isCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                            {isCopied ? t("copied") : t("copy")}
+                          </Button>
+                        </div>
+                        <output dir="ltr" className="block min-w-0 break-words font-mono text-sm leading-relaxed text-[var(--text)]">
+                          {variant.text}
+                        </output>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="tp-tool-hint" role="status">No styles match that filter.</p>
+              )}
             </div>
           ) : (
             <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="Sparkles" />}
+              <QuietEmpty
                 title={tw("fancy-text-generator.emptyTitle")}
                 hint={errorText
                   ? tw("fancy-text-generator.gridErrorHint")
@@ -266,15 +292,8 @@ export default function FancyTextGenerator() {
               />
             </div>
           )}
-          <p className="tp-tool-hint">
-            {selectedLabel ? `${tw("fancy-text-generator.lastStyleHint")} ${selectedLabel}` : tw("fancy-text-generator.copyHint")}
-          </p>
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }

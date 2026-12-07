@@ -1,19 +1,18 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
-import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CheckboxRow,
   CopyButton,
   DownloadButton,
+  HeroValue,
   NumberStepper,
-  ToolEmpty,
+  Stat,
+  ToolPane,
+  ToolShell,
   selectClassName,
   useCopyShortcut,
   usePersistedOptions,
@@ -29,6 +28,20 @@ const ERROR_ID = "tp-line-prefix-suffix-error";
 const QUICK_STARTS = [1, 10, 100] as const;
 
 type PersistedOptions = Pick<LineOptions, "numberLines" | "skipEmpty" | "trim" | "startAt">;
+
+/** Indigo copy action with white text, overriding the shared secondary button. */
+const COPY_BUTTON_CLASS =
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+
+/** Borderless empty state: no decorative dashed frame around quiet messages. */
+function QuietEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+      <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
+      <span className="tp-tool-hint">{hint}</span>
+    </div>
+  );
+}
 
 export default function LinePrefixSuffix() {
   const t = useTranslations("toolUi");
@@ -82,6 +95,7 @@ export default function LinePrefixSuffix() {
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
     [locale],
   );
+  const outputPreview = result.output.split("\n")[0]?.slice(0, 64) ?? "";
 
   const handleCopyShortcut = useCallback(() => {
     if (result.output && !result.error) void navigator.clipboard.writeText(result.output).catch(() => {});
@@ -105,153 +119,33 @@ export default function LinePrefixSuffix() {
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="ListOrdered" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
-          <WishlistButton slug="line-prefix-suffix" title={tw("line-prefix-suffix.title")} />
-          <ShareLinkButton />
-          <button type="button" className="tp-pc-sample" onClick={handleSample}>
-            {tw("line-prefix-suffix.trySample")}
-          </button>
-          <button type="button" className="tp-pc-reset" onClick={handleClear}>
-            {t("clear")}
-          </button>
-        </div>
-      </div>
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:order-3 lg:col-span-12"
-          aria-label={tw("line-prefix-suffix.optionsTitle")}
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--text)]">
-                {tw("line-prefix-suffix.optionsTitle")}
-              </h3>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="tp-line-prefix" className="text-sm font-medium text-[var(--text)]">
-                {tw("line-prefix-suffix.prefixLabel")}
-              </label>
-              <input
-                id="tp-line-prefix"
-                className={selectClassName}
-                type="text"
-                value={prefix}
-                placeholder={tw("line-prefix-suffix.prefixPlaceholder")}
-                aria-describedby={describedBy}
-                onChange={(event) => setPrefix(event.target.value)}
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="tp-line-suffix" className="text-sm font-medium text-[var(--text)]">
-                {tw("line-prefix-suffix.suffixLabel")}
-              </label>
-              <input
-                id="tp-line-suffix"
-                className={selectClassName}
-                type="text"
-                value={suffix}
-                placeholder={tw("line-prefix-suffix.suffixPlaceholder")}
-                aria-describedby={describedBy}
-                onChange={(event) => setSuffix(event.target.value)}
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <CheckboxRow
-              id="tp-line-skip-empty"
-              label={tw("line-prefix-suffix.skipEmptyLabel")}
-              checked={options.skipEmpty}
-              onChange={(checked) => update({ skipEmpty: checked })}
-            />
-            <CheckboxRow
-              id="tp-line-trim"
-              label={tw("line-prefix-suffix.trimLabel")}
-              checked={options.trim}
-              onChange={(checked) => update({ trim: checked })}
+    <ToolShell
+      slug="line-prefix-suffix"
+      title={tw("line-prefix-suffix.title")}
+      icon="ListOrdered"
+      sampleLabel={tw("line-prefix-suffix.trySample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("line-prefix-suffix.privacyRibbon")}
+      input={
+        <ToolPane id="tp-line-input-title" title={tw("line-prefix-suffix.inputTitle")} hint={tw("line-prefix-suffix.inputHint")}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="tp-line-text" className="text-sm font-medium text-[var(--text)]">
+              {tw("line-prefix-suffix.textLabel")}
+            </label>
+            <textarea
+              id="tp-line-text"
+              ref={inputRef}
+              className="tp-tool-editor"
+              value={text}
+              rows={10}
+              placeholder={t("startTyping")}
+              aria-describedby={describedBy}
+              onChange={(event) => setText(event.target.value)}
+              spellCheck={false}
             />
           </div>
-          <details className="tp-tool-group tp-tool-group--flush">
-            <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-              {tw("line-prefix-suffix.advancedTitle")}
-            </summary>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <CheckboxRow
-                id="tp-line-number"
-                label={tw("line-prefix-suffix.numberLinesLabel")}
-                checked={options.numberLines}
-                onChange={(checked) => update({ numberLines: checked })}
-              />
-              <div className="flex flex-col gap-2">
-                <label htmlFor="tp-line-start" className="text-sm font-medium text-[var(--text)]">
-                  {tw("line-prefix-suffix.startLabel")}
-                </label>
-                <NumberStepper
-                  id="tp-line-start"
-                  value={String(options.startAt)}
-                  ariaLabel={tw("line-prefix-suffix.startLabel")}
-                  increaseLabel={t("stepUp")}
-                  decreaseLabel={t("stepDown")}
-                  describedBy={describedBy}
-                  min={1}
-                  max={9999}
-                  onValueChange={(value) => update({ startAt: Number(value) })}
-                />
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {QUICK_STARTS.map((quick) => (
-                <Button
-                  key={quick}
-                  type="button"
-                  size="sm"
-                  variant={options.startAt === quick ? "default" : "secondary"}
-                  onClick={() => update({ startAt: quick })}
-                >
-                  {nf.format(quick)}
-                </Button>
-              ))}
-            </div>
-          </details>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:order-1 lg:col-span-6"
-          aria-labelledby="tp-line-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-line-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("line-prefix-suffix.inputTitle")}
-              </h3>
-            </div>
-          </div>
-
-          <label htmlFor="tp-line-text" className="text-sm font-medium text-[var(--text)]">
-            {tw("line-prefix-suffix.textLabel")}
-          </label>
-          <textarea
-            id="tp-line-text"
-            ref={inputRef}
-            className="tp-tool-editor"
-            value={text}
-            rows={12}
-            placeholder={t("startTyping")}
-            aria-describedby={describedBy}
-            onChange={(event) => setText(event.target.value)}
-            spellCheck={false}
-          />
           <div className="tp-meta-pill" aria-live="polite">
             <span>{t("lines")}</span>
             <strong dir="ltr">{nf.format(result.inputLines)}</strong>
@@ -261,53 +155,146 @@ export default function LinePrefixSuffix() {
               {errorText}
             </p>
           ) : null}
-        </section>
 
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:order-2 lg:col-span-6"
-          aria-labelledby="tp-line-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-line-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("line-prefix-suffix.resultTitle")}
-              </h3>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <span className="tp-tool-group-title">Affixes</span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="tp-line-prefix" className="text-sm font-medium text-[var(--text)]">
+                  {tw("line-prefix-suffix.prefixLabel")}
+                </label>
+                <input
+                  id="tp-line-prefix"
+                  className={selectClassName}
+                  type="text"
+                  value={prefix}
+                  placeholder={tw("line-prefix-suffix.prefixPlaceholder")}
+                  aria-describedby={describedBy}
+                  onChange={(event) => setPrefix(event.target.value)}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="tp-line-suffix" className="text-sm font-medium text-[var(--text)]">
+                  {tw("line-prefix-suffix.suffixLabel")}
+                </label>
+                <input
+                  id="tp-line-suffix"
+                  className={selectClassName}
+                  type="text"
+                  value={suffix}
+                  placeholder={tw("line-prefix-suffix.suffixPlaceholder")}
+                  aria-describedby={describedBy}
+                  onChange={(event) => setSuffix(event.target.value)}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <CopyButton
-                text={ready ? result.output : ""}
-                label={t("copy")}
-                copiedLabel={t("copied")}
+
+            <span className="tp-tool-group-title mt-4">Line options</span>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <CheckboxRow
+                id="tp-line-skip-empty"
+                label={tw("line-prefix-suffix.skipEmptyLabel")}
+                checked={options.skipEmpty}
+                onChange={(checked) => update({ skipEmpty: checked })}
               />
+              <CheckboxRow
+                id="tp-line-trim"
+                label={tw("line-prefix-suffix.trimLabel")}
+                checked={options.trim}
+                onChange={(checked) => update({ trim: checked })}
+              />
+              <CheckboxRow
+                id="tp-line-number"
+                label={tw("line-prefix-suffix.numberLinesLabel")}
+                checked={options.numberLines}
+                onChange={(checked) => update({ numberLines: checked })}
+              />
+            </div>
+
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+                {tw("line-prefix-suffix.advancedTitle")}
+              </summary>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="tp-line-start" className="text-sm font-medium text-[var(--text)]">
+                    {tw("line-prefix-suffix.startLabel")}
+                  </label>
+                  <NumberStepper
+                    id="tp-line-start"
+                    value={String(options.startAt)}
+                    ariaLabel={tw("line-prefix-suffix.startLabel")}
+                    increaseLabel={t("stepUp")}
+                    decreaseLabel={t("stepDown")}
+                    describedBy={describedBy}
+                    min={1}
+                    max={9999}
+                    onValueChange={(value) => update({ startAt: Number(value) })}
+                  />
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {QUICK_STARTS.map((quick) => (
+                  <Button
+                    key={quick}
+                    type="button"
+                    size="sm"
+                    variant={options.startAt === quick ? "default" : "secondary"}
+                    onClick={() => update({ startAt: quick })}
+                  >
+                    {nf.format(quick)}
+                  </Button>
+                ))}
+              </div>
+            </details>
+          </div>
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="tp-line-result-title"
+          title={tw("line-prefix-suffix.resultTitle")}
+          hint={tw("line-prefix-suffix.resultHint")}
+          result
+          actions={
+            <>
+              <CopyButton className={COPY_BUTTON_CLASS} text={ready ? result.output : ""} label={t("copy")} copiedLabel={t("copied")} />
               <DownloadButton
                 content={ready ? result.output : null}
                 fileName={tw("line-prefix-suffix.downloadFileName")}
                 label={t("download")}
-                variant="default"
+                variant="secondary"
               />
-            </div>
-          </div>
-
-          <div className="tp-meta-pill" aria-live="polite">
-            <span>{tw("line-prefix-suffix.heroLabel")}</span>
-            <strong dir="ltr">{nf.format(result.outputLines)}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("line-prefix-suffix.heroNote")}</span>
-          </div>
-
+            </>
+          }
+        >
           {ready ? (
-            <div
-              className="tp-output-viewer whitespace-pre-line"
-              role="region"
-              aria-label={tw("line-prefix-suffix.resultTitle")}
-              aria-live="polite"
-            >
-              <code dir="ltr">{result.output}</code>
+            <div className="tp-tool-result" aria-live="polite">
+              <HeroValue
+                label={tw("line-prefix-suffix.previewLabel")}
+                value={outputPreview}
+                note={`${tw("line-prefix-suffix.heroLabel")}: ${nf.format(result.outputLines)}`}
+              />
+              <dl className="tp-tool-stats">
+                <Stat label={t("lines")} value={nf.format(result.inputLines)} />
+                <Stat label={tw("line-prefix-suffix.heroLabel")} value={nf.format(result.outputLines)} />
+              </dl>
+              <div
+                className="tp-output-viewer whitespace-pre-line"
+                role="region"
+                aria-label={tw("line-prefix-suffix.resultTitle")}
+                aria-live="polite"
+              >
+                <code dir="ltr">{result.output}</code>
+              </div>
             </div>
           ) : (
             <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="ListOrdered" />}
+              <QuietEmpty
                 title={tw("line-prefix-suffix.emptyTitle")}
                 hint={errorText
                   ? tw("line-prefix-suffix.errorEmptyHint")
@@ -315,12 +302,8 @@ export default function LinePrefixSuffix() {
               />
             </div>
           )}
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }

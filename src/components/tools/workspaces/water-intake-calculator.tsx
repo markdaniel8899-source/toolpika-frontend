@@ -2,8 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Activity, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Activity } from "lucide-react";
 import {
   CopyButton,
   NumberStepper,
@@ -29,6 +28,9 @@ import {
 } from "./water-intake-calculator.logic";
 
 const ERROR_ID = "tp-water-error";
+
+// Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
+const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
 function parseValue(raw: string): number | null {
   const trimmed = raw.trim();
@@ -175,92 +177,82 @@ export default function WaterIntakeCalculator() {
         <ToolPane
           id="tp-water-input-title"
           title={tw("water-intake-calculator.inputTitle")}
-          actions={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setWeight("")}
-              disabled={!weight}
-              aria-label={t("clear")}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          }
         >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<WeightUnit>
-              label={tw("water-intake-calculator.unitLabel")}
-              value={unit}
-              options={[
-                { value: "kg", label: tw("water-intake-calculator.kg") },
-                { value: "lb", label: tw("water-intake-calculator.lb") },
-              ]}
-              onChange={handleUnitChange}
-            />
-          </div>
-
-          <ToolField
-            label={weightLabel}
-            htmlFor="tp-water-weight"
-          >
-            <NumberStepper
-              id="tp-water-weight"
-              value={weight}
-              min={0}
-              step={unit === "kg" ? 1 : 2}
-              inputMode="decimal"
-              ariaLabel={weightLabel}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={setWeight}
-            />
-          </ToolField>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<ActivityLevel>
-              label={tw("water-intake-calculator.activityLabel")}
-              value={activity}
-              options={ACTIVITY_LEVELS.map((level) => ({
-                value: level,
-                label: activityLabel(level),
-              }))}
-              onChange={setActivity}
-            />
-          </div>
-
-          <div className="tp-tool-group tp-tool-group--flush">
-            <p className="tp-tool-group-title">{tw("water-intake-calculator.boostTitle")}</p>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-water-exercise"
-                label={tw("water-intake-calculator.exerciseLabel")}
-                checked={exerciseBoost}
-                onChange={() => setExerciseBoost((previous) => !previous)}
+          <div className="flex flex-col gap-4">
+            <div className="tp-tool-group tp-tool-group--flush">
+              <SegmentedControl<WeightUnit>
+                label={tw("water-intake-calculator.unitLabel")}
+                value={unit}
+                options={[
+                  { value: "kg", label: tw("water-intake-calculator.kg") },
+                  { value: "lb", label: tw("water-intake-calculator.lb") },
+                ]}
+                onChange={handleUnitChange}
               />
-              <label htmlFor="tp-water-exercise" className="tp-check-label">
-                {tw("water-intake-calculator.exerciseLabel")}
-              </label>
             </div>
-            <div className="tp-check-row">
-              <ToggleSwitch
-                id="tp-water-climate"
-                label={tw("water-intake-calculator.climateLabel")}
-                checked={climateBoost}
-                onChange={() => setClimateBoost((previous) => !previous)}
-              />
-              <label htmlFor="tp-water-climate" className="tp-check-label">
-                {tw("water-intake-calculator.climateLabel")}
-              </label>
-            </div>
-          </div>
 
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
+            <ToolField label={weightLabel} htmlFor="tp-water-weight">
+              <NumberStepper
+                id="tp-water-weight"
+                className={NO_SPINNER}
+                value={weight}
+                min={0}
+                step={unit === "kg" ? 1 : 2}
+                inputMode="decimal"
+                ariaLabel={weightLabel}
+                increaseLabel={t("stepUp")}
+                decreaseLabel={t("stepDown")}
+                describedBy={describedBy}
+                onValueChange={setWeight}
+              />
+            </ToolField>
+
+            <div className="tp-tool-group tp-tool-group--flush">
+              <SegmentedControl<ActivityLevel>
+                label={tw("water-intake-calculator.activityLabel")}
+                value={activity}
+                options={ACTIVITY_LEVELS.map((level) => ({
+                  value: level,
+                  label: activityLabel(level),
+                }))}
+                onChange={setActivity}
+              />
+            </div>
+
+            <div className="tp-tool-group tp-tool-group--flush">
+              <p className="tp-tool-group-title">{tw("water-intake-calculator.boostTitle")}</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="tp-check-row">
+                  <ToggleSwitch
+                    id="tp-water-exercise"
+                    label={tw("water-intake-calculator.exerciseLabel")}
+                    checked={exerciseBoost}
+                    onChange={() => setExerciseBoost((previous) => !previous)}
+                  />
+                  <label htmlFor="tp-water-exercise" className="tp-check-label">
+                    {tw("water-intake-calculator.exerciseLabel")}
+                  </label>
+                </div>
+                <div className="tp-check-row">
+                  <ToggleSwitch
+                    id="tp-water-climate"
+                    label={tw("water-intake-calculator.climateLabel")}
+                    checked={climateBoost}
+                    onChange={() => setClimateBoost((previous) => !previous)}
+                  />
+                  <label htmlFor="tp-water-climate" className="tp-check-label">
+                    {tw("water-intake-calculator.climateLabel")}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {errorText ? (
+              <p id={ERROR_ID} className="tp-tool-error" role="alert">
+                {errorText}
+              </p>
+            ) : null}
+          </div>
         </ToolPane>
       }
       result={
@@ -293,15 +285,18 @@ export default function WaterIntakeCalculator() {
               />
             </div>
           ) : (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result flex flex-col gap-4" aria-live="polite">
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("water-intake-calculator.totalLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
+                <output
+                  dir="ltr"
+                  className="tp-tool-pill !border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white"
+                >
                   {formatter.format(calculation.totalMl)} {tw("water-intake-calculator.unitMl")}
                 </output>
               </div>
 
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats [&_.tp-stat]:!p-3">
                 <Stat
                   label={tw("water-intake-calculator.glassesLabel")}
                   value={formatter.format(calculation.glasses)}

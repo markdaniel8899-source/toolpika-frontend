@@ -1,15 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ClipboardPaste, Gauge, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Gauge } from "lucide-react";
 import {
   CopyButton,
   DownloadButton,
-  Stat,
   ToolBadge,
-  ToolEmpty,
   ToolPane,
   ToolShell,
   useCopyShortcut,
@@ -42,6 +39,48 @@ const GRADE_TONE: Record<GradeBand, Tone> = {
   grades9to12: "warning",
   grade13Plus: "danger",
 };
+
+/** Quiet, borderless waiting state for the result pane. */
+function ResultEmpty({
+  icon,
+  title,
+  hint,
+}: {
+  icon: ReactNode;
+  title: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 px-5 py-10 text-center">
+      <span
+        className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--accent-wash)] text-[var(--accent)]"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <p className="m-0 text-sm font-semibold text-[var(--text)]">{title}</p>
+      {hint ? (
+        <p className="m-0 max-w-[38ch] text-xs leading-[1.6] text-[var(--muted)]">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Compact stat card with an indigo value, aligned across the row. */
+function ResultStat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-[var(--surface-raised)] px-3 py-2.5">
+      <dt className="m-0 text-[11px] font-medium leading-[1.35] text-[var(--muted)]">
+        {label}
+      </dt>
+      <dd className="m-0 mt-1 text-lg font-semibold tabular-nums text-[var(--accent)]">
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 export default function ReadabilityScoreChecker() {
   const t = useTranslations("toolUi");
@@ -94,6 +133,10 @@ export default function ReadabilityScoreChecker() {
   }, [delayedText, tw]);
 
   const result = evaluation.result;
+  const wordCount = useMemo(
+    () => (text.trim() ? text.trim().split(/\s+/u).length : 0),
+    [text],
+  );
 
   const report = useMemo(() => {
     if (!result) return "";
@@ -112,19 +155,6 @@ export default function ReadabilityScoreChecker() {
       tw("readability-score-checker.reportDisclaimer"),
     ].join("\n");
   }, [labels, result, tw]);
-
-  const handlePaste = useCallback(async () => {
-    try {
-      const clip = await navigator.clipboard.readText();
-      if (clip) {
-        setText((previous) => (previous ? `${previous}\n${clip}` : clip));
-        clearNotice();
-      }
-    } catch {
-      showNotice(tw("readability-score-checker.pasteUnavailable"));
-    }
-    inputRef.current?.focus();
-  }, [clearNotice, showNotice, tw]);
 
   const handleSample = useCallback(() => {
     setText(SAMPLE);
@@ -162,36 +192,9 @@ export default function ReadabilityScoreChecker() {
           title={tw("readability-score-checker.inputTitle")}
         >
           <div className="tp-tool-group">
-            <div className="tp-tool-pane-head">
-              <label className="tp-tool-label" htmlFor="readability-input">
-                {tw("readability-score-checker.textLabel")}
-              </label>
-              <div className="tp-tool-inline-actions">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => void handlePaste()}
-                  aria-label={tw("readability-score-checker.paste")}
-                >
-                  <ClipboardPaste aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={!text}
-                  onClick={() => {
-                    setText("");
-                    clearNotice();
-                    inputRef.current?.focus();
-                  }}
-                  aria-label={t("clear")}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
+            <label className="tp-tool-label" htmlFor="readability-input">
+              {tw("readability-score-checker.textLabel")}
+            </label>
             <textarea
               id="readability-input"
               ref={inputRef}
@@ -206,8 +209,8 @@ export default function ReadabilityScoreChecker() {
               aria-describedby={evaluation.error ? "readability-error" : undefined}
               spellCheck
             />
-            <p className="tp-tool-hint" aria-live="polite">
-              {text.length} {t("characters").toLowerCase()}
+            <p className="m-0 text-[12px] leading-[1.6] text-[var(--muted)]" aria-live="polite">
+              {text.length} {t("characters").toLowerCase()} · {wordCount} {t("words").toLowerCase()}
             </p>
           </div>
         </ToolPane>
@@ -226,20 +229,22 @@ export default function ReadabilityScoreChecker() {
 
           {result ? (
             <div className="tp-tool-result" aria-live="polite">
-              <div className="tp-tool-preview">
-                <span className="tp-tool-label">
-                  {tw("readability-score-checker.scoreLabel")}
-                </span>
-                <strong style={{ fontSize: "2rem", lineHeight: 1.1 }}>
+              <div className="rounded-xl bg-[var(--accent-wash)] px-5 py-4">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                    {tw("readability-score-checker.scoreLabel")}
+                  </span>
+                  <ToolBadge tone={BAND_TONE[result.band]}>
+                    {labels.band[result.band]}
+                  </ToolBadge>
+                </div>
+                <strong className="mt-2 block text-[clamp(2rem,5vw,3rem)] font-bold leading-none tracking-[-0.03em] text-[var(--accent)]">
                   {result.flesch}
                 </strong>
-                <ToolBadge tone={BAND_TONE[result.band]}>
-                  {labels.band[result.band]}
-                </ToolBadge>
               </div>
 
-              <div className="tp-tool-row">
-                <span className="tp-tool-label">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   {tw("readability-score-checker.gradeLabel")}
                 </span>
                 <ToolBadge tone={GRADE_TONE[result.gradeBand]}>
@@ -247,32 +252,41 @@ export default function ReadabilityScoreChecker() {
                 </ToolBadge>
               </div>
 
-              <p className="tp-tool-hint">{labels.explain[result.band]}</p>
+              <p className="m-0 text-[13px] leading-[1.65] text-[var(--text)]">
+                {labels.explain[result.band]}
+              </p>
 
-              <dl className="tp-tool-stats">
-                <Stat
+              <dl
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(132px, 1fr))",
+                  gap: 10,
+                  margin: 0,
+                }}
+              >
+                <ResultStat
                   label={tw("readability-score-checker.statWords")}
                   value={result.words}
                 />
-                <Stat
+                <ResultStat
                   label={tw("readability-score-checker.statSentences")}
                   value={result.sentences}
                 />
-                <Stat
+                <ResultStat
                   label={tw("readability-score-checker.statSyllables")}
                   value={result.syllables}
                 />
-                <Stat
+                <ResultStat
                   label={tw("readability-score-checker.statAvgSentence")}
                   value={result.avgWordsPerSentence}
                 />
-                <Stat
+                <ResultStat
                   label={tw("readability-score-checker.statAvgSyllable")}
                   value={result.avgSyllablesPerWord}
                 />
               </dl>
 
-              <p className="tp-tool-hint">
+              <p className="m-0 text-[12px] leading-[1.6] text-[var(--muted)]">
                 {tw("readability-score-checker.scaleHint")}
               </p>
               {result.assumedSingleSentence ? (
@@ -281,7 +295,7 @@ export default function ReadabilityScoreChecker() {
                 </p>
               ) : null}
 
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="flex flex-wrap gap-2">
                 <CopyButton
                   text={report}
                   label={t("copy")}
@@ -295,7 +309,7 @@ export default function ReadabilityScoreChecker() {
               </div>
             </div>
           ) : evaluation.error ? null : (
-            <ToolEmpty
+            <ResultEmpty
               icon={<Gauge aria-hidden="true" />}
               title={tw("readability-score-checker.emptyTitle")}
               hint={tw("readability-score-checker.emptyHint")}

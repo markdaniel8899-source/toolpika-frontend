@@ -2,17 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Check,
-  ClipboardPaste,
-  Clock,
-  Copy,
-  FileText,
-  Mic,
-  Target,
-  Type,
-  X,
-} from "lucide-react";
+import { Check, Clock, Copy, FileText, Mic, Target, Type } from "lucide-react";
 import { WishlistButton } from "@/components/tools/wishlist-button";
 import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
 import { Button } from "@/components/ui/button";
@@ -217,29 +207,6 @@ export default function WordCounter() {
     inputRef.current?.focus();
   }, []);
 
-  const handlePaste = useCallback(async () => {
-    try {
-      const clip = await navigator.clipboard.readText();
-      if (!clip) {
-        inputRef.current?.focus();
-        return;
-      }
-      setText((previous) => (previous ? `${previous}\n${clip}` : clip));
-      setCopied(false);
-      inputRef.current?.focus();
-    } catch {
-      showNotice(tw("word-counter.pasteUnavailable"));
-      inputRef.current?.focus();
-    }
-  }, [showNotice, tw]);
-
-  const handleClear = useCallback(() => {
-    setText("");
-    setCopied(false);
-    setNotice("");
-    inputRef.current?.focus();
-  }, []);
-
   return (
     <div className="tp-wc">
       <div className="tp-wc-bar">
@@ -264,22 +231,6 @@ export default function WordCounter() {
           <div className="tp-wc-pane-head">
             <div className="tp-wc-pane-title">
               <h2 id="tp-wc-input-label">{t("yourText")}</h2>
-            </div>
-            <div className="tp-wc-mini-actions">
-              <Button type="button" variant="ghost" size="sm" onClick={() => void handlePaste()}>
-                <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-                {tw("word-counter.paste")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClear}
-                disabled={!text}
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("clear")}
-              </Button>
             </div>
           </div>
 
@@ -364,6 +315,7 @@ export default function WordCounter() {
                   increaseLabel={t("stepUp")}
                   decreaseLabel={t("stepDown")}
                   onValueChange={setGoal}
+                  className="[&_input]:[appearance:textfield] [&_input::-webkit-inner-spin-button]:appearance-none [&_input::-webkit-outer-spin-button]:appearance-none"
                 />
                 <span>{t("words").toLowerCase()}</span>
               </div>

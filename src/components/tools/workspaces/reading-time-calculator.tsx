@@ -2,8 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Clock, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Clock } from "lucide-react";
 import {
   CopyButton,
   NumberStepper,
@@ -22,6 +21,9 @@ import {
 } from "./reading-time-calculator.logic";
 
 const ERROR_ID = "tp-reading-time-error";
+
+// Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
+const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
 const SAMPLE_TEXT = [
   "Reading time is an estimate, not a stopwatch reading. It depends on how dense the text is and how familiar the reader is with the topic.",
@@ -127,90 +129,78 @@ export default function ReadingTimeCalculator() {
         <ToolPane
           id="tp-reading-input-title"
           title={tw("reading-time-calculator.inputTitle")}
-          hint={tw("reading-time-calculator.inputHint")}
-          actions={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setText("")}
-              disabled={!text}
-              aria-label={t("clear")}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          }
         >
-          <div>
-            <label className="tp-tool-label" htmlFor="tp-reading-text">
-              {tw("reading-time-calculator.textLabel")}
-            </label>
-            <textarea
-              id="tp-reading-text"
-              className="tp-tool-editor"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              placeholder={t("startTyping")}
-              spellCheck={false}
-              aria-invalid={Boolean(errorText)}
-              aria-describedby={describedBy}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <ToolField
-              label={tw("reading-time-calculator.readingWpmLabel")}
-              htmlFor="tp-reading-wpm"
-              hint={tw("reading-time-calculator.readingWpmHint")}
-            >
-              <NumberStepper
-                id="tp-reading-wpm"
-                value={readingWpm}
-                min={1}
-                max={1000}
-                step={10}
-                inputMode="numeric"
-                ariaLabel={tw("reading-time-calculator.readingWpmLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setReadingWpm}
+          <div className="flex flex-col gap-4">
+            <div className="tp-tool-group tp-tool-group--flush">
+              <label className="tp-tool-label" htmlFor="tp-reading-text">
+                {tw("reading-time-calculator.textLabel")}
+              </label>
+              <textarea
+                id="tp-reading-text"
+                className="tp-tool-editor"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={t("startTyping")}
+                spellCheck={false}
+                aria-invalid={Boolean(errorText)}
+                aria-describedby={describedBy}
               />
-            </ToolField>
+            </div>
 
-            <ToolField
-              label={tw("reading-time-calculator.speakingWpmLabel")}
-              htmlFor="tp-speaking-wpm"
-              hint={tw("reading-time-calculator.speakingWpmHint")}
-            >
-              <NumberStepper
-                id="tp-speaking-wpm"
-                value={speakingWpm}
-                min={1}
-                max={1000}
-                step={10}
-                inputMode="numeric"
-                ariaLabel={tw("reading-time-calculator.speakingWpmLabel")}
-                increaseLabel={t("stepUp")}
-                decreaseLabel={t("stepDown")}
-                describedBy={describedBy}
-                onValueChange={setSpeakingWpm}
-              />
-            </ToolField>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ToolField
+                label={tw("reading-time-calculator.readingWpmLabel")}
+                htmlFor="tp-reading-wpm"
+              >
+                <NumberStepper
+                  id="tp-reading-wpm"
+                  className={NO_SPINNER}
+                  value={readingWpm}
+                  min={1}
+                  max={1000}
+                  step={10}
+                  inputMode="numeric"
+                  ariaLabel={tw("reading-time-calculator.readingWpmLabel")}
+                  increaseLabel={t("stepUp")}
+                  decreaseLabel={t("stepDown")}
+                  describedBy={describedBy}
+                  onValueChange={setReadingWpm}
+                />
+              </ToolField>
+
+              <ToolField
+                label={tw("reading-time-calculator.speakingWpmLabel")}
+                htmlFor="tp-speaking-wpm"
+              >
+                <NumberStepper
+                  id="tp-speaking-wpm"
+                  className={NO_SPINNER}
+                  value={speakingWpm}
+                  min={1}
+                  max={1000}
+                  step={10}
+                  inputMode="numeric"
+                  ariaLabel={tw("reading-time-calculator.speakingWpmLabel")}
+                  increaseLabel={t("stepUp")}
+                  decreaseLabel={t("stepDown")}
+                  describedBy={describedBy}
+                  onValueChange={setSpeakingWpm}
+                />
+              </ToolField>
+            </div>
+
+            {errorText ? (
+              <p id={ERROR_ID} className="tp-tool-error" role="alert">
+                {errorText}
+              </p>
+            ) : null}
           </div>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
         </ToolPane>
       }
       result={
         <ToolPane
           id="tp-reading-result-title"
           title={t("result")}
-          hint={tw("reading-time-calculator.resultHint")}
           result
           actions={
             <CopyButton
@@ -233,13 +223,18 @@ export default function ReadingTimeCalculator() {
               />
             </div>
           ) : (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result flex flex-col gap-4" aria-live="polite">
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("reading-time-calculator.heroLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">{readingTime}</output>
+                <output
+                  dir="ltr"
+                  className="tp-tool-pill !border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white"
+                >
+                  {readingTime}
+                </output>
               </div>
 
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats [&_.tp-stat]:!p-3">
                 <Stat
                   label={tw("reading-time-calculator.speakingLabel")}
                   value={speakingTime}
@@ -251,8 +246,6 @@ export default function ReadingTimeCalculator() {
                   value={whole.format(result.charactersNoSpaces)}
                 />
               </dl>
-
-              <p className="tp-tool-hint">{tw("reading-time-calculator.assumptionNote")}</p>
             </div>
           )}
         </ToolPane>

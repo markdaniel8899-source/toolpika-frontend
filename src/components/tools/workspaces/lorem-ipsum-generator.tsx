@@ -28,6 +28,9 @@ import {
   type LoremType,
 } from "./lorem-ipsum-generator.logic";
 
+// Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
+const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
+
 export default function LoremIpsumGenerator() {
   const tw = useTranslations("tools");
   const t = useTranslations("toolUi");
@@ -143,6 +146,7 @@ export default function LoremIpsumGenerator() {
               />
               <NumberStepper
                 id="lorem-count-number"
+                className={NO_SPINNER}
                 value={String(count)}
                 min={limits.min}
                 max={limits.max}

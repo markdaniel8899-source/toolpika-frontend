@@ -1,18 +1,16 @@
 "use client";
 
-import { ToolTrustBadges } from "@/components/tools/tool-trust-badges";
-import { WishlistButton } from "@/components/tools/wishlist-button";
-import { ShareLinkButton } from "@/components/tools/share-link-button";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolIcon } from "@/components/tools/tool-icon";
 import {
   CopyButton,
   DownloadButton,
+  HeroValue,
+  Stat,
   ToolBadge,
-  ToolEmpty,
+  ToolPane,
+  ToolShell,
   useCopyShortcut,
   usePersistedOptions,
 } from "@/components/tools/workspace-ui";
@@ -31,6 +29,14 @@ const CATEGORY_KEYS: ReadonlyArray<{ key: keyof StripOptions; label: string }> =
   { key: "nonBreaking", label: "unicode-inspector.stripNonBreaking" },
   { key: "directional", label: "unicode-inspector.stripDirectional" },
   { key: "control", label: "unicode-inspector.stripControl" },
+];
+
+/** Plain-language key for the short tags used in the character map and table. */
+const LEGEND: ReadonlyArray<{ tags: string; label: string }> = [
+  { tags: "ZWSP · ZWNJ · ZWJ · BOM", label: "zero width" },
+  { tags: "NBSP · NNBSP", label: "non breaking spaces" },
+  { tags: "LRM · RLM · LRE · RLE · RLO", label: "direction marks" },
+  { tags: "SHY · CTRL", label: "control characters" },
 ];
 
 const SHORT_TAGS: Readonly<Record<number, string>> = {
@@ -61,6 +67,10 @@ const SHORT_TAGS: Readonly<Record<number, string>> = {
   0xfeff: "BOM",
 };
 
+/** Indigo copy action with white text, overriding the shared secondary button. */
+const COPY_BUTTON_CLASS =
+  "!border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white hover:!border-[var(--accent-fill-hover)] hover:!bg-[var(--accent-fill-hover)]";
+
 function shortTag(info: CharacterInfo): string {
   return SHORT_TAGS[info.codePoint] ?? (info.category === "control" ? "CTRL" : info.hex);
 }
@@ -69,6 +79,16 @@ function utf8Hex(character: string): string {
   return Array.from(new TextEncoder().encode(character))
     .map((byte) => byte.toString(16).toUpperCase().padStart(2, "0"))
     .join(" ");
+}
+
+/** Borderless empty state: no decorative dashed frame around quiet messages. */
+function QuietEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-[12px] bg-[var(--bg)] p-5 text-center" role="status">
+      <span className="text-sm font-semibold text-[var(--text)]">{title}</span>
+      <span className="tp-tool-hint">{hint}</span>
+    </div>
+  );
 }
 
 export default function UnicodeInspector() {
@@ -87,6 +107,7 @@ export default function UnicodeInspector() {
 
   const cleaned = inspection?.cleaned ?? "";
   const flagged = inspection?.flagged ?? 0;
+  const cleanedPreview = Array.from(cleaned).slice(0, 64).join("");
 
   const handleCopy = useCallback(() => {
     if (!cleaned) return;
@@ -113,55 +134,32 @@ export default function UnicodeInspector() {
   };
 
   return (
-    <div className="tp-tool">
-      <div className="tp-industrial-bar tp-tool-bar tp-pc-bar">
-        <div className="tp-tool-identity">
-          <span className="tp-tool-mark" aria-hidden="true"><ToolIcon name="ScanText" /></span>
-        </div>
-        <div className="ml-auto flex items-center gap-1 tp-pc-actions">
-          <WishlistButton slug="unicode-inspector" title={tw("unicode-inspector.title")} />
-          <ShareLinkButton />
-          <button type="button" className="tp-pc-sample" onClick={handleSample}>
-            {tw("unicode-inspector.trySample")}
-          </button>
-          <button type="button" className="tp-pc-reset" onClick={handleClear}>
-            {t("clear")}
-          </button>
-        </div>
-      </div>
-
-      <div className="tp-industrial grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden lg:col-span-12"
-          aria-labelledby="tp-unicode-input-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-unicode-input-title" className="text-sm font-semibold text-[var(--text)]">
-                {tw("unicode-inspector.inputTitle")}
-              </h3>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
-                {t("clear")}
-              </Button>
-            </div>
+    <ToolShell
+      slug="unicode-inspector"
+      title={tw("unicode-inspector.title")}
+      icon="ScanText"
+      sampleLabel={tw("unicode-inspector.trySample")}
+      resetLabel={t("clear")}
+      onSample={handleSample}
+      onReset={handleClear}
+      ribbonNote={tw("unicode-inspector.privacyRibbon")}
+      input={
+        <ToolPane id="tp-unicode-input-title" title={tw("unicode-inspector.inputTitle")} hint={tw("unicode-inspector.inputHint")}>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="tp-unicode-source" className="text-sm font-medium text-[var(--text)]">
+              {tw("unicode-inspector.textLabel")}
+            </label>
+            <textarea
+              id="tp-unicode-source"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={tw("unicode-inspector.placeholder")}
+              spellCheck={false}
+              dir="ltr"
+              rows={4}
+              className="tp-tool-editor"
+            />
           </div>
-
-          <label htmlFor="tp-unicode-source" className="text-sm font-medium text-[var(--text)]">
-            {tw("unicode-inspector.textLabel")}
-          </label>
-          <textarea
-            id="tp-unicode-source"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={tw("unicode-inspector.placeholder")}
-            aria-label={tw("unicode-inspector.textLabel")}
-            spellCheck={false}
-            dir="ltr"
-            rows={4}
-            className="tp-tool-editor"
-          />
 
           <div className="tp-tool-group tp-tool-group--flush">
             <span className="tp-tool-group-title">{tw("unicode-inspector.stripTitle")}</span>
@@ -171,7 +169,7 @@ export default function UnicodeInspector() {
                   key={category.key}
                   type="button"
                   size="sm"
-                  variant={strip[category.key] ? "secondary" : "ghost"}
+                  variant={strip[category.key] ? "default" : "secondary"}
                   aria-pressed={strip[category.key]}
                   onClick={() => update({ [category.key]: !strip[category.key] } as Partial<StripOptions>)}
                 >
@@ -181,7 +179,7 @@ export default function UnicodeInspector() {
               <Button
                 type="button"
                 size="sm"
-                variant="default"
+                variant="secondary"
                 disabled={flagged === 0}
                 onClick={handleStrip}
               >
@@ -190,41 +188,48 @@ export default function UnicodeInspector() {
             </div>
           </div>
 
-          <div className="tp-meta-pill" aria-live="polite">
-            <span>{tw("unicode-inspector.statTotal")}</span>
-            <strong dir="ltr">{inspection?.total ?? 0}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("unicode-inspector.heroLabel")}</span>
-            <strong dir="ltr">{flagged}</strong>
-            <span aria-hidden="true">•</span>
-            <span>{tw("unicode-inspector.statUnique")}</span>
-            <strong dir="ltr">{inspection?.unique ?? 0}</strong>
-          </div>
-        </section>
-
-        <section
-          className="flex min-h-0 min-w-0 flex-col gap-3 overflow-auto lg:col-span-12"
-          aria-labelledby="tp-unicode-result-title"
-        >
-          <div className="tp-industrial-bar">
-            <div>
-              <h3 id="tp-unicode-result-title" className="text-sm font-semibold text-[var(--text)]">
-                {t("results")}
-              </h3>
+          <div className="tp-tool-group tp-tool-group--flush">
+            <span className="tp-tool-group-title">Legend</span>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {LEGEND.map((item) => (
+                <span key={item.tags} className="text-[11.5px] leading-[1.5] text-[var(--muted)]">
+                  <strong className="font-mono font-semibold text-[var(--text)]">{item.tags}</strong> — {item.label}
+                </span>
+              ))}
             </div>
-            <div className="flex items-center gap-2">
-              <CopyButton text={cleaned} label={t("copy")} copiedLabel={t("copied")} />
+          </div>
+        </ToolPane>
+      }
+      result={
+        <ToolPane
+          id="tp-unicode-result-title"
+          title={t("results")}
+          result
+          actions={
+            <>
+              <CopyButton className={COPY_BUTTON_CLASS} text={cleaned} label={t("copy")} copiedLabel={t("copied")} />
               <DownloadButton
                 content={cleaned || null}
                 fileName={tw("unicode-inspector.downloadFileName")}
                 label={t("download")}
-                variant="default"
+                variant="secondary"
               />
-            </div>
-          </div>
-
+            </>
+          }
+        >
           {inspection ? (
-            <div className="flex flex-col gap-3" aria-live="polite">
+            <div className="tp-tool-result" aria-live="polite">
+              <HeroValue
+                label={tw("unicode-inspector.cleanLabel")}
+                value={cleanedPreview}
+                note={`${tw("unicode-inspector.heroLabel")}: ${flagged}`}
+              />
+              <dl className="tp-tool-stats">
+                <Stat label={tw("unicode-inspector.statTotal")} value={inspection.total} />
+                <Stat label={tw("unicode-inspector.statUnique")} value={inspection.unique} />
+                <Stat label={tw("unicode-inspector.statCleaned")} value={Array.from(cleaned).length} />
+              </dl>
+
               <div className="tp-tool-group tp-tool-group--flush">
                 <span className="tp-tool-group-title">{tw("unicode-inspector.tokenStripTitle")}</span>
                 <div className="flex flex-wrap items-center gap-1" dir="ltr">
@@ -277,11 +282,7 @@ export default function UnicodeInspector() {
                   </div>
                 </div>
               ) : (
-                <ToolEmpty
-                  icon={<Check aria-hidden="true" />}
-                  title={tw("unicode-inspector.allClearTitle")}
-                  hint={tw("unicode-inspector.allClearHint")}
-                />
+                <QuietEmpty title={tw("unicode-inspector.allClearTitle")} hint={tw("unicode-inspector.allClearHint")} />
               )}
 
               <div className="tp-tool-group tp-tool-group--flush">
@@ -297,19 +298,11 @@ export default function UnicodeInspector() {
             </div>
           ) : (
             <div aria-live="polite">
-              <ToolEmpty
-                icon={<ToolIcon name="ScanText" />}
-                title={tw("unicode-inspector.emptyTitle")}
-                hint={tw("unicode-inspector.emptyHint")}
-              />
+              <QuietEmpty title={tw("unicode-inspector.emptyTitle")} hint={tw("unicode-inspector.emptyHint")} />
             </div>
           )}
-        </section>
-      </div>
-
-      <div className="tp-tool-ribbon">
-        <ToolTrustBadges />
-      </div>
-    </div>
+        </ToolPane>
+      }
+    />
   );
 }

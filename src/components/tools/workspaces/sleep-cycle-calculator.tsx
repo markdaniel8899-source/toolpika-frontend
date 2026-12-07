@@ -2,8 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Moon, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Moon } from "lucide-react";
 import {
   CopyButton,
   NumberStepper,
@@ -27,6 +26,9 @@ import {
 } from "./sleep-cycle-calculator.logic";
 
 const ERROR_ID = "tp-sleep-error";
+
+// Hide the themed up/down arrows on number fields. Typing and arrow keys still work.
+const NO_SPINNER = "[&_.tp-stepper-controls]:!hidden [&_input]:!appearance-none [&_input]:!pr-3";
 
 export default function SleepCycleCalculator() {
   const t = useTranslations("toolUi");
@@ -150,74 +152,67 @@ export default function SleepCycleCalculator() {
         <ToolPane
           id="tp-sleep-input-title"
           title={tw("sleep-cycle-calculator.inputTitle")}
-          actions={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setTime("")}
-              disabled={!time}
-              aria-label={t("clear")}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          }
         >
-          <div className="tp-tool-group tp-tool-group--flush">
-            <SegmentedControl<SleepMode>
-              label={tw("sleep-cycle-calculator.modeLabel")}
-              value={mode}
-              options={[
-                { value: "bedtime", label: tw("sleep-cycle-calculator.modeBedtime") },
-                { value: "wake", label: tw("sleep-cycle-calculator.modeWake") },
-              ]}
-              onChange={(next) => update({ mode: next })}
-            />
+          <div className="flex flex-col gap-4">
+            <div className="tp-tool-group tp-tool-group--flush">
+              <SegmentedControl<SleepMode>
+                label={tw("sleep-cycle-calculator.modeLabel")}
+                value={mode}
+                options={[
+                  { value: "bedtime", label: tw("sleep-cycle-calculator.modeBedtime") },
+                  { value: "wake", label: tw("sleep-cycle-calculator.modeWake") },
+                ]}
+                onChange={(next) => update({ mode: next })}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ToolField
+                label={
+                  mode === "bedtime"
+                    ? tw("sleep-cycle-calculator.timeBedtimeLabel")
+                    : tw("sleep-cycle-calculator.timeWakeLabel")
+                }
+                htmlFor="tp-sleep-time"
+              >
+                <input
+                  id="tp-sleep-time"
+                  type="time"
+                  className="tp-field-input"
+                  value={time}
+                  aria-label={tw("sleep-cycle-calculator.timeLabel")}
+                  aria-describedby={describedBy}
+                  onChange={(event) => setTime(event.target.value)}
+                />
+              </ToolField>
+
+              <ToolField
+                label={tw("sleep-cycle-calculator.bufferLabel")}
+                htmlFor="tp-sleep-buffer"
+              >
+                <NumberStepper
+                  id="tp-sleep-buffer"
+                  className={NO_SPINNER}
+                  value={String(buffer)}
+                  min={0}
+                  max={180}
+                  step={5}
+                  inputMode="numeric"
+                  ariaLabel={tw("sleep-cycle-calculator.bufferLabel")}
+                  increaseLabel={t("stepUp")}
+                  decreaseLabel={t("stepDown")}
+                  describedBy={describedBy}
+                  onValueChange={handleBufferChange}
+                />
+              </ToolField>
+            </div>
+
+            {errorText ? (
+              <p id={ERROR_ID} className="tp-tool-error" role="alert">
+                {errorText}
+              </p>
+            ) : null}
           </div>
-
-          <ToolField
-            label={
-              mode === "bedtime"
-                ? tw("sleep-cycle-calculator.timeBedtimeLabel")
-                : tw("sleep-cycle-calculator.timeWakeLabel")
-            }
-            htmlFor="tp-sleep-time"
-          >
-            <input
-              id="tp-sleep-time"
-              type="time"
-              className="tp-field-input"
-              value={time}
-              aria-label={tw("sleep-cycle-calculator.timeLabel")}
-              aria-describedby={describedBy}
-              onChange={(event) => setTime(event.target.value)}
-            />
-          </ToolField>
-
-          <ToolField
-            label={tw("sleep-cycle-calculator.bufferLabel")}
-            htmlFor="tp-sleep-buffer"
-          >
-            <NumberStepper
-              id="tp-sleep-buffer"
-              value={String(buffer)}
-              min={0}
-              max={180}
-              step={5}
-              inputMode="numeric"
-              ariaLabel={tw("sleep-cycle-calculator.bufferLabel")}
-              increaseLabel={t("stepUp")}
-              decreaseLabel={t("stepDown")}
-              describedBy={describedBy}
-              onValueChange={handleBufferChange}
-            />
-          </ToolField>
-
-          {errorText ? (
-            <p id={ERROR_ID} className="tp-tool-error" role="alert">
-              {errorText}
-            </p>
-          ) : null}
         </ToolPane>
       }
       result={
@@ -250,15 +245,18 @@ export default function SleepCycleCalculator() {
               />
             </div>
           ) : (
-            <div className="tp-tool-result" aria-live="polite">
+            <div className="tp-tool-result flex flex-col gap-4" aria-live="polite">
               <div className="flex flex-col gap-1">
                 <span className="tp-tool-label">{tw("sleep-cycle-calculator.recommendedLabel")}</span>
-                <output dir="ltr" className="tp-tool-pill">
+                <output
+                  dir="ltr"
+                  className="tp-tool-pill !border-[var(--accent-fill)] !bg-[var(--accent-fill)] !text-white"
+                >
                   {formatTime(recommended.minutes)}
                 </output>
               </div>
 
-              <dl className="tp-tool-stats">
+              <dl className="tp-tool-stats [&_.tp-stat]:!p-3">
                 {calculation.options
                   .filter((option) => option.cycles === 4 || option.cycles === 5 || option.cycles === 6)
                   .map((option) => (
@@ -269,8 +267,6 @@ export default function SleepCycleCalculator() {
                     />
                   ))}
               </dl>
-
-              <p className="tp-tool-hint">{tw("sleep-cycle-calculator.noteShort")}</p>
             </div>
           )}
         </ToolPane>
