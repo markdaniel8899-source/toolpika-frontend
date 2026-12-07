@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 
 export type Ctx = {
   v: Record<string, string>;
@@ -64,6 +65,36 @@ export function Select({ name, options, ctx }: { name: string; options: Array<[s
     </select>
   );
 }
+export function UnitSelect({ value, options, label, onChange }: {
+  value: string; options: Array<[string, string]>; label: string; onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+  const current = options.find((o) => o[0] === value)?.[1] || value;
+  return (
+    <div className="tp-conv-us" ref={ref}>
+      <button type="button" className="tp-conv-us-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{current}</span><ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="tp-conv-us-menu" role="listbox" aria-label={label}>
+          {options.map(([v, text]) => (
+            <button key={v} type="button" role="option" aria-selected={v === value}
+              className={v === value ? "is-on" : ""}
+              onClick={() => { onChange(v); setOpen(false); }}>{text}</button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function BiBox({ label, side, options, ctx, value }: {
   label: string; side: "a" | "b"; options: Array<[string, string]>; ctx: Ctx; value?: string;
 }) {
@@ -75,10 +106,8 @@ export function BiBox({ label, side, options, ctx, value }: {
         <input type="number" step="any" placeholder="0" value={value ?? ctx.get(side)}
           onFocus={() => ctx.setSide(side)}
           onChange={(e) => { ctx.setSide(side); ctx.set(side, e.target.value); }} />
-        <select className="tp-conv-select" value={ctx.get(unitKey)} aria-label={`${label} unit`}
-          onChange={(e) => { ctx.setSide(side); ctx.set(unitKey, e.target.value); }}>
-          {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        <UnitSelect label={`${label} unit`} value={ctx.get(unitKey)} options={options}
+          onChange={(v) => { ctx.setSide(side); ctx.set(unitKey, v); }} />
       </div>
     </div>
   );

@@ -39,8 +39,8 @@ const TOOLS: Record<string, ToolDef> = {
       return (
         <div className="tp-conv-build">
           <div className="tp-conv-build-pane">
-            <div className="tp-conv-field"><label className="tp-conv-label">Pick a color</label><input type="color" value={hex.toLowerCase()} onChange={(e) => { c.setOpt("fmt", "__external"); c.set("hexIn", e.target.value.toUpperCase()); }} className="tp-conv-color" /></div>
-            <div className="tp-conv-field"><label className="tp-conv-label">Hue</label><input type="range" min="0" max="360" value={hsl[0]} onChange={(e) => { const h = rgbHsl(rgb); c.setOpt("fmt", "__external"); c.set("hslIn", `hsl(${e.target.value}, ${h[1]}, ${h[2]})`); }} className="tp-conv-range" /></div>
+            <div className="tp-conv-field"><label className="tp-conv-label">Pick a color</label><input type="color" value={hex.toLowerCase()} onChange={(e) => { c.setOpt("fmt", "hexIn"); c.set("hexIn", e.target.value.toUpperCase()); }} className="tp-conv-color" /></div>
+            <div className="tp-conv-field"><label className="tp-conv-label">Hue</label><input type="range" min="0" max="360" value={hsl[0]} onChange={(e) => { const h = rgbHsl(rgb); const next = hslRgb(Number(e.target.value), h[1], h[2]); c.setOpt("fmt", "hexIn"); c.set("hexIn", rgbHex(next)); }} className="tp-conv-range" /></div>
             <div className="tp-conv-swatch" style={{ background: hex }}><span className="tp-conv-contrast">{grade} {ratio.toFixed(1)}:1</span></div>
             <div className="tp-conv-section-gap"><div className="tp-conv-section-head"><h4>Tints &amp; Shades</h4></div></div>
             <div className="tp-conv-tints">{steps.map((s, i) => <button key={i} type="button" className="tp-conv-tint" style={{ background: rgbHex(s) }} onClick={() => c.copy(rgbHex(s))}><span>{rgbHex(s)}</span></button>)}</div>
@@ -145,9 +145,9 @@ const TOOLS: Record<string, ToolDef> = {
         <div className="tp-conv-build">
           <div className="tp-conv-build-pane">
             <div className="tp-conv-section-head"><h4>Campaign fields</h4><div className="tp-conv-pills">
-              <button type="button" className="tp-conv-pill" onClick={() => preset("newsletter")}>Newsletter</button>
-              <button type="button" className="tp-conv-pill" onClick={() => preset("social")}>Social Post</button>
-              <button type="button" className="tp-conv-pill" onClick={() => preset("paid")}>Paid Search</button>
+              <button type="button" className={`tp-conv-pill${c.opt("preset") === "newsletter" ? " is-on" : ""}`} onClick={() => { c.setOpt("preset", "newsletter"); preset("newsletter"); }}>Newsletter</button>
+              <button type="button" className={`tp-conv-pill${c.opt("preset") === "social" ? " is-on" : ""}`} onClick={() => { c.setOpt("preset", "social"); preset("social"); }}>Social Post</button>
+              <button type="button" className={`tp-conv-pill${c.opt("preset") === "paid" ? " is-on" : ""}`} onClick={() => { c.setOpt("preset", "paid"); preset("paid"); }}>Paid Search</button>
             </div></div>
             <div className="tp-conv-row">{fields.map(([k, label, wide]) => <div className={wide ? "tp-conv-field wide" : "tp-conv-field"} key={k}><label className="tp-conv-label">{label}</label><input className="tp-conv-input" value={c.get(k)} onChange={(e) => c.set(k, e.target.value)} /></div>)}</div>
           </div>

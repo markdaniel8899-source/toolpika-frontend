@@ -43,14 +43,6 @@ export default function ConverterPrototype({ slug }: { slug: string }) {
     copy,
   };
 
-  useEffect(() => {
-    const initial = ALL[slug];
-    if (initial) initial.sample(ctx);
-    // Seed each workspace once when the tool changes; state updates below are
-    // driven by the user afterwards.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
   const def = ALL[slug];
   if (!def) return null;
   const tool = getTool(slug);
