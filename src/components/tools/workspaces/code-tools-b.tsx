@@ -1,0 +1,192 @@
+"use client";
+
+import { Divider, Dual, Field, Group, MiniBtn, SectionHead, Seg, Toolbar } from "./code-ui";
+import { esc } from "./code-utils";
+import type { ToolDef } from "./code-tools-a";
+
+const TOOLS: Record<string, ToolDef> = {
+  "uuid-generator": {
+    sample: (c) => { c.set("count", "5"); c.action?.("generate"); },
+    clear: (c) => c.set("uuids", ""),
+    action: (c, a) => {
+      if (a !== "generate") return;
+      const n = Math.max(1, Math.min(50, Number(c.get("count")) || 5)), arr: string[] = [];
+      for (let i = 0; i < n; i++) {
+        if (c.opt("version", "v4") === "v7") {
+          const t = Date.now().toString(16).padStart(12, "0"), r = crypto.randomUUID().slice(13);
+          arr.push(`${t.slice(0, 8)}-${t.slice(8)}-7${r.slice(1, 4)}-a${r.slice(5, 8)}-${r.slice(13)}`);
+        } else arr.push(crypto.randomUUID());
+      }
+      c.set("uuids", arr.join("\n"));
+    },
+    render: (c) => {
+      const list = c.get("uuids").split("\n").filter(Boolean);
+      return (
+        <>
+          <Toolbar><Group label="Version"><Seg group="version" items={[["v4", "v4"], ["v7", "v7"]]} ctx={c} /></Group><Divider />
+            <Group label="Count"><input className="tp-code-input short" type="number" min="1" max="50" value={c.get("count")} onChange={(e) => c.set("count", e.target.value)} /></Group>
+            <MiniBtn primary onClick={() => c.action?.("generate")}>Generate</MiniBtn>
+            <MiniBtn onClick={() => c.copy(c.get("uuids"))}>Copy all</MiniBtn></Toolbar>
+          <div className="tp-code-section">
+            <SectionHead title="Generated UUIDs" />
+            <div className="tp-code-list">
+              {list.length ? list.map((u) => (
+                <div className="tp-code-row" key={u}><code>{u}</code><MiniBtn onClick={() => c.copy(u)}>Copy</MiniBtn></div>
+              )) : <p className="tp-code-hint">Click Generate to create UUIDs.</p>}
+            </div>
+          </div>
+        </>
+      );
+    },
+  },
+  "regex-tester": {
+    sample: (c) => { c.set("pattern", "[a-z]+"); c.set("src", "Toolpika converts text locally. No uploads."); },
+    clear: (c) => { c.set("pattern", ""); c.set("src", ""); c.set("out", ""); },
+    render: (c) => {
+      const p = c.get("pattern"), s = c.get("src");
+      const flags = (["g", "i", "m", "s"] as const).filter((f) => c.chk(f)).join("");
+      let out = "", meta = "";
+      if (p && s) {
+        try {
+          const re = new RegExp(p, flags);
+          let m: RegExpExecArray | null; const lines: string[] = []; let i = 0;
+          while ((m = re.exec(s)) !== null && i < 50) {
+            lines.push(`${m[0]}  @ ${m.index}${m[1] ? `  group: ${m[1]}` : ""}`);
+            if (!flags.includes("g")) break;
+            i++;
+          }
+          out = lines.join("\n") || "No matches";
+          meta = `${lines.length} matches · flags: ${flags || "none"}`;
+        } catch (e) { meta = e instanceof Error ? e.message : "Invalid pattern"; }
+      }
+      
+      return (
+        <>
+          <Toolbar><Group label="Pattern"><input className="tp-code-input wide-pattern" value={p} placeholder="[a-z]+" onChange={(e) => c.set("pattern", e.target.value)} /></Group><Divider />
+            <Group label="Flags"><div className="tp-code-pills">
+              {(["g", "i", "m", "s"] as const).map((f) => (
+                <button key={f} type="button" className={`tp-code-pill${c.chk(f) ? " is-on" : ""}`} aria-pressed={c.chk(f)}
+                  onClick={() => c.setChk(f, !c.chk(f))}>{f}</button>
+              ))}
+            </div></Group></Toolbar>
+          <Dual ctx={c} copyText={out} src="src" placeholder="Paste text to test..." output={out} outText={out}
+            copyLabel="Copy" inMeta={`${s.length} characters`} outMeta={meta} />
+        </>
+      );
+    },
+  },
+  "cron-expression-generator": {
+    sample: (c) => { ["min", "hour", "day", "month", "week"].forEach((k, i) => c.set(k, ["0", "9", "*", "*", "*"][i])); },
+    clear: (c) => ["min", "hour", "day", "month", "week"].forEach((k) => c.set(k, "")),
+    action: (c, _a, v) => {
+      if (!v) return;
+      const p = v.split(" ");
+      ["min", "hour", "day", "month", "week"].forEach((k, i) => c.set(k, p[i] || "*"));
+    },
+    render: (c) => {
+      const expr = ["min", "hour", "day", "month", "week"].map((k) => c.get(k) || "*").join(" ");
+      const human = expr === "* * * * *" ? "Runs every minute."
+        : expr === "0 9 * * *" ? "Runs daily at 09:00."
+          : `Runs at minute ${c.get("min")}, hour ${c.get("hour")}, day ${c.get("day")}.`;
+      const presets: Array<[string, string]> = [["* * * * *", "Every minute"], ["0 * * * *", "Hourly"], ["0 9 * * *", "Daily 9am"], ["0 9 * * 1", "Weekly"]];
+      return (
+        <>
+          <Toolbar><div className="tp-code-pills">{presets.map(([v, l]) => <button key={v} type="button" className="tp-code-pill" onClick={() => c.action?.("preset", v)}>{l}</button>)}</div></Toolbar>
+          <div className="tp-code-section">
+            <div className="tp-code-row five">
+              {[["min", "Minute"], ["hour", "Hour"], ["day", "Day"], ["month", "Month"], ["week", "Weekday"]].map(([k, l]) => (
+                <Field key={k} label={l} name={k} ctx={c} />
+              ))}
+            </div>
+            <SectionHead title="Expression" right={<MiniBtn onClick={() => c.copy(expr)}>Copy</MiniBtn>} />
+            <div className="tp-code-view short" data-f="out">{expr}</div>
+            <p className="tp-code-hint">{human}</p>
+          </div>
+        </>
+      );
+    },
+  },
+  "meta-tag-generator": {
+    sample: (c) => {
+      c.set("title", "Toolpika - Every tool you need");
+      c.set("desc", "Fast, private browser tools that never upload your data.");
+      c.set("keys", "tools,converter,formatter"); c.set("author", "Toolpika"); c.setChk("viewport", true);
+    },
+    clear: (c) => { ["title", "desc", "keys", "author"].forEach((k) => c.set(k, "")); c.set("out", ""); },
+    render: (c) => {
+      const l: string[] = [];
+      if (c.get("title")) l.push(`<title>${esc(c.get("title"))}</title>`);
+      if (c.get("desc")) l.push(`<meta name="description" content="${esc(c.get("desc"))}">`);
+      if (c.get("keys")) l.push(`<meta name="keywords" content="${esc(c.get("keys"))}">`);
+      if (c.get("author")) l.push(`<meta name="author" content="${esc(c.get("author"))}">`);
+      if (c.chk("viewport")) l.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+      const out = l.join("\n");
+      
+      return (
+        <div className="tp-code-build">
+          <div className="tp-code-build-pane"><div className="tp-code-section-head"><h4>Page details</h4></div>
+            <Field label="Title" name="title" ctx={c} /><Field label="Description" name="desc" ctx={c} />
+            <Field label="Keywords" name="keys" ctx={c} /><Field label="Author" name="author" ctx={c} />
+            <label className="tp-code-check"><input type="checkbox" checked={c.chk("viewport")} onChange={(e) => c.setChk("viewport", e.target.checked)} /> Include viewport</label>
+          </div>
+          <div className="tp-code-build-pane out"><div className="tp-code-section-head"><h4>Meta tags</h4><MiniBtn onClick={() => c.copy(out)}>Copy HTML</MiniBtn></div>
+            <div className="tp-code-view">{out}</div><div className="tp-code-foot">{l.length} tags</div></div>
+        </div>
+      );
+    },
+  },
+  "open-graph-generator": {
+    sample: (c) => {
+      c.set("title", "Toolpika"); c.set("desc", "Private tools that run in your browser.");
+      c.set("url", "https://toolpika.site"); c.set("image", "https://toolpika.site/og.png"); c.set("type", "website");
+    },
+    clear: (c) => { ["title", "desc", "url", "image", "type"].forEach((k) => c.set(k, "")); c.set("out", ""); },
+    render: (c) => {
+      const map: Array<[string, string]> = [["og:title", "title"], ["og:description", "desc"], ["og:url", "url"], ["og:image", "image"], ["og:type", "type"]];
+      const l = map.filter((x) => c.get(x[1])).map((x) => `<meta property="${x[0]}" content="${esc(c.get(x[1]))}">`);
+      const out = l.join("\n"); 
+      return (
+        <div className="tp-code-build">
+          <div className="tp-code-build-pane"><div className="tp-code-section-head"><h4>Share details</h4></div>
+            {[["title", "Title"], ["desc", "Description"], ["url", "URL"], ["image", "Image URL"], ["type", "Type"]].map(([k, l]) => <Field key={k} label={l} name={k} ctx={c} />)}
+          </div>
+          <div className="tp-code-build-pane out"><div className="tp-code-section-head"><h4>OG tags</h4><MiniBtn onClick={() => c.copy(out)}>Copy HTML</MiniBtn></div>
+            <div className="tp-code-view">{out}</div><div className="tp-code-foot">{l.length} tags</div></div>
+        </div>
+      );
+    },
+  },
+  "url-parser": {
+    sample: (c) => c.set("src", "https://example.com/products?id=42&sort=price&ref=newsletter#reviews"),
+    clear: (c) => { c.set("src", ""); },
+    render: (c) => {
+      const raw = c.get("src").trim();
+      const rows: Array<[string, string]> = [["protocol", "protocol"], ["host", "host"], ["pathname", "path"], ["search", "query"], ["hash", "hash"]];
+      let values: Record<string, string> = { protocol: "-", host: "-", pathname: "-", search: "-", hash: "-" };
+      let params: Array<[string, string]> = [];
+      if (raw) {
+        try {
+          const u = new URL(raw);
+          values = { protocol: u.protocol, host: u.host, pathname: u.pathname, search: u.search, hash: u.hash };
+          params = Array.from(u.searchParams.entries());
+        } catch { /* keep dashes */ }
+      }
+      return (
+        <>
+          <Toolbar><Group label="URL"><input className="tp-code-input url-input" value={c.get("src")} placeholder="https://example.com/path?q=value#hash" onChange={(e) => c.set("src", e.target.value)} /></Group></Toolbar>
+          <div className="tp-code-section">
+            <table className="tp-code-kv"><tbody>
+              {rows.map(([k, l]) => <tr key={k}><th>{l}</th><td>{values[k]}</td></tr>)}
+            </tbody></table>
+            <div className="tp-code-section-gap"><SectionHead title="Query parameters" /></div>
+            <div className="tp-code-pills">
+              {params.length ? params.map(([k, v]) => <span className="tp-code-pill" key={k}><b>{k}</b> {v}</span>) : <span className="tp-code-pill">No query parameters</span>}
+            </div>
+          </div>
+        </>
+      );
+    },
+  },
+};
+
+export default TOOLS;

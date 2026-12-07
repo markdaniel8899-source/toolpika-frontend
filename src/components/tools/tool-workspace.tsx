@@ -15,6 +15,7 @@ import { CalculatorInteractions } from "./calculator-interactions";
 /** Each tool workspace is a code-split client island. */
 const loading = () => <WorkspaceSkeleton />;
 const ConverterPrototype = dynamic(() => import("./workspaces/converter-prototype"), { loading });
+const CodePrototype = dynamic(() => import("./workspaces/code-prototype"), { loading });
 
 const CONVERTER_SLUGS = new Set([
   "unit-converter",
@@ -40,13 +41,10 @@ const CONVERTER_SLUGS = new Set([
 const WordCounter = dynamic(() => import("./workspaces/word-counter"), { loading });
 const CaseConverter = dynamic(() => import("./workspaces/case-converter"), { loading });
 const ImageCompressor = dynamic(() => import("./workspaces/image-compressor"), { loading });
-const JsonFormatter = dynamic(() => import("./workspaces/json-formatter"), { loading });
 const PasswordGenerator = dynamic(() => import("./workspaces/password-generator"), { loading });
 const LoremIpsumGenerator = dynamic(() => import("./workspaces/lorem-ipsum-generator"), { loading });
 const TextDiffChecker = dynamic(() => import("./workspaces/text-diff-checker"), { loading });
-const UuidGenerator = dynamic(() => import("./workspaces/uuid-generator"), { loading });
 const JwtDecoder = dynamic(() => import("./workspaces/jwt-decoder"), { loading });
-const RegexTester = dynamic(() => import("./workspaces/regex-tester"), { loading });
 const PercentageCalculator = dynamic(() => import("./workspaces/percentage-calculator"), { loading });
 const AspectRatioCalculator = dynamic(() => import("./workspaces/aspect-ratio-calculator"), { loading });
 const HashGenerator = dynamic(() => import("./workspaces/hash-generator"), { loading });
@@ -56,17 +54,9 @@ const SortTextLines = dynamic(() => import("./workspaces/sort-text-lines"), { lo
 const FindAndReplaceText = dynamic(() => import("./workspaces/find-and-replace-text"), { loading });
 const CharacterFrequencyCounter = dynamic(() => import("./workspaces/character-frequency-counter"), { loading });
 const ReadabilityScoreChecker = dynamic(() => import("./workspaces/readability-score-checker"), { loading });
-const HtmlFormatter = dynamic(() => import("./workspaces/html-formatter"), { loading });
-const CssFormatter = dynamic(() => import("./workspaces/css-formatter"), { loading });
-const CssMinifier = dynamic(() => import("./workspaces/css-minifier"), { loading });
-const JsMinifier = dynamic(() => import("./workspaces/js-minifier"), { loading });
-const SqlFormatter = dynamic(() => import("./workspaces/sql-formatter"), { loading });
-const CronExpressionGenerator = dynamic(() => import("./workspaces/cron-expression-generator"), { loading });
 const HmacGenerator = dynamic(() => import("./workspaces/hmac-generator"), { loading });
 const RandomStringGenerator = dynamic(() => import("./workspaces/random-string-generator"), { loading });
-const MetaTagGenerator = dynamic(() => import("./workspaces/meta-tag-generator"), { loading });
 const KeywordDensityChecker = dynamic(() => import("./workspaces/keyword-density-checker"), { loading });
-const OpenGraphGenerator = dynamic(() => import("./workspaces/open-graph-generator"), { loading });
 const CompoundInterestCalculator = dynamic(() => import("./workspaces/compound-interest-calculator"), { loading });
 const LoanEmiCalculator = dynamic(() => import("./workspaces/loan-emi-calculator"), { loading });
 const BmiCalculator = dynamic(() => import("./workspaces/bmi-calculator"), { loading });
@@ -101,13 +91,7 @@ const ImageCropper = dynamic(() => import("./workspaces/image-cropper"), { loadi
 const ImageToBase64 = dynamic(() => import("./workspaces/image-to-base64"), { loading });
 const ExifMetadataRemover = dynamic(() => import("./workspaces/exif-metadata-remover"), { loading });
 const ImageColorPicker = dynamic(() => import("./workspaces/image-color-picker"), { loading });
-const JsonToTypescript = dynamic(() => import("./workspaces/json-to-typescript"), { loading });
-const SvgOptimizer = dynamic(() => import("./workspaces/svg-optimizer"), { loading });
-const CssShadowGenerator = dynamic(() => import("./workspaces/css-shadow-generator"), { loading });
-const CssGradientGenerator = dynamic(() => import("./workspaces/css-gradient-generator"), { loading });
-const RobotsTxtGenerator = dynamic(() => import("./workspaces/robots-txt-generator"), { loading });
 const ChmodCalculator = dynamic(() => import("./workspaces/chmod-calculator"), { loading });
-const UrlParser = dynamic(() => import("./workspaces/url-parser"), { loading });
 const PasswordStrengthChecker = dynamic(() => import("./workspaces/password-strength-checker"), { loading });
 const BcryptGenerator = dynamic(() => import("./workspaces/bcrypt-generator"), { loading });
 const AesTextEncryptor = dynamic(() => import("./workspaces/aes-text-encryptor"), { loading });
@@ -123,13 +107,10 @@ const WORKSPACES = {
   "word-counter": WordCounter,
   "case-converter": CaseConverter,
   "image-compressor": ImageCompressor,
-  "json-formatter": JsonFormatter,
   "password-generator": PasswordGenerator,
   "lorem-ipsum-generator": LoremIpsumGenerator,
   "text-diff-checker": TextDiffChecker,
-  "uuid-generator": UuidGenerator,
   "jwt-decoder": JwtDecoder,
-  "regex-tester": RegexTester,
   "percentage-calculator": PercentageCalculator,
   "aspect-ratio-calculator": AspectRatioCalculator,
   "hash-generator": HashGenerator,
@@ -139,17 +120,9 @@ const WORKSPACES = {
   "find-and-replace-text": FindAndReplaceText,
   "character-frequency-counter": CharacterFrequencyCounter,
   "readability-score-checker": ReadabilityScoreChecker,
-  "html-formatter": HtmlFormatter,
-  "css-formatter": CssFormatter,
-  "css-minifier": CssMinifier,
-  "js-minifier": JsMinifier,
-  "sql-formatter": SqlFormatter,
-  "cron-expression-generator": CronExpressionGenerator,
   "hmac-generator": HmacGenerator,
   "random-string-generator": RandomStringGenerator,
-  "meta-tag-generator": MetaTagGenerator,
   "keyword-density-checker": KeywordDensityChecker,
-  "open-graph-generator": OpenGraphGenerator,
   "compound-interest-calculator": CompoundInterestCalculator,
   "loan-emi-calculator": LoanEmiCalculator,
   "bmi-calculator": BmiCalculator,
@@ -184,13 +157,7 @@ const WORKSPACES = {
   "image-to-base64": ImageToBase64,
   "exif-metadata-remover": ExifMetadataRemover,
   "image-color-picker": ImageColorPicker,
-  "json-to-typescript": JsonToTypescript,
-  "svg-optimizer": SvgOptimizer,
-  "css-shadow-generator": CssShadowGenerator,
-  "css-gradient-generator": CssGradientGenerator,
-  "robots-txt-generator": RobotsTxtGenerator,
   "chmod-calculator": ChmodCalculator,
-  "url-parser": UrlParser,
   "password-strength-checker": PasswordStrengthChecker,
   "bcrypt-generator": BcryptGenerator,
   "aes-text-encryptor": AesTextEncryptor,
@@ -202,6 +169,13 @@ const WORKSPACES = {
   "roi-calculator": RoiCalculator,
   "timezone-converter": TimezoneConverter,
 } as const;
+
+const CODE_SLUGS = new Set([
+  "json-formatter", "uuid-generator", "regex-tester", "html-formatter", "css-formatter",
+  "css-minifier", "js-minifier", "sql-formatter", "cron-expression-generator",
+  "meta-tag-generator", "open-graph-generator", "json-to-typescript", "svg-optimizer",
+  "css-shadow-generator", "css-gradient-generator", "robots-txt-generator", "url-parser",
+]);
 
 export function ToolWorkspace({ slug }: { slug: string }) {
   const t = useTranslations("tools");
@@ -222,6 +196,8 @@ export function ToolWorkspace({ slug }: { slug: string }) {
 
   const content = CONVERTER_SLUGS.has(slug) ? (
     <ConverterPrototype slug={slug} />
+  ) : CODE_SLUGS.has(slug) ? (
+    <CodePrototype slug={slug} />
   ) : Workspace ? (
     <Workspace />
   ) : (
