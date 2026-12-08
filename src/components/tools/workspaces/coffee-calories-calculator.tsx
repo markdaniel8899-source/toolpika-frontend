@@ -202,7 +202,6 @@ export default function CoffeeCaloriesCalculator() {
         <ToolPane
           id="tp-coffee-input-title"
           title={tw("coffee-calories-calculator.inputTitle")}
-          hint={tw("coffee-calories-calculator.inputHint")}
         >
           <div className="tp-tool-group tp-tool-group--flush">
             <p className="tp-tool-group-title">
@@ -287,8 +286,6 @@ export default function CoffeeCaloriesCalculator() {
             </label>
           </div>
 
-          <p className="tp-tool-hint">{tw("coffee-calories-calculator.additionsHint")}</p>
-
           {errorText ? (
             <p className="tp-tool-error" role="alert" aria-live="polite">
               {errorText}
@@ -368,9 +365,6 @@ export default function CoffeeCaloriesCalculator() {
                     formatter={formatter}
                   />
                 </div>
-                <p className="tp-tool-hint">
-                  {tw("coffee-calories-calculator.macroHint")}
-                </p>
               </div>
 
               <div className="flex flex-col gap-2">

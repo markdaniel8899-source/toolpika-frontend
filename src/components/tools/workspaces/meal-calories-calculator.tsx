@@ -461,7 +461,7 @@ export default function MealCaloriesCalculator() {
             <p className="tp-tool-group-title">
               {tw("meal-calories-calculator.mealTitle")}
             </p>
-            {hasItems ? (
+            {hasItems && (
               <div className="tp-tool-list">
                 {items.map((item, index) => (
                   <div className="tp-tool-row" key={item.key}>
@@ -496,8 +496,6 @@ export default function MealCaloriesCalculator() {
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="tp-tool-hint">{tw("meal-calories-calculator.mealEmptyShort")}</p>
             )}
           </div>
         </ToolPane>

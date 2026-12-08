@@ -217,10 +217,10 @@ export default function WordCounter() {
         </div>
         <div className="tp-wc-bar-actions">
           <WishlistButton slug="word-counter" title={tw("word-counter.title")} />
-          <Button type="button" size="sm" onClick={handleSample}>
+          <Button type="button" onClick={handleSample}>
             {tw("word-counter.trySample")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+          <Button type="button" variant="ghost" onClick={handleReset}>
             {tw("word-counter.clear")}
           </Button>
         </div>
@@ -355,7 +355,6 @@ export default function WordCounter() {
         <ToolTrustBadges />
         <Button
           type="button"
-          size="sm"
           onClick={() => void copyStats()}
           disabled={!hasText}
           className="tp-wc-ribbon-copy"
