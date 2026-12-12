@@ -3758,7 +3758,9 @@
       "pageLabel": "Page {page}",
       "replaceFile": "Remplacer le fichier",
       "morePages": "+{count} pages supplémentaires"
-    }
+    },
+    "processedLocally": "Traité à 100 % localement dans votre navigateur.",
+    "processedLocallyRibbon": "Traité à 100 % localement dans votre navigateur."
   },
   "wishlist": {
     "label": "Favoris",

@@ -12,6 +12,7 @@
     "check:locales": "node scripts/check-locale-keys.js",
     "check:messages": "node scripts/check-message-usage.js",
     "check:tools": "node scripts/verify-tool-content.mjs",
+    "check:logic": "node scripts/check-new-tool-logic.mjs",
     "check:pdf": "node scripts/verify-pdf-content.mjs && node scripts/verify-pdf-ui-messages.mjs && node scripts/check-pdf-icu.mjs",
     "translate": "node --env-file=.env.local scripts/translate-ui-strings.js"
   },

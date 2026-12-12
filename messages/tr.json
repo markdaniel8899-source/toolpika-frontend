@@ -3917,7 +3917,9 @@
       "pageLabel": "Sayfa {page}",
       "replaceFile": "Dosyayı değiştir",
       "morePages": "+{count} sayfa daha"
-    }
+    },
+    "processedLocally": "Tarayıcınızda yüzde 100 yerel olarak işlendi.",
+    "processedLocallyRibbon": "Tarayıcınızda yüzde 100 yerel olarak işlendi."
   },
   "wishlist": {
     "label": "Favoriler",

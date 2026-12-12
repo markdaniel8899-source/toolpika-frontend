@@ -4948,7 +4948,9 @@
       "pageLabel": "Página {page}",
       "replaceFile": "Reemplazar archivo",
       "morePages": "+{count} páginas más"
-    }
+    },
+    "processedLocally": "Procesado 100 % localmente en tu navegador.",
+    "processedLocallyRibbon": "Procesado 100 % localmente en tu navegador."
   },
   "wishlist": {
     "label": "Favoritos",

@@ -28,6 +28,8 @@ export const CALCULATOR_RIBBON_LINES: Record<string, string> = {
   "gpa-calculator": "Add courses in rows. The result stays visible on the right.",
   "roi-calculator": "Return, multiple and annualised rate together.",
   "timezone-converter": "One moment, three cities, no scrolling.",
+  "restaurant-food-cost-calculator": "Ingredient cost, portions and target. One clear menu price.",
+  "landed-cost-estimator": "Duty, tax and freight spread across every unit in the shipment.",
 };
 
 export const CALCULATOR_UNIT_SWITCH_TOOLS = new Set([

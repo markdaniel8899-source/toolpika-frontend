@@ -3877,7 +3877,9 @@
       "pageLabel": "Страница {page}",
       "replaceFile": "Заменить файл",
       "morePages": "+{count} ещё страниц"
-    }
+    },
+    "processedLocally": "Обработано на 100 % локально в вашем браузере.",
+    "processedLocallyRibbon": "Обработано на 100 % локально в вашем браузере."
   },
   "wishlist": {
     "label": "Избранное",

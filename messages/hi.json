@@ -3658,7 +3658,9 @@
       "pageLabel": "पृष्ठ {page}",
       "replaceFile": "फ़ाइल बदलें",
       "morePages": "+{count} और पृष्ठ"
-    }
+    },
+    "processedLocally": "आपके ब्राउज़र में 100% स्थानीय रूप से संसाधित।",
+    "processedLocallyRibbon": "आपके ब्राउज़र में 100% स्थानीय रूप से संसाधित।"
   },
   "wishlist": {
     "label": "विशलिस्ट",

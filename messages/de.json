@@ -4,7 +4,7 @@
     "description": "Schnelle, kostenlose und datenschutzfreundliche Online-Tools für Text, Bilder, Dateien und Code. Ohne Anmeldung, ohne Upload."
   },
   "nav": {
-    "tools": "Tools",
+    "tools": "Werkzeuge",
     "allTools": "Alle Tools",
     "popular": "Beliebt",
     "new": "Neu",
@@ -4480,7 +4480,9 @@
       "pageLabel": "Seite {page}",
       "replaceFile": "Datei ersetzen",
       "morePages": "+{count} weitere Seiten"
-    }
+    },
+    "processedLocally": "Zu 100 % lokal in deinem Browser verarbeitet.",
+    "processedLocallyRibbon": "Zu 100 % lokal in deinem Browser verarbeitet."
   },
   "wishlist": {
     "label": "Merkliste",

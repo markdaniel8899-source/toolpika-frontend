@@ -136,6 +136,23 @@ const PdfUnlock = dynamic(() => import("./workspaces/pdf-unlock"), { loading });
 const PdfMetadataEditor = dynamic(() => import("./workspaces/pdf-metadata-editor"), { loading });
 const PdfTextExtractor = dynamic(() => import("./workspaces/pdf-text-extractor"), { loading });
 
+const AvifToPng = dynamic(() => import("./workspaces/avif-to-png"), { loading });
+const AvifMetadataInspector = dynamic(() => import("./workspaces/avif-metadata-inspector"), { loading });
+const IccProfileChecker = dynamic(() => import("./workspaces/icc-profile-checker"), { loading });
+const PrintDpiValidator = dynamic(() => import("./workspaces/print-dpi-validator"), { loading });
+const IcoIcnsGenerator = dynamic(() => import("./workspaces/ico-icns-generator"), { loading });
+const ExifGpsViewer = dynamic(() => import("./workspaces/exif-gps-viewer"), { loading });
+const HeicExifInspector = dynamic(() => import("./workspaces/heic-exif-inspector"), { loading });
+const HtmlSecretScanner = dynamic(() => import("./workspaces/html-secret-scanner"), { loading });
+const CspAnalyzer = dynamic(() => import("./workspaces/csp-analyzer"), { loading });
+const NginxSecurityLinter = dynamic(() => import("./workspaces/nginx-security-linter"), { loading });
+const ProtobufRawDecoder = dynamic(() => import("./workspaces/protobuf-raw-decoder"), { loading });
+const CiYamlValidator = dynamic(() => import("./workspaces/ci-yaml-validator"), { loading });
+const ApiSchemaInspector = dynamic(() => import("./workspaces/api-schema-inspector"), { loading });
+const WcagContrastReporter = dynamic(() => import("./workspaces/wcag-contrast-reporter"), { loading });
+const RestaurantFoodCostCalculator = dynamic(() => import("./workspaces/restaurant-food-cost-calculator"), { loading });
+const LandedCostEstimator = dynamic(() => import("./workspaces/landed-cost-estimator"), { loading });
+
 const WORKSPACES = {
   "word-counter": WordCounter,
   "case-converter": CaseConverter,
@@ -234,6 +251,22 @@ const WORKSPACES = {
   "pdf-unlock": PdfUnlock,
   "pdf-metadata-editor": PdfMetadataEditor,
   "pdf-text-extractor": PdfTextExtractor,
+  "avif-to-png": AvifToPng,
+  "avif-metadata-inspector": AvifMetadataInspector,
+  "icc-profile-checker": IccProfileChecker,
+  "print-dpi-validator": PrintDpiValidator,
+  "ico-icns-generator": IcoIcnsGenerator,
+  "exif-gps-viewer": ExifGpsViewer,
+  "heic-exif-inspector": HeicExifInspector,
+  "html-secret-scanner": HtmlSecretScanner,
+  "csp-analyzer": CspAnalyzer,
+  "nginx-security-linter": NginxSecurityLinter,
+  "protobuf-raw-decoder": ProtobufRawDecoder,
+  "ci-yaml-validator": CiYamlValidator,
+  "api-schema-inspector": ApiSchemaInspector,
+  "wcag-contrast-reporter": WcagContrastReporter,
+  "restaurant-food-cost-calculator": RestaurantFoodCostCalculator,
+  "landed-cost-estimator": LandedCostEstimator,
 } as const;
 
 const CODE_SLUGS = new Set([

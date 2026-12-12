@@ -3750,7 +3750,9 @@
       "pageLabel": "صفحة {page}",
       "replaceFile": "استبدال الملف",
       "morePages": "+{count} صفحات أخرى"
-    }
+    },
+    "processedLocally": "تمت المعالجة محلياً بنسبة 100% في متصفحك.",
+    "processedLocallyRibbon": "تمت المعالجة محلياً بنسبة 100% في متصفحك."
   },
   "wishlist": {
     "label": "قائمة الرغبات",

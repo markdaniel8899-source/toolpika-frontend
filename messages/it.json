@@ -3767,7 +3767,9 @@
       "pageLabel": "Pagina {page}",
       "replaceFile": "Sostituisci file",
       "morePages": "+{count} pagine in più"
-    }
+    },
+    "processedLocally": "Elaborato al 100% localmente nel browser.",
+    "processedLocallyRibbon": "Elaborato al 100% localmente nel browser."
   },
   "wishlist": {
     "label": "Preferiti",
