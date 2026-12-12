@@ -1,0 +1,306 @@
+{
+  "messages": {
+    "meme-generator": {
+      "title": "Meme Generator",
+      "shortDesc": "Build captioned memes with draggable text, custom fonts, strokes and instant PNG export.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Everything happens in your browser; your images and captions are never uploaded.",
+      "seo": {
+        "title": "Meme Generator — Caption Memes Instantly | Toolpika",
+        "description": "Create memes with draggable text layers, Impact or Inter fonts, custom strokes and paint order, and export a crisp PNG. Private and client-side."
+      },
+      "searchIntents": "I want to add classic top and bottom caption text to a meme image\nHow do I make a meme with draggable text and custom fonts?\nI need a meme with an outline stroke and high-resolution PNG export",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "A meme generator lets you place captions over an image and export the finished graphic as a PNG. Toolpika's generator runs entirely in your browser: add a picture, type your text, drag the layers into position, pick a font and stroke style, then download a clean image with no watermark and no account.",
+        "aboutTitle": "About Meme Generator",
+        "contextualLink": "When your caption is final, add a discreet mark with the %%TOOL%% tool before publishing the image.",
+        "whatIsTitle": "What is a meme generator?",
+        "whatIs": "A meme generator is a small image editor built for one job: putting text on a picture so the result reads as a meme. Classic formats use a bold, condensed typeface in all caps along the top and bottom, but modern templates are far looser. You might see reaction images with a single line of dialogue, screenshots with a highlighted phrase, or a product photo with a tongue-in-cheek caption. What they share is layered text that sits cleanly over a background and survives being reposted, resized and compressed.\n\nMost online meme makers are server-based: you upload an image, their server renders the text, and you download the result. Toolpika takes a different route. The editor runs locally in your browser using the canvas API, so your files never leave your device. That matters when you are working with unpublished screenshots or anything you would rather not hand to a third party. It also means the tool works offline after the first load and responds instantly as you drag a caption around.\n\nThe output is a raster image, typically a PNG, which is the right choice for memes because it preserves crisp text edges and supports transparent areas for sticker-style cutouts. Keep the same font, stroke and positioning choices when you edit other images. Nothing is stored on a server.",
+        "howToTitle": "How to make a meme",
+        "howTo": "Upload or paste an image. JPG, PNG and WebP files all work; drag and drop is supported.\nType your top and bottom captions. Text is uppercase by default to match the classic meme look.\nPick a font. Impact gives the traditional heavy look, while Inter reads better for longer, modern captions.\nDrag each text layer into place, then adjust size, stroke width and paint order so the outline sits behind the fill.\nPress Export to download a high-resolution PNG with a transparent or solid background.",
+        "guidanceTitle": "",
+        "guidance": "",
+        "exampleTitle": "Example: a two-line reaction meme",
+        "exampleLabel": "Sample caption and settings",
+        "exampleInput": "Image: a surprised cat photo. Top text: 'WHEN THE BUILD PASSES'. Bottom text: 'BUT THE TESTS FAIL'. Font: Impact, uppercase, white fill, 6 px black stroke, stroke painted behind the fill.",
+        "exampleOutput": "A 1200 by 1200 PNG with two crisp uppercase captions, a black outline around each letter, and the original photo unchanged underneath.",
+        "exampleNote": "Long captions wrap automatically. If a line breaks awkwardly, reduce the font size slightly or split the text into two layers and drag them independently.",
+        "featuresTitle": "Features",
+        "features": "Draggable text layers::Position each caption exactly where you want it. Grab a layer with your pointer and move it over the image; fine adjustments are possible for pixel-accurate placement.\nFont choice::Switch between Impact for classic, heavy meme text and Inter for clean, contemporary captions. Both are rendered locally, so the exported PNG matches what you see in the editor.\nStroke and paint order::Add a contrasting outline and choose whether the stroke is painted behind or in front of the fill. Stroke-first keeps letter shapes full and readable against busy backgrounds.\nUppercase wrapping::Captions are uppercased automatically and wrap within the image width. You can override the case and control line breaks manually when a joke depends on exact wording.",
+        "useCasesTitle": "When to use a meme generator",
+        "useCases": "Social posts::Turn a reaction photo into a shareable post for social feeds or team chat without opening a design app.\nTeam culture::Celebrate a release or poke fun at a bug with an internal meme that stays on your machine until you publish it.\nMarketing drafts::Prototype caption ideas quickly before committing to a designed asset. Export a few variants and compare them side by side.",
+        "mistakesTitle": "",
+        "limitsTitle": "",
+        "mistakes": "",
+        "limits": "",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Is my meme image uploaded to a server?::No. The meme generator runs entirely in your browser, so the photo you add and the captions you type stay on your device. Nothing is sent to Toolpika or any third party, and you can disconnect after the page loads and keep editing. The exported PNG is created locally too.\nWhich font should I use for classic memes?::Use Impact for the traditional look: it is condensed, heavy and stays legible when scaled down in a feed. Inter is a better choice for longer sentences or modern, understated captions because its letterforms are more open. You can switch fonts at any time and re-export.\nHow do I stop my caption outline from covering the letters?::Set the paint order so the stroke is drawn behind the fill. With stroke-first rendering, the outline expands outward from each glyph and the solid letter colour remains untouched, which keeps counters and thin strokes readable. A three to six pixel stroke usually works for a 1200 pixel canvas.\nCan I export a transparent meme?::Yes. Choose a transparent background in the export panel and the area around your subject will be saved with an alpha channel in the PNG. This is useful for sticker-style memes or for placing a caption over another design. If you want a solid backdrop instead, switch to a white fill before exporting.\nWhat size should my exported meme be?::A 1200 by 1200 pixel square works well for most social feeds, while wide reaction images often use 1200 by 630. The export canvas can render at 1×, 2× or 4× your source resolution for high-DPI screens. Larger files take longer to upload, so match the size to where you will publish.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's meme generator is built with standard web technologies and runs in a sandboxed browser context. There is no upload step, no account and no tracking of your images. Captions, fonts and strokes are rendered onto a local canvas, and the download is generated on your device. Results are deterministic: the same image and settings produce the same PNG every time."
+      }
+    },
+    "favicon-generator": {
+      "title": "Favicon & App Icon Generator",
+      "shortDesc": "Create favicons, apple-touch-icons and PWA icons in every size, packed as a ZIP.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Icons are drawn locally in your browser; your logo is never uploaded.",
+      "seo": {
+        "title": "Favicon & App Icon Generator | Toolpika",
+        "description": "Generate a complete favicon set: ICO-era 16 and 32 pixel sizes, a 180 pixel apple-touch-icon, and 192 and 512 pixel PWA icons with a manifest. All local."
+      },
+      "searchIntents": "I need a favicon that looks sharp in a browser tab\nHow do I create an apple-touch-icon and PWA icons from one logo?\nWhat padding and corner radius should I use for a web app icon?",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "A favicon generator turns a logo into the icon files a website needs: 16×16 and 32×32 ICO sizes, a 180×180 apple-touch-icon, and 192 and 512 pixel PNGs for progressive web apps. Toolpika draws each size locally with the right padding and corner radius, then bundles them into a ZIP with a manifest.json.",
+        "aboutTitle": "About Favicon & App Icon Generator",
+        "contextualLink": "If your source artwork is vector, convert it first with the %%TOOL%% tool, then bring the crisp raster into the icon generator.",
+        "whatIsTitle": "What is a favicon generator?",
+        "whatIs": "A favicon is the tiny image in a browser tab or bookmark list. Early browsers expected a 16×16 ICO file at the root of a site; later versions added 32×32 entries so icons stayed crisp on high-density displays. Modern sites also ship a 180×180 apple-touch-icon for iOS home screens and 192 and 512 pixel PNGs for progressive web apps, declared in manifest.json.\n\nA favicon generator saves you from hand-scaling one logo into a dozen sizes. You supply a square source image or a simple glyph, and the tool renders each target size with consistent padding and corner treatment. The details matter more than they seem: a mark that fills its square edge-to-edge looks cramped when iOS crops it to a rounded squircle, while too much padding makes it unreadable at 16 pixels.\n\nToolpika renders every variant in your browser with the canvas API, so an unreleased brand mark stays private. You get a ZIP with the ICO, the apple-touch-icon, the PWA PNGs and a manifest.json snippet. PNG and SVG sources are accepted; SVG stays sharp at 512 pixels and beyond.",
+        "howToTitle": "How to generate a favicon set",
+        "howTo": "Open the generator and add a square image, or type a single letter and pick a background colour.\nSet the padding so your mark sits inside a safe area; aim for roughly 10 to 15 percent inset on each side.\nChoose a corner radius that matches your brand, keeping in mind iOS applies its own rounded mask to home screen icons.\nPreview the 16×16 tab icon and the 180×180 apple-touch-icon side by side to catch thin details that disappear when scaled down.\nDownload the ZIP. It contains the ICO, the PNG sizes, a manifest.json file and the HTML link tags you need.",
+        "guidanceTitle": "Choosing sizes, padding and format",
+        "guidance": "The 16×16 and 32×32 sizes in an ICO file are for browser tabs and bookmarks. At that scale, fine typography and hairline strokes vanish, so test your design at actual size before you export. Keep the main shape bold and centred, and avoid text smaller than a few pixels tall. If you only have one file to work with, the 32×32 entry is the one most browsers will pick on a retina display.\n\nA 180×180 apple-touch-icon is displayed with a rounded mask, so keep detail away from the edges. Progressive web apps rely on 192×192 and 512×512 PNGs in manifest.json, and Android launchers may crop them to circles. Use an SVG source when you have one: vector art scales cleanly to 512 pixels without blur. The ZIP pack saves hand assembly.",
+        "exampleTitle": "",
+        "exampleLabel": "",
+        "exampleInput": "",
+        "exampleOutput": "",
+        "exampleNote": "",
+        "featuresTitle": "Features",
+        "features": "Every required size::Generate 16×16 and 32×32 ICO entries, a 180×180 apple-touch-icon, and 192 and 512 pixel PWA PNGs in one pass.\nPadding and corner radius::Control the inset and rounding of your icon so it survives the rounded masks used by iOS and Android launchers.\nZIP pack::Download a single archive with the icon files, a manifest.json file and ready-to-paste link tags for your HTML head.\nPNG or SVG input::Start from a raster logo or a vector file. SVG sources render crisply at 512 pixels and above, while PNG covers fixed-size artwork.",
+        "useCasesTitle": "When to generate a favicon set",
+        "useCases": "New website launch::Ship a complete icon set on day one so tabs, bookmarks and home screens all show your brand.\nProgressive web app::Provide the 192 and 512 PNGs that manifest.json needs for install prompts and launcher icons.\nBrand refresh::Re-render every icon size from updated artwork without manually resizing each file.",
+        "mistakesTitle": "",
+        "limitsTitle": "",
+        "mistakes": "",
+        "limits": "",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What sizes does a modern favicon set need?::Include 16×16 and 32×32 entries in an ICO file for tabs and bookmarks, a 180×180 apple-touch-icon for iOS home screens, and 192×192 and 512×512 PNGs for progressive web apps declared in manifest.json. Generating them together keeps the design consistent and avoids the blurry icons you get from upscaling one small file.\nHow much padding should my icon have?::Leave roughly 10 to 15 percent of the square empty on each side. Browsers and launchers crop icons to rounded shapes, so a mark touching the edge can be clipped. Too much padding makes the symbol tiny at 16 pixels. Preview the smallest size before exporting and keep thin strokes out of the outer margin.\nShould I use PNG or SVG as my source?::Use SVG when your logo is vector artwork, because it renders sharply at any size, including the 512 pixel PWA icon. PNG is fine when your artwork already exists as a raster file, as long as it is larger than the biggest size you need. The generator accepts both and produces the same set of output files.\nWhy does my icon look different on my phone?::Operating systems apply their own masks: iOS rounds the apple-touch-icon corners, and Android launchers may show a circle or squircle. The underlying PNG is a square; the OS crops it. Design with a generous safe area and check the 180×180 preview. A background colour filling the square avoids pale corners inside the mask.\nIs my logo uploaded when I generate icons?::No. The favicon generator runs locally in your browser and draws every size onto a canvas on your device. Your artwork is never sent to a server, and the ZIP is assembled before you download it. You can work offline once the page has loaded, which is useful when preparing an unreleased brand asset.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's favicon generator uses only browser APIs. Your source image is read locally, each icon size is drawn on a canvas, and the archive is built in memory before download. No account, no upload and no server processing. The manifest and link tags follow current conventions, ready for any static site or framework project."
+      }
+    },
+    "svg-to-png": {
+      "title": "SVG to PNG Converter",
+      "shortDesc": "Rasterize SVG files to crisp PNGs with viewBox scaling, alpha and high-DPI export.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your SVG is parsed and rendered locally; nothing is uploaded.",
+      "seo": {
+        "title": "SVG to PNG Converter — Free Local Rasterizer | Toolpika",
+        "description": "Convert SVG to PNG with accurate viewBox scaling, transparent or white backgrounds, and 1×, 2× or 4× high-DPI export. No upload, no watermark, no server."
+      },
+      "searchIntents": "How do I convert an SVG to a PNG without losing quality?\nI need a transparent PNG from a vector logo\nWhat is the right resolution for exporting SVG at 2× or 4×?",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "An SVG to PNG converter turns a vector into a raster image usable anywhere PNG is supported. Toolpika reads the viewBox, applies intrinsic width and height or your chosen size, and renders at 1×, 2× or 4× device pixel ratio. Keep the alpha channel transparent or fill it with white; conversion stays on your device.",
+        "aboutTitle": "About SVG to PNG Converter",
+        "contextualLink": "For smaller web assets after rasterising, try the %%TOOL%% tool to compress the PNG into a WebP.",
+        "whatIsTitle": "What is SVG to PNG conversion?",
+        "whatIs": "SVG is a vector format: it stores shapes, paths and text as geometry, so it scales without losing detail. PNG is a raster format built from a fixed grid of pixels. Converting between them means rasterising the vector artwork onto a pixel grid at a chosen resolution. You need that step when a platform accepts PNG but not SVG, when you want a bitmap for a design tool, or when you need a file that looks identical everywhere rather than being re-rendered by each browser.\n\nThe trickiest part of conversion is sizing. An SVG has a viewBox, which defines its drawing area in user units, and may also have intrinsic width and height attributes. The intrinsic size sets the natural dimensions while the viewBox defines the coordinate system. At 1×, 2× or 4× the converter multiplies those dimensions, so a 200 by 100 icon becomes 400 by 200 at 2× and 800 by 400 at 4×. Getting this wrong produces cropped artwork.\n\nPNG also carries an alpha channel, which is why it is the default format for logos that need a transparent background. Toolpika lets you choose between a transparent export and a white fill. Transparent is right for overlays and stickers; white is safer when the destination has an unknown background or when a print workflow does not handle alpha. The renderer runs locally, so your vectors are never uploaded.",
+        "howToTitle": "How to convert SVG to PNG",
+        "howTo": "Add your SVG file by dragging it onto the page or using the file picker.\nCheck the source viewBox and intrinsic width and height; the preview shows the natural output size.\nChoose 1×, 2× or 4× scaling. Use 2× or 4× for high-DPI screens and retina displays.\nPick a transparent background or a white fill depending on where the PNG will be used.\nDownload the PNG. The file is generated on your device at the selected pixel dimensions.",
+        "guidanceTitle": "",
+        "guidance": "",
+        "exampleTitle": "Example: a vector logo for a retina app",
+        "exampleLabel": "Sample conversion settings",
+        "exampleInput": "Source: a 200×200 viewBox logo with intrinsic width and height of 200. Scale: 2×. Background: transparent.",
+        "exampleOutput": "A 400×400 PNG with a clean alpha channel, sharp edges and no white halo around the artwork.",
+        "exampleNote": "At 2×, every CSS pixel of the original design maps to two image pixels. This is what keeps the logo crisp on a device pixel ratio of 2, common on modern phones.",
+        "featuresTitle": "Features",
+        "features": "viewBox-aware scaling::The converter reads the viewBox and intrinsic dimensions so artwork is never cropped or stretched during rasterisation.\nHigh-DPI presets::Export at 1×, 2× or 4× to match the device pixel ratio of your target screen without blurring edges.\nAlpha control::Keep the PNG background transparent for overlays, or choose a solid white fill when transparency is not wanted.\nLocal rendering::The SVG is parsed and drawn in your browser. No upload, no queue and no watermark on the result.",
+        "useCasesTitle": "",
+        "useCases": "",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Limits",
+        "mistakes": "Assuming the intrinsic size is the viewBox::The viewBox defines coordinates, while width and height define natural size. Ignoring either one leads to unexpected output dimensions.\nExporting at 1× for retina screens::A 1× PNG looks soft on a device pixel ratio of 2 or 3. Match the export scale to the screen.\nChoosing white when you need alpha::A white fill bakes in a background that cannot be removed later without editing the image.",
+        "limits": "External images and fonts linked inside an SVG may not render if they are not embedded or available locally.\nVery large viewBox dimensions with high scaling can produce huge PNG files that are slow to download.\nAnimated SVG is rasterised as a single static frame, not as a sequence.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Will my SVG lose quality when converted to PNG?::PNG is raster, so the result is fixed at the resolution you export. Choose a scale matching the device pixel ratio where the image will be used, such as 2× or 4× for retina screens, and edges stay sharp. Upscaling a 1× PNG later cannot recover detail, so exporting at the right size matters.\nHow does the viewBox affect the output size?::The viewBox defines the drawing area in user units, while intrinsic width and height set the natural pixel size. The converter uses both to calculate dimensions, then multiplies by your chosen scale. A 200 by 100 viewBox at 4× becomes 800 by 400 pixels, with artwork scaled to fit rather than cropped.\nCan I get a transparent PNG?::Yes. Select a transparent background and the alpha channel is preserved in the PNG, so empty areas stay see-through. This is ideal for logos, overlays and stickers. If your destination does not support transparency, choose a white fill instead. The choice is made at render time, so you can export both variants from one SVG.\nWhat is the difference between 1×, 2× and 4×?::These presets multiply your SVG's natural size. At 1×, one user unit becomes one pixel. At 2×, each unit becomes two pixels, matching a device pixel ratio of 2. At 4×, you get four pixels per unit, useful for large prints. Higher scales produce larger files.\nIs my SVG uploaded to a server?::No. The converter parses and renders your SVG entirely inside your browser using the canvas API. The file never leaves your device, and the PNG is generated locally before you download it. You can disconnect after the page loads, and there is no account or usage limit to worry about.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's SVG to PNG converter uses the browser's own SVG parser and canvas renderer. Your file is read locally, drawn at the selected scale and encoded as PNG on your device. There is no server round trip, no account and no quota beyond your browser's limits. The preview matches the exported pixels exactly."
+      }
+    },
+    "svg-to-jpg": {
+      "title": "SVG to JPG Converter",
+      "shortDesc": "Convert SVG vectors to JPG with adjustable quality and a clean white background.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Conversion runs locally in your browser; your SVG is never uploaded.",
+      "seo": {
+        "title": "SVG to JPG Converter — Quality Control | Toolpika",
+        "description": "Convert SVG to JPG locally with a white background and quality from 40 to 100. Understand chroma subsampling and flat-edge artifacts before you download."
+      },
+      "searchIntents": "I need to turn a vector logo into a JPG\nWhat JPG quality should I use for flat vector artwork?\nWhy does my converted JPG have fuzzy edges around the logo?",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "An SVG to JPG converter flattens a vector onto a white background and encodes it as a lossy JPEG. Toolpika lets you set quality from 40 to 100 and explains the tradeoff: lower values shrink the file but introduce artifacts around the crisp edges that vectors are known for. Because JPEG has no alpha channel, transparent areas of your SVG become white in the output.",
+        "aboutTitle": "About SVG to JPG Converter",
+        "contextualLink": "If you need transparency instead of a white fill, use the %%TOOL%% tool before returning here.",
+        "whatIsTitle": "What is SVG to JPG conversion?",
+        "whatIs": "SVG stores artwork as paths and shapes, so it stays sharp at any size. JPG, more correctly JPEG, stores a grid of pixels using lossy compression. Converting SVG to JPG means rasterising the vector and then compressing it. The result is a small, widely supported file, but it is no longer scalable and it cannot carry transparency. That tradeoff is fine for photographs and email-friendly assets, and less fine for line art or text.\n\nJPEG has no alpha channel. Every pixel must have a colour, so the converter fills transparent areas of the SVG with white before encoding. This is important for logos: a mark designed on transparency will suddenly gain a white rectangle, which can look wrong on a dark page. If you need the vector to sit over another background, PNG or WebP is a better target than JPG.\n\nQuality is the main control. A setting between 40 and 100 determines how aggressively the encoder discards detail. High quality preserves edges but produces larger files; low quality introduces ringing and blocking artefacts, especially around the high-contrast boundaries that flat vector art is full of. Chroma subsampling also reduces colour detail relative to brightness, which is efficient for photos but can soften saturated vector colours.",
+        "howToTitle": "How to convert SVG to JPG",
+        "howTo": "Add an SVG file by dragging it in or browsing your device.\nReview the preview; transparent areas are shown filled with white because JPEG cannot store alpha.\nChoose an output size, keeping the source viewBox proportions intact.\nSet quality between 40 and 100. Start near 85 for logos and adjust after checking the preview.\nDownload the JPG. The file is created locally at the size and quality you selected.",
+        "guidanceTitle": "",
+        "guidance": "",
+        "exampleTitle": "",
+        "exampleLabel": "",
+        "exampleInput": "",
+        "exampleOutput": "",
+        "exampleNote": "",
+        "featuresTitle": "Features",
+        "features": "Quality slider::Choose JPEG quality from 40 to 100 and see the file size change as you adjust it.\nWhite background fill::Transparent SVG areas are flattened to white, matching JPEG's lack of an alpha channel.\nProportional sizing::Output dimensions follow the source viewBox so your artwork is never stretched or cropped.\nPrivate by default::Rasterisation and encoding happen in your browser, with no upload and no watermark.",
+        "useCasesTitle": "When to use SVG to JPG",
+        "useCases": "Email attachments::Send a logo or diagram as a compact JPG that every mail client can display.\nPrint handouts::Flatten vector artwork onto white for documents that only accept raster images.\nLegacy systems::Upload a JPG to platforms that reject SVG files but handle JPEG reliably.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Limits",
+        "mistakes": "Expecting transparency::JPEG has no alpha channel, so transparent regions become white rectangles in the output.\nUsing very low quality on flat art::Values below about 60 create visible ringing around high-contrast vector edges.\nForgetting chroma subsampling::Saturated colours can soften because chroma is stored at lower resolution than brightness.",
+        "limits": "Lossy compression means the result can never be an exact copy of the original vector artwork.\nFine text and hairline strokes may blur at small sizes, especially at lower quality settings.\nAnimated SVG is exported as a single frame; JPG cannot store animation.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Why is the background of my JPG white?::JPEG does not support an alpha channel, so every pixel needs a colour. When your SVG has transparent areas, the converter fills them with white before encoding. If you need the artwork to blend into a coloured page, export a PNG or WebP instead. You can also add a coloured rectangle behind the vector in your source file before converting.\nWhat JPG quality should I choose?::For flat logos and diagrams, start around 85 to 90. That keeps edges reasonably clean without a large file. Below roughly 60, you will notice ringing and blocky artefacts around high-contrast shapes. For photographs, 75 to 85 is often enough. The slider updates the estimated file size, so you can balance quality and weight.\nWhat is chroma subsampling and why does it matter?::JPEG stores brightness at full resolution but colour at reduced resolution, a technique called chroma subsampling. It saves space because the eye is less sensitive to colour detail. On photographs this works well, but on flat vector art with saturated colours it can soften edges and shift hues slightly. Higher quality settings reduce the effect.\nCan I make a small JPG without visible artifacts?::You can get close by simplifying the artwork first. Remove tiny text and hairline strokes, keep shapes bold, and use a quality around 80. Because JPEG is lossy, some artifacts are unavoidable around hard edges, and repeated re-saving makes them worse. Export once from the SVG rather than editing and re-saving the JPG.\nDoes the converter upload my SVG?::No. The whole process runs in your browser: the SVG is parsed, drawn onto a canvas with a white fill, and encoded as JPEG on your device. Nothing is sent to a server, and there is no account or quota. Once the page has loaded, you can even work offline.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's SVG to JPG converter performs every step in your browser. The vector is parsed, rasterised against a white canvas and encoded at the quality you choose. No file is uploaded, no account is needed and no watermark is added. The preview reflects the final pixels, so you can judge edge quality and file size before you download."
+      }
+    },
+    "svg-to-webp": {
+      "title": "SVG to WebP Converter",
+      "shortDesc": "Rasterize SVG to WebP with lossless or lossy VP8/VP8L, alpha and quality control.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your SVG is converted in the browser and never leaves your device.",
+      "seo": {
+        "title": "SVG to WebP Converter — Lossless or Lossy | Toolpika",
+        "description": "Convert SVG to WebP locally with lossless VP8L or lossy VP8, alpha support and adjustable quality. Compare file sizes and pick the right tradeoff for your site."
+      },
+      "searchIntents": "How do I convert an SVG to WebP for my website?\nShould I choose lossless or lossy WebP for a vector logo?\nDoes WebP support transparency when converting from SVG?",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "An SVG to WebP converter rasterises a vector and encodes it in the WebP format, which supports both lossy VP8 and lossless VP8L compression as well as an alpha channel. Toolpika lets you switch modes and adjust quality so you can trade a little fidelity for a much smaller file. Conversion happens locally, with no upload and no watermark.",
+        "aboutTitle": "About SVG to WebP Converter",
+        "contextualLink": "Once your WebP is final, reuse the artwork for app icons with the %%TOOL%% tool.",
+        "whatIsTitle": "What is SVG to WebP conversion?",
+        "whatIs": "WebP is a modern image format developed for the web. It can store images losslessly with VP8L, or lossily with VP8, and it supports an alpha channel in both cases. That makes it a useful middle ground between PNG and JPEG: smaller than PNG for many illustrations, and more flexible than JPEG because it can keep transparency. Converting an SVG to WebP means rasterising the vector first, then encoding those pixels with the chosen WebP mode.\n\nThe choice between lossless and lossy matters. Lossless VP8L preserves every pixel exactly, which suits flat logos, icons and line art where softened edges would be obvious. Lossy VP8 discards detail and can produce much smaller files, especially for artwork with gradients or subtle colour variation. Quality settings around 80 to 90 usually keep vector edges looking clean while cutting file size substantially.\n\nTransparency is another reason to pick WebP. Unlike JPEG, WebP carries an alpha channel, so an SVG logo with a transparent background stays transparent after conversion. That makes the format a good fit for overlays, badges and product images on coloured pages. Toolpika performs the entire conversion in your browser, so you can compare lossless and lossy output side by side without sending your artwork anywhere.",
+        "howToTitle": "How to convert SVG to WebP",
+        "howTo": "Add your SVG file. The preview shows the artwork with its viewBox proportions preserved.\nChoose lossless VP8L for exact pixels, or lossy VP8 for the smallest file.\nIf you chose lossy, set quality; around 85 is a good starting point for vector art.\nDecide whether to keep the alpha channel transparent or flatten it to a solid colour.\nDownload the WebP and compare its size with a PNG export of the same artwork.",
+        "guidanceTitle": "Picking the right WebP mode",
+        "guidance": "Start with lossless when your SVG is made of flat shapes, text or simple icons. VP8L keeps edges sharp and transparency intact, and the result is often still smaller than an equivalent PNG because of better compression. Use lossy VP8 when the artwork contains gradients, textures or many colours, or when a strict page-weight budget matters. A quality setting near 85 usually preserves legibility while reducing bytes.\n\nKeep transparency whenever the WebP will sit on a coloured background; flattening to white creates a visible box. WebP alpha is supported in current browsers, but if you must support very old clients, keep a PNG fallback. Remember that WebP is raster: once converted, the image no longer scales like the original vector. Export at the pixel dimensions you actually need, or at 2× for retina screens, rather than relying on browser upscaling.",
+        "exampleTitle": "",
+        "exampleLabel": "",
+        "exampleInput": "",
+        "exampleOutput": "",
+        "exampleNote": "",
+        "featuresTitle": "Features",
+        "features": "Lossless and lossy modes::Switch between VP8L for exact pixels and VP8 for aggressive compression, then compare the results.\nAlpha support::Keep transparent areas of your SVG transparent in the WebP output, or flatten to a chosen colour.\nQuality control::Tune lossy quality from low to high and watch the estimated file size update instantly.\nLocal conversion::Rasterisation and encoding run in your browser, so nothing is uploaded and no watermark is added.",
+        "useCasesTitle": "",
+        "useCases": "",
+        "mistakesTitle": "",
+        "limitsTitle": "",
+        "mistakes": "",
+        "limits": "",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Should I use lossless or lossy WebP?::Choose lossless VP8L for flat logos, icons and text where every edge must stay exact. It is still usually smaller than PNG. Choose lossy VP8 for artwork with gradients or many colours, or when page weight is critical. Start near quality 85 for lossy mode, then compare the preview and file size against the lossless result.\nDoes WebP keep transparency from my SVG?::Yes. WebP supports an alpha channel in both lossless and lossy modes, so transparent regions of your SVG remain transparent after conversion. That makes it a good choice for overlays and logos on coloured backgrounds. You can also flatten the artwork to a solid colour if transparency is not needed. All of this is previewed before you download.\nIs WebP always smaller than PNG?::Not always, but it often is. Lossless WebP typically beats PNG on flat vector-style artwork, while lossy WebP can be dramatically smaller when some quality loss is acceptable. Very simple images may end up similar in size. The converter shows the estimated output size so you can compare modes and choose the best tradeoff for your page.\nWhat quality setting should I use for a logo?::For a flat logo, lossless is often the safest choice because it avoids any softening of edges. If you need lossy mode to hit a size target, start around 85 to 90 and inspect the preview. Below that, high-contrast edges can show faint ringing. Export at the display size you need, since WebP is raster and will not scale like the original SVG.\nWill older browsers display my WebP?::Current versions of major browsers support WebP, including its alpha channel. Very old clients may not, so consider keeping a PNG fallback if you have to support them. Toolpika converts locally and gives you a WebP file; it does not generate a fallback automatically, but you can export a PNG from the same SVG in a separate step.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's SVG to WebP converter uses the browser's canvas and native WebP encoder. Your vector is drawn and encoded on your own device, in either lossless VP8L or lossy VP8 mode. Nothing is uploaded, no account is required and no watermark is applied. The size estimate shown in the panel comes from the actual encoded bytes, so you can make an informed choice before downloading."
+      }
+    }
+  },
+  "reference": {
+    "meme-generator": {
+      "question": "How do I make a meme with captions and export it as a PNG?",
+      "quickAnswer": "Upload an image, type your top and bottom text, choose Impact or Inter, then drag the text layers into place. Add a stroke and set paint order so the outline sits behind the fill, then export a PNG from the local canvas. Everything runs in your browser, with no upload.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Text layers", "Draggable, independently positioned captions with uppercase wrapping"],
+          ["Typefaces", "Impact for classic memes, Inter for modern captions"],
+          ["Export", "PNG with optional transparent background and 1×/2×/4× canvas scaling"]
+        ]
+      },
+      "faqs": [
+        {"question": "Is my meme image uploaded to a server?", "answer": "No. The meme generator runs entirely in your browser, so the photo you add and the captions you type stay on your device. Nothing is sent to Toolpika or any third party, and you can disconnect after the page loads and keep editing. The exported PNG is created locally too."},
+        {"question": "Which font should I use for classic memes?", "answer": "Use Impact for the traditional look: it is condensed, heavy and stays legible when scaled down in a feed. Inter is a better choice for longer sentences or modern, understated captions because its letterforms are more open. You can switch fonts at any time and re-export."},
+        {"question": "How do I stop my caption outline from covering the letters?", "answer": "Set the paint order so the stroke is drawn behind the fill. With stroke-first rendering, the outline expands outward from each glyph and the solid letter colour remains untouched, which keeps counters and thin strokes readable. A three to six pixel stroke usually works for a 1200 pixel canvas."},
+        {"question": "Can I export a transparent meme?", "answer": "Yes. Choose a transparent background in the export panel and the area around your subject will be saved with an alpha channel in the PNG. This is useful for sticker-style memes or for placing a caption over another design. If you want a solid backdrop instead, switch to a white fill before exporting."},
+        {"question": "What size should my exported meme be?", "answer": "A 1200 by 1200 pixel square works well for most social feeds, while wide reaction images often use 1200 by 630. The export canvas can render at 1×, 2× or 4× your source resolution for high-DPI screens. Larger files take longer to upload, so match the size to where you will publish."}
+      ]
+    },
+    "favicon-generator": {
+      "question": "How do I create a complete favicon and app icon set from one image?",
+      "quickAnswer": "Add a square logo, set padding and corner radius, and the generator renders 16×16 and 32×32 ICO sizes, a 180×180 apple-touch-icon, and 192/512 PWA PNGs. Everything is drawn in your browser, then downloaded as a ZIP with a manifest.json file and ready-to-paste link tags for your site.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Classic sizes", "16×16 and 32×32 ICO entries for tabs and bookmarks"],
+          ["Apple", "180×180 apple-touch-icon with a rounded home-screen mask"],
+          ["PWA", "192×192 and 512×512 PNGs declared in manifest.json"]
+        ]
+      },
+      "faqs": [
+        {"question": "What sizes does a modern favicon set need?", "answer": "Include 16×16 and 32×32 entries in an ICO file for tabs and bookmarks, a 180×180 apple-touch-icon for iOS home screens, and 192×192 and 512×512 PNGs for progressive web apps declared in manifest.json. Generating them together keeps the design consistent and avoids the blurry icons you get from upscaling one small file."},
+        {"question": "How much padding should my icon have?", "answer": "Leave roughly 10 to 15 percent of the square empty on each side. Browsers and launchers crop icons to rounded shapes, so a mark touching the edge can be clipped. Too much padding makes the symbol tiny at 16 pixels. Preview the smallest size before exporting and keep thin strokes out of the outer margin."},
+        {"question": "Should I use PNG or SVG as my source?", "answer": "Use SVG when your logo is vector artwork, because it renders sharply at any size, including the 512 pixel PWA icon. PNG is fine when your artwork already exists as a raster file, as long as it is larger than the biggest size you need. The generator accepts both and produces the same set of output files."},
+        {"question": "Why does my icon look different on my phone?", "answer": "Operating systems apply their own masks: iOS rounds the apple-touch-icon corners, and Android launchers may show a circle or squircle. The underlying PNG is a square; the OS crops it. Design with a generous safe area and check the 180×180 preview. A background colour filling the square avoids pale corners inside the mask."},
+        {"question": "Is my logo uploaded when I generate icons?", "answer": "No. The favicon generator runs locally in your browser and draws every size onto a canvas on your device. Your artwork is never sent to a server, and the ZIP is assembled before you download it. You can work offline once the page has loaded, which is useful when preparing an unreleased brand asset."}
+      ]
+    },
+    "svg-to-png": {
+      "question": "How do I convert an SVG to a high-quality PNG with transparency?",
+      "quickAnswer": "Add your SVG, confirm the viewBox and intrinsic size, then choose 1×, 2× or 4× scaling and a transparent or white background. Toolpika rasterises the vector on a local canvas and downloads a PNG at the selected pixel dimensions, with no upload, watermark or account.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Sizing", "viewBox and intrinsic width/height combined with 1×, 2× or 4× scale"],
+          ["Background", "Transparent alpha channel or solid white fill"],
+          ["Output", "PNG rendered locally at the chosen pixel dimensions"]
+        ]
+      },
+      "faqs": [
+        {"question": "Will my SVG lose quality when converted to PNG?", "answer": "PNG is raster, so the result is fixed at the resolution you export. Choose a scale matching the device pixel ratio where the image will be used, such as 2× or 4× for retina screens, and edges stay sharp. Upscaling a 1× PNG later cannot recover detail, so exporting at the right size matters."},
+        {"question": "How does the viewBox affect the output size?", "answer": "The viewBox defines the drawing area in user units, while intrinsic width and height set the natural pixel size. The converter uses both to calculate dimensions, then multiplies by your chosen scale. A 200 by 100 viewBox at 4× becomes 800 by 400 pixels, with artwork scaled to fit rather than cropped."},
+        {"question": "Can I get a transparent PNG?", "answer": "Yes. Select a transparent background and the alpha channel is preserved in the PNG, so empty areas stay see-through. This is ideal for logos, overlays and stickers. If your destination does not support transparency, choose a white fill instead. The choice is made at render time, so you can export both variants from one SVG."},
+        {"question": "What is the difference between 1×, 2× and 4×?", "answer": "These presets multiply your SVG's natural size. At 1×, one user unit becomes one pixel. At 2×, each unit becomes two pixels, matching a device pixel ratio of 2. At 4×, you get four pixels per unit, useful for large prints. Higher scales produce larger files."},
+        {"question": "Is my SVG uploaded to a server?", "answer": "No. The converter parses and renders your SVG entirely inside your browser using the canvas API. The file never leaves your device, and the PNG is generated locally before you download it. You can disconnect after the page loads, and there is no account or usage limit to worry about."}
+      ]
+    },
+    "svg-to-jpg": {
+      "question": "How do I turn an SVG into a JPG with controlled quality?",
+      "quickAnswer": "Add your SVG, check that transparent areas will be filled white, choose output dimensions from the viewBox, and set quality between 40 and 100. Toolpika rasterises and encodes the JPG locally in your browser, so your vector never leaves your device and no account is required.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Background", "Transparent SVG areas are flattened to white; JPEG has no alpha"],
+          ["Quality", "Adjustable 40 to 100, affecting file size and edge artifacts"],
+          ["Colour", "Chroma subsampling may soften saturated flat colours"]
+        ]
+      },
+      "faqs": [
+        {"question": "Why is the background of my JPG white?", "answer": "JPEG does not support an alpha channel, so every pixel needs a colour. When your SVG has transparent areas, the converter fills them with white before encoding. If you need the artwork to blend into a coloured page, export a PNG or WebP instead. You can also add a coloured rectangle behind the vector in your source file before converting."},
+        {"question": "What JPG quality should I choose?", "answer": "For flat logos and diagrams, start around 85 to 90. That keeps edges reasonably clean without a large file. Below roughly 60, you will notice ringing and blocky artefacts around high-contrast shapes. For photographs, 75 to 85 is often enough. The slider updates the estimated file size, so you can balance quality and weight."},
+        {"question": "What is chroma subsampling and why does it matter?", "answer": "JPEG stores brightness at full resolution but colour at reduced resolution, a technique called chroma subsampling. It saves space because the eye is less sensitive to colour detail. On photographs this works well, but on flat vector art with saturated colours it can soften edges and shift hues slightly. Higher quality settings reduce the effect."},
+        {"question": "Can I make a small JPG without visible artifacts?", "answer": "You can get close by simplifying the artwork first. Remove tiny text and hairline strokes, keep shapes bold, and use a quality around 80. Because JPEG is lossy, some artifacts are unavoidable around hard edges, and repeated re-saving makes them worse. Export once from the SVG rather than editing and re-saving the JPG."},
+        {"question": "Does the converter upload my SVG?", "answer": "No. The whole process runs in your browser: the SVG is parsed, drawn onto a canvas with a white fill, and encoded as JPEG on your device. Nothing is sent to a server, and there is no account or quota. Once the page has loaded, you can even work offline."}
+      ]
+    },
+    "svg-to-webp": {
+      "question": "How do I convert SVG to WebP and choose between lossless and lossy?",
+      "quickAnswer": "Add your SVG, pick lossless VP8L for exact edges or lossy VP8 for smaller files, then set quality and alpha options. Toolpika rasterises and encodes locally in the browser, so you can compare file sizes and download the finished WebP without uploading your artwork anywhere.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Lossless", "VP8L preserves every pixel; usually smaller than PNG for flat art"],
+          ["Lossy", "VP8 with adjustable quality, ideal for gradients and tighter budgets"],
+          ["Alpha", "Transparency supported in both modes; WebP is still a raster format"]
+        ]
+      },
+      "faqs": [
+        {"question": "Should I use lossless or lossy WebP?", "answer": "Choose lossless VP8L for flat logos, icons and text where every edge must stay exact. It is still usually smaller than PNG. Choose lossy VP8 for artwork with gradients or many colours, or when page weight is critical. Start near quality 85 for lossy mode, then compare the preview and file size against the lossless result."},
+        {"question": "Does WebP keep transparency from my SVG?", "answer": "Yes. WebP supports an alpha channel in both lossless and lossy modes, so transparent regions of your SVG remain transparent after conversion. That makes it a good choice for overlays and logos on coloured backgrounds. You can also flatten the artwork to a solid colour if transparency is not needed. All of this is previewed before you download."},
+        {"question": "Is WebP always smaller than PNG?", "answer": "Not always, but it often is. Lossless WebP typically beats PNG on flat vector-style artwork, while lossy WebP can be dramatically smaller when some quality loss is acceptable. Very simple images may end up similar in size. The converter shows the estimated output size so you can compare modes and choose the best tradeoff for your page."},
+        {"question": "What quality setting should I use for a logo?", "answer": "For a flat logo, lossless is often the safest choice because it avoids any softening of edges. If you need lossy mode to hit a size target, start around 85 to 90 and inspect the preview. Below that, high-contrast edges can show faint ringing. Export at the display size you need, since WebP is raster and will not scale like the original SVG."},
+        {"question": "Will older browsers display my WebP?", "answer": "Current versions of major browsers support WebP, including its alpha channel. Very old clients may not, so consider keeping a PNG fallback if you have to support them. Toolpika converts locally and gives you a WebP file; it does not generate a fallback automatically, but you can export a PNG from the same SVG in a separate step."}
+      ]
+    }
+  }
+}

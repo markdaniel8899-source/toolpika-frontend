@@ -14,7 +14,7 @@ type LocalePageProps = { params: Promise<{ locale: string; slug: string }> };
 const CATEGORY_LABELS: Record<string, string> = {
   text: "Text",
   image: "Images",
-  file: "Files",
+  file: "PDF & Files",
   code: "Code",
   converter: "Converters",
   calculator: "Calculators",
@@ -27,6 +27,106 @@ function extractHeadings(html: string): { level: number; text: string }[] {
     headings.push({ level: 2, text: match[1].replace(/<[^>]+>/g, "").trim() });
   }
   return headings;
+}
+
+/** Allowlist of technical-documentation / standards domains safe to cite. */
+const ALLOWED_SOURCE_DOMAINS = [
+  "developer.mozilla.org",
+  "w3.org",
+  "ietf.org",
+  "iso.org",
+  "nist.gov",
+  "csrc.nist.gov",
+  "web.dev",
+  "loc.gov",
+  "exif.org",
+  "github.com",
+  "raw.githubusercontent.com",
+];
+
+/** Keywords that flag a domain as a competing utility / SEO content farm. */
+const BLOCKED_SOURCE_KEYWORDS = [
+  "remover",
+  "converter",
+  "online-tool",
+  "online tool",
+  "free-",
+  "free tool",
+  "sammapix",
+  "iloveimg",
+  "convertio",
+  "smallpdf",
+  "image-tool",
+  "photo-editor",
+  "online-convert",
+  "utility",
+  "saas",
+  "web-app",
+  "webapp",
+];
+
+function sourceDomain(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function isBlockedSourceDomain(domain: string): boolean {
+  const d = domain.toLowerCase();
+  return BLOCKED_SOURCE_KEYWORDS.some((k) => d.includes(k));
+}
+
+function isAllowedSourceDomain(domain: string): boolean {
+  const d = domain.toLowerCase();
+  return ALLOWED_SOURCE_DOMAINS.some(
+    (suffix) => d === suffix || d.endsWith("." + suffix)
+  );
+}
+
+function isAllowedSourceUrl(url: string): boolean {
+  if (!url) return false;
+  if (url.startsWith("/en/tools/") || url.startsWith("/tools/")) return true;
+  if (!url.startsWith("http://") && !url.startsWith("https://")) return false;
+  const d = sourceDomain(url);
+  if (!d || isBlockedSourceDomain(d)) return false;
+  return isAllowedSourceDomain(d);
+}
+
+function filterAllowedSources(
+  sources: Array<{ title: string; url: string }>
+): Array<{ title: string; url: string }> {
+  return sources.filter((s) => isAllowedSourceUrl(s.url));
+}
+
+/**
+ * Defense in depth for already-published posts: drop any outbound anchor in
+ * the article body whose href is not an internal /tools/ link or an
+ * allowlisted technical-docs domain. The anchor text is always kept.
+ */
+function stripDisallowedBodyLinks(html: string): string {
+  return html.replace(
+    /<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+    (match: string, href: string, inner: string) =>
+      isAllowedSourceUrl(href) ? match : inner
+  );
+}
+
+/** Remove stray $...$ math wrappers from plain-text fields at render time. */
+function stripLatexDollars(value: string): string {
+  return String(value ?? "")
+    .replace(/\$+([^$\n]{1,240}?)\$+/g, (_m, inner: string) => {
+      return inner
+        .replace(/\\times/gi, " x ")
+        .replace(/\\cdot/gi, " x ")
+        .replace(/\\approx/gi, " approximately ")
+        .replace(/\\circ/gi, "°")
+        .replace(/\\([A-Za-z]+)/g, "$1")
+        .replace(/[{}]/g, "")
+        .trim();
+    })
+    .replace(/\$(?!\d)/g, "");
 }
 
 function readingTime(html: string): number {
@@ -101,12 +201,20 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
   }
 
   const headings = extractHeadings(post.content);
-  const contentHtml = withHeadingIds(post.content);
-  const faqs: Array<{ question: string; answer: string }> =
-    Array.isArray(post.faq_json) ? post.faq_json : [];
+  const contentHtml = stripDisallowedBodyLinks(withHeadingIds(post.content));
+  const faqs: Array<{ question: string; answer: string }> = Array.isArray(
+    post.faq_json
+  )
+    ? post.faq_json.map((faq: { question?: string; answer?: string }) => ({
+        question: stripLatexDollars(faq.question ?? ""),
+        answer: stripLatexDollars(faq.answer ?? ""),
+      }))
+    : [];
   const tool = post.tool_slug ? await getVisibleTool(post.tool_slug) : null;
   const pageSources: Array<{ title: string; url: string }> =
-    Array.isArray(post.sources_json) ? post.sources_json : [];
+    Array.isArray(post.sources_json)
+      ? filterAllowedSources(post.sources_json)
+      : [];
   const categoryLabel = post.category
     ? CATEGORY_LABELS[post.category] ?? post.category
     : "";
@@ -209,7 +317,7 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
             <section className="my-6 rounded-xl border-l-4 border-indigo-600 bg-indigo-50/60 p-5 dark:bg-indigo-950/30">
               <h2 className="text-base font-bold text-foreground">{t("quickAnswer")}</h2>
               <p className="mt-3 text-sm leading-relaxed text-foreground">
-                {post.quick_answer}
+                {stripLatexDollars(post.quick_answer)}
               </p>
             </section>
           ) : null}
@@ -418,12 +526,21 @@ export default async function BlogArticlePage({ params }: LocalePageProps) {
         }
         .blog-article figure {
           margin: 2rem 0; border: 1px solid var(--border); border-radius: 0.75rem;
-          background: color-mix(in srgb, var(--muted) 6%, transparent); padding: 1rem;
-          overflow-x: auto;
+          background: color-mix(in srgb, var(--muted) 6%, transparent);
+          padding: clamp(0.5rem, 2vw, 1.25rem); overflow-x: auto;
+          max-width: 100%;
         }
-        .blog-article figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
-        .blog-article svg text, .blog-article svg tspan { fill: var(--text) !important; }
-        .blog-article figcaption { margin-top: 0.75rem; font-size: 0.75rem; color: var(--muted); text-align: center; }
+        .blog-article figure svg {
+          display: block; width: 100%; max-width: 100%; height: auto;
+          margin: 0 auto; overflow: visible;
+        }
+        .blog-article svg text, .blog-article svg tspan {
+          fill: var(--text) !important; font-family: var(--font-inter), system-ui, sans-serif;
+        }
+        .blog-article figcaption {
+          margin-top: 0.75rem; font-size: 0.75rem; color: var(--muted);
+          text-align: center; overflow-wrap: anywhere;
+        }
         .blog-article table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.8125rem; }
         .blog-article th, .blog-article td { border: 1px solid var(--border); padding: 0.7rem 0.9rem; text-align: left; }
         .blog-article th { background: var(--surface-2); font-weight: 600; color: var(--text); }

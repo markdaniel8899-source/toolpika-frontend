@@ -1,3 +1,5 @@
+import { getPublicPhone, getSupportEmail } from "../contact";
+
 /**
  * Shared JSON-LD helpers for localized public pages.
  *
@@ -28,6 +30,7 @@ export function buildSiteSchemas({
   siteUrl: string;
 }): JsonLd[] {
   const organizationId = `${siteUrl}/#organization`;
+  const publicPhone = getPublicPhone();
 
   return [
     {
@@ -39,12 +42,13 @@ export function buildSiteSchemas({
       logo: `${siteUrl}/favicon.svg`,
       // This profile is already linked publicly in the site footer.
       sameAs: ["https://github.com/toolpika"],
-      // Same details rendered on the public /contact page.
+      // Same details rendered on the public /contact page. A phone number is
+      // only published when the deployment explicitly configures one.
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: "hafizmzain786@gmail.com",
-        telephone: "+923074477250",
+        email: getSupportEmail(),
+        ...(publicPhone ? { telephone: publicPhone } : {}),
       },
     },
     {

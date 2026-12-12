@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Download, FlipHorizontal, FlipVertical, RotateCw, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
-import { ImageMeta, ImagePill } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePill } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_CANVAS_SIDE,
@@ -396,22 +396,22 @@ export default function ImageCropper() {
             onChange={(event) => void loadFile(event.target.files?.[0])}
           />
           <div
-            className="tp-image-stage"
+            className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden"
             ref={stageRef}
             data-dragging={dragging ? "true" : undefined}
             {...dropHandlers}
           >
             {!loaded ? (
-              <label className="tp-image-stage-drop" htmlFor="crop-stage-file">
-                <Upload aria-hidden="true" />
-                <strong>{t("dropImageHere")}</strong>
-                <small>PNG, JPEG, WebP or SVG</small>
-                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-              </label>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint="PNG, JPEG, WebP or SVG"
+                onFile={(file) => void loadFile(file)}
+              />
             ) : (
               <div className="tp-image-crop-frame" onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={loaded.url} alt={tw("image-cropper.previewAlt")} />
+                <img src={loaded.url} alt={tw("image-cropper.previewAlt")} className="max-w-full max-h-full object-contain" />
                 {percent ? (
                   <div
                     className={`tp-image-crop-box${shape === "circle" ? " is-circle" : ""}`}

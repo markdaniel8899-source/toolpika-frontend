@@ -1,0 +1,306 @@
+{
+  "messages": {
+    "heic-to-jpg": {
+      "title": "HEIC to JPG Converter",
+      "shortDesc": "Convert iPhone HEIC photos to universal JPG files privately in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your photos are decoded and re-encoded locally — never uploaded.",
+      "seo": {
+        "title": "HEIC to JPG Converter — Free & Private",
+        "description": "Convert HEIC and HEIF photos to JPG instantly in your browser. Adjust quality, batch convert, and download a ZIP. No upload, no account, no waiting."
+      },
+      "searchIntents": "convert HEIC to JPG on Windows without installing software\nopen iPhone photos on Android, email or web uploads\nbatch convert a HEIC photo library to JPG privately",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "HEIC to JPG Converter turns iPhone HEIC photos into universal JPG files entirely in your browser. Drop your images, pick a quality level, and download them individually or as one ZIP — no upload, no account, no delay.",
+        "aboutTitle": "About HEIC to JPG Converter",
+        "contextualLink": "HEIC is only one format you may need to translate. For PNG, WebP, GIF and more, %%TOOL%% handles the full matrix the same private, in-browser way.",
+        "whatIsTitle": "What is a HEIC to JPG converter?",
+        "whatIs": "HEIC (High Efficiency Image Container) is Apple's default photo format since iOS 11. It stores HEVC (High Efficiency Video Coding) compressed pixels inside an ISOBMFF container, the file family used for MP4 video, making photos about half the size of JPEGs. The catch is compatibility: many Windows PCs, Android devices and email clients cannot open HEIC.\n\nA HEIC to JPG converter decodes those HEVC pixels and re-encodes them as a baseline JPEG, the near-universal format every browser and app understands. A canvas cannot simply copy data out of HEIC, so conversion must decode, paint and export. Toolpika does this locally, so your original never leaves the machine.\n\nConversion is not byte-for-byte reversible: JPEG uses chroma subsampling and quality-driven compression, so the re-encode can add small differences. The quality slider controls this trade-off. A good setting keeps files small while looking identical to the source.",
+        "howToTitle": "How to convert HEIC to JPG",
+        "howTo": "Open the converter in any modern browser — nothing to install.\nAdd HEIC or HEIF files by clicking or dragging; batch selection works.\nSet JPEG quality with the slider, then preview the change live.\nLet the queue decode and re-encode each image locally on your device.\nDownload individual JPGs or one ZIP with every converted image.",
+        "guidanceTitle": "Picking the right quality setting",
+        "guidance": "The quality slider controls how much detail the JPEG encoder keeps. For sharing and email, 80 to 85 is a sweet spot: small files with barely visible differences. For printing or editing, push toward 90 to 95 to preserve fine texture, accepting a larger file.\n\nIf you need identical pixels, use PNG, which is lossless. Also note HEVC hardware decode is not universal; some older browsers lack the codec, and the tool reports that rather than producing a broken image.",
+        "exampleTitle": "A conversion example",
+        "exampleLabel": "Sample input",
+        "exampleInput": "IMG_2481.HEIC — a 12 MP iPhone portrait, 3.1 MB, HEVC inside an ISOBMFF container.",
+        "exampleOutput": "IMG_2481.jpg — a 4032 × 3024 baseline JPEG at quality 85, about 1.4 MB.",
+        "exampleNote": "The browser re-encodes locally. Raw EXIF cannot be copied onto the JPEG, so the ZIP adds a sidecar exif.json with metadata recovered during conversion.",
+        "featuresTitle": "Why use this converter?",
+        "features": "Private by design::Decoding and encoding happen on your device; photos are never uploaded.\nBatch queue::Drop many HEIC files at once and download every result in one ZIP.\nQuality control::A live slider balances sharpness against file size before download.",
+        "useCasesTitle": "Who needs it?",
+        "useCases": "Sharing cross-platform::Send iPhone photos to Windows, Android or Linux contacts who cannot open HEIC.\nWeb uploads::CMSs and job portals often reject HEIC; JPG is accepted almost everywhere.\nPrinting and archives::Convert a library to JPG so photos stay readable on future devices.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Current limitations",
+        "mistakes": "Expecting full EXIF::Canvas re-encoding cannot copy raw EXIF; check the exif.json sidecar.\nMaxing quality blindly::A setting of 100 inflates files with little gain; 80-85 is enough.\nAssuming HEVC support::Hardware decode varies; if your browser lacks it, try another browser.",
+        "limits": "Live Photos and HEIC sequences export only a single still frame.\nSome proprietary EXIF tags are dropped during the canvas re-encode.\nVery large batches depend on available browser memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Is HEIC to JPG conversion lossless?::No. HEIC stores HEVC-compressed pixels and JPG uses a different lossy scheme, so conversion re-encodes rather than copying bytes. Raising the quality slider minimises visible loss, but small differences remain. For pixel-perfect results, convert to PNG, which is lossless.\nDoes the original EXIF metadata survive?::A browser canvas cannot copy raw EXIF from HEIC onto a new JPEG, so those tags are not embedded directly. Where the decoder can read them, Toolpika saves them in an exif.json sidecar inside the ZIP, keeping the information even though it is not baked into the file.\nWhy will not my HEIC open in Windows or email?::HEIC uses HEVC inside an ISOBMFF container, and many Windows installs, mail clients and websites lack a decoder. That is why an iPhone photo works on a Mac but breaks elsewhere. Converting to JPG gives you a format that opens almost anywhere without extra software.\nCan I convert many files at once?::Yes. The batch queue accepts multiple HEIC or HEIF files in one drop, decodes and re-encodes each locally, and bundles results into a single ZIP. That makes converting a whole photo library before uploading practical. How many you can do at once depends on your device memory.\nIs my photo uploaded anywhere?::No. Decoding the HEVC data, painting pixels onto the canvas and encoding the JPEG all happen inside your browser on your own device. Nothing is sent to Toolpika or any third party, so you can convert private or sensitive images safely, knowing they never leave your machine.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's HEIC to JPG converter runs fully client-side using your browser's image decoding and canvas encoding. We never collect, store or transmit your files. Since HEVC hardware support varies, the tool checks for it and reports clearly if a file cannot be read. Results are created locally and are yours the moment you download them."
+      }
+    },
+    "heic-to-png": {
+      "title": "HEIC to PNG Converter",
+      "shortDesc": "Convert HEIC photos to lossless PNG in your browser, with no upload.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Every HEIC is decoded and re-encoded locally in your browser — nothing uploaded.",
+      "seo": {
+        "title": "HEIC to PNG Converter — Free & Private",
+        "description": "Turn iPhone HEIC and HEIF photos into lossless PNG files in your browser. Batch convert and download a ZIP. No upload, no account, no waiting, with full RGBA color."
+      },
+      "searchIntents": "convert HEIC to PNG losslessly for editing\nopen iPhone photos in apps that only accept PNG\nbatch convert a HEIC library to PNG with transparency",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "HEIC to PNG Converter turns iPhone HEIC photos into lossless PNG files directly in your browser. Drop your images, convert the whole batch at once, and download a ZIP. No quality slider is needed because PNG keeps every pixel exactly as decoded.",
+        "aboutTitle": "About HEIC to PNG Converter",
+        "contextualLink": "Need the smaller, more widely shared format instead? %%TOOL%% converts the same HEIC files to JPG with an adjustable quality slider.",
+        "whatIsTitle": "What is a HEIC to PNG converter?",
+        "whatIs": "HEIC is Apple's HEVC-based photo format stored in an ISOBMFF container. It compresses well, which is why iPhones use it, but many editors, design tools and websites do not read it natively. A HEIC to PNG converter decodes the HEVC pixels and writes them to PNG, which stores data losslessly.\n\nUnlike JPEG, PNG uses lossless compression and supports an alpha channel for true transparency. That makes it the right destination when you need exact pixel values for editing, compositing or graphics work. Toolpika performs the decode and re-encode locally in your browser.\n\nBecause conversion goes through a canvas, raw EXIF cannot be copied onto the new file. Where readable, tags are recorded in an exif.json sidecar inside the ZIP. The pixels themselves remain identical to what the decoder produced.",
+        "howToTitle": "How to convert HEIC to PNG",
+        "howTo": "Open the converter in any modern browser — no install needed.\nDrop your HEIC or HEIF files; batch selection is supported.\nLet each image decode and re-encode to lossless PNG locally.\nPreview the result to confirm pixels and transparency look right.\nDownload individual PNGs or one ZIP containing the full batch.",
+        "guidanceTitle": "When to choose PNG over JPG",
+        "guidance": "Choose PNG when you plan to edit, composite or print, or need transparency. Because it is lossless, repeated edits will not stack compression artifacts, and RGBA support preserves any alpha in the source. The cost is file size: PNGs are much larger than JPEGs for photographic content.\n\nIf you only need to view or share a photo, JPG is usually the better trade-off. Also remember HEVC hardware decode is not universal; a few older browsers cannot read HEIC, and the tool will flag that instead of producing a broken image.",
+        "exampleTitle": "A conversion example",
+        "exampleLabel": "Sample input",
+        "exampleInput": "IMG_1029.HEIC — a 12 MP iPhone shot, 2.8 MB, HEVC inside an ISOBMFF container.",
+        "exampleOutput": "IMG_1029.png — a 4032 × 3024 lossless PNG, about 9.5 MB, with full RGB color.",
+        "exampleNote": "Pixels are written losslessly by the browser. Raw EXIF cannot be copied onto the PNG, so the ZIP includes a sidecar exif.json holding metadata recovered during conversion.",
+        "featuresTitle": "Why use this converter?",
+        "features": "Lossless output::PNG keeps every decoded pixel exactly, ideal for editing and archiving.\nPrivate by design::All decoding and encoding happen on your device; nothing is uploaded.\nBatch and ZIP::Convert many HEIC files together and download them as one archive.",
+        "useCasesTitle": "Who needs it?",
+        "useCases": "Graphic designers::Bring iPhone photos into tools that only accept PNG.\nEditors and compositors::Work with lossless pixels that survive repeated edits.\nArchivists::Store photos in a stable, widely supported, lossless format.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Current limitations",
+        "mistakes": "Expecting small files::PNG is lossless, so outputs are far larger than JPG; that is normal.\nExpecting embedded EXIF::Raw tags cannot be copied; check the exif.json sidecar.\nAssuming HEVC support::Some browsers lack the decoder; try a current browser if blocked.",
+        "limits": "Live Photos and sequences export only a single still frame.\nSome proprietary EXIF fields are dropped during the canvas re-encode.\nBatch size is bounded by your device's browser memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Is HEIC to PNG conversion lossless?::Yes for the pixels. The HEVC data is decoded and written to PNG with lossless compression, so no quality is lost. Note that raw EXIF cannot be copied onto the new file during canvas re-encoding, though readable tags are saved in an exif.json sidecar inside the download ZIP.\nWhy is my PNG bigger than the HEIC?::HEIC uses efficient HEVC compression, while PNG stores pixels losslessly and does not discard detail. That makes PNG files much larger, which is expected. The benefit is that repeated edits introduce no new artifacts, so PNG is better for working copies and archives than for casual sharing.\nDoes PNG support transparency from HEIC?::PNG supports an alpha channel for true transparency, which is why it is popular for graphics. Most iPhone HEIC photos are opaque, so there is usually nothing transparent to preserve, but any alpha the decoder exposes is written into the RGBA PNG output faithfully on your device.\nCan I convert a whole photo library at once?::Yes. Drop multiple HEIC or HEIF files and the batch queue decodes and re-encodes each locally, then bundles every PNG into one ZIP. This is handy before importing photos into software that does not read HEIC. The practical limit is your device's available memory.\nAre my photos uploaded to a server?::No. Decoding, canvas painting and PNG encoding all run inside your browser. Nothing is transmitted to Toolpika or any outside service, so you can safely convert private images. The finished files are generated locally and only leave your device when you choose to download them.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's HEIC to PNG converter is fully client-side, using your browser's decoder and canvas encoder. We never collect or transmit your files. The tool checks for HEVC decode support and reports clearly when a file cannot be read, so you are never left with a corrupt export."
+      }
+    },
+    "image-upscaler": {
+      "title": "Image Upscaler & Sharpener",
+      "shortDesc": "Enlarge photos with bicubic resampling and sharpening, right in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your image is resized and sharpened locally in your browser — never uploaded.",
+      "seo": {
+        "title": "Image Upscaler & Sharpener — Free, Private",
+        "description": "Upscale images 2x or 4x with bicubic resampling and unsharp mask sharpening. Compare before and after with a loupe. Runs locally in your browser with no upload."
+      },
+      "searchIntents": "upscale a small photo to 2x or 4x without quality loss\nsharpen a blurry low-resolution image online\nenlarge an image privately in the browser with a before/after preview",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "Image Upscaler & Sharpener enlarges photos by 2× (HD) or 4× (Ultra) using bicubic resampling and an unsharp mask convolution kernel. A before/after loupe lets you compare detail as you work. Everything runs locally in your browser, so your images stay private.",
+        "aboutTitle": "About Image Upscaler & Sharpener",
+        "contextualLink": "Once you have enlarged a photo, you may want a different output size. %%TOOL%% resizes images to exact pixel dimensions with the same private, in-browser approach.",
+        "whatIsTitle": "What is an image upscaler?",
+        "whatIs": "Upscaling means increasing an image's pixel dimensions. Because no new real detail exists in a small source, a good upscaler estimates intermediate pixels through resampling. Bicubic resampling weighs surrounding pixels smoothly, producing cleaner edges than nearest-neighbour or bilinear methods when you enlarge a photo.\n\nAfter resampling, an unsharp mask convolution kernel boosts local contrast along edges to restore the perception of crispness lost during scaling. Toolpika applies these steps locally, offering 2× HD and 4× Ultra presets and a before/after loupe so you can judge luminance detail versus chroma smoothness at full zoom.\n\nIt is important to distinguish this from AI upscaling. Neural models can hallucinate plausible texture that was never captured. Our resampling and sharpening never invent content — they interpolate and enhance what is actually there, giving predictable, honest results without a server round trip.",
+        "howToTitle": "How to upscale an image",
+        "howTo": "Open the upscaler in any modern browser; no installation required.\nLoad a JPG, PNG or WebP image by clicking or dragging it in.\nChoose 2× HD or 4× Ultra enlargement from the presets.\nToggle sharpening and scrub the before/after loupe to inspect edges.\nDownload the enlarged image when the result looks right.",
+        "guidanceTitle": "Getting sharp, natural enlargements",
+        "guidance": "Sharpening emphasizes luminance edges, not chroma, so color stays smooth while detail reads crisp. Apply it moderately: too much unsharp mask creates halos and noise around high-contrast boundaries. Use 2× for a modest, clean lift and 4× when you must hit a large canvas, accepting that enlargement cannot manufacture detail the source never had.\n\nIf the original is very small or heavily compressed, no resampler can recover missing information. In that case a lower enlargement with gentle sharpening often looks better than an aggressive 4× blow-up. Compare with the loupe at actual pixels before committing.",
+        "exampleTitle": "An upscaling example",
+        "exampleLabel": "Sample input",
+        "exampleInput": "portrait_small.jpg — an 800 × 600 JPEG, lightly compressed.",
+        "exampleOutput": "portrait_small_upscaled.png — a 3200 × 2400 image at 4× Ultra with unsharp mask applied.",
+        "exampleNote": "Bicubic resampling interpolates new pixels locally and sharpening boosts edge contrast. Results stay on your device; the loupe lets you verify detail before downloading.",
+        "featuresTitle": "Why use this upscaler?",
+        "features": "2× and 4× presets::Pick HD or Ultra enlargement to match your target canvas size.\nUnsharp mask sharpening::A convolution kernel restores edge crispness after bicubic resampling.\nBefore/after loupe::Scrub a magnified split view to compare detail at actual pixels.",
+        "useCasesTitle": "Who needs it?",
+        "useCases": "Print and posters::Enlarge a small photo before sending it to a print service.\nWeb and thumbnails::Bring low-resolution assets up to modern display sizes.\nRestoring old photos::Give scanned or compressed images a cleaner, sharper look.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Current limitations",
+        "mistakes": "Over-sharpening::Too much unsharp mask causes halos; use gentle settings.\nExpecting AI detail::Resampling cannot invent texture the source never contained.\nUpscaling tiny originals::A 4× blow-up of a very small file amplifies flaws.",
+        "limits": "Enlargement cannot recover detail absent from the original file.\nHeavy sharpening can amplify existing JPEG noise and artifacts.\nVery large outputs are limited by your device's available memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Can upscaling really restore lost detail?::No. Resampling enlarges an image by estimating new pixels from neighbours, and sharpening boosts edge contrast, but neither can recreate information that was never captured. Bicubic resampling plus an unsharp mask makes an enlargement look cleaner, yet it is honest interpolation rather than invented texture.\nHow is this different from AI upscaling?::AI upscalers use neural networks that can generate plausible detail not present in the source. Our tool uses deterministic bicubic resampling and an unsharp mask convolution kernel, so it never hallucinates content. Results are predictable, reproducible and produced locally without sending your image to a server.\nWhat do 2× HD and 4× Ultra mean?::These are enlargement presets. 2× HD doubles each side, giving four times the pixels; 4× Ultra quadruples each side, giving sixteen times the pixels. Choose 2× for a gentle, clean lift and 4× when you need a much larger canvas, accepting that the source detail stays the same.\nWhy does sharpening affect edges but not colors?::The unsharp mask works on luminance, the brightness channel where detail lives, boosting local contrast along edges. Chroma, the color information, is left largely untouched so hues stay smooth and natural. This is why sharpened images look crisper without ugly color fringing around boundaries.\nIs my image uploaded when I upscale it?::No. Resampling, sharpening and preview rendering all happen inside your browser on your device. Nothing is sent to Toolpika or any third party. The before/after loupe and the final download are generated locally, so private or sensitive pictures never leave your machine.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's upscaler runs entirely client-side with bicubic resampling and an unsharp mask kernel. We never upload, store or transmit images. The before/after loupe is rendered locally for an honest comparison, and the enlarged file is created on your device the moment you download it."
+      }
+    },
+    "image-frame-mockup": {
+      "title": "Image Frame & Mockup Wrapper",
+      "shortDesc": "Wrap photos in device frames, shadowed cards and backdrops in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your images are framed and exported locally in your browser — never uploaded.",
+      "seo": {
+        "title": "Image Frame & Mockup Wrapper — Free",
+        "description": "Add macOS browser chrome, Polaroid cards, padding, rounded corners and shadow elevation to any image. Build polished mockups locally in your browser with no upload."
+      },
+      "searchIntents": "wrap a screenshot in a macOS browser frame mockup\nadd a Polaroid card or gradient backdrop to a photo\ncreate a device mockup with padding, radius and shadow locally",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "Image Frame & Mockup Wrapper places your picture inside a styled frame — macOS browser chrome, a Polaroid card, or a clean padded card — with adjustable padding, corner radius, shadow elevation and a gradient backdrop. Export as CSS or a rendered canvas image, all locally in your browser.",
+        "aboutTitle": "About Image Frame & Mockup Wrapper",
+        "contextualLink": "Building a visual composition from several pictures? %%TOOL%% arranges multiple images into collages with the same private, in-browser workflow.",
+        "whatIsTitle": "What is an image frame mockup?",
+        "whatIs": "A frame mockup wraps a flat image in visual context so it looks like a screenshot in a browser window, a print in a Polaroid card, or a photo on a device screen. Designers use mockups to present work convincingly without staging a real device or taking a studio photo.\n\nToolpika lets you set padding around the image, corner radius for soft edges, shadow elevation for depth, and a gradient backdrop behind everything. Presets include macOS browser chrome with a title bar and control dots, and a classic Polaroid card with a thick lower border.\n\nYou can export the result as CSS, which keeps the frame editable and crisp at any size, or render it to a canvas image for a ready-to-share static file. All rendering happens locally, so the framing stays private.",
+        "howToTitle": "How to create a frame mockup",
+        "howTo": "Open the wrapper in any modern browser; nothing to install.\nLoad your image by clicking or dragging it into the workspace.\nPick a preset: macOS browser chrome, Polaroid card or plain frame.\nAdjust padding, corner radius, shadow elevation and the gradient backdrop.\nExport as CSS for an editable frame or render a canvas image to download.",
+        "guidanceTitle": "Designing a believable frame",
+        "guidance": "Keep shadows subtle so the card looks like it floats rather than shouts. Give the image enough padding to breathe, and match corner radius to the style you are imitating: tighter for a device screen, softer for a printed card. A gentle gradient backdrop adds depth without distracting from the content.\n\nChoose your export based on the destination. CSS stays sharp at any scale and remains editable, while a canvas image is a fixed bitmap that is simple to post or embed. Both are produced on your device.",
+        "exampleTitle": "A mockup example",
+        "exampleLabel": "Sample input",
+        "exampleInput": "dashboard.png — a 1440 × 900 UI screenshot with a light background.",
+        "exampleOutput": "A macOS browser frame with 24 px padding, 12 px radius and a soft drop shadow on a gradient backdrop, exported as CSS and PNG.",
+        "exampleNote": "The browser chrome, padding and shadow are composed locally. CSS export stays editable, while the canvas export is a flattened image you can download immediately.",
+        "featuresTitle": "Why use this wrapper?",
+        "features": "Frame presets::macOS browser chrome and Polaroid cards give instant, recognizable context.\nFine controls::Tune padding, corner radius, shadow elevation and gradient backdrop precisely.\nCSS or canvas export::Choose editable CSS or a flattened image, both generated locally.",
+        "useCasesTitle": "Who needs it?",
+        "useCases": "Designers and developers::Present a UI screenshot inside a realistic browser window.\nMarketers and social teams::Turn product photos into polished Polaroid-style posts.\nPortfolio owners::Add depth and context to images without a photo shoot.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Current limitations",
+        "mistakes": "Overdoing shadows::Excessive elevation looks noisy; keep it subtle and realistic.\nWrong export choice::Use CSS for editable layouts and canvas for shareable images.\nPadding mismatch::Too little padding crowds the image; give the frame room to breathe.",
+        "limits": "Frame styles are limited to the provided presets; custom artwork is not imported.\nCanvas export is a flattened bitmap, so it cannot be edited like the CSS version.\nVery large images depend on your device's available browser memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What is a frame mockup used for?::A frame mockup places an image in a believable context, such as a browser window or a Polaroid print, so a flat screenshot or photo looks like a finished design. It is useful for presentations, portfolio shots and social posts where showing the work in a realistic frame communicates more than a bare image.\nShould I export CSS or a canvas image?::Export CSS when you want an editable, resolution-independent frame you can tweak in code or embed on a page. Export a canvas image when you need a single ready-to-share file such as a PNG for social media. Both are produced locally in your browser.\nWhat do padding, radius and elevation do?::Padding adds space between your image and the frame edge, giving it room to breathe. Corner radius softens the frame corners for a modern look. Shadow elevation adds depth so the card appears to float above the gradient backdrop. Together they control how realistic the mockup feels.\nCan I use my own brand backdrop?::The tool provides a gradient backdrop you can adjust, along with preset frames like macOS browser chrome and a Polaroid card. It does not import arbitrary custom artwork as a backdrop. You can still tune colors and shadow so the result fits your brand palette before exporting.\nIs my image uploaded anywhere?::No. Framing, gradient rendering and both export paths run entirely inside your browser. Nothing is sent to Toolpika or any outside service, so you can wrap confidential screenshots or personal photos. The finished frame is created locally and only leaves when you download it.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's frame wrapper renders everything client-side, from padding and radius to shadow elevation and gradient backdrops. We never collect or transmit your images. Choose editable CSS or a flattened canvas export, both generated on your device, so your mockups remain private and yours to use."
+      }
+    },
+    "image-grid-splitter": {
+      "title": "Image Grid Splitter (IG Carousel Slicer)",
+      "shortDesc": "Slice any image into an N×M grid for Instagram carousels, locally.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your image is sliced locally in your browser — never uploaded.",
+      "seo": {
+        "title": "Image Grid Splitter — IG Carousel Slicer",
+        "description": "Split any image into an N×M grid for Instagram carousels. Get 1080×1350 vertical slices with dashed cut guides and full-resolution JPG or PNG tiles in a ZIP, locally."
+      },
+      "searchIntents": "split an image into Instagram carousel slices 1080x1350\ncut a photo into an N×M grid of tiles\nexport full-resolution grid slices as a ZIP privately",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "Image Grid Splitter cuts any picture into an N×M grid for Instagram carousels. Set your rows and columns, preview dashed cut guides, and download full-resolution vertical slices sized for 1080×1350 posts as JPG or PNG in a ZIP. Slicing happens entirely in your browser.",
+        "aboutTitle": "About Image Grid Splitter (IG Carousel Slicer)",
+        "contextualLink": "Need to trim a single panel before splitting? %%TOOL%% crops images to exact dimensions with the same private, in-browser workflow.",
+        "whatIsTitle": "What is an image grid splitter?",
+        "whatIs": "A grid splitter divides one large image into a grid of equal rectangular tiles. On Instagram, a carousel posts up to ten slides, so creators slice a tall image into vertical panels that reassemble into one picture when viewers swipe. The common target is 1080×1350 pixels per slide, the platform's portrait size.\n\nToolpika lets you choose any N×M arrangement, draws dashed cut guides so you can see the seams, and exports each slice at full resolution rather than a downscaled preview. Vertical slices are the default for carousels, but the same grid logic works for any layout.\n\nYou can export tiles as JPG for smaller files or PNG for lossless quality, bundled into a single ZIP. All slicing runs locally in your browser, so the source image is never uploaded.",
+        "howToTitle": "How to split an image into a grid",
+        "howTo": "Open the splitter in any modern browser; no install needed.\nLoad your image by clicking or dragging it into the workspace.\nSet rows and columns, for example 1×3 for a three-slide carousel.\nPreview the dashed cut guides and adjust framing as needed.\nDownload full-resolution slices as JPG or PNG in one ZIP.",
+        "guidanceTitle": "Planning clean carousel seams",
+        "guidance": "Match your grid to the platform: three vertical panels for a simple carousel, or a 2×2 layout for a tiled reveal. Use the dashed guides to keep faces and text away from cut lines so nothing important is bisected. Always export at full resolution so swiping between slides stays crisp.\n\nChoose JPG for photographic slices where smaller uploads help, and PNG when flat colors or text edges must stay exact. Because everything runs in the browser, you can iterate on the grid freely without any privacy cost.",
+        "exampleTitle": "A carousel example",
+        "exampleLabel": "Sample input",
+        "exampleInput": "wide_poster.png — a 3240 × 1350 panoramic graphic intended for a carousel.",
+        "exampleOutput": "Three vertical slices at 1080 × 1350 each, exported as slice_1.png through slice_3.png in a ZIP.",
+        "exampleNote": "Dashed guides show the two vertical cuts before export. Each slice keeps full resolution, and JPG or PNG output is chosen by you; everything is generated on your device.",
+        "featuresTitle": "Why use this splitter?",
+        "features": "N×M grid control::Choose any row and column count to match your slide plan.\nDashed cut guides::See exactly where each slice lands before you commit.\nFull-resolution ZIP::Download every tile at native quality as JPG or PNG.",
+        "useCasesTitle": "Who needs it?",
+        "useCases": "Instagram carousels::Turn one tall graphic into swipeable 1080×1350 slides.\nSocial media designers::Reassemble a split image across multiple posts.\nPrint and posters::Divide a large image into tiles for easier handling.",
+        "mistakesTitle": "Common mistakes",
+        "limitsTitle": "Current limitations",
+        "mistakes": "Cutting through subjects::Use guides to move important details away from seams.\nUsing preview resolution::Export full-resolution slices, not downscaled copies.\nWrong file format::Pick JPG for photos and PNG for crisp graphics and text.",
+        "limits": "Slices are rectangular equal tiles; irregular shapes are not supported.\nThe ZIP separates tiles but does not reorder them for posting.\nVery large images depend on your device's available browser memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What size should Instagram carousel slices be?::Instagram's portrait post size is 1080×1350 pixels, so most carousels use vertical slices at that resolution. The splitter lets you set rows and columns to reach those dimensions, and exports each tile at full resolution rather than a preview, so quality stays high when viewers swipe through.\nWhy use dashed cut guides?::Dashed guides show exactly where the grid will cut your image before you export. This lets you adjust framing so important subjects are not sliced awkwardly across seams. It is a preview aid only; the exported tiles are clean, full-resolution images with no guide lines baked into them.\nShould I export JPG or PNG slices?::Choose JPG for photographic slices where smaller files help with uploading several slides. Choose PNG for graphics, text or flat colors where lossless quality matters and edges must stay crisp. Both formats are available, and all slices are bundled into one convenient ZIP download.\nCan I split into more than a single row?::Yes. The grid accepts any N×M arrangement, so you can make a single row of vertical panels, a single column of horizontal strips, or a full grid of tiles. The same dashed guides and full-resolution slice export work for every layout you choose.\nIs my image uploaded when I split it?::No. Loading, grid calculation, guide rendering and slice export all happen inside your browser. Nothing is transmitted to Toolpika or any third party. Your source photograph stays on your device, and the ZIP of slices is created locally for you to download.",
+        "trustTitle": "About this tool",
+        "trustBody": "Toolpika's grid splitter runs fully client-side, from dashed cut guides to full-resolution slice export. We never upload, store or transmit your images. Whether you choose JPG or PNG, every tile is generated on your device and bundled into a ZIP you control."
+      }
+    }
+  },
+  "reference": {
+    "heic-to-jpg": {
+      "question": "How do I convert iPhone HEIC photos to JPG privately?",
+      "quickAnswer": "Use a browser converter that decodes HEVC images locally and re-encodes them as JPEG. Add your HEIC files, choose quality around 80-85 for sharing or 90+ for archiving, then download individually or as a ZIP. Everything runs on your device, so private photos never leave your browser.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Input formats", "HEIC and HEIF still images captured by iPhone and iPad"],
+          ["Output format", "Baseline JPEG with adjustable quality slider"],
+          ["Privacy", "100% local browser decoding and encoding; no uploads"]
+        ]
+      },
+      "faqs": [
+        {"question": "Is HEIC to JPG conversion lossless?", "answer": "No. HEIC stores HEVC-compressed pixels and JPG uses a different lossy scheme, so conversion re-encodes rather than copying bytes. Raising the quality slider minimises visible loss, but small differences remain. For pixel-perfect results, convert to PNG, which is lossless."},
+        {"question": "Does the original EXIF metadata survive?", "answer": "A browser canvas cannot copy raw EXIF from HEIC onto a new JPEG, so those tags are not embedded directly. Where the decoder can read them, Toolpika saves them in an exif.json sidecar inside the ZIP, keeping the information even though it is not baked into the file."},
+        {"question": "Why will not my HEIC open in Windows or email?", "answer": "HEIC uses HEVC inside an ISOBMFF container, and many Windows installs, mail clients and websites lack a decoder. That is why an iPhone photo works on a Mac but breaks elsewhere. Converting to JPG gives you a format that opens almost anywhere without extra software."},
+        {"question": "Can I convert many files at once?", "answer": "Yes. The batch queue accepts multiple HEIC or HEIF files in one drop, decodes and re-encodes each locally, and bundles results into a single ZIP. That makes converting a whole photo library before uploading practical. How many you can do at once depends on your device memory."},
+        {"question": "Is my photo uploaded anywhere?", "answer": "No. Decoding the HEVC data, painting pixels onto the canvas and encoding the JPEG all happen inside your browser on your own device. Nothing is sent to Toolpika or any third party, so you can convert private or sensitive images safely, knowing they never leave your machine."}
+      ]
+    },
+    "heic-to-png": {
+      "question": "How can I convert iPhone HEIC photos to lossless PNG privately?",
+      "quickAnswer": "Use a browser converter that decodes HEVC locally and writes lossless PNG. Add your HEIC files, let the batch re-encode on your device, then download individual PNGs or a ZIP. No quality slider is needed because PNG preserves pixels exactly; readable EXIF is saved in an exif.json sidecar.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Input formats", "HEIC and HEIF still images from iPhone and iPad"],
+          ["Output format", "Lossless PNG with RGBA and alpha support"],
+          ["Privacy", "100% local browser decode and encode; no uploads"]
+        ]
+      },
+      "faqs": [
+        {"question": "Is HEIC to PNG conversion lossless?", "answer": "Yes for the pixels. The HEVC data is decoded and written to PNG with lossless compression, so no quality is lost. Note that raw EXIF cannot be copied onto the new file during canvas re-encoding, though readable tags are saved in an exif.json sidecar inside the download ZIP."},
+        {"question": "Why is my PNG bigger than the HEIC?", "answer": "HEIC uses efficient HEVC compression, while PNG stores pixels losslessly and does not discard detail. That makes PNG files much larger, which is expected. The benefit is that repeated edits introduce no new artifacts, so PNG is better for working copies and archives than for casual sharing."},
+        {"question": "Does PNG support transparency from HEIC?", "answer": "PNG supports an alpha channel for true transparency, which is why it is popular for graphics. Most iPhone HEIC photos are opaque, so there is usually nothing transparent to preserve, but any alpha the decoder exposes is written into the RGBA PNG output faithfully on your device."},
+        {"question": "Can I convert a whole photo library at once?", "answer": "Yes. Drop multiple HEIC or HEIF files and the batch queue decodes and re-encodes each locally, then bundles every PNG into one ZIP. This is handy before importing photos into software that does not read HEIC. The practical limit is your device's available memory."},
+        {"question": "Are my photos uploaded to a server?", "answer": "No. Decoding, canvas painting and PNG encoding all run inside your browser. Nothing is transmitted to Toolpika or any outside service, so you can safely convert private images. The finished files are generated locally and only leave your device when you choose to download them."}
+      ]
+    },
+    "image-upscaler": {
+      "question": "How can I enlarge and sharpen a photo privately in the browser?",
+      "quickAnswer": "Use a client-side upscaler with 2× HD or 4× Ultra presets. It resamples with bicubic interpolation and applies an unsharp mask to edge contrast, then lets you compare with a before/after loupe. Everything runs locally, so no image is uploaded and no detail is hallucinated.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Methods", "Bicubic resampling plus unsharp mask convolution kernel"],
+          ["Presets", "2x HD and 4x Ultra enlargement"],
+          ["Privacy", "All processing local in browser; before/after loupe preview"]
+        ]
+      },
+      "faqs": [
+        {"question": "Can upscaling really restore lost detail?", "answer": "No. Resampling enlarges an image by estimating new pixels from neighbours, and sharpening boosts edge contrast, but neither can recreate information that was never captured. Bicubic resampling plus an unsharp mask makes an enlargement look cleaner, yet it is honest interpolation rather than invented texture."},
+        {"question": "How is this different from AI upscaling?", "answer": "AI upscalers use neural networks that can generate plausible detail not present in the source. Our tool uses deterministic bicubic resampling and an unsharp mask convolution kernel, so it never hallucinates content. Results are predictable, reproducible and produced locally without sending your image to a server."},
+        {"question": "What do 2× HD and 4× Ultra mean?", "answer": "These are enlargement presets. 2× HD doubles each side, giving four times the pixels; 4× Ultra quadruples each side, giving sixteen times the pixels. Choose 2× for a gentle, clean lift and 4× when you need a much larger canvas, accepting that the source detail stays the same."},
+        {"question": "Why does sharpening affect edges but not colors?", "answer": "The unsharp mask works on luminance, the brightness channel where detail lives, boosting local contrast along edges. Chroma, the color information, is left largely untouched so hues stay smooth and natural. This is why sharpened images look crisper without ugly color fringing around boundaries."},
+        {"question": "Is my image uploaded when I upscale it?", "answer": "No. Resampling, sharpening and preview rendering all happen inside your browser on your device. Nothing is sent to Toolpika or any third party. The before/after loupe and the final download are generated locally, so private or sensitive pictures never leave your machine."}
+      ]
+    },
+    "image-frame-mockup": {
+      "question": "How do I put a screenshot in a browser or Polaroid frame privately?",
+      "quickAnswer": "Use a browser-based frame wrapper with presets for macOS browser chrome and Polaroid cards. Adjust padding, corner radius, shadow elevation and a gradient backdrop, then export as editable CSS or a flattened canvas image. All rendering is local, so your screenshots are never uploaded.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Frame presets", "macOS browser chrome, Polaroid card and plain frame"],
+          ["Controls", "Padding, corner radius, shadow elevation, gradient backdrop"],
+          ["Export", "Editable CSS or flattened canvas image, rendered locally"]
+        ]
+      },
+      "faqs": [
+        {"question": "What is a frame mockup used for?", "answer": "A frame mockup places an image in a believable context, such as a browser window or a Polaroid print, so a flat screenshot or photo looks like a finished design. It is useful for presentations, portfolio shots and social posts where showing the work in a realistic frame communicates more than a bare image."},
+        {"question": "Should I export CSS or a canvas image?", "answer": "Export CSS when you want an editable, resolution-independent frame you can tweak in code or embed on a page. Export a canvas image when you need a single ready-to-share file such as a PNG for social media. Both are produced locally in your browser."},
+        {"question": "What do padding, radius and elevation do?", "answer": "Padding adds space between your image and the frame edge, giving it room to breathe. Corner radius softens the frame corners for a modern look. Shadow elevation adds depth so the card appears to float above the gradient backdrop. Together they control how realistic the mockup feels."},
+        {"question": "Can I use my own brand backdrop?", "answer": "The tool provides a gradient backdrop you can adjust, along with preset frames like macOS browser chrome and a Polaroid card. It does not import arbitrary custom artwork as a backdrop. You can still tune colors and shadow so the result fits your brand palette before exporting."},
+        {"question": "Is my image uploaded anywhere?", "answer": "No. Framing, gradient rendering and both export paths run entirely inside your browser. Nothing is sent to Toolpika or any outside service, so you can wrap confidential screenshots or personal photos. The finished frame is created locally and only leaves when you download it."}
+      ]
+    },
+    "image-grid-splitter": {
+      "question": "How do I split a photo into an Instagram carousel grid privately?",
+      "quickAnswer": "Use a browser grid splitter with N×M control and dashed cut guides. Set panels to 1080×1350 vertical slices, preview the seams, then download full-resolution JPG or PNG tiles in a ZIP. All slicing happens locally, so your image is never uploaded.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Grid options", "Any N×M rows and columns with dashed cut guides"],
+          ["Output", "Full-resolution slices as JPG or PNG in a ZIP"],
+          ["Privacy", "All slicing local in browser; no uploads"]
+        ]
+      },
+      "faqs": [
+        {"question": "What size should Instagram carousel slices be?", "answer": "Instagram's portrait post size is 1080×1350 pixels, so most carousels use vertical slices at that resolution. The splitter lets you set rows and columns to reach those dimensions, and exports each tile at full resolution rather than a preview, so quality stays high when viewers swipe through."},
+        {"question": "Why use dashed cut guides?", "answer": "Dashed guides show exactly where the grid will cut your image before you export. This lets you adjust framing so important subjects are not sliced awkwardly across seams. It is a preview aid only; the exported tiles are clean, full-resolution images with no guide lines baked into them."},
+        {"question": "Should I export JPG or PNG slices?", "answer": "Choose JPG for photographic slices where smaller files help with uploading several slides. Choose PNG for graphics, text or flat colors where lossless quality matters and edges must stay crisp. Both formats are available, and all slices are bundled into one convenient ZIP download."},
+        {"question": "Can I split into more than a single row?", "answer": "Yes. The grid accepts any N×M arrangement, so you can make a single row of vertical panels, a single column of horizontal strips, or a full grid of tiles. The same dashed guides and full-resolution slice export work for every layout you choose."},
+        {"question": "Is my image uploaded when I split it?", "answer": "No. Loading, grid calculation, guide rendering and slice export all happen inside your browser. Nothing is transmitted to Toolpika or any third party. Your source photograph stays on your device, and the ZIP of slices is created locally for you to download."}
+      ]
+    }
+  }
+}

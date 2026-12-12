@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/alternates";
 import { getTranslations } from "next-intl/server";
-import { SecondaryPage } from "@/components/layout/secondary-page";
-import { Reveal } from "@/components/ui/reveal";
-import { JsonLdScripts } from "@/components/seo/json-ld";
+import { PolicyPage, type PolicySection } from "@/components/layout/policy-page";
 import { buildWebPageSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -30,28 +28,41 @@ export default async function TermsPage({ params }: LocalePageProps) {
     description: t("description"),
   });
 
-  const sections = [
-    { title: t("useTitle"), body: t("useBody") },
-    { title: t("liabilityTitle"), body: t("liabilityBody") },
-    { title: t("changesTitle"), body: t("changesBody") },
+  const sections: PolicySection[] = [
+    { id: "acceptance", title: t("acceptanceTitle"), content: <p>{t("acceptanceBody")}</p> },
+    { id: "service", title: t("serviceTitle"), content: <p>{t("serviceBody")}</p> },
+    { id: "permitted", title: t("useTitle"), content: <p>{t("useBody")}</p> },
+    {
+      id: "prohibited",
+      title: t("prohibitedTitle"),
+      content: (
+        <>
+          <p>{t("prohibitedBody")}</p>
+          <ul>
+            <li>{t("prohibitedList1")}</li>
+            <li>{t("prohibitedList2")}</li>
+            <li>{t("prohibitedList3")}</li>
+          </ul>
+        </>
+      ),
+    },
+    { id: "intellectual-property", title: t("ipTitle"), content: <p>{t("ipBody")}</p> },
+    { id: "warranty", title: t("warrantyTitle"), content: <p>{t("warrantyBody")}</p> },
+    { id: "liability", title: t("liabilityTitle"), content: <p>{t("liabilityBody")}</p> },
+    { id: "external-links", title: t("linksTitle"), content: <p>{t("linksBody")}</p> },
+    { id: "law", title: t("lawTitle"), content: <p>{t("lawBody")}</p> },
+    { id: "changes", title: t("changesTitle"), content: <p>{t("changesBody")}</p> },
   ];
 
   return (
-    <SecondaryPage>
-      <JsonLdScripts schemas={schemas} />
-      <Reveal>
-        <p className="tp-atlas-eyebrow">{t("eyebrow")}</p>
-        <h1 className="tp-atlas-title">{t("title")}</h1>
-        <p className="tp-atlas-date">{t("updated")}</p>
-        <p className="tp-atlas-lead">{t("description")}</p>
-      </Reveal>
-
-      {sections.map((section, index) => (
-        <Reveal key={section.title} className="tp-atlas-section" delay={index * 60}>
-          <h2 className="tp-atlas-h2">{section.title}</h2>
-          <p className="tp-atlas-p">{section.body}</p>
-        </Reveal>
-      ))}
-    </SecondaryPage>
+    <PolicyPage
+      locale={locale}
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      updated={t("updated")}
+      lead={t("description")}
+      sections={sections}
+      schemas={schemas}
+    />
   );
 }

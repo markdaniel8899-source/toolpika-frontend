@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEv
 import { useTranslations } from "next-intl";
 import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
-import { ImageMeta } from "../image-workspace-ui";
+import { ToolBadge, ToolPane, ToolShell } from "../workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import ColorPicker from "./color-picker";
 import {
   clampQuality,
   formatBytes,
@@ -261,21 +262,21 @@ export default function ImageFormatConverter() {
             onChange={handleInput}
           />
           <div
-            className="tp-image-stage"
+            className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden"
             data-dragging={dragging ? "true" : undefined}
             {...dropHandlers}
           >
             {!original ? (
-              <label className="tp-image-stage-drop" htmlFor="format-stage-file">
-                <span className="tp-image-stage-badge">{t("batchMode")}</span>
-                <Upload aria-hidden="true" />
-                <strong>{t("dropImageHere")}</strong>
-                <small>PNG, JPEG, WebP or SVG</small>
-                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-              </label>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint="PNG, JPEG, WebP or SVG"
+                badge={t("batchMode")}
+                onFile={(file) => { if (file) handleFile(file); }}
+              />
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={converted?.url ?? original.url} alt={tw("image-format-converter.convertedPreview")} />
+              <img src={converted?.url ?? original.url} alt={tw("image-format-converter.convertedPreview")} className="max-w-full max-h-full object-contain" />
             )}
           </div>
 
@@ -356,32 +357,14 @@ export default function ImageFormatConverter() {
                 onClick={() => changeBackground(fill.color)}
               />
             ))}
-            <label className="tp-image-swatch-picker" title={tw("image-format-converter.backgroundHexLabel")}>
-              <input
-                id="format-native"
-                type="color"
-                value={background}
-                aria-label={tw("image-format-converter.backgroundHexLabel")}
-                onChange={(event) => changeBackground(event.target.value)}
-              />
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="m2 22 1-1h3l9-9" /><path d="M3 21v-3l9-9" /><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.4-3.4" />
-              </svg>
-            </label>
           </div>
-          <label className="flex flex-col gap-1" htmlFor="format-hex">
-            <span className="tp-tool-label">{tw("image-format-converter.backgroundHexLabel")}</span>
-            <input
-              id="format-hex"
-              className={selectClassName}
+          <div className="mt-3">
+            <ColorPicker
+              label={tw("image-format-converter.backgroundHexLabel")}
               value={background}
-              spellCheck={false}
-              onChange={(event) => {
-                const value = event.target.value.trim();
-                if (/^#[\da-f]{6}$/iu.test(value)) changeBackground(value);
-              }}
+              onChange={changeBackground}
             />
-          </label>
+          </div>
           <p className="tp-tool-hint">{tw("image-format-converter.backgroundHint")}</p>
 
           {original ? (

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Download, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
-import { ImageMeta, ImagePill } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePill } from "../image-workspace-ui";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const TARGETS = [0, 20 * 1024, 50 * 1024, 100 * 1024, 200 * 1024, 512 * 1024];
@@ -250,7 +250,7 @@ export default function ImageCompressor() {
             onChange={(event) => void handleFile(event.target.files?.[0])}
           />
           <div
-            className="tp-image-stage"
+            className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden"
             ref={stageRef}
             style={{ ["--split" as string]: `${split}%` }}
             onPointerMove={(event) => {
@@ -260,21 +260,13 @@ export default function ImageCompressor() {
             onPointerLeave={() => { dragging.current = false; }}
           >
             {!original ? (
-              <label
-                className="tp-image-stage-drop"
-                htmlFor="image-compressor-file"
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  void handleFile(event.dataTransfer.files[0]);
-                }}
-              >
-                <span className="tp-image-stage-badge">{t("batchMode")}</span>
-                <Download aria-hidden="true" />
-                <strong>{t("dropImageHere")}</strong>
-                <small>PNG, JPEG, WebP or SVG</small>
-                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-              </label>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint="PNG, JPEG, WebP or SVG"
+                badge={t("batchMode")}
+                onFile={(file) => void handleFile(file)}
+              />
             ) : (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,6 +1,7 @@
 import { ArrowRight, ExternalLink, Mail, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { getSupportEmail } from "@/lib/contact";
 
 const TOOLS_LINKS = [
   { key: "tools", href: "/all-tools" },
@@ -18,6 +19,8 @@ const COMPANY_LINKS = [
 const LEGAL_LINKS = [
   { key: "privacy", href: "/privacy" },
   { key: "terms", href: "/terms" },
+  { key: "disclaimer", href: "/disclaimer" },
+  { key: "cookiePolicy", href: "/cookie-policy" },
 ] as const;
 
 function FooterGroup({
@@ -48,6 +51,7 @@ function FooterGroup({
 export function Footer() {
   const t = useTranslations("footer");
   const year = new Date().getFullYear();
+  const supportEmail = getSupportEmail();
 
   return (
     <footer className="tp-footer">
@@ -61,7 +65,7 @@ export function Footer() {
             <p>{t("tagline")}</p>
             <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
               <a
-                href="mailto:hafizmzain786@gmail.com"
+                href={`mailto:${supportEmail}`}
                 className="tp-icon-btn tp-icon-only"
                 aria-label={t("emailLabel")}
               >

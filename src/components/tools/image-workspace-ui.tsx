@@ -1,6 +1,7 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type RefObject } from "react";
+import { Clipboard, Link2, Upload, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Inline `name • value • value` meta line used under every image stage. */
@@ -21,54 +22,156 @@ export function ImageMeta({ parts }: { parts: (string | { name: string })[] }) {
   );
 }
 
-/** Drag-and-drop file picker matching the image blueprint's quiet drop box. */
+/**
+ * Drop box used by the earlier image tools. It matches the newer studio input:
+ * drag & drop, a local file picker, a pasted URL and clipboard paste, all with
+ * one consistent visual treatment.
+ */
 export function ImageDrop({
-  id,
+  inputRef,
   accept = "image/png,image/jpeg,image/webp,image/svg+xml",
-  chooseLabel,
+  title,
   hint,
   badge,
   onFile,
-  onDragging,
-  compact = false,
+  chooseLabel = "Choose image",
+  urlLabel = "Paste image URL",
+  clipboardLabel = "Paste from clipboard",
 }: {
-  id: string;
+  inputRef: RefObject<HTMLInputElement | null>;
   accept?: string;
-  chooseLabel: string;
+  title: string;
   hint?: string;
   badge?: string;
   onFile: (file: File | undefined) => void;
-  onDragging?: (value: boolean) => void;
-  compact?: boolean;
+  chooseLabel?: string;
+  urlLabel?: string;
+  clipboardLabel?: string;
 }) {
+  const [dragging, setDragging] = useState(false);
+  const [url, setUrl] = useState("");
+  const [urlBusy, setUrlBusy] = useState(false);
+  const [status, setStatus] = useState<{ tone: "error" | "success"; message: string } | null>(null);
+
+  const submitUrl = async (event: ReactFormEvent) => {
+    event.preventDefault();
+    const value = url.trim();
+    if (!value || urlBusy) return;
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      setStatus({ tone: "error", message: "Enter a complete http or https image URL." });
+      return;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      setStatus({ tone: "error", message: "Only http and https image URLs are supported." });
+      return;
+    }
+    setUrlBusy(true);
+    try {
+      const response = await fetch(parsed.href, { mode: "cors", redirect: "follow" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) {
+        setStatus({ tone: "error", message: "That link did not return an image file." });
+        return;
+      }
+      const name = decodeURIComponent(parsed.pathname.split("/").pop() || "remote-image");
+      onFile(new File([blob], name, { type: blob.type }));
+      setStatus({ tone: "success", message: "Image loaded from the link." });
+      setUrl("");
+    } catch {
+      setStatus({
+        tone: "error",
+        message: "That host blocked the request. Download the image and use Choose image instead.",
+      });
+    } finally {
+      setUrlBusy(false);
+    }
+  };
+
+  const pasteImage = async () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard?.read) {
+      setStatus({ tone: "error", message: "Press Ctrl+V here to paste an image." });
+      return;
+    }
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((entry) => entry.startsWith("image/"));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        onFile(new File([blob], `clipboard-${Date.now()}.${type.split("/")[1] ?? "png"}`, { type }));
+        setStatus({ tone: "success", message: "Image pasted from the clipboard." });
+        return;
+      }
+      setStatus({ tone: "error", message: "No image was found on the clipboard." });
+    } catch {
+      setStatus({ tone: "error", message: "Clipboard access was blocked. Press Ctrl+V here instead." });
+    }
+  };
+
+  const dragProps = {
+    onDragOver: (event: ReactDragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop: (event: ReactDragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      setDragging(false);
+      onFile(event.dataTransfer.files[0]);
+    },
+  };
+
   return (
-    <label
-      className={compact ? "tp-tool-drop" : "tp-tool-drop"}
-      htmlFor={id}
-      onDragOver={(event) => {
-        event.preventDefault();
-        onDragging?.(true);
-      }}
-      onDragLeave={() => onDragging?.(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        onDragging?.(false);
-        onFile(event.dataTransfer.files[0]);
-      }}
+    <div
+      className="tp-image-stage-drop tp-image-stage-drop--actions"
+      data-dragging={dragging ? "true" : undefined}
+      {...dragProps}
     >
       {badge ? <span className="tp-image-stage-badge">{badge}</span> : null}
       <Upload aria-hidden="true" />
-      <strong>{chooseLabel}</strong>
-      {hint ? <span>{hint}</span> : null}
-      <span className="tp-tool-drop-btn">{chooseLabel}</span>
-      <input
-        id={id}
-        type="file"
-        accept={accept}
-        className="sr-only"
-        onChange={(event) => onFile(event.target.files?.[0])}
-      />
-    </label>
+      <strong>{title}</strong>
+      {hint ? <small>{hint}</small> : null}
+
+      <div className="tp-studio-drop-actions">
+        <button type="button" className="tp-tool-drop-btn" onClick={() => inputRef.current?.click()}>
+          <Upload aria-hidden="true" />
+          {chooseLabel}
+        </button>
+        <button type="button" className="tp-tool-drop-btn" onClick={() => void pasteImage()}>
+          <Clipboard aria-hidden="true" />
+          {clipboardLabel}
+        </button>
+      </div>
+
+      <form className="tp-studio-drop-url" onSubmit={(event) => void submitUrl(event)}>
+        <label className="tp-studio-drop-url-field">
+          <Link2 aria-hidden="true" />
+          <input
+            type="url"
+            inputMode="url"
+            value={url}
+            placeholder={urlLabel}
+            aria-label={urlLabel}
+            onChange={(event) => setUrl(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="tp-tool-drop-btn" disabled={urlBusy || !url.trim()}>
+          <UploadCloud aria-hidden="true" />
+          Load
+        </button>
+      </form>
+
+      {status ? (
+        <p className="tp-studio-drop-status" data-tone={status.tone} role="status">
+          {status.message}
+        </p>
+      ) : null}
+      <span className="sr-only">{accept}</span>
+    </div>
   );
 }
 

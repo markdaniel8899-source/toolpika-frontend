@@ -2,6 +2,7 @@
 
 import { Field, Group, MiniBtn, Seg } from "./code-ui";
 import { num } from "./code-utils";
+import ColorPicker from "./color-picker";
 import type { ToolDef } from "./code-tools-a";
 
 const TOOLS: Record<string, ToolDef> = {
@@ -17,7 +18,13 @@ const TOOLS: Record<string, ToolDef> = {
           <div className="tp-code-build-pane"><div className="tp-code-section-head"><h4>Shadow layers</h4></div>
             <Field label="Layers" name="layers" ctx={c} type="number" />
             <div className="tp-code-row"><Field label="Offset X" name="x" ctx={c} type="number" /><Field label="Offset Y" name="y" ctx={c} type="number" /><Field label="Blur" name="blur" ctx={c} type="number" /><Field label="Spread" name="spread" ctx={c} type="number" /></div>
-            <Field label="Color" name="color" ctx={c} type="color" />
+            <div className="tp-code-field">
+              <span className="tp-code-label">Color</span>
+              <ColorPicker
+                value={c.get("color") || "#5b4bff"}
+                onChange={(value) => c.set("color", value)}
+              />
+            </div>
           </div>
           <div className="tp-code-build-pane out"><div className="tp-code-section-head"><h4>Preview</h4><MiniBtn onClick={() => c.copy(output)}>Copy CSS</MiniBtn></div>
             <div className="tp-code-stage"><div className="tp-code-stage-card" style={{ boxShadow: css }}>Preview</div></div>
@@ -66,8 +73,10 @@ const TOOLS: Record<string, ToolDef> = {
               ))}
             </div>
             <div className="tp-code-grad-ctrl">
-              <input type="color" value={active.c} aria-label="Selected stop color"
-                onChange={(e) => save(stops.map((x) => (x.id === active.id ? { ...x, c: e.target.value.toUpperCase() } : x)))} />
+              <ColorPicker
+                value={active.c}
+                onChange={(value) => save(stops.map((x) => (x.id === active.id ? { ...x, c: value.toUpperCase() } : x)))}
+              />
               <input type="number" min="0" max="100" value={Math.round(active.p)} aria-label="Selected stop position"
                 onChange={(e) => save(stops.map((x) => (x.id === active.id ? { ...x, p: Math.max(0, Math.min(100, Number(e.target.value) || 0)) } : x)))} />
               <MiniBtn onClick={() => { if (stops.length > 2) { save(stops.filter((x) => x.id !== active.id)); c.set("active", stops[0].id); } }}>Delete stop</MiniBtn>

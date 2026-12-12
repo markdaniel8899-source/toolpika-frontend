@@ -22,6 +22,7 @@ const SELECTOR = [
   ".tp-wishlist-item",
   ".tp-wishlist-empty",
   ".tp-cta-inner",
+  ".tp-request-inner",
   ".tp-breadcrumbs",
   ".tp-tabs",
   ".tp-split-copy .tp-eyebrow",

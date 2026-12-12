@@ -42,6 +42,14 @@ export default getRequestConfig(async ({ locale }) => {
     }
   }
 
+  // The root catch-all route matches any first segment, so requests such as
+  // `/_next/static/chunks/...` reach this config with the locale `_next`.
+  // Importing a message file for an unknown locale throws MODULE_NOT_FOUND
+  // and takes the whole render down, so reject unknown locales up front.
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
   const enMessages = (await import("../../messages/en.json")).default as Messages;
   const localeMessages = (
     await import(`../../messages/${locale}.json`)

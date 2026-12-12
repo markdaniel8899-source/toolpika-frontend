@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored browser assets (the minified PDF.js worker) are not ours to lint.
+    "public/**",
+    // One-off CommonJS helper scripts are not part of the app source.
+    "scripts/**/*.cjs",
   ]),
 ]);
 

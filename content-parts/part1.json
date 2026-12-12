@@ -1,0 +1,345 @@
+{
+  "messages": {
+    "image-watermark": {
+      "title": "Image Watermark Adder",
+      "shortDesc": "Stamp text or logo watermarks onto photos in your browser, privately.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your images are processed locally on your device and never uploaded.",
+      "seo": {
+        "title": "Add Image Watermarks Online Free | Toolpika",
+        "description": "Stamp text or logo watermarks on photos with adjustable opacity, rotation and tiling. Fully on-device, private and free. No upload required."
+      },
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "searchIntents": "how to watermark a photo online for free\nadd a logo watermark to images privately\nbest opacity and placement for a copyright watermark",
+        "directAnswer": "A watermark adder overlays your name, logo or copyright notice onto an image. Toolpika lets you stamp text or an uploaded logo, set opacity and rotation, choose one of nine anchor positions or tile a repeating pattern, then export a PNG or JPG. Everything runs on your device.",
+        "aboutTitle": "About Image Watermark Adder",
+        "contextualLink": "When a caption needs checking, use %%TOOL%% first.",
+        "whatIsTitle": "What is an image watermark adder?",
+        "whatIs": "An image watermark adder places a recognizable mark over a picture so viewers can identify the creator, discourage theft, or claim ownership. The mark is usually semi-transparent text such as a name or copyright line, or a small logo. Unlike a visible caption, a watermark is woven into the picture itself, so it travels with the file wherever it is shared.\n\nThe technique behind most watermarks is alpha compositing. Each pixel of the mark carries an alpha value from fully transparent to fully opaque, and the tool blends that mark over the underlying photo. Opacity controls the global alpha, which is why a 30 percent mark looks faint while a 90 percent mark dominates. Getting this balance right is the difference between a professional mark and one that ruins the photograph.\n\nToolpika's watermark adder runs entirely in your browser. You can position a single mark on a nine-point anchor grid, rotate it to follow a diagonal, or switch to a tiled repeat that blankets the image with a dense pattern. The nine anchors are top-left, top-center, top-right, middle-left, center, middle-right, bottom-left, bottom-center and bottom-right. Export as PNG when you need crisp text and true transparency, or JPG for smaller, widely supported files.",
+        "howToTitle": "How to add a watermark to an image",
+        "howTo": "Upload or drop the photo you want to protect into the tool.\nChoose text or upload a logo, then type your name, copyright line or brand name.\nSet the opacity slider to a subtle level, typically between 20 and 50 percent.\nPick a position on the nine-point anchor grid and rotate the mark if you want a diagonal.\nChoose tiled repeat for full coverage, then export as PNG or JPG and download the result.",
+        "guidanceTitle": "Choosing the right watermark settings",
+        "guidance": "Opacity is the most important decision. A mark that is too strong distracts from the image and can be cropped out easily; one that is too faint offers no protection. For text, 25 to 40 percent opacity usually reads clearly without overpowering the subject. For logos, start near 30 percent and adjust until the shape is recognizable but not bold.\n\nPlacement matters just as much. Corners are conventional because they leave the main subject untouched, but a determined person can crop them away. A centered or tiled mark is harder to remove, though it interferes more with viewing. Many photographers use a compromise: a larger mark in the bottom-right corner plus a faint tiled pattern across the middle. Rotation of 30 to 45 degrees is common for tiled marks because it breaks up rigid horizontal lines and is harder to clone out.\n\nFile format affects quality. PNG preserves sharp text edges and supports transparent backgrounds, making it ideal when the watermark itself has soft edges or when you plan to layer the result. JPG is smaller and loads everywhere, but repeated saves introduce compression artifacts around thin text. For the sharpest result, export once as PNG and avoid re-saving JPGs.",
+        "featuresTitle": "Features",
+        "features": "Text and logo marks::Type any copyright string or upload a transparent logo, then place it over your image.\nNine-point positioning::Anchor the mark to any corner, edge midpoint or the center of the picture.\nTiled repeat::Blanket the whole image with a repeating diagonal pattern that is difficult to crop away.\nOpacity and rotation::Fine-tune transparency from nearly invisible to solid, and angle the mark up to 360 degrees.\nPrivate on-device export::Download a PNG or JPG without the original photo ever leaving your browser.",
+        "useCasesTitle": "Common uses",
+        "useCases": "Photographers protecting portfolios::Stamp a copyright line across preview images so viewers know who owns the work.\nBrand social posts::Add a small logo to product shots before publishing to social channels.\nClient proofing::Mark draft deliverables so they cannot be mistaken for final approved files.\nStock contributors::Layer a faint identifier across sample images shared with potential buyers.",
+        "mistakesTitle": "Common mistakes to avoid",
+        "limitsTitle": "Limitations",
+        "mistakes": "Using full opacity::A solid mark hides the photo and looks amateurish; keep text subtle so the image still shines.\nOnly marking a corner::Corner marks are easy to crop; pair them with a faint tiled layer for real deterrence.\nRe-saving JPGs repeatedly::Each save adds compression noise around thin lettering; export once or use PNG instead.",
+        "limits": "A visible watermark can be cropped or cloned out by determined users; it deters casual theft rather than preventing it.\nVery large tiled logos can slow rendering on low-powered devices because each tile is composited separately.\nTransparent PNG logos keep soft edges best, but exported JPG files flatten transparency onto a solid background.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Is this watermark tool really free?::Yes. Toolpika runs entirely in your browser with no account, no upload and no hidden fee of any kind. You can watermark as many images as you like, experiment freely with opacity and placement, and download each result without paying or signing up. The tool is ready to use the moment the page loads.\nWhat opacity should I use for a copyright mark?::Start between 25 and 40 percent for text and around 30 percent for logos. This range keeps the mark legible without overpowering the photo. If the image is likely to be reused widely, increase the opacity slightly, but avoid a solid mark that distracts from the picture.\nShould I export PNG or JPG?::Choose PNG when you need sharp text edges or a transparent logo, because it avoids compression artifacts around thin lettering. Choose JPG for smaller files that load quickly on websites and social platforms. If you plan further edits, keep the PNG as your master copy and export JPG only at the end.\nCan I tile a watermark across the whole image?::Yes. Tiled repeat blankets the picture with a diagonal pattern, which is much harder to crop away than a single corner mark. Adjust the spacing so the pattern stays subtle and does not overwhelm the subject. A faint tile combined with a clear corner mark gives both visibility and deterrence.\nDoes adding a watermark protect my image completely?::No. A visible mark discourages casual theft but can be removed by someone determined enough to clone or crop it out. Use it alongside lower-resolution previews and keep your high-resolution originals private. Treat a watermark as a clear ownership signal rather than a technical lock, and share only what you are comfortable losing.",
+        "trustTitle": "About this tool",
+        "trustBody": "Built for creators who need a fast, private way to mark their work. All compositing happens on your device using the browser canvas, so your photos never touch a server. No sign-up, no watermarks on the tool itself and no limits on how many images you process."
+      }
+    },
+    "image-blur-redact": {
+      "title": "Image Blur & Redact Tool",
+      "shortDesc": "Blur or pixelate sensitive areas of a photo directly in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your images stay on your device; all blur and redaction happens locally.",
+      "seo": {
+        "title": "Blur or Redact Parts of an Image | Toolpika",
+        "description": "Hide faces, plates and private details with adjustable Gaussian blur or pixelate blocks. Feathered, non-destructive redaction that runs locally in your browser."
+      },
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "searchIntents": "how to blur part of an image online\npixelate sensitive details in a photo privately\nredact a license plate without ruining the picture",
+        "directAnswer": "An image blur and redact tool hides sensitive details such as faces, license plates or documents inside a photo. Toolpika lets you paint spots and apply a soft Gaussian blur or a blocky pixelate effect, with adjustable strength and feathering. Marks remain non-destructive until you export, and all processing happens locally.",
+        "aboutTitle": "About Image Blur & Redact Tool",
+        "contextualLink": "Before sharing a cleaned image, use %%TOOL%% to strip hidden metadata.",
+        "whatIsTitle": "What is image blur and redaction?",
+        "whatIs": "Image redaction is the practice of hiding information inside a picture so it cannot be read, while keeping the rest of the image useful. Common targets include faces, license plates, street signs, addresses and documents. Blurring and pixelating are the two most popular techniques because they are fast, reversible during editing and visually obvious to viewers.\n\nGaussian blur softens pixels by averaging them with their neighbors using a bell-shaped weighting curve. A small radius produces a gentle haze, while a large radius turns a region into an unreadable smudge. Pixelate works differently: it divides the area into square blocks and replaces each block with a single average color, creating the familiar mosaic look. The block size is the key control, with larger blocks giving stronger anonymity. Blur tends to look more natural on skin and backgrounds, while pixelate reads as a deliberate redaction.\n\nGood redaction tools use a masked layer, so the spots you paint are stored separately from the original photo. In canvas terms this often relies on a destination-in operation, where the mask determines which parts of a blurred copy are visible. That makes the edits non-destructive: you can move, resize or remove a spot before committing. Feathering softens the edge of each mask so the transition between sharp and blurred areas looks natural rather than like a hard sticker.",
+        "howToTitle": "How to blur or redact part of an image",
+        "howTo": "Upload or drop the photo containing the detail you want to hide.\nChoose Gaussian blur for a soft natural look or pixelate for a clear mosaic block effect.\nSet the intensity, such as blur radius or pixelate block size, until the detail is unreadable.\nPaint over the sensitive area and adjust feathering so the edges blend into the surroundings.\nReview each non-destructive spot, then export the finished image as PNG or JPG.",
+        "featuresTitle": "Features",
+        "features": "Gaussian blur and pixelate::Soften a region with a smooth blur or hide it behind chunky mosaic blocks.\nAdjustable strength::Dial in blur radius or pixelate block size until the original detail cannot be recovered.\nFeathered edges::Soften mask boundaries so redacted spots blend naturally into the surrounding photo.\nNon-destructive spots::Every marked area stays editable until you export, so you can resize or remove it at any time.\nLocal private processing::The image never leaves your browser, making it suitable for confidential documents.",
+        "useCasesTitle": "Common uses",
+        "useCases": "Sharing street photos::Blur faces and license plates before posting images taken in public.\nSending document screenshots::Pixelate account numbers, emails or addresses while keeping the layout visible.\nReal estate and property shots::Hide personal belongings or neighbor details in listing photos.\nNews and editorial images::Redact identities in sensitive photos while preserving context for readers.",
+        "mistakesTitle": "Common mistakes to avoid",
+        "limitsTitle": "Limitations",
+        "mistakes": "Too little blur::A faint smudge can sometimes be sharpened back; use enough radius or block size that the detail is gone.\nHard mask edges::A sharp boundary draws the eye to the redaction; add feathering so the spot blends in.\nForgetting metadata::Blurring pixels does not strip EXIF fields; remove metadata separately before sharing.",
+        "limits": "Blurring a small area heavily can look obvious and may attract attention to the hidden detail.\nPixelate block size is limited by the resolution of the source image; very low-resolution photos offer little room to hide information.\nOnce exported as JPG, the redaction is permanent, so keep an editable copy if you may need to adjust spots later.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Is blur or pixelate better for redaction?::Gaussian blur looks more natural on faces and backgrounds, while pixelate creates an unmistakable mosaic block that signals deliberate hiding. Choose blur for subtle privacy protection and pixelate when you want viewers to clearly see that information was removed. Consider how obvious you want the edit to look.\nCan someone reverse a blurred area?::A weak blur can sometimes be partially restored with sharpening, so use a strong enough radius or block size that the detail is truly lost. Pixelating with large blocks is generally safer because the original color information within each block is averaged away. Test the result at normal viewing size before sharing.\nWhat is feathering and why does it matter?::Feathering softens the boundary of a redacted spot so it fades gradually into the photo. Without it, a hard edge looks like a pasted sticker and draws attention to exactly what you wanted to hide. A small feather makes the edit look natural. Too much feather, however, can leave the detail partly visible.\nAre my redactions editable after I make them?::Yes. Spots are stored as non-destructive masks until you export, so you can move, resize or delete them. This lets you fine-tune coverage before committing to a final PNG or JPG file. You can also change the effect type from blur to pixelate before exporting.\nDoes redacting pixels remove hidden metadata?::No. Blurring or pixelating only changes visible pixels, not EXIF fields that may still contain location or camera details. Use a metadata remover as a separate step before sharing sensitive images publicly. Check every field, including location and capture date, before posting a sensitive photo.",
+        "trustTitle": "About this tool",
+        "trustBody": "Designed for anyone handling sensitive imagery. Edits are performed on your own device with a masked, non-destructive workflow, so confidential photos never upload to a server. No account is required and there is no cap on how many images you can redact."
+      }
+    },
+    "photo-filters": {
+      "title": "Photo Filters & Color Adjuster",
+      "shortDesc": "Adjust color, exposure and mood with live filters in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Photos are adjusted on your device and never leave your browser.",
+      "seo": {
+        "title": "Photo Filters & Color Adjuster Online | Toolpika",
+        "description": "Fine-tune exposure, contrast, saturation and warmth with live photo filters. See changes instantly, compare the original and export privately from your browser."
+      },
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "searchIntents": "adjust photo colors and exposure online\nbrighten a dark picture without uploading it\napply a vintage color filter to a photo for free",
+        "directAnswer": "A photo filter and color adjuster changes the look of an image by modifying brightness, contrast, saturation, warmth and tone. Toolpika gives you live CSS-based controls plus ready-made presets, so you can see each change instantly and export the result. All adjustments happen locally in your browser.",
+        "aboutTitle": "About Photo Filters & Color Adjuster",
+        "contextualLink": "To sample an exact hue from your photo, use %%TOOL%% alongside the editor.",
+        "whatIsTitle": "What is a photo filter and color adjuster?",
+        "whatIs": "A photo filter is a preset look that shifts the overall color and mood of an image, such as warm vintage, cool monochrome or faded film. A color adjuster goes further by giving you individual controls for exposure, contrast, saturation, temperature and highlights. Together they let you correct a dull snapshot or give a picture a deliberate artistic style.\n\nUnder the hood, most browser-based editors rely on CSS filter functions. Brightness scales each channel, contrast stretches the difference between dark and light values, saturate pushes colors away from gray, and hue-rotate shifts the color wheel. Sepia applies a warm brown tint, while grayscale removes color entirely. These functions operate on pixel values in the sRGB color space, which is gamma-encoded rather than linear. That matters because changing values directly in sRGB can look unnatural; a correct exposure adjustment conceptually works in linear light, where doubling light truly doubles brightness.\n\nExposure is measured in stops, with each stop representing a doubling or halving of light. Raising exposure by one stop brightens the image as if you had let in twice the light, while lowering by one stop halves it. Luminance is the perceived brightness of a pixel, weighted toward green because human vision is most sensitive there. Good adjustments respect luminance so that skin tones and neutrals stay believable instead of turning orange or muddy.",
+        "howToTitle": "How to adjust a photo with filters",
+        "howTo": "Upload or drop the photo you want to edit into the tool.\nStart with exposure, moving in small steps of about a third of a stop at a time.\nSet contrast and highlights so the darks stay detailed and bright areas are not blown out.\nAdjust saturation and warmth until colors look natural, then try a preset if you want a stylized look.\nCompare against the original, then export the finished image as PNG or JPG.",
+        "exampleTitle": "Color adjustment example",
+        "exampleLabel": "Sample edit",
+        "exampleInput": "A backlit portrait that looks dull and slightly blue in the shadows.",
+        "exampleOutput": "The same portrait with exposure raised by two thirds of a stop, warmth nudged upward and saturation reduced to keep skin tones natural.",
+        "exampleNote": "Small, incremental exposure changes preserve highlight detail better than one large jump.",
+        "featuresTitle": "Features",
+        "features": "Live preset filters::Apply warm, cool, faded, monochrome and vintage looks with a single click.\nExposure in stops::Brighten or darken in photographic steps that mirror a camera's exposure dial.\nFine color control::Tune contrast, saturation, temperature and highlights independently for precise results.\nOriginal comparison::Flip between the edited version and the untouched photo to judge changes fairly.\nPrivate local export::Download PNG or JPG without uploading the image to any server.",
+        "useCasesTitle": "Common uses",
+        "useCases": "Fixing dark photos::Lift underexposed shots so details emerge without crushing the shadows.\nSocial media styling::Give a feed a consistent look with a repeated warm or cool preset.\nProduct images::Neutralize color casts so items appear true to life in listings.\nCreative projects::Build a faded film or high-contrast black and white mood for a story.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What does exposure in stops actually mean?::One stop doubles or halves the amount of light in a photo, just like changing the aperture or shutter speed on a camera. Raising exposure by one stop brightens the whole image, while lowering it by one stop darkens it. Working in small increments keeps the result natural.\nWhy do my colors look unnatural after brightening?::Many editors change gamma-encoded sRGB values directly, which can wash out colors. Good adjustments work in linear light and respect luminance, the perceived brightness weighted toward green. Keeping saturation moderate and adjusting in small steps helps skin tones and neutrals stay believable. This is especially noticeable in skin tones.\nWhich CSS filter functions are used?::Common ones include brightness, contrast, saturate, hue-rotate, sepia and grayscale. Each modifies pixel values in a specific way: brightness scales channels, contrast stretches light and dark, and saturate pushes colors away from gray. Presets combine several functions into one look. Layering several simple functions is how most one-click looks are made.\nShould I use a preset or adjust manually?::Presets are a fast starting point for a consistent mood, especially across a set of photos. Manual controls give you precision when correcting a specific problem such as a color cast or a dark shadow. Many people start with a preset and then refine it.\nDoes adjusting a photo affect image quality?::Small edits are usually harmless, but large brightness boosts can reveal noise and heavy compression can create banding in smooth areas. Exporting once as PNG preserves the most detail, while JPG is smaller but adds slight compression artifacts around fine textures. Start with modest settings and build up gradually.",
+        "trustTitle": "About this tool",
+        "trustBody": "A lightweight editor for everyday color work. Every filter and adjustment is computed on your own device, so private photos stay private. No upload, no account and no queue, just instant previews and a clean export when you are happy with the result."
+      }
+    },
+    "image-rotate-flip": {
+      "title": "Image Rotate & Flip",
+      "shortDesc": "Rotate, flip and straighten images instantly in your own browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Rotation and flipping happen on your device; your images are never uploaded.",
+      "seo": {
+        "title": "Rotate or Flip an Image Online | Toolpika",
+        "description": "Rotate photos by any angle, flip horizontally or vertically and auto-crop to remove empty corners. Fast, private, on-device image orientation tool."
+      },
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "searchIntents": "rotate a photo online without uploading\nflip an image horizontally or vertically\nfix sideways picture from phone EXIF orientation",
+        "directAnswer": "An image rotate and flip tool changes a photo's orientation. Toolpika supports quarter-turn and free-angle rotation, horizontal and vertical flips, an auto-crop scale fill option to remove empty corners, and respect for JPEG EXIF orientation tags. All transformations run locally in your browser.",
+        "aboutTitle": "About Image Rotate & Flip",
+        "contextualLink": "If you need a different output frame, use %%TOOL%% to plan the dimensions.",
+        "whatIsTitle": "What is image rotation and flipping?",
+        "whatIs": "Rotating an image turns it around its center by a chosen angle, while flipping mirrors it across a horizontal or vertical axis. Rotation fixes a photo that was taken sideways or straightens a crooked horizon; flipping corrects mirrored selfies or creates a symmetrical composition. Both are among the most common image edits because they require no artistic judgment, just a correct orientation.\n\nWhen software rotates a bitmap, it must decide how to place each new pixel, a process called resampling. Nearest-neighbour resampling copies the closest source pixel and is fast and sharp for line art or pixel art, but it produces jagged edges on photographs. Bilinear resampling blends the four nearest pixels for a smoother result, though it can soften fine detail. Most photo tools default to bilinear or a higher-quality variant because smooth edges matter more than preserving hard pixel boundaries.\n\nA practical problem with free-angle rotation is that empty triangular corners appear where the image no longer covers the canvas. Auto-crop with scale fill solves this by zooming the rotated image slightly until it fills the frame, then trimming the excess, so no blank wedges remain. Many JPEG files also contain an EXIF orientation tag that tells viewers how to display the picture. A good tool reads that tag so a sideways phone photo appears upright before you make any manual change.",
+        "howToTitle": "How to rotate or flip an image",
+        "howTo": "Upload or drop the image you want to reorient into the tool.\nCheck the preview; the EXIF orientation tag is applied automatically where present.\nChoose a quarter-turn or enter a precise rotation angle in degrees.\nFlip horizontally or vertically if the image is mirrored, and enable auto-crop scale fill to remove blank corners.\nDownload the reoriented image as PNG or JPG.",
+        "guidanceTitle": "Getting clean rotations",
+        "guidance": "For photographs, prefer a smooth resampling method so diagonal edges do not look stair-stepped. Nearest-neighbour has its place when you are working with pixel art, icons or diagrams where crisp, blocky edges are the goal. For everything else, bilinear interpolation gives a more natural result because it averages neighboring pixels along the new angle.\n\nUse auto-crop scale fill when a diagonal rotation leaves empty corners. The tool scales the image up just enough to cover the frame and trims the overflow, which keeps the composition tight. Be aware that this sacrifices a thin border of the original photo, so avoid it when important detail sits close to the edge.\n\nJPEG EXIF orientation is a frequent source of confusion. A phone may store pixels in one arrangement and record a rotation tag that tells the viewer to display them turned. If a tool ignores that tag, the photo looks sideways even though the file data is technically correct. Toolpika honors the tag on load, so what you see is what you get, and exporting bakes the chosen orientation into the downloaded file.",
+        "featuresTitle": "Features",
+        "features": "Quarter-turn and free rotation::Turn an image by ninety-degree steps or type an exact angle in degrees.\nHorizontal and vertical flips::Mirror a photo across either axis to correct selfies or build symmetry.\nAuto-crop scale fill::Remove empty corners after a diagonal rotation by scaling the image to cover the frame.\nEXIF orientation aware::Phone photos display upright on load because the JPEG orientation tag is respected.\nSmooth resampling::High-quality interpolation keeps diagonal edges clean on photographs.",
+        "mistakesTitle": "Common mistakes to avoid",
+        "limitsTitle": "Limitations",
+        "mistakes": "Ignoring EXIF orientation::A photo may look sideways because the rotation tag was skipped; check the preview before editing.\nUsing nearest-neighbour on photos::Blocky resampling makes diagonal edges jagged; choose a smooth method for real-world pictures.\nSkipping auto-crop::Free-angle rotation leaves blank wedges at the corners; enable scale fill for a clean result.",
+        "limits": "Auto-crop scale fill trims a small border of the image to cover empty corners, which can clip detail near the edge.\nRepeated rotations and re-saves gradually soften a photo because each resampling step interpolates pixels again.\nNearest-neighbour is intentionally blocky and is only suitable for pixel art or diagrams, not continuous-tone photos.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Why does my phone photo appear sideways in some editors?::Many phones store pixels in one orientation and write a JPEG EXIF tag telling viewers how to rotate them. Editors that ignore this tag show the raw sideways pixels. Toolpika reads the orientation tag on load, so the preview matches the upright photo you expect before you make any changes.\nWhat is the difference between nearest-neighbour and bilinear resampling?::Nearest-neighbour copies the closest source pixel, which is sharp and crisp for pixel art but jagged on photographs. Bilinear blends the four nearest pixels, producing smoother diagonal edges. For everyday photos, bilinear or a higher-quality method gives a more natural result. A precise angle works best when you also enable auto-crop.\nHow do I get rid of blank corners after rotating?::Enable auto-crop scale fill. It slightly zooms the rotated image so it covers the whole frame, then trims the overflow, removing the empty triangular wedges. Keep in mind that a thin strip along the edge is sacrificed, so check that no important detail sits there.\nCan I rotate by an exact angle rather than a quarter turn?::Yes. Alongside the standard ninety-degree steps, you can enter a precise angle in degrees for fine straightening, such as correcting a slightly tilted horizon. Use it with auto-crop to keep the final frame tidy. Apply that correction once from the original file for the cleanest result.\nDoes rotating reduce image quality?::A single rotation with smooth resampling causes minimal visible loss, but each additional rotation interpolates pixels again and can soften fine detail. To preserve the most quality, rotate once from the original file and export a single final PNG or JPG rather than repeatedly re-saving.",
+        "trustTitle": "About this tool",
+        "trustBody": "A simple utility for a common job. Orientation changes are computed entirely on your device using the browser canvas, so photos are never uploaded. No account, no queue and no hidden limits, just a clear preview and an immediate download."
+      }
+    },
+    "image-collage-maker": {
+      "title": "Image Collage & Grid Maker",
+      "shortDesc": "Arrange photos into a clean collage or grid in your browser, privately.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your photos stay on your device; collages are assembled locally.",
+      "seo": {
+        "title": "Make a Photo Collage or Grid Online | Toolpika",
+        "description": "Combine photos into a neat collage with adjustable grid cells, gaps, corner radius and social aspect ratios. Assembled privately in your browser, free."
+      },
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "searchIntents": "make a photo collage online for free\ncombine multiple photos into one grid image\ncreate an Instagram 1080 by 1350 photo grid",
+        "directAnswer": "A collage maker combines several photos into a single arranged image. Toolpika uses a flexible grid of fractional cells, with adjustable gap and corner radius, preset aspect ratios such as 1:1, 4:5 and 16:9, and cover-fit cropping so every cell looks tidy. Photos are assembled locally in your browser.",
+        "aboutTitle": "About Image Collage & Grid Maker",
+        "contextualLink": "If the final image needs new dimensions, use %%TOOL%% before publishing.",
+        "whatIsTitle": "What is a collage and grid maker?",
+        "whatIs": "A collage maker takes multiple separate photos and arranges them into one composed picture. The result might be a simple even grid, a layout with one large hero image and smaller supporting shots, or a themed set of images shared as a single post. The key job is balancing the cells so no photo is awkwardly stretched or dominates by accident.\n\nModern browser collages are built on CSS grid with fractional cells. A fraction unit such as one fr tells the layout to divide available space evenly, so a two by two grid uses four equal cells, while a layout with a two-fr column gives that column twice the width of a one-fr neighbor. This approach is resolution independent: the same definition scales from a small preview to a full export. Gap controls the space between cells, and corner radius rounds each photo, giving the collage a softer, more designed appearance.\n\nAspect ratio determines the final shape of the canvas. Square one-to-one works well for profile posts, four-to-five matches classic portrait feeds, and sixteen-to-nine suits landscape displays. Instagram portrait posts use 1080 by 1350 pixels, a four-to-five ratio, so choosing that preset avoids awkward cropping after upload. Inside each cell, cover-fit cropping scales a photo until it covers the whole cell and trims the overflow, keeping subjects proportional instead of squashing them. A focal point control can shift which part of the image stays visible.",
+        "howToTitle": "How to make a photo collage",
+        "howTo": "Upload or drop all the photos you want to include into the tool.\nChoose a layout, from even grids to arrangements with one larger hero cell.\nSet the aspect ratio, such as one-to-one, four-to-five or sixteen-to-nine.\nAdjust the gap and corner radius, and drag any photo to change its cover-fit focal point.\nPreview the composition, then export the finished collage as PNG or JPG.",
+        "featuresTitle": "Features",
+        "features": "Fractional cell layouts::Build even grids or hero arrangements using flexible cells that scale cleanly to any size.\nSocial aspect ratios::Pick one-to-one, four-to-five, sixteen-to-nine or Instagram 1080 by 1350 output.\nGap and corner radius::Control the spacing between photos and round the corners for a polished look.\nCover-fit cropping::Scale photos to fill each cell without stretching, with a draggable focal point.\nLocal private assembly::Combine and export photos on your device without sending them to a server.",
+        "useCasesTitle": "Common uses",
+        "useCases": "Instagram carousels::Assemble a four-to-five grid sized for 1080 by 1350 posts.\nTravel recaps::Combine a trip's highlights into a single shareable square image.\nReal estate boards::Group property photos into an even grid for listings and brochures.\nEvent invitations::Build a themed collage of people and moments for a party announcement.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What aspect ratio should I pick for Instagram?::Instagram portrait posts use 1080 by 1350 pixels, which is a four-to-five ratio. Choosing that preset means your collage fits the feed without extra cropping after upload. Use one-to-one for square posts and sixteen-to-nine for wide landscape displays or presentations. A portrait grid also fills more screen space than a wide one.\nHow does cover-fit cropping work?::Cover-fit scales a photo until it fills the entire cell, then trims the overflow so nothing is stretched or squashed. You can drag the focal point to decide which part stays visible. This keeps subjects proportional even when a cell's shape differs from the original photo.\nCan I make a collage with one larger photo?::Yes. Layouts with fractional cells let one column or row take more space than the others, creating a hero image surrounded by smaller supporting shots. A two-fr cell is twice the size of a one-fr neighbor, so the composition stays balanced. Keep the hero shot sharply focused so it anchors the design.\nWhat do gap and corner radius change?::Gap sets the space between cells, giving each photo breathing room, while corner radius rounds the edges of each image. Together they turn a rigid grid into a softer, more designed collage. A small gap with a modest radius usually looks cleanest. Adjust both while viewing the full-size preview.\nWill my collage quality suffer when exported?::Exporting once as PNG keeps the sharpest edges around gaps and rounded corners. JPG produces smaller files but adds slight compression artifacts near hard boundaries. To preserve quality, assemble the final layout first and download a single finished image rather than re-saving repeatedly. Your browser keeps every source photo private throughout.",
+        "trustTitle": "About this tool",
+        "trustBody": "Built for sharing moments without a upload step. Collages are assembled on your own device with CSS grid, so your photos never leave the browser. No account, no watermark and no limit on the number of images you arrange and export."
+      }
+    }
+  },
+  "reference": {
+    "image-watermark": {
+      "question": "How do I add a watermark to an image privately?",
+      "quickAnswer": "Use an on-device watermark tool: upload your photo, add text or a logo, set opacity and rotation, choose a nine-point anchor or tiled repeat, then export as PNG for sharp edges or JPG for smaller files. Keeping opacity around 30 percent makes the mark clear without hiding the image.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Placement", "Nine-point anchor grid plus optional 360 degree rotation and tiled repeat"],
+          ["Blending", "Alpha compositing with adjustable opacity, typically 25 to 40 percent for text"],
+          ["Export", "PNG preserves crisp text and transparency; JPG is smaller but lossy"]
+        ]
+      },
+      "faqs": [
+        {
+          "question": "Is this watermark tool really free?",
+          "answer": "Yes. Toolpika runs entirely in your browser with no account, no upload and no hidden fee of any kind. You can watermark as many images as you like, experiment freely with opacity and placement, and download each result without paying or signing up. The tool is ready to use the moment the page loads."
+        },
+        {
+          "question": "What opacity should I use for a copyright mark?",
+          "answer": "Start between 25 and 40 percent for text and around 30 percent for logos. This range keeps the mark legible without overpowering the photo. If the image is likely to be reused widely, increase the opacity slightly, but avoid a solid mark that distracts from the picture."
+        },
+        {
+          "question": "Should I export PNG or JPG?",
+          "answer": "Choose PNG when you need sharp text edges or a transparent logo, because it avoids compression artifacts around thin lettering. Choose JPG for smaller files that load quickly on websites and social platforms. If you plan further edits, keep the PNG as your master copy and export JPG only at the end."
+        },
+        {
+          "question": "Can I tile a watermark across the whole image?",
+          "answer": "Yes. Tiled repeat blankets the picture with a diagonal pattern, which is much harder to crop away than a single corner mark. Adjust the spacing so the pattern stays subtle and does not overwhelm the subject. A faint tile combined with a clear corner mark gives both visibility and deterrence."
+        },
+        {
+          "question": "Does adding a watermark protect my image completely?",
+          "answer": "No. A visible mark discourages casual theft but can be removed by someone determined enough to clone or crop it out. Use it alongside lower-resolution previews and keep your high-resolution originals private. Treat a watermark as a clear ownership signal rather than a technical lock, and share only what you are comfortable losing."
+        }
+      ]
+    },
+    "image-blur-redact": {
+      "question": "How do I blur or redact part of a photo online?",
+      "quickAnswer": "Paint over sensitive areas with a Gaussian blur or pixelate effect, adjusting blur radius or block size until the detail is unreadable. Feather the edges so each spot blends in, review every non-destructive mark, then export the image locally as PNG or JPG without uploading it.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Blur type", "Gaussian blur for natural smudges; pixelate with adjustable block size for mosaic redaction"],
+          ["Masking", "Destination-in masked, non-destructive spots with feathered edges that blend into the photo"],
+          ["Privacy", "All processing is local; pixels are changed but EXIF metadata must be removed separately"]
+        ]
+      },
+      "faqs": [
+        {
+          "question": "Is blur or pixelate better for redaction?",
+          "answer": "Gaussian blur looks more natural on faces and backgrounds, while pixelate creates an unmistakable mosaic block that signals deliberate hiding. Choose blur for subtle privacy protection and pixelate when you want viewers to clearly see that information was removed. Consider how obvious you want the edit to look."
+        },
+        {
+          "question": "Can someone reverse a blurred area?",
+          "answer": "A weak blur can sometimes be partially restored with sharpening, so use a strong enough radius or block size that the detail is truly lost. Pixelating with large blocks is generally safer because the original color information within each block is averaged away. Test the result at normal viewing size before sharing."
+        },
+        {
+          "question": "What is feathering and why does it matter?",
+          "answer": "Feathering softens the boundary of a redacted spot so it fades gradually into the photo. Without it, a hard edge looks like a pasted sticker and draws attention to exactly what you wanted to hide. A small feather makes the edit look natural. Too much feather, however, can leave the detail partly visible."
+        },
+        {
+          "question": "Are my redactions editable after I make them?",
+          "answer": "Yes. Spots are stored as non-destructive masks until you export, so you can move, resize or delete them. This lets you fine-tune coverage before committing to a final PNG or JPG file. You can also change the effect type from blur to pixelate before exporting."
+        },
+        {
+          "question": "Does redacting pixels remove hidden metadata?",
+          "answer": "No. Blurring or pixelating only changes visible pixels, not EXIF fields that may still contain location or camera details. Use a metadata remover as a separate step before sharing sensitive images publicly. Check every field, including location and capture date, before posting a sensitive photo."
+        }
+      ]
+    },
+    "photo-filters": {
+      "question": "How can I adjust photo colors and exposure online?",
+      "quickAnswer": "Use a browser-based adjuster with live CSS filters: set exposure in stops, then tune contrast, saturation and warmth, or apply a preset for a quick mood. Compare the result with the untouched original, make small incremental changes, and export locally as PNG or JPG at no cost.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Core controls", "Exposure in stops plus contrast, saturation, temperature and highlight adjustments"],
+          ["Engine", "CSS filter functions such as brightness, contrast, saturate and hue-rotate on sRGB pixels"],
+          ["Quality note", "Linear-light edits respect luminance; export once as PNG to avoid banding or artifacts"]
+        ]
+      },
+      "faqs": [
+        {
+          "question": "What does exposure in stops actually mean?",
+          "answer": "One stop doubles or halves the amount of light in a photo, just like changing the aperture or shutter speed on a camera. Raising exposure by one stop brightens the whole image, while lowering it by one stop darkens it. Working in small increments keeps the result natural."
+        },
+        {
+          "question": "Why do my colors look unnatural after brightening?",
+          "answer": "Many editors change gamma-encoded sRGB values directly, which can wash out colors. Good adjustments work in linear light and respect luminance, the perceived brightness weighted toward green. Keeping saturation moderate and adjusting in small steps helps skin tones and neutrals stay believable. This is especially noticeable in skin tones."
+        },
+        {
+          "question": "Which CSS filter functions are used?",
+          "answer": "Common ones include brightness, contrast, saturate, hue-rotate, sepia and grayscale. Each modifies pixel values in a specific way: brightness scales channels, contrast stretches light and dark, and saturate pushes colors away from gray. Presets combine several functions into one look. Layering several simple functions is how most one-click looks are made."
+        },
+        {
+          "question": "Should I use a preset or adjust manually?",
+          "answer": "Presets are a fast starting point for a consistent mood, especially across a set of photos. Manual controls give you precision when correcting a specific problem such as a color cast or a dark shadow. Many people start with a preset and then refine it."
+        },
+        {
+          "question": "Does adjusting a photo affect image quality?",
+          "answer": "Small edits are usually harmless, but large brightness boosts can reveal noise and heavy compression can create banding in smooth areas. Exporting once as PNG preserves the most detail, while JPG is smaller but adds slight compression artifacts around fine textures. Start with modest settings and build up gradually."
+        }
+      ]
+    },
+    "image-rotate-flip": {
+      "question": "How do I rotate or flip an image without uploading it?",
+      "quickAnswer": "Use an on-device tool: check the preview for correct EXIF orientation, pick a quarter-turn or exact angle, flip horizontally or vertically if mirrored, enable auto-crop scale fill to remove blank corners, then download PNG or JPG. Rotate once from the original to keep maximum detail.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Rotation", "Quarter turns or precise degrees with bilinear resampling for smooth photo edges"],
+          ["Flip and crop", "Horizontal and vertical mirror plus auto-crop scale fill to remove empty corners"],
+          ["Orientation", "JPEG EXIF orientation tag honored on load so phone photos appear upright"]
+        ]
+      },
+      "faqs": [
+        {
+          "question": "Why does my phone photo appear sideways in some editors?",
+          "answer": "Many phones store pixels in one orientation and write a JPEG EXIF tag telling viewers how to rotate them. Editors that ignore this tag show the raw sideways pixels. Toolpika reads the orientation tag on load, so the preview matches the upright photo you expect before you make any changes."
+        },
+        {
+          "question": "What is the difference between nearest-neighbour and bilinear resampling?",
+          "answer": "Nearest-neighbour copies the closest source pixel, which is sharp and crisp for pixel art but jagged on photographs. Bilinear blends the four nearest pixels, producing smoother diagonal edges. For everyday photos, bilinear or a higher-quality method gives a more natural result. A precise angle works best when you also enable auto-crop."
+        },
+        {
+          "question": "How do I get rid of blank corners after rotating?",
+          "answer": "Enable auto-crop scale fill. It slightly zooms the rotated image so it covers the whole frame, then trims the overflow, removing the empty triangular wedges. Keep in mind that a thin strip along the edge is sacrificed, so check that no important detail sits there."
+        },
+        {
+          "question": "Can I rotate by an exact angle rather than a quarter turn?",
+          "answer": "Yes. Alongside the standard ninety-degree steps, you can enter a precise angle in degrees for fine straightening, such as correcting a slightly tilted horizon. Use it with auto-crop to keep the final frame tidy. Apply that correction once from the original file for the cleanest result."
+        },
+        {
+          "question": "Does rotating reduce image quality?",
+          "answer": "A single rotation with smooth resampling causes minimal visible loss, but each additional rotation interpolates pixels again and can soften fine detail. To preserve the most quality, rotate once from the original file and export a single final PNG or JPG rather than repeatedly re-saving."
+        }
+      ]
+    },
+    "image-collage-maker": {
+      "question": "How do I make a photo collage or grid online?",
+      "quickAnswer": "Arrange photos in a grid of fractional cells, choose an aspect ratio such as 1:1, 4:5 or 16:9, then adjust gap and corner radius. Cover-fit cropping keeps every photo proportional, while a draggable focal point decides what stays visible. Export the finished collage locally as PNG or JPG.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Layout", "CSS grid with fractional cells for even grids or hero arrangements"],
+          ["Framing", "Ratios 1:1, 4:5, 16:9 and Instagram 1080 by 1350 with cover-fit cropping"],
+          ["Style", "Adjustable gap and corner radius with draggable focal point per photo"]
+        ]
+      },
+      "faqs": [
+        {
+          "question": "What aspect ratio should I pick for Instagram?",
+          "answer": "Instagram portrait posts use 1080 by 1350 pixels, which is a four-to-five ratio. Choosing that preset means your collage fits the feed without extra cropping after upload. Use one-to-one for square posts and sixteen-to-nine for wide landscape displays or presentations. A portrait grid also fills more screen space than a wide one."
+        },
+        {
+          "question": "How does cover-fit cropping work?",
+          "answer": "Cover-fit scales a photo until it fills the entire cell, then trims the overflow so nothing is stretched or squashed. You can drag the focal point to decide which part stays visible. This keeps subjects proportional even when a cell's shape differs from the original photo."
+        },
+        {
+          "question": "Can I make a collage with one larger photo?",
+          "answer": "Yes. Layouts with fractional cells let one column or row take more space than the others, creating a hero image surrounded by smaller supporting shots. A two-fr cell is twice the size of a one-fr neighbor, so the composition stays balanced. Keep the hero shot sharply focused so it anchors the design."
+        },
+        {
+          "question": "What do gap and corner radius change?",
+          "answer": "Gap sets the space between cells, giving each photo breathing room, while corner radius rounds the edges of each image. Together they turn a rigid grid into a softer, more designed collage. A small gap with a modest radius usually looks cleanest. Adjust both while viewing the full-size preview."
+        },
+        {
+          "question": "Will my collage quality suffer when exported?",
+          "answer": "Exporting once as PNG keeps the sharpest edges around gaps and rounded corners. JPG produces smaller files but adds slight compression artifacts near hard boundaries. To preserve quality, assemble the final layout first and download a single finished image rather than re-saving repeatedly. Your browser keeps every source photo private throughout."
+        }
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@ import { ContactForm } from "./form";
 import { JsonLdScripts } from "@/components/seo/json-ld";
 import { buildContactPageSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
+import { getPublicPhone, getSupportEmail } from "@/lib/contact";
 
 type LocalePageProps = { params: Promise<{ locale: string }> };
 
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
 export default async function ContactPage({ params }: LocalePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
+  const supportEmail = getSupportEmail();
+  const publicPhone = getPublicPhone();
   const schemas = buildContactPageSchemas({
     locale,
     siteUrl: getSiteUrl(),
@@ -59,14 +62,24 @@ export default async function ContactPage({ params }: LocalePageProps) {
               </span>
               <ArrowRight className="tp-icon" style={{ color: "var(--accent)" }} aria-hidden="true" />
             </a>
-            <a href="tel:+923074477250" className="tp-atlas-contact-row">
-              <span className="tp-icon-tile"><Phone className="tp-icon" aria-hidden="true" /></span>
+            <a href={`mailto:${supportEmail}`} className="tp-atlas-contact-row">
+              <span className="tp-icon-tile"><Mail className="tp-icon" aria-hidden="true" /></span>
               <span style={{ flex: 1 }}>
-                <strong>{t("phoneLabel")}</strong>
-                <span>+923074477250</span>
+                <strong>{t("generalInquiriesLabel")}</strong>
+                <span>{supportEmail}</span>
               </span>
               <ArrowRight className="tp-icon" style={{ color: "var(--accent)" }} aria-hidden="true" />
             </a>
+            {publicPhone ? (
+              <a href={`tel:${publicPhone}`} className="tp-atlas-contact-row">
+                <span className="tp-icon-tile"><Phone className="tp-icon" aria-hidden="true" /></span>
+                <span style={{ flex: 1 }}>
+                  <strong>{t("phoneLabel")}</strong>
+                  <span>{publicPhone}</span>
+                </span>
+                <ArrowRight className="tp-icon" style={{ color: "var(--accent)" }} aria-hidden="true" />
+              </a>
+            ) : null}
             <div className="tp-atlas-contact-row">
               <span className="tp-icon-tile"><Clock3 className="tp-icon" aria-hidden="true" /></span>
               <span style={{ flex: 1 }}>

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton, DownloadButton, ToolBadge, ToolPane, ToolShell } from "../workspace-ui";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import {
   MAX_FILE_BYTES,
   SIZE_WARNING_BYTES,
@@ -243,14 +243,12 @@ export default function ImageToBase64() {
           {mode === "encode" ? (
             <>
               {!source ? (
-                <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-                  <Upload aria-hidden="true" />
-                  <strong>{t("dropImageHere")}</strong>
-                  <span>{tw("image-to-base64.dropHint")}</span>
-                  <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
-                    {t("chooseImage")}
-                  </Button>
-                </div>
+                <ImageDrop
+                  inputRef={fileInputRef}
+                  title={t("dropImageHere")}
+                  hint={tw("image-to-base64.dropHint")}
+                  onFile={(file) => handleFile(file)}
+                />
               ) : (
                 <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
                   <Upload aria-hidden="true" />
@@ -275,10 +273,10 @@ export default function ImageToBase64() {
             </>
           )}
 
-          <div className="tp-image-stage" style={{ minHeight: 150 }}>
+          <div className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden">
             {previewSrc ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={previewSrc} alt={tw("image-to-base64.decodePreviewAlt")} />
+              <img src={previewSrc} alt={tw("image-to-base64.decodePreviewAlt")} className="max-w-full max-h-full object-contain" />
             ) : (
               <span className="tp-image-empty">
                 {mode === "encode" ? t("noImage") : tw("image-to-base64.decodeEmptyHint")}

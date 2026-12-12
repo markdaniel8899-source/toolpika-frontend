@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolBadge, ToolPane, ToolShell } from "../workspace-ui";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_FILE_BYTES,
@@ -67,7 +67,6 @@ export default function ExifMetadataRemover() {
   const [quality, setQuality] = useState(0.9);
   const [clean, setClean] = useState<CleanImage | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const [errorCode, setErrorCode] = useState<ExifErrorCode | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cleanUrlRef = useRef<string | null>(null);
@@ -194,7 +193,6 @@ export default function ExifMetadataRemover() {
     setQuality(0.9);
     setClean(null);
     setErrorCode(null);
-    setDragging(false);
     if (cleanUrlRef.current) {
       URL.revokeObjectURL(cleanUrlRef.current);
       cleanUrlRef.current = null;
@@ -227,11 +225,9 @@ export default function ExifMetadataRemover() {
     : `${tw("exif-metadata-remover.defaultFileName")}-clean.${extensionForFormat(effectiveFormat)}`;
 
   const dropHandlers = {
-    onDragOver: (event: ReactDragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
+    onDragOver: (event: ReactDragEvent<HTMLDivElement>) => { event.preventDefault(); },
     onDrop: (event: ReactDragEvent<HTMLDivElement>) => {
       event.preventDefault();
-      setDragging(false);
       void handleFile(event.dataTransfer.files[0]);
     },
   };
@@ -274,28 +270,27 @@ export default function ExifMetadataRemover() {
             className="sr-only"
             onChange={handleInput}
           />
-          {!original ? (
-            <div className="tp-tool-drop" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
-              <Upload aria-hidden="true" />
-              <strong>{t("dropImageHere")}</strong>
-              <span>{tw("exif-metadata-remover.dropHint")}</span>
-              <Button type="button" size="sm" className="tp-tool-drop-btn" onClick={() => fileInputRef.current?.click()}>
-                {t("chooseImage")}
-              </Button>
-            </div>
-          ) : (
+          {original ? (
             <Button type="button" variant="secondary" className="tp-full-button" onClick={() => fileInputRef.current?.click()}>
               <Upload aria-hidden="true" />
               {t("replaceImage")}
             </Button>
-          )}
+          ) : null}
 
-          <div className="tp-image-stage" style={{ minHeight: 150 }}>
+          <div
+            className="tp-image-stage tp-exif-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden"
+            {...dropHandlers}
+          >
             {original ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={clean?.url ?? original.url} alt={tw("exif-metadata-remover.previewAlt")} />
+              <img src={clean?.url ?? original.url} alt={tw("exif-metadata-remover.previewAlt")} className="max-w-full max-h-full object-contain" />
             ) : (
-              <span className="tp-image-empty">{t("noImage")}</span>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint={tw("exif-metadata-remover.dropHint")}
+                onFile={(file) => void handleFile(file)}
+              />
             )}
           </div>
 

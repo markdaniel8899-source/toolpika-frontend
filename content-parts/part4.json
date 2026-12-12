@@ -1,0 +1,246 @@
+{
+  "messages": {
+    "image-metadata-viewer": {
+      "title": "Image Metadata & DPI Inspector",
+      "shortDesc": "Read EXIF, IPTC, XMP, DPI and color depth in any image, fully in your browser.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your images are parsed locally and never leave your device.",
+      "seo": {
+        "title": "Image Metadata & DPI Inspector — View EXIF, IPTC & XMP",
+        "description": "Inspect EXIF, IPTC and XMP tags, DPI, color depth and megapixels in any image. See camera, GPS and print size locally, with no upload at all."
+      },
+      "searchIntents": "See EXIF camera settings and GPS coordinates in a JPEG\nCheck DPI, color depth and print size before sending a file to press\nInspect IPTC captions and XMP edit history in a photo",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "The Image Metadata & DPI Inspector reads hidden data in your photos: EXIF settings, IPTC captions, XMP blocks, dimensions, megapixels, aspect ratio, color depth and print DPI, all without uploading anything.",
+        "aboutTitle": "About Image Metadata & DPI Inspector",
+        "contextualLink": "Once you know which tags are embedded, the %%TOOL%% can strip them from a copy before you share a photo online.",
+        "whatIsTitle": "What is an image metadata viewer?",
+        "whatIs": "An image holds far more than the picture you see. A JPEG or PNG can carry binary tag blocks recording camera settings, exposure, copyright and edit history. This tool decodes them into readable fields, parsing the file locally with nothing sent to a server.\n\nThree standards dominate. EXIF, stored in a JPEG APP1 marker, holds shutter speed, aperture, ISO, date and GPS. IPTC carries captions and creator credits. XMP is an XML block used by editors for rights and edit history. We surface all three with color depth in bits per channel and true pixel dimensions.\n\nDPI is a stored number, not a change to pixels. A 300 DPI tag on a 1500 pixel image implies a five inch print; 72 DPI about twenty one inches. PNG stores this hint in a pHYs chunk. We show both figures so you can judge print quality.",
+        "howToTitle": "How to inspect image metadata and DPI",
+        "howTo": "Choose an image file or drag a JPEG, PNG, WebP or TIFF onto the drop zone.\nWait while the tool scans the header and walks marker segments for tag blocks.\nOpen the EXIF section to read camera, lens, exposure and GPS values.\nCheck the Technical section for dimensions, megapixels, aspect ratio, color depth and DPI.\nCopy any field you need or export a plain text summary for your records.",
+        "guidanceTitle": "Reading DPI and location data",
+        "guidance": "Treat DPI as advice, since resizing software often rewrites it. For print, match DPI to your target size and verify pixel count. A ten inch banner at 300 DPI needs 3000 pixels on its long edge, whatever the tag claims.\n\nWatch for GPS coordinates that reveal where you live. Inspect personal photos before posting and strip sensitive fields with a remover. Screenshots and social uploads often erase metadata entirely, so an empty result is normal, not a broken file.",
+        "exampleTitle": "Reading a phone photo",
+        "exampleLabel": "Sample inspection",
+        "exampleInput": "IMG_2048.JPG — 4032 by 3024 pixels, 12.2 megapixels, 4:3 aspect ratio",
+        "exampleOutput": "EXIF shows an Apple iPhone, f/1.5, 1/60 s, ISO 64 and GPS. IPTC holds a caption; XMP a Lightroom edit. Color depth is 8 bits per channel, 72 DPI, print size about 56 by 42 inches.",
+        "exampleNote": "The 72 DPI tag is a default. At 300 DPI the same 4032 pixel width prints near 13.4 inches, which is why both numbers matter.",
+        "featuresTitle": "What this inspector does",
+        "features": "Full tag decoding::Walks JPEG APP1 segments and PNG ancillary chunks to surface EXIF, IPTC and XMP fields in a clean, searchable list.\nPrint math built in::Shows tagged DPI, color depth in bits per channel, megapixels, aspect ratio and derived print size in inches.\nPrivate by design::Every byte is parsed on your device, so GPS and copyright fields stay between you and your file.",
+        "useCasesTitle": "When to check image metadata",
+        "useCases": "Check a deliverable::Verify that a supplied image has the promised 300 DPI and correct color depth before it goes to press.\nAudit privacy exposure::See whether a photo carries GPS coordinates or a creator credit you did not intend to share.\nTroubleshoot a resize::Compare real pixel count with the DPI tag when an image looks soft in print.",
+        "mistakesTitle": "Common metadata mistakes",
+        "limitsTitle": "Current limits",
+        "mistakes": "Confusing DPI with quality::A higher DPI number adds no detail. Only pixel dimensions and source capture determine real sharpness.\nAssuming metadata is complete::Platforms strip EXIF and XMP on upload, so a missing field is normal, not a file error.\nIgnoring color depth context::Eight bits per channel suits JPEG, but a 16 bit TIFF holds far more tonal information.",
+        "limits": "Encrypted or truncated files may expose only partial tag blocks.\nProprietary MakerNote fields can appear as raw hex because their format is undocumented.\nDPI and print size are derived estimates that vary slightly across applications.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What is the difference between EXIF, IPTC and XMP?::EXIF is camera data such as shutter speed, ISO and GPS, usually in a JPEG APP1 marker. IPTC is a legacy standard for captions and credits. XMP is a modern XML block for rights and edit history. Our viewer reads all three and shows them separately.\nDoes changing DPI change the pixels in my image?::No. DPI is a stored hint that tells a printer how large to render a fixed pixel grid. A 1500 pixel image tagged 300 DPI prints at five inches; at 72 DPI it prints near twenty one inches. More sharpness requires more pixels, not a bigger number.\nWhy does my PNG show a pHYs chunk instead of EXIF?::PNG stores physical pixel dimensions and DPI in a dedicated pHYs chunk rather than the EXIF APP1 marker JPEG uses. Many PNGs also carry tEXt or iTXt chunks for plain text. Our inspector reads pHYs directly and reports the same DPI and print size figures.\nCan I see who edited a photo and when?::Sometimes. XMP blocks record software names, edit timestamps and history, while IPTC carries creator and copyright fields. EXIF holds the capture date and a separate modification date. These records are only as honest as the software that wrote them, so treat them only as clues.\nIs it safe to inspect private photos here?::Yes. The file is read locally in your browser and never uploaded, so GPS coordinates and copyright text stay on your device. Nothing is logged after you close the page. If you find sensitive fields, strip them from a copy before sharing the image publicly.",
+        "trustTitle": "About this tool",
+        "trustBody": "A client side utility running entirely on your device. Browser APIs read file bytes and decode marker segments; no copy is kept. Values are shown as stored, with no interpretation that could alter them."
+      }
+    },
+    "placeholder-image-generator": {
+      "title": "Custom Placeholder Image Generator",
+      "shortDesc": "Generate labelled placeholders in OG, square and 4:3 sizes as PNG, WebP or SVG.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Placeholders are drawn locally in your browser and never uploaded.",
+      "seo": {
+        "title": "Custom Placeholder Image Generator — Free & Local",
+        "description": "Make labelled placeholder images at 1200x630, 1080x1080 or 800x600 in PNG, WebP or SVG. Pick sRGB colors, copy a data URL or download. No upload, no sign-up."
+      },
+      "searchIntents": "Make a 1200x630 social sharing image placeholder\nGenerate a square 1080x1080 post template with custom text\nExport a placeholder as SVG or WebP for a design mockup",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "The Custom Placeholder Image Generator draws labelled stand-ins on the fly. Pick 1200 by 630 for social cards, 1080 by 1080 for squares or 800 by 600 for classic layouts, set text and sRGB colors, then download PNG, WebP or SVG.",
+        "aboutTitle": "About Custom Placeholder Image Generator",
+        "contextualLink": "When your placeholders are ready, combine several of them into a single board with the %%TOOL%%.",
+        "whatIsTitle": "What is a placeholder image generator?",
+        "whatIs": "A placeholder is a plain stand-in used while real artwork is missing. Designers reserve space with one, developers keep pages from looking broken, and writers mark where a hero image will sit. This tool draws them in your browser, giving a correctly sized file without a heavy editor.\n\nSize matters more than decoration. Social links preview at 1200 by 630 pixels, square feeds favor 1080 by 1080, and older systems expect 800 by 600. We offer all three as presets with locked aspect ratios. Colors use sRGB, the color space of the web, keeping previews accurate.\n\nExport in three formats. PNG is lossless, ideal for crisp text and flat color. WebP keeps quality in a smaller file. SVG is vector markup that scales without blur and stays editable. A data URL embeds the image into HTML or CSS with no extra request.",
+        "howToTitle": "How to generate a placeholder image",
+        "howTo": "Pick a preset: 1200 by 630 for link cards, 1080 by 1080 for squares or 800 by 600 for classic layouts.\nType the label and choose a background and text color from the sRGB palette.\nPreview the result and adjust padding or font scale until the text sits comfortably.\nChoose PNG, WebP or SVG to download, or copy the data URL for inline use.\nDrop the file into your layout, then swap in the real artwork when it arrives.",
+        "guidanceTitle": "Choosing sizes, formats and colors",
+        "guidance": "Match the preset to where the image appears. A 1200 by 630 card is the safe default for link previews because it matches the Open Graph recommendation. Square 1080 by 1080 suits feed posts and profile tiles. For a legacy four to three template, 800 by 600 keeps the ratio those layouts expect.\n\nUse PNG when the label must stay sharp, WebP when bandwidth matters, and SVG when you may resize. Avoid fine detail that will vanish with the real image. Keep colors in sRGB and check contrast so text stays readable in light and dark themes.",
+        "exampleTitle": "A social card placeholder",
+        "exampleLabel": "Example configuration",
+        "exampleInput": "Preset 1200 by 630, label Coming Soon, dark slate background, near-white text, PNG",
+        "exampleOutput": "A 1200 by 630 pixel PNG with centered light text on a dark field, roughly 28 KB, ready as an Open Graph image.",
+        "exampleNote": "The same settings exported as SVG produce a file under 2 KB that stays sharp at any size and can be recolored later.",
+        "featuresTitle": "What the generator offers",
+        "features": "Three useful presets::Start with 1200 by 630 for social cards, 1080 by 1080 for square posts or 800 by 600 for classic four to three layouts.\nThree export formats::Download crisp PNG, compact WebP or scalable SVG, and specify all colors in sRGB so web previews look right.\nInline data URL::Copy the image as a data URL to embed it in HTML or CSS without creating another file request.",
+        "useCasesTitle": "Where placeholders help",
+        "useCases": "Wireframe a layout::Reserve image space in a design comp at the exact ratio the final photo will use.\nFill a content template::Give writers a clearly labelled image slot before photography is finished.\nTest a social preview::Generate a 1200 by 630 card to check how a link looks when shared in chat and feeds.",
+        "mistakesTitle": "Common placeholder mistakes",
+        "limitsTitle": "Current limits",
+        "mistakes": "Using the wrong ratio::A square placeholder in a four to three slot forces a crop and shifts the layout later.\nForgetting contrast::Low-contrast text becomes unreadable in dark mode or when the image is compressed.\nTreating WebP as editable::WebP is a final bitmap, not a source file, so keep an SVG copy if changes are likely.",
+        "limits": "Custom sizes beyond the three presets are not supported in this version.\nSVG output uses basic shapes and text and omits raster effects.\nFont choice is limited to a small safe set to keep output portable.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What size should a social media placeholder be?::Use 1200 by 630 pixels for link preview cards, the ratio most social networks and messaging apps recommend. For square feed posts, 1080 by 1080 is the common standard. Our presets lock these dimensions so your layout keeps the correct aspect ratio when the real image replaces the placeholder.\nWhich export format should I choose?::Choose PNG for lossless text and flat colors, WebP for a smaller file on repeated loads, and SVG when you may resize or recolor later. All three are available here, and colors are set in sRGB so the preview closely matches what browsers render on screen.\nWhat is a data URL and why would I use one?::A data URL embeds the whole image inside a text string, so you can paste it into an HTML tag or CSS background without hosting a separate file. It suits quick mockups and self-contained demos. For production sites a real SVG or WebP file is easier to cache.\nCan I use my brand colors?::Yes. Set both the background and label colors from an sRGB palette, the color space used across the web. Pick a pair with strong contrast so the label stays legible in light and dark themes. Note the hex values and reuse them when the final artwork is produced.\nIs my placeholder uploaded anywhere?::No. The image is drawn locally in your browser and the download is generated on your device. Nothing is uploaded, stored or logged, which makes it safe for confidential project names or internal labels. Once you close the page, the placeholder and its settings are gone.",
+        "trustTitle": "About this tool",
+        "trustBody": "A client side canvas utility: presets, colors and text are combined on your device and the PNG, WebP or SVG is produced locally. Nothing is transmitted or retained after you leave the page."
+      }
+    },
+    "grayscale-duotone": {
+      "title": "Grayscale & Duotone Filter",
+      "shortDesc": "Create Rec. 709 grayscale or two-color duotone images locally, preserving alpha.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Your photos are recolored locally and never leave your device.",
+      "seo": {
+        "title": "Grayscale & Duotone Filter — Rec. 709 & Local",
+        "description": "Apply a Rec. 709 grayscale conversion or a custom duotone that maps shadows and highlights to two colors. Boost contrast, keep alpha and download. All local."
+      },
+      "searchIntents": "Convert a color photo to proper Rec. 709 grayscale\nApply a duotone color grade with custom shadow and highlight colors\nBoost contrast on a black and white image while keeping transparency",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "The Grayscale & Duotone Filter turns color photos into monochrome images using Rec. 709 luminance weights, or maps the tonal range onto two chosen colors. Adjust contrast, preserve transparent pixels, and export the result locally without uploading anything.",
+        "aboutTitle": "About Grayscale & Duotone Filter",
+        "contextualLink": "If you want more looks after converting a photo, explore the %%TOOL%% collection for additional styles.",
+        "whatIsTitle": "What is a grayscale and duotone filter?",
+        "whatIs": "Grayscale is not simply removing color. A good conversion weights red, green and blue by how bright they appear to the eye. Rec. 709 uses 0.2126 for red, 0.7152 for green and 0.0722 for blue, which is why foliage stays bright and blue areas go darker. Those weights give a natural black and white image instead of a flat average.\n\nA duotone goes further. Rather than mapping brightness between black and white, it maps the darkest pixels to one chosen color and the brightest to another, blending every tone between them. Navy to cream feels calm and editorial, while magenta to yellow reads bold. The same luminance drives the map, so photo structure stays intact.\n\nTwo details protect quality. A contrast boost stretches the tonal range before the palette is applied, avoiding a muddy result. Alpha is preserved throughout, so transparent backgrounds and cutouts keep soft edges instead of becoming solid blocks. All computation happens on your device.",
+        "howToTitle": "How to apply grayscale or duotone",
+        "howTo": "Load a photo by picker or drop; it stays on your device throughout.\nChoose Grayscale for classic monochrome or Duotone for a two-color grade.\nFor duotone, pick a shadow color and a highlight color that suit your layout.\nAdjust contrast until midtones separate cleanly without clipping detail.\nDownload the image, with transparency preserved if the source had alpha.",
+        "guidanceTitle": "Getting good monochrome results",
+        "guidance": "Start with the right source. A color photo with strong tonal separation converts better than a flat one, because Rec. 709 weights rely on brightness differences. If the result looks dull, a gentle contrast boost helps more than heavy slider moves. Watch highlights: pushing too far clips bright areas to white and destroys texture.\n\nChoose duotone colors with purpose. A dark shadow and a light highlight give the widest useful range, while similar tones create a subtle tint behind text. Check that transparent regions still show the page background. For print, keep both colors in one color space and proof before a large run.",
+        "exampleTitle": "A newsroom duotone",
+        "exampleLabel": "Example settings",
+        "exampleInput": "Portrait photo, mode Duotone, shadow deep navy, highlight warm cream, contrast plus 20 percent",
+        "exampleOutput": "A portrait where dark jacket folds render navy and the lit background becomes cream, with midtones blended between and hair edges still soft against transparency.",
+        "exampleNote": "Rec. 709 luminance keeps skin and background bright enough to separate, so the duotone reads as tone rather than a flat wash.",
+        "featuresTitle": "What the filter includes",
+        "features": "Rec. 709 luminance::Converts with 0.2126 red, 0.7152 green and 0.0722 blue weights for natural black and white rather than a naive average.\nCustom duotone mapping::Maps shadow and highlight colors across the full tonal range for editorial or brand-specific grades.\nContrast and alpha::Boosts contrast before mapping and preserves transparency, keeping cutouts clean on any background.",
+        "useCasesTitle": "When to use monochrome looks",
+        "useCases": "Editorial portraits::Give a feature story a consistent duotone treatment across several photos.\nBrand overlays::Tint product cutouts to match a palette while keeping transparent edges intact.\nAccessible graphics::Boost contrast in a black and white image so labels stay legible at small sizes.",
+        "mistakesTitle": "Common filter mistakes",
+        "limitsTitle": "Current limits",
+        "mistakes": "Averaging channels::Plain RGB averages flatten the image; Rec. 709 weights keep perceived brightness accurate.\nOverboosting contrast::Extreme settings clip highlights and crush shadows, destroying texture permanently.\nChoosing close duotone colors::Two similar tones produce a muddy wash with little separation or interest.",
+        "limits": "Processing flattens the bitmap, so layer data in source files is not retained.\nVery large images take longer because every pixel is recalculated in the browser.\nDuotone uses a two-color ramp and does not support three or four color gradients.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "Why not just average the red, green and blue channels?::A simple average treats every channel as equally bright, but human vision is most sensitive to green. The Rec. 709 weights of 0.2126 red, 0.7152 green and 0.0722 blue give a grayscale image with a natural balance, keeping foliage bright and blue skies appropriately darker.\nWhat exactly does a duotone do to my photo?::A duotone maps the darkest value to your shadow color and the brightest to your highlight color, blending all tones between them. Underlying detail stays intact because luminance still drives the result. Change either color anytime to explore a different mood without redoing the conversion.\nWill my transparent background survive the filter?::Yes. Alpha is preserved through both grayscale and duotone processing, so transparent areas stay transparent and semi-transparent edges keep their soft antialiasing. That makes the filter safe for logos, cutouts and icons that sit on varied backgrounds. The color transformation touches visible pixels only and never fills transparent regions.\nHow much contrast should I add?::Start low and increase until shadows and midtones separate while highlights hold detail. A small boost near ten to twenty percent often suffices. Too much clips bright areas to white and crushes dark areas to black, and those lost tones cannot be recovered after export.\nIs the image processed on my device?::Yes. Conversion runs entirely in your browser, right from dropping the file to downloading the result. No photo is uploaded, stored or logged, which suits private or client images you cannot send to third parties. It also works offline once the page has fully loaded.",
+        "trustTitle": "About this tool",
+        "trustBody": "Every pixel is transformed in a local canvas, and the source file never leaves your browser. Luminance math and palette mapping follow the values shown on this page, so the result is predictable and reproducible. Nothing is retained after download."
+      }
+    },
+    "gif-frame-extractor": {
+      "title": "GIF & Animated WebP Frame Extractor",
+      "shortDesc": "Extract GIF and animated WebP frames as PNG or JPG, with every-Nth sampling, locally.",
+      "trySample": "Try sample",
+      "privacyRibbon": "Frames are decoded locally and never uploaded to any server.",
+      "seo": {
+        "title": "GIF & Animated WebP Frame Extractor — Free Local",
+        "description": "Extract still frames from animated GIF and WebP files as PNG or JPG. Decode GIF89a local color tables and LZW frames, sample every Nth image, and work locally."
+      },
+      "searchIntents": "Extract a single still frame from an animated GIF\nSave every Nth frame of an animated WebP as PNG\nConvert GIF frames to JPG images for a slideshow",
+      "page": {
+        "byline": "By the Toolpika team · Last updated 09 December 2026",
+        "directAnswer": "The GIF & Animated WebP Frame Extractor decodes an animation and saves individual frames as PNG or JPG files. It reads GIF89a local color tables, applies LZW decoding and disposal rules, handles animated WebP through WebCodecs ImageDecoder, and can sample every Nth frame so long clips stay manageable.",
+        "aboutTitle": "About GIF & Animated WebP Frame Extractor",
+        "contextualLink": "After saving frames, the %%TOOL%% can convert the PNG or JPG stills into other formats.",
+        "whatIsTitle": "What is a frame extractor?",
+        "whatIs": "An animated image is a stack of stills shown in sequence. A GIF89a file stores each frame with its own local color table, an LZW compressed pixel stream, and a delay. A disposal method tells the player what to do with the previous frame before drawing the next. Extracting reverses that into a standalone image.\n\nAnimated WebP is decoded through the browser WebCodecs ImageDecoder interface, which exposes each frame and its duration without a plugin. Our tool reads both formats through one interface, so GIF and WebP behave the same once loaded. Export frames as lossless PNG or smaller JPG.\n\nLong animations create many files. A ten second loop at twenty frames per second is two hundred frames, more than most people need. The every-Nth sampling option keeps only every second, fifth or tenth frame, turning a flood into a tidy set of representative stills. Frame delays are shown so you understand the original timing.",
+        "howToTitle": "How to extract frames from an animation",
+        "howTo": "Load an animated GIF or WebP by picker or drop; decoding stays on your device.\nReview the frame strip, which shows each decoded frame with its delay in milliseconds.\nChoose sampling such as every 1st, 5th or 10th frame to reduce the count.\nPick PNG for lossless stills or JPG for smaller files, then export.\nDownload the images and convert them further with a format tool if needed.",
+        "guidanceTitle": "Understanding disposal and timing",
+        "guidance": "Disposal methods explain why a frame looks incomplete alone. GIF89a can keep the previous image, clear to background, or restore a saved state. Ignoring these rules causes ghosting. Our extractor applies them in order so each still matches what the animation displayed.\n\nUse frame delays to pick a useful sample. If most frames last 100 milliseconds but a few hold for a second, blind sampling skips the important ones. Read the delay column first, then choose an every-Nth value that keeps key poses. PNG preserves crisp lines and flat colors; JPG suits photographic frames where size matters more.",
+        "exampleTitle": "Pulling frames from a looping GIF",
+        "exampleLabel": "Example extraction",
+        "exampleInput": "loop.gif, 48 frames, 83 ms delay each, sampling every 8th frame, PNG output",
+        "exampleOutput": "Six PNG stills showing the start of each stage of the loop, each at the GIF logical screen size, with disposal applied so no previous-frame artifacts remain.",
+        "exampleNote": "At 83 ms per frame the loop runs about four seconds; sampling every eighth frame gives one still per roughly two thirds of a second.",
+        "featuresTitle": "What the extractor supports",
+        "features": "GIF89a decoding::Reads local color tables, expands LZW pixel data and honors disposal methods so every exported frame is complete.\nAnimated WebP support::Uses WebCodecs ImageDecoder to step through WebP frames and read their delays without extra software.\nFlexible sampling::Export every frame or just every Nth one, as lossless PNG or compact JPG, keeping long animations manageable.",
+        "useCasesTitle": "When to extract frames",
+        "useCases": "Build a sprite sheet::Pull clean stills to assemble a sprite atlas for a game or interface.\nMake thumbnails::Grab the strongest frame of a short loop for a video thumbnail or social preview.\nInspect a timeline::Sample frames to check pacing when debugging an animation you produced.",
+        "mistakesTitle": "Common extraction mistakes",
+        "limitsTitle": "Current limits",
+        "mistakes": "Ignoring disposal rules::Without disposal, exported frames show ghost edges and leftover pixels from earlier frames.\nSampling too aggressively::Every tenth frame can skip the few held frames carrying the animation meaning.\nUsing JPG for flat art::JPG smears sharp edges and text, so PNG is better for logos and line work.",
+        "limits": "Only GIF and animated WebP inputs are supported; video files need another tool.\nFrames are exported as separate images, not re-encoded into a new animation.\nVery large frame counts may be limited by available browser memory.",
+        "faqTitle": "Frequently asked questions",
+        "faqs": "What is a GIF local color table?::GIF89a lets each frame carry its own palette, called a local color table, which overrides the global one for that frame. This gives an animation more colors overall. Our extractor reads these tables while expanding LZW pixel data, so each frame decodes with the exact colors it was stored with.\nWhy do some frames look wrong when I export them?::Most often it is disposal. GIF frames can be marked to keep the previous image, clear to background, or restore an earlier saved state. If a decoder skips that instruction, the still contains leftover pixels. Our tool applies disposal in sequence so each saved frame matches what you saw.\nHow does every-Nth sampling help?::A short animation can hold hundreds of frames, and saving all is rarely useful. Sampling every fifth or tenth keeps a representative set while cutting the file count sharply. It suits contact sheets and thumbnails. Check delays first so you do not skip a held frame carrying the main point.\nCan I export animated WebP frames as JPG?::Yes. Animated WebP is read through WebCodecs ImageDecoder, and each frame can be saved as JPG or PNG. Choose JPG for photographic frames where a smaller file helps, or PNG for lossless edges and text. Original frame delays are shown so you can judge timing.\nAre my animations uploaded anywhere?::No. The GIF or WebP is decoded entirely in your browser and every frame is produced locally. Nothing is sent, stored or logged, which suits unreleased work or client assets. Close the page and decoded frames are discarded; download only the stills you actually need.",
+        "trustTitle": "About this tool",
+        "trustBody": "Decoding happens in the browser from load to export. GIF tables, LZW streams and disposal rules are processed locally, as are WebP frames via WebCodecs. No copy is retained after you leave."
+      }
+    }
+  },
+  "reference": {
+    "image-metadata-viewer": {
+      "question": "How can I read EXIF, IPTC, XMP and DPI inside an image without uploading it?",
+      "quickAnswer": "Toolpika's inspector parses your file locally and lists every binary tag block it finds. You get EXIF camera and GPS fields, IPTC captions, XMP edit history, plus color depth, megapixels, aspect ratio and print size from the DPI tag or PNG pHYs chunk. Nothing is uploaded.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Formats", "JPEG APP1 EXIF, IPTC, XMP, PNG pHYs, WebP and TIFF"],
+          ["Technical readouts", "Dimensions, megapixels, aspect ratio, 8 bit color depth, DPI and print size"],
+          ["Privacy", "Local parsing with no upload, storage or logging"]
+        ]
+      },
+      "faqs": [
+        {"question": "What is the difference between EXIF, IPTC and XMP?", "answer": "EXIF is camera data such as shutter speed, ISO and GPS, usually in a JPEG APP1 marker. IPTC is a legacy standard for captions and credits. XMP is a modern XML block for rights and edit history. Our viewer reads all three and shows them separately."},
+        {"question": "Does changing DPI change the pixels in my image?", "answer": "No. DPI is a stored hint that tells a printer how large to render a fixed pixel grid. A 1500 pixel image tagged 300 DPI prints at five inches; at 72 DPI it prints near twenty one inches. More sharpness requires more pixels, not a bigger number."},
+        {"question": "Why does my PNG show a pHYs chunk instead of EXIF?", "answer": "PNG stores physical pixel dimensions and DPI in a dedicated pHYs chunk rather than the EXIF APP1 marker JPEG uses. Many PNGs also carry tEXt or iTXt chunks for plain text. Our inspector reads pHYs directly and reports the same DPI and print size figures."},
+        {"question": "Can I see who edited a photo and when?", "answer": "Sometimes. XMP blocks record software names, edit timestamps and history, while IPTC carries creator and copyright fields. EXIF holds the capture date and a separate modification date. These records are only as honest as the software that wrote them, so treat them only as clues."},
+        {"question": "Is it safe to inspect private photos here?", "answer": "Yes. The file is read locally in your browser and never uploaded, so GPS coordinates and copyright text stay on your device. Nothing is logged after you close the page. If you find sensitive fields, strip them from a copy before sharing the image publicly."}
+      ]
+    },
+    "placeholder-image-generator": {
+      "question": "How do I make a labelled placeholder image at a social or square size without a design app?",
+      "quickAnswer": "Pick a preset such as 1200 by 630, 1080 by 1080 or 800 by 600, add your label and sRGB colors, and download a PNG, WebP or SVG. You can also copy the image as a data URL for inline use. Drawing happens locally in your browser, so nothing is uploaded.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Presets", "1200 by 630 Open Graph card, 1080 by 1080 square, 800 by 600 classic"],
+          ["Formats", "PNG, WebP, SVG plus a copyable inline data URL"],
+          ["Colors", "sRGB palette with separate background and label colors"]
+        ]
+      },
+      "faqs": [
+        {"question": "What size should a social media placeholder be?", "answer": "Use 1200 by 630 pixels for link preview cards, the ratio most social networks and messaging apps recommend. For square feed posts, 1080 by 1080 is the common standard. Our presets lock these dimensions so your layout keeps the correct aspect ratio when the real image replaces the placeholder."},
+        {"question": "Which export format should I choose?", "answer": "Choose PNG for lossless text and flat colors, WebP for a smaller file on repeated loads, and SVG when you may resize or recolor later. All three are available here, and colors are set in sRGB so the preview closely matches what browsers render on screen."},
+        {"question": "What is a data URL and why would I use one?", "answer": "A data URL embeds the whole image inside a text string, so you can paste it into an HTML tag or CSS background without hosting a separate file. It suits quick mockups and self-contained demos. For production sites a real SVG or WebP file is easier to cache."},
+        {"question": "Can I use my brand colors?", "answer": "Yes. Set both the background and label colors from an sRGB palette, the color space used across the web. Pick a pair with strong contrast so the label stays legible in light and dark themes. Note the hex values and reuse them when the final artwork is produced."},
+        {"question": "Is my placeholder uploaded anywhere?", "answer": "No. The image is drawn locally in your browser and the download is generated on your device. Nothing is uploaded, stored or logged, which makes it safe for confidential project names or internal labels. Once you close the page, the placeholder and its settings are gone."}
+      ]
+    },
+    "grayscale-duotone": {
+      "question": "How do I convert a photo to Rec. 709 grayscale or a two-color duotone without losing transparency?",
+      "quickAnswer": "Choose grayscale for a natural black and white conversion based on Rec. 709 luminance weights, or pick two colors to map shadows and highlights into a duotone. A contrast control sharpens the tonal range, and alpha is preserved so transparent edges stay clean. All processing is local.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["Grayscale math", "Rec. 709 luminance with 0.2126 red, 0.7152 green and 0.0722 blue weights"],
+          ["Duotone", "Two-color shadow and highlight mapping across the full tonal range"],
+          ["Extras", "Adjustable contrast boost, preserved alpha and fully local browser processing"]
+        ]
+      },
+      "faqs": [
+        {"question": "Why not just average the red, green and blue channels?", "answer": "A simple average treats every channel as equally bright, but human vision is most sensitive to green. The Rec. 709 weights of 0.2126 red, 0.7152 green and 0.0722 blue give a grayscale image with a natural balance, keeping foliage bright and blue skies appropriately darker."},
+        {"question": "What exactly does a duotone do to my photo?", "answer": "A duotone maps the darkest value to your shadow color and the brightest to your highlight color, blending all tones between them. Underlying detail stays intact because luminance still drives the result. Change either color anytime to explore a different mood without redoing the conversion."},
+        {"question": "Will my transparent background survive the filter?", "answer": "Yes. Alpha is preserved through both grayscale and duotone processing, so transparent areas stay transparent and semi-transparent edges keep their soft antialiasing. That makes the filter safe for logos, cutouts and icons that sit on varied backgrounds. The color transformation touches visible pixels only and never fills transparent regions."},
+        {"question": "How much contrast should I add?", "answer": "Start low and increase until shadows and midtones separate while highlights hold detail. A small boost near ten to twenty percent often suffices. Too much clips bright areas to white and crushes dark areas to black, and those lost tones cannot be recovered after export."},
+        {"question": "Is the image processed on my device?", "answer": "Yes. Conversion runs entirely in your browser, right from dropping the file to downloading the result. No photo is uploaded, stored or logged, which suits private or client images you cannot send to third parties. It also works offline once the page has fully loaded."}
+      ]
+    },
+    "gif-frame-extractor": {
+      "question": "How can I save individual frames from an animated GIF or WebP as PNG or JPG?",
+      "quickAnswer": "Load the animation and the tool decodes it locally, handling GIF89a color tables, LZW data and disposal rules, or animated WebP through WebCodecs ImageDecoder. Pick every frame or every Nth frame, then export PNG or JPG stills with their original delays shown alongside each image.",
+      "facts": {
+        "kind": "table",
+        "head": ["Capability", "Detail"],
+        "rows": [
+          ["GIF support", "GIF89a local color tables, LZW decoding, disposal methods and frame delays"],
+          ["WebP support", "Animated WebP frames read via WebCodecs ImageDecoder with timing"],
+          ["Export", "PNG or JPG stills with every-Nth frame sampling, all processed locally"]
+        ]
+      },
+      "faqs": [
+        {"question": "What is a GIF local color table?", "answer": "GIF89a lets each frame carry its own palette, called a local color table, which overrides the global one for that frame. This gives an animation more colors overall. Our extractor reads these tables while expanding LZW pixel data, so each frame decodes with the exact colors it was stored with."},
+        {"question": "Why do some frames look wrong when I export them?", "answer": "Most often it is disposal. GIF frames can be marked to keep the previous image, clear to background, or restore an earlier saved state. If a decoder skips that instruction, the still contains leftover pixels. Our tool applies disposal in sequence so each saved frame matches what you saw."},
+        {"question": "How does every-Nth sampling help?", "answer": "A short animation can hold hundreds of frames, and saving all is rarely useful. Sampling every fifth or tenth keeps a representative set while cutting the file count sharply. It suits contact sheets and thumbnails. Check delays first so you do not skip a held frame carrying the main point."},
+        {"question": "Can I export animated WebP frames as JPG?", "answer": "Yes. Animated WebP is read through WebCodecs ImageDecoder, and each frame can be saved as JPG or PNG. Choose JPG for photographic frames where a smaller file helps, or PNG for lossless edges and text. Original frame delays are shown so you can judge timing."},
+        {"question": "Are my animations uploaded anywhere?", "answer": "No. The GIF or WebP is decoded entirely in your browser and every frame is produced locally. Nothing is sent, stored or logged, which suits unreleased work or client assets. Close the page and decoded frames are discarded; download only the stills you actually need."}
+      ]
+    }
+  }
+}

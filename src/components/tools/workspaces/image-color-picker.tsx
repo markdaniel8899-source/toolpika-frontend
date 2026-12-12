@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton, ToolBadge, ToolPane, ToolShell, selectClassName } from "../workspace-ui";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import ColorPicker from "./color-picker";
 import {
   ACCEPTED_TYPES,
   DEFAULT_PALETTE_SIZE,
@@ -47,6 +48,13 @@ interface PickedColor {
 }
 
 type ColorErrorCode = "unsupported" | "tooLarge" | "decodeFailed" | "sampleFailed";
+
+/** Turn a `#rrggbb` string into the channels the value fields show. */
+function hexToRgb(hex: string): Rgb {
+  const parsed = Number.parseInt(hex.replace("#", ""), 16);
+  if (!Number.isFinite(parsed)) return { r: 0, g: 0, b: 0 };
+  return { r: (parsed >> 16) & 255, g: (parsed >> 8) & 255, b: parsed & 255 };
+}
 
 async function decodeSource(file: File, url: string): Promise<DecodedImage> {
   if (typeof globalThis.createImageBitmap === "function") {
@@ -312,21 +320,21 @@ export default function ImageColorPicker() {
             className="sr-only"
             onChange={(event) => void handleFile(event.target.files?.[0], Number(count) || DEFAULT_PALETTE_SIZE)}
           />
-          <div className="tp-image-stage" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
+          <div className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden" data-dragging={dragging ? "true" : undefined} {...dropHandlers}>
             {!loaded ? (
-              <label className="tp-image-stage-drop" htmlFor="color-stage-file">
-                <Upload aria-hidden="true" />
-                <strong>{t("dropImageHere")}</strong>
-                <small>PNG, JPEG, WebP or SVG</small>
-                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-              </label>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint="PNG, JPEG, WebP or SVG"
+                onFile={(file) => void handleFile(file, Number(count) || DEFAULT_PALETTE_SIZE)}
+              />
             ) : (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={loaded.url}
                   alt={tw("image-color-picker.previewAlt")}
-                  className="cursor-crosshair"
+                  className="max-w-full max-h-full object-contain cursor-crosshair"
                   onPointerMove={pickAt}
                   onPointerDown={pickAt}
                   onPointerLeave={() => setLoupe(null)}
@@ -377,6 +385,17 @@ export default function ImageColorPicker() {
                 />
               ))
               : Array.from({ length: 6 }, (_, index) => <span key={index} className="tp-image-swatch is-empty" aria-hidden="true" />)}
+          </div>
+
+          <div className="mt-4">
+            <ColorPicker
+              label="Custom color"
+              value={activeHex}
+              onChange={(value) => {
+                const rgb = hexToRgb(value);
+                setSelected({ hex: rgbToHex(rgb), rgb, hsl: rgbToHsl(rgb) });
+              }}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">

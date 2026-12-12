@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { inter } from "@/lib/fonts";
+import { fontVariables } from "@/lib/fonts";
 import { ThemeScript } from "@/components/theme-script";
 import { adminMessages } from "@/lib/admin/messages";
 import "@/app/globals.css";
@@ -51,7 +51,7 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" style={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>

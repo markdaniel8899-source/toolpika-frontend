@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Download, LoaderCircle, Lock, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolBadge, ToolPane, ToolShell, selectClassName, usePersistedOptions } from "../workspace-ui";
-import { ImageMeta, ImagePill } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePill } from "../image-workspace-ui";
 import {
   ACCEPTED_TYPES,
   MAX_CANVAS_SIDE,
@@ -362,7 +362,7 @@ export default function ImageResizer() {
             onChange={(event) => void loadFile(event.target.files?.[0])}
           />
           <div
-            className="tp-image-stage"
+            className="tp-image-stage h-[380px] sm:h-[420px] w-full flex items-center justify-center overflow-hidden"
             data-dragging={dragging ? "true" : undefined}
             onDragOver={(event) => {
               event.preventDefault();
@@ -376,18 +376,18 @@ export default function ImageResizer() {
             }}
           >
             {!loaded ? (
-              <label className="tp-image-stage-drop" htmlFor="resize-stage-file">
-                <span className="tp-image-stage-badge">{t("batchMode")}</span>
-                <Upload aria-hidden="true" />
-                <strong>{t("dropImageHere")}</strong>
-                <small>PNG, JPEG, WebP or SVG</small>
-                <span className="tp-tool-drop-btn">{t("chooseImage")}</span>
-              </label>
+              <ImageDrop
+                inputRef={fileInputRef}
+                title={t("dropImageHere")}
+                hint="PNG, JPEG, WebP or SVG"
+                badge={t("batchMode")}
+                onFile={(file) => void loadFile(file)}
+              />
             ) : busy ? (
               <div className="tp-image-empty"><LoaderCircle aria-hidden="true" />{tw("image-resizer.processing")}</div>
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={output?.url ?? loaded.url} alt={tw("image-resizer.previewAlt")} />
+              <img src={output?.url ?? loaded.url} alt={tw("image-resizer.previewAlt")} className="max-w-full max-h-full object-contain" />
             )}
           </div>
 

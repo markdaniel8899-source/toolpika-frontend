@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Check, Divider, Group, MiniBtn, Seg, Stat, Toolbar } from "./converter-ui";
 import { DatePartsPicker } from "@/components/tools/workspace-ui";
 import { cmykRgb, contrast, fmt, frac, hexToRgb, hslRgb, mix, num, oklchRgb, parseQty, rgbCmyk, rgbHex, rgbHsl, rgbOklch, type RGB } from "./converter-utils";
+import ColorPicker from "./color-picker";
 import type { ToolDef } from "./converter-tools-a";
 
 const TOOLS: Record<string, ToolDef> = {
@@ -40,7 +41,13 @@ const TOOLS: Record<string, ToolDef> = {
       return (
         <div className="tp-conv-build">
           <div className="tp-conv-build-pane">
-            <div className="tp-conv-field"><label className="tp-conv-label">Pick a color</label><input type="color" value={hex.toLowerCase()} onChange={(e) => { c.setOpt("fmt", "hexIn"); c.set("hexIn", e.target.value.toUpperCase()); }} className="tp-conv-color" /></div>
+            <div className="tp-conv-field">
+              <span className="tp-conv-label">Pick a color</span>
+              <ColorPicker
+                value={hex}
+                onChange={(value) => { c.setOpt("fmt", "hexIn"); c.set("hexIn", value.toUpperCase()); }}
+              />
+            </div>
             <div className="tp-conv-field"><label className="tp-conv-label">Hue</label><input type="range" min="0" max="360" value={hsl[0]} onChange={(e) => { const h = rgbHsl(rgb); const next = hslRgb(Number(e.target.value), h[1], h[2]); c.setOpt("fmt", "hexIn"); c.set("hexIn", rgbHex(next)); }} className="tp-conv-range" /></div>
             <div className="tp-conv-swatch" style={{ background: hex }}><span className="tp-conv-contrast">{grade} {ratio.toFixed(1)}:1</span></div>
             <div className="tp-conv-section-gap"><div className="tp-conv-section-head"><h4>Tints &amp; Shades</h4></div></div>

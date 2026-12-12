@@ -52,6 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/about",
       "/privacy",
       "/terms",
+      "/disclaimer",
+      "/cookie-policy",
       "/contact",
       ...indexableCategories.map(
         (category) => `/category/${category.slug}`,

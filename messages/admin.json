@@ -37,7 +37,7 @@
     "none": "Nothing here yet.",
     "error": "We couldn't save that. Please try again.",
     "errorMissingFields": "Fill in every required field before saving.",
-    "errorSlug": "Use lowercase letters, numbers and dashes only — for example, my-tool.",
+    "errorSlug": "Use lowercase letters, numbers and dashes only, for example, my-tool.",
     "saved": "Changes saved.",
     "confirmDelete": "Delete this permanently? This cannot be undone.",
     "actions": "Actions",
@@ -211,7 +211,7 @@
   },
   "analytics": {
     "title": "Analytics",
-    "subtitle": "Numbers based on recorded data — nothing is tracked about visitors.",
+    "subtitle": "Numbers based on recorded data, nothing is tracked about visitors.",
     "viewsOverTime": "Views over time",
     "viewsOverTimeEmpty": "No article views recorded yet.",
     "chartValuesCaption": "Recorded values",

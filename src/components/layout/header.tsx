@@ -191,7 +191,7 @@ export function Header({ tools = EMPTY_TOOLS }: { tools?: Tool[] }) {
                           <span className="tp-nav-mega-cat-icon">
                             <LayoutGrid className="tp-icon" aria-hidden="true" />
                           </span>
-                          <span className="tp-nav-mega-cat-label">{t("tools")}</span>
+                          <span className="tp-nav-mega-cat-label">{t.has("allTools") ? t("allTools") : "All Tools"}</span>
                           <span className="tp-nav-mega-cat-count" aria-hidden="true">
                             {allTools.length}
                           </span>

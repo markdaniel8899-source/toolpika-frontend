@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/alternates";
+import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { SecondaryPage } from "@/components/layout/secondary-page";
-import { Reveal } from "@/components/ui/reveal";
-import { JsonLdScripts } from "@/components/seo/json-ld";
+import { PolicyPage, type PolicySection } from "@/components/layout/policy-page";
 import { buildWebPageSchemas } from "@/lib/seo/json-ld";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -30,35 +29,116 @@ export default async function PrivacyPage({ params }: LocalePageProps) {
     description: t("description"),
   });
 
+  const sections: PolicySection[] = [
+    {
+      id: "files",
+      title: t("filesTitle"),
+      content: (
+        <>
+          <p>{t("filesBody")}</p>
+          <ul>
+            <li>{t("filesList1")}</li>
+            <li>{t("filesList2")}</li>
+            <li>{t("filesList3")}</li>
+          </ul>
+        </>
+      ),
+      callout: <strong>{t("filesGuarantee")}</strong>,
+    },
+    {
+      id: "information",
+      title: t("dataTitle"),
+      content: (
+        <>
+          <p>{t("dataBody")}</p>
+          <ul>
+            <li>{t("dataList1")}</li>
+            <li>{t("dataList2")}</li>
+            <li>{t("dataList3")}</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "advertising",
+      title: t("adsTitle"),
+      content: (
+        <>
+          <p>{t("adsBody")}</p>
+          <p>{t("adsBody2")}</p>
+        </>
+      ),
+    },
+    {
+      id: "analytics",
+      title: t("analyticsTitle"),
+      content: <p>{t("analyticsBody")}</p>,
+    },
+    {
+      id: "cookies",
+      title: t("cookiesTitle"),
+      content: (
+        <>
+          <p>{t("cookiesBody")}</p>
+          <p>{t("adsOptOutBody")}</p>
+          <ul>
+            <li>
+              <a href="https://google.com" target="_blank" rel="noopener noreferrer" className="tp-text-link">
+                {t("googleSettingsLabel")}
+                <ExternalLink className="tp-icon" aria-hidden="true" />
+              </a>
+            </li>
+            <li>
+              <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" className="tp-text-link">
+                {t("aboutadsLabel")}
+                <ExternalLink className="tp-icon" aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "rights",
+      title: t("rightsTitle"),
+      content: (
+        <>
+          <p>{t("rightsBody")}</p>
+          <ul>
+            <li>{t("rightsList1")}</li>
+            <li>{t("rightsList2")}</li>
+            <li>{t("rightsList3")}</li>
+            <li>{t("rightsList4")}</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "children",
+      title: t("childrenTitle"),
+      content: <p>{t("childrenBody")}</p>,
+    },
+    {
+      id: "contact",
+      title: t("contactTitle"),
+      content: <p>{t("contactBody")}</p>,
+    },
+    {
+      id: "changes",
+      title: t("changesTitle"),
+      content: <p>{t("changesBody")}</p>,
+    },
+  ];
+
   return (
-    <SecondaryPage>
-      <JsonLdScripts schemas={schemas} />
-      <Reveal>
-        <p className="tp-atlas-eyebrow">{t("eyebrow")}</p>
-        <h1 className="tp-atlas-title">{t("title")}</h1>
-        <p className="tp-atlas-date">{t("updated")}</p>
-        <p className="tp-atlas-lead">{t("description")}</p>
-      </Reveal>
-
-      <Reveal className="tp-atlas-section">
-        <h2 className="tp-atlas-h2">{t("filesTitle")}</h2>
-        <p className="tp-atlas-p">{t("filesBody")}</p>
-      </Reveal>
-
-      <Reveal className="tp-atlas-section">
-        <h2 className="tp-atlas-h2">{t("dataTitle")}</h2>
-        <p className="tp-atlas-p">{t("dataBody")}</p>
-        <ul className="tp-atlas-list">
-          <li>{t("dataList1")}</li>
-          <li>{t("dataList2")}</li>
-          <li>{t("dataList3")}</li>
-        </ul>
-      </Reveal>
-
-      <Reveal className="tp-atlas-section">
-        <h2 className="tp-atlas-h2">{t("cookiesTitle")}</h2>
-        <p className="tp-atlas-p">{t("cookiesBody")}</p>
-      </Reveal>
-    </SecondaryPage>
+    <PolicyPage
+      locale={locale}
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      updated={t("updated")}
+      lead={t("description")}
+      sections={sections}
+      schemas={schemas}
+    />
   );
 }

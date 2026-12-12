@@ -7,6 +7,7 @@ import { SearchBar } from "@/components/tools/search-bar";
 import { ToolCard } from "@/components/tools/tool-card";
 import { HeroDemo } from "@/components/hero/HeroDemo";
 import { PillCta } from "@/components/ui/pill-cta";
+import CategoryCardCarousel, { type CarouselCategory } from "@/components/home/category-carousel";
 import {
   categories,
   categoryKey,
@@ -23,6 +24,16 @@ type LocalePageProps = {
   params: Promise<{ locale: string }>;
 };
 
+const CATEGORY_ICON_NAMES: Record<string, string> = {
+  text: "FileText",
+  image: "Image",
+  file: "FileText",
+  code: "Code",
+  converter: "LayoutGrid",
+  security: "Shield",
+  calculator: "Calculator",
+};
+
 export default async function HomePage({ params }: LocalePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
@@ -30,6 +41,18 @@ export default async function HomePage({ params }: LocalePageProps) {
   const tMeta = await getTranslations({ locale, namespace: "meta" });
   const tools = await getVisibleTools();
   const featuredTools = tools.slice(0, 4);
+  // The remaining full-size category cards scroll together; new categories
+  // appended to the registry join this rail automatically.
+  const bigCarouselCategories: CarouselCategory[] = categories.slice(3).map((category) => {
+    const count = tools.filter((tool) => tool.category === category.slug).length;
+    return {
+      slug: category.slug,
+      label: tTools(categoryKey(category.slug)),
+      description: t(`categoryDescriptions.${category.slug}`),
+      icon: CATEGORY_ICON_NAMES[category.slug] ?? "LayoutGrid",
+      countLabel: t("categoryCount", { count }),
+    };
+  });
   const siteUrl = getSiteUrl();
   const schemas = buildToolListSchemas({
     locale,
@@ -119,7 +142,7 @@ export default async function HomePage({ params }: LocalePageProps) {
           </div>
 
           <div className="tp-category-grid">
-            {categories.map((category, index) => {
+            {categories.slice(0, 3).map((category, index) => {
               const categoryTools = tools.filter((tool) => tool.category === category.slug);
               const Icon = category.Icon as ComponentType<SVGProps<SVGSVGElement>>;
               return (
@@ -168,6 +191,7 @@ export default async function HomePage({ params }: LocalePageProps) {
             })}
           </div>
         </div>
+        <CategoryCardCarousel items={bigCarouselCategories} label={t("findByCategory")} />
       </section>
 
       {/* Philosophy — dark in both themes */}
@@ -212,18 +236,16 @@ export default async function HomePage({ params }: LocalePageProps) {
       </section>
 
       {/* Request CTA */}
-      <section className="tp-cta-band" id="request">
-        <div className="tp-container tp-cta">
-          <div className="tp-cta-inner">
-          <div>
-            <p className="tp-eyebrow">{t("requestEyebrow")}</p>
-            <h2>{t("requestTitle")}</h2>
-          </div>
-            <div className="tp-request-cta-row">
-              <p style={{ maxWidth: 360, margin: 0, lineHeight: 1.6 }}>
-                {t("requestSubtitle")}
-              </p>
-              <PillCta href="/request">{t("requestCTA")}</PillCta>
+      <section className="tp-request-band" id="request">
+        <div className="tp-container">
+          <div className="tp-request-inner">
+            <h2 className="tp-request-heading">{t("requestTitle")}</h2>
+            <div className="tp-request-action-group">
+              <p className="tp-eyebrow">{t("requestEyebrow")}</p>
+              <p className="tp-request-lede">{t("requestSubtitle")}</p>
+              <PillCta href="/request" size="lg" className="tp-request-action">
+                {t("requestCTA")}
+              </PillCta>
             </div>
           </div>
         </div>

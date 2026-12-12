@@ -102,6 +102,39 @@ const LinePrefixSuffix = dynamic(() => import("./workspaces/line-prefix-suffix")
 const GpaCalculator = dynamic(() => import("./workspaces/gpa-calculator"), { loading });
 const RoiCalculator = dynamic(() => import("./workspaces/roi-calculator"), { loading });
 const TimezoneConverter = dynamic(() => import("./workspaces/timezone-converter"), { loading });
+const ImageWatermark = dynamic(() => import("./workspaces/image-watermark"), { loading });
+const ImageBlurRedact = dynamic(() => import("./workspaces/image-blur-redact"), { loading });
+const PhotoFilters = dynamic(() => import("./workspaces/photo-filters"), { loading });
+const ImageRotateFlip = dynamic(() => import("./workspaces/image-rotate-flip"), { loading });
+const ImageCollageMaker = dynamic(() => import("./workspaces/image-collage-maker"), { loading });
+const MemeGenerator = dynamic(() => import("./workspaces/meme-generator"), { loading });
+const FaviconGenerator = dynamic(() => import("./workspaces/favicon-generator"), { loading });
+const SvgToPng = dynamic(() => import("./workspaces/svg-to-png"), { loading });
+const SvgToJpg = dynamic(() => import("./workspaces/svg-to-jpg"), { loading });
+const SvgToWebp = dynamic(() => import("./workspaces/svg-to-webp"), { loading });
+const HeicToJpg = dynamic(() => import("./workspaces/heic-to-jpg"), { loading });
+const HeicToPng = dynamic(() => import("./workspaces/heic-to-png"), { loading });
+const ImageUpscaler = dynamic(() => import("./workspaces/image-upscaler"), { loading });
+const ImageFrameMockup = dynamic(() => import("./workspaces/image-frame-mockup"), { loading });
+const ImageGridSplitter = dynamic(() => import("./workspaces/image-grid-splitter"), { loading });
+const ImageMetadataViewer = dynamic(() => import("./workspaces/image-metadata-viewer"), { loading });
+const PlaceholderImageGenerator = dynamic(() => import("./workspaces/placeholder-image-generator"), { loading });
+const GrayscaleDuotone = dynamic(() => import("./workspaces/grayscale-duotone"), { loading });
+const GifFrameExtractor = dynamic(() => import("./workspaces/gif-frame-extractor"), { loading });
+const PdfMerger = dynamic(() => import("./workspaces/pdf-merger"), { loading });
+const PdfSplitter = dynamic(() => import("./workspaces/pdf-splitter"), { loading });
+const PdfCompressor = dynamic(() => import("./workspaces/pdf-compressor"), { loading });
+const PdfToJpg = dynamic(() => import("./workspaces/pdf-to-jpg"), { loading });
+const PdfToPng = dynamic(() => import("./workspaces/pdf-to-png"), { loading });
+const JpgToPdf = dynamic(() => import("./workspaces/jpg-to-pdf"), { loading });
+const PdfRotatePages = dynamic(() => import("./workspaces/pdf-rotate-pages"), { loading });
+const PdfDeleteReorder = dynamic(() => import("./workspaces/pdf-delete-reorder"), { loading });
+const PdfWatermark = dynamic(() => import("./workspaces/pdf-watermark"), { loading });
+const PdfPageNumbers = dynamic(() => import("./workspaces/pdf-page-numbers"), { loading });
+const PdfProtectPassword = dynamic(() => import("./workspaces/pdf-protect-password"), { loading });
+const PdfUnlock = dynamic(() => import("./workspaces/pdf-unlock"), { loading });
+const PdfMetadataEditor = dynamic(() => import("./workspaces/pdf-metadata-editor"), { loading });
+const PdfTextExtractor = dynamic(() => import("./workspaces/pdf-text-extractor"), { loading });
 
 const WORKSPACES = {
   "word-counter": WordCounter,
@@ -168,6 +201,39 @@ const WORKSPACES = {
   "gpa-calculator": GpaCalculator,
   "roi-calculator": RoiCalculator,
   "timezone-converter": TimezoneConverter,
+  "image-watermark": ImageWatermark,
+  "image-blur-redact": ImageBlurRedact,
+  "photo-filters": PhotoFilters,
+  "image-rotate-flip": ImageRotateFlip,
+  "image-collage-maker": ImageCollageMaker,
+  "meme-generator": MemeGenerator,
+  "favicon-generator": FaviconGenerator,
+  "svg-to-png": SvgToPng,
+  "svg-to-jpg": SvgToJpg,
+  "svg-to-webp": SvgToWebp,
+  "heic-to-jpg": HeicToJpg,
+  "heic-to-png": HeicToPng,
+  "image-upscaler": ImageUpscaler,
+  "image-frame-mockup": ImageFrameMockup,
+  "image-grid-splitter": ImageGridSplitter,
+  "image-metadata-viewer": ImageMetadataViewer,
+  "placeholder-image-generator": PlaceholderImageGenerator,
+  "grayscale-duotone": GrayscaleDuotone,
+  "gif-frame-extractor": GifFrameExtractor,
+  "pdf-merger": PdfMerger,
+  "pdf-splitter": PdfSplitter,
+  "pdf-compressor": PdfCompressor,
+  "pdf-to-jpg": PdfToJpg,
+  "pdf-to-png": PdfToPng,
+  "jpg-to-pdf": JpgToPdf,
+  "pdf-rotate-pages": PdfRotatePages,
+  "pdf-delete-reorder": PdfDeleteReorder,
+  "pdf-watermark": PdfWatermark,
+  "pdf-page-numbers": PdfPageNumbers,
+  "pdf-protect-password": PdfProtectPassword,
+  "pdf-unlock": PdfUnlock,
+  "pdf-metadata-editor": PdfMetadataEditor,
+  "pdf-text-extractor": PdfTextExtractor,
 } as const;
 
 const CODE_SLUGS = new Set([

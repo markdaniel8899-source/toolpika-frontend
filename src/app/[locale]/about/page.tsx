@@ -40,7 +40,7 @@ export default async function AboutPage({ params }: LocalePageProps) {
   ];
 
   return (
-    <SecondaryPage wide>
+    <SecondaryPage wide className="tp-about-page">
       <JsonLdScripts schemas={schemas} />
       <Reveal>
         <p className="tp-atlas-eyebrow">{t("eyebrow")}</p>
@@ -78,6 +78,23 @@ export default async function AboutPage({ params }: LocalePageProps) {
           <h2 className="tp-atlas-h2" style={{ marginTop: 16 }}>{t("storyTitle")}</h2>
           <p className="tp-atlas-p">{t("storyBody1")}</p>
           <p className="tp-atlas-p">{t("storyBody2")}</p>
+        </Reveal>
+      </section>
+
+      <section className="tp-atlas-section">
+        <Reveal>
+          <p className="tp-atlas-eyebrow">{t("standardsEyebrow")}</p>
+          <h2 className="tp-atlas-h2" style={{ marginTop: 16 }}>{t("standardsTitle")}</h2>
+          <div className="tp-atlas-grid">
+            <div className="tp-atlas-tile">
+              <h3>{t("standardsApiTitle")}</h3>
+              <p>{t("standardsApiBody")}</p>
+            </div>
+            <div className="tp-atlas-tile">
+              <h3>{t("standardsEditorialTitle")}</h3>
+              <p>{t("standardsEditorialBody")}</p>
+            </div>
+          </div>
         </Reveal>
       </section>
 

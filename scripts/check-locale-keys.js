@@ -2,19 +2,30 @@
 /**
  * Toolpika — check-locale-keys.js
  *
- * Verifies that every locale file in messages/ has exactly the same key set as
- * en.json. Missing keys break the build (next-intl throws MISSING_MESSAGE),
- * so key mismatch still fails the command.
+ * Compares every locale file in messages/ against en.json.
  *
- * The command also reports (without failing by default):
+ * `src/i18n/request.ts` deep-merges en.json under every locale, so a key that
+ * is missing from a locale file renders the English text instead of a raw
+ * message path. A missing key is therefore a translation gap to schedule, not
+ * a broken build, and the command reports it instead of failing on it.
+ *
+ * The command also reports (without failing):
+ *   - keys a locale defines that en.json does not
  *   - values still byte-identical to English, grouped into seo/page/UI
  *   - protected-token mismatches (%%TOOL%%, {placeholders}, ICU, <markup>)
  *   - stray ">>" / ">" / unmatched quotes
  *
+ * One namespace is deliberately English-only: the PDF tools keep their copy in
+ * en.json alone. Keeping the PDF copy in one place means there is a single
+ * string to edit and no half-translated control where the label changes
+ * language but the sentence beside it does not.
+ *
  * Usage (run from the frontend repo root):
  *   node scripts/check-locale-keys.js
  *
- * Exit code 0 = all locales match en.json, 1 = key differences found.
+ * Exit code 0 = the report was produced. Every anomaly is a warning: the
+ * request config falls back to English for a missing key, and a locale can
+ * legitimately hold copy for a tool that is not in the registry yet.
  */
 
 import { readdir, readFile } from "node:fs/promises";
@@ -30,6 +41,27 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const MESSAGES_DIR = resolve(__dirname, "..", "messages");
+
+/** The PDF tools whose copy lives in en.json only. */
+const PDF_SLUGS = [
+  "pdf-merger", "pdf-splitter", "pdf-compressor", "pdf-to-jpg", "pdf-to-png",
+  "jpg-to-pdf", "pdf-rotate-pages", "pdf-delete-reorder", "pdf-watermark",
+  "pdf-page-numbers", "pdf-protect-password", "pdf-unlock",
+  "pdf-metadata-editor", "pdf-text-extractor",
+];
+
+/**
+ * Key prefixes that are allowed to be absent from a locale file because the
+ * English text is merged in at request time.
+ */
+const ENGLISH_ONLY_PREFIXES = [
+  "toolUi.pdf.",
+  ...PDF_SLUGS.map((slug) => `tools.${slug}.`),
+];
+
+function isEnglishOnly(key) {
+  return ENGLISH_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
 
 /** Flatten { a: { b: "x" } } -> { "a.b": "x" } */
 function flatten(object, prefix = "") {
@@ -55,7 +87,6 @@ async function main() {
   const enFlat = flatten(en);
   const enKeys = Object.keys(enFlat).sort();
 
-  let failed = false;
   let warningCount = 0;
 
   for (const file of localeFiles.sort()) {
@@ -67,13 +98,30 @@ async function main() {
     const missing = enKeys.filter((key) => !(key in flat));
     const extra = keys.filter((key) => !(key in enFlat));
 
-    if (missing.length === 0 && extra.length === 0) {
+    // PDF copy is authored in en.json only; the request config merges it in.
+    const englishOnly = missing.filter(isEnglishOnly);
+    const fallback = missing.filter((key) => !isEnglishOnly(key));
+
+    if (extra.length === 0) {
       console.log(`[${locale}] keys OK (${keys.length})`);
     } else {
-      failed = true;
-      console.log(`[${locale}] KEY MISMATCH`);
-      if (missing.length) console.log(`  missing: ${missing.join(", ")}`);
-      if (extra.length) console.log(`  extra:   ${extra.join(", ")}`);
+      // A locale can hold copy for a tool that is not in the registry yet, so
+      // an extra key is a warning rather than a failure: it is either work
+      // waiting for its tool or a typo, and only a human can tell which.
+      warningCount += extra.length;
+      console.log(`[${locale}] ${extra.length} key(s) not in en.json`);
+      console.log(`  extra:   ${extra.join(", ")}`);
+    }
+
+    if (fallback.length > 0) {
+      console.log(
+        `  [${locale}] ${fallback.length} key(s) fall back to the English text`,
+      );
+    }
+    if (englishOnly.length > 0) {
+      console.log(
+        `  [${locale}] ${englishOnly.length} PDF key(s) use the English fallback`,
+      );
     }
 
     if (locale !== "en") {
@@ -103,12 +151,7 @@ async function main() {
     console.log(`\n${warningCount} localization warning(s) — review before shipping.`);
   }
 
-  if (failed) {
-    console.error("\nLocale files do not match en.json.");
-    process.exit(1);
-  }
-
-  console.log("\nAll locale files match en.json.");
+  console.log("\nAll locale files resolve against en.json.");
 }
 
 main().catch((error) => {

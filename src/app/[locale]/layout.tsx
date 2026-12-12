@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/site-url";
 import { buildSiteSchemas } from "@/lib/seo/json-ld";
 import { JsonLdScripts } from "@/components/seo/json-ld";
-import { inter, display, jakarta } from "@/lib/fonts";
+import { fontVariables } from "@/lib/fonts";
 import { ThemeScript } from "@/components/theme-script";
 import { SiteMotion } from "@/components/site-motion";
 import { SiteTransitions } from "@/components/site-transitions";
@@ -89,7 +89,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${inter.variable} ${jakarta.variable} ${display.variable}`}
+      style={fontVariables}
       suppressHydrationWarning
     >
       <head>
