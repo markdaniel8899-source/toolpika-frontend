@@ -418,6 +418,51 @@ export function HeroValue({
   );
 }
 
+/** Currencies offered by the money calculators. */
+export const CALCULATOR_CURRENCIES = [
+  "USD", "EUR", "GBP", "INR", "JPY", "CAD", "AUD", "CNY", "AED", "SAR", "BRL", "CHF", "SGD", "PKR", "NGN",
+] as const;
+
+export type CalculatorCurrency = (typeof CALCULATOR_CURRENCIES)[number];
+
+/** Small currency picker that sits beside the other calculator inputs. */
+export function CurrencySelect({
+  id,
+  label,
+  value,
+  onChange,
+  className,
+}: {
+  id: string;
+  label: string;
+  value: CalculatorCurrency;
+  onChange: (value: CalculatorCurrency) => void;
+  className?: string;
+}) {
+  return (
+    <label className="tp-studio-field" htmlFor={id}>
+      <span className="tp-tool-label">{label}</span>
+      <select
+        id={id}
+        className={className}
+        value={value}
+        onChange={(event) => onChange(event.target.value as CalculatorCurrency)}
+      >
+        {CALCULATOR_CURRENCIES.map((code) => (
+          <option key={code} value={code}>{code}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Keeps a calculator field numeric: digits and a single decimal point only. */
+export function numericInput(value: string): string {
+  const cleaned = value.replace(/[^\d.]/gu, "");
+  const [whole, ...rest] = cleaned.split(".");
+  return rest.length > 0 ? `${whole}.${rest.join("")}` : whole;
+}
+
 /**
  * Compact proportional bar with a legend. Used by cost and margin tools so a
  * breakdown reads as a picture instead of a stack of numbers.

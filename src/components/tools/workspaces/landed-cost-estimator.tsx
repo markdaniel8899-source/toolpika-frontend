@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { Calculator } from "lucide-react";
 import {
   CopyButton,
+  CurrencySelect,
   DownloadButton,
   HeroValue,
   StackBar,
@@ -13,8 +14,10 @@ import {
   ToolField,
   ToolPane,
   ToolShell,
+  numericInput,
   selectClassName,
   useCopyShortcut,
+  type CalculatorCurrency,
 } from "@/components/tools/workspace-ui";
 import { useToolUi } from "./pdf-i18n";
 import {
@@ -41,6 +44,7 @@ export default function LandedCostEstimator() {
     empty: ui.read("emptyHint", "Enter the shipment figures to see the landed unit cost and margin."),
     error: ui.read("errorHint", "Enter every figure as a number, with more than zero units, a selling price and duty and tax rates below 100 percent."),
     result: ui.read("resultLabel", "Landed unit cost"),
+    currency: ui.read("currencyLabel", "Currency"),
     costStackLabel: ui.read("costStackLabel", "Where the unit cost goes"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     units: ui.read("unitsLabel", "Units in shipment"),
@@ -60,9 +64,17 @@ export default function LandedCostEstimator() {
     netProfit: ui.read("netProfitLabel", "Net profit"),
     netMargin: ui.read("netMarginLabel", "Net selling margin"),
     reportTitle: ui.read("reportTitle", "Landed cost report"),
+    unitsPlaceholder: ui.read("unitsPlaceholder", "e.g. 500"),
+    productValuePlaceholder: ui.read("productValuePlaceholder", "e.g. 2500"),
+    freightPlaceholder: ui.read("freightPlaceholder", "e.g. 300"),
+    insurancePlaceholder: ui.read("insurancePlaceholder", "e.g. 50"),
+    dutyPlaceholder: ui.read("dutyPlaceholder", "e.g. 5"),
+    taxPlaceholder: ui.read("taxPlaceholder", "e.g. 10"),
+    sellingPricePlaceholder: ui.read("sellingPricePlaceholder", "e.g. 12.50"),
     formula: ui.read("formulaLabel", "Duty = product value x duty rate. Import tax = (product value + duty + freight + insurance) x tax rate. Landed unit cost = total landed cost / units."),
   }), [ui]);
 
+  const [currency, setCurrency] = useState<CalculatorCurrency>("USD");
   const [units, setUnits] = useState("");
   const [productValue, setProductValue] = useState("");
   const [freight, setFreight] = useState("");
@@ -86,8 +98,8 @@ export default function LandedCostEstimator() {
   const ready = !calculation.error;
 
   const amount = useMemo(
-    () => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    [locale],
+    () => new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    [locale, currency],
   );
   const count = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
@@ -161,12 +173,14 @@ export default function LandedCostEstimator() {
       input={
         <ToolPane id="lc-input-title" title={labels.input}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <CurrencySelect id="lc-currency" label={labels.currency} value={currency} onChange={setCurrency} className={selectClassName} />
             <ToolField label={labels.units} htmlFor="lc-units">
               <input
                 id="lc-units"
                 className={selectClassName}
                 value={units}
-                onChange={(event) => setUnits(event.target.value)}
+                onChange={(event) => setUnits(numericInput(event.target.value))}
+                placeholder={labels.unitsPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -178,7 +192,8 @@ export default function LandedCostEstimator() {
                 id="lc-value"
                 className={selectClassName}
                 value={productValue}
-                onChange={(event) => setProductValue(event.target.value)}
+                onChange={(event) => setProductValue(numericInput(event.target.value))}
+                placeholder={labels.productValuePlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -190,7 +205,8 @@ export default function LandedCostEstimator() {
                 id="lc-freight"
                 className={selectClassName}
                 value={freight}
-                onChange={(event) => setFreight(event.target.value)}
+                onChange={(event) => setFreight(numericInput(event.target.value))}
+                placeholder={labels.freightPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -202,7 +218,8 @@ export default function LandedCostEstimator() {
                 id="lc-insurance"
                 className={selectClassName}
                 value={insurance}
-                onChange={(event) => setInsurance(event.target.value)}
+                onChange={(event) => setInsurance(numericInput(event.target.value))}
+                placeholder={labels.insurancePlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -214,7 +231,8 @@ export default function LandedCostEstimator() {
                 id="lc-duty"
                 className={selectClassName}
                 value={dutyPercent}
-                onChange={(event) => setDutyPercent(event.target.value)}
+                onChange={(event) => setDutyPercent(numericInput(event.target.value))}
+                placeholder={labels.dutyPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -226,7 +244,8 @@ export default function LandedCostEstimator() {
                 id="lc-tax"
                 className={selectClassName}
                 value={taxPercent}
-                onChange={(event) => setTaxPercent(event.target.value)}
+                onChange={(event) => setTaxPercent(numericInput(event.target.value))}
+                placeholder={labels.taxPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -238,7 +257,8 @@ export default function LandedCostEstimator() {
                 id="lc-price"
                 className={selectClassName}
                 value={sellingPricePerUnit}
-                onChange={(event) => setSellingPricePerUnit(event.target.value)}
+                onChange={(event) => setSellingPricePerUnit(numericInput(event.target.value))}
+                placeholder={labels.sellingPricePlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -259,7 +279,11 @@ export default function LandedCostEstimator() {
             <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} hint={errorText || undefined} />
           ) : (
             <div className="flex flex-col gap-4">
-              <HeroValue label={labels.result} value={amount.format(calculation.landedUnitCost)} />
+              <HeroValue
+                label={`${labels.result} · ${currency}`}
+                value={amount.format(calculation.landedUnitCost)}
+                note={`${labels.units}: ${count.format(Number(units))}`}
+              />
               <StackBar
                 label={labels.costStackLabel}
                 segments={[

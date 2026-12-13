@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { Calculator, Plus, Trash2 } from "lucide-react";
 import {
   CopyButton,
+  CurrencySelect,
   DownloadButton,
   HeroValue,
   StackBar,
@@ -13,8 +14,10 @@ import {
   ToolField,
   ToolPane,
   ToolShell,
+  numericInput,
   selectClassName,
   useCopyShortcut,
+  type CalculatorCurrency,
 } from "@/components/tools/workspace-ui";
 import { useToolUi } from "./pdf-i18n";
 import {
@@ -47,6 +50,7 @@ export default function RestaurantFoodCostCalculator() {
     empty: ui.read("emptyHint", "Add ingredients, portions and a menu price to see the food cost."),
     error: ui.read("errorHint", "Add a quantity and unit cost to every ingredient, then enter portions, a menu price and a target below 100 percent."),
     result: ui.read("resultLabel", "Cost per portion"),
+    currency: ui.read("currencyLabel", "Currency"),
     costSplitLabel: ui.read("costSplitLabel", "Cost versus margin per portion"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     ingredient: ui.read("ingredientLabel", "Ingredient"),
@@ -65,10 +69,17 @@ export default function RestaurantFoodCostCalculator() {
     add: ui.read("addIngredientLabel", "Add ingredient"),
     remove: ui.read("removeIngredientLabel", "Remove ingredient"),
     reportTitle: ui.read("reportTitle", "Food cost report"),
+    ingredientPlaceholder: ui.read("ingredientPlaceholder", "e.g. Flour"),
+    quantityPlaceholder: ui.read("quantityPlaceholder", "e.g. 1.5"),
+    unitCostPlaceholder: ui.read("unitCostPlaceholder", "e.g. 2.40"),
+    portionsPlaceholder: ui.read("portionsPlaceholder", "e.g. 12"),
+    menuPricePlaceholder: ui.read("menuPricePlaceholder", "e.g. 18.00"),
+    targetPlaceholder: ui.read("targetPlaceholder", "e.g. 30"),
     formula: ui.read("formulaLabel", "Food cost % = cost per portion / menu price x 100. Recommended price = cost per portion / (target / 100)."),
   }), [ui]);
 
   const [rows, setRows] = useState<FoodCostIngredient[]>(() => [blankRow("row-initial")]);
+  const [currency, setCurrency] = useState<CalculatorCurrency>("USD");
   const [portions, setPortions] = useState("");
   const [menuPrice, setMenuPrice] = useState("");
   const [target, setTarget] = useState("");
@@ -85,8 +96,8 @@ export default function RestaurantFoodCostCalculator() {
   const ready = !calculation.error && calculation.ingredientCount > 0;
 
   const amount = useMemo(
-    () => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    [locale],
+    () => new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    [locale, currency],
   );
   const quantityFormat = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }),
@@ -177,6 +188,7 @@ export default function RestaurantFoodCostCalculator() {
                     className={selectClassName}
                     value={row.name}
                     onChange={(event) => updateRow(row.id, { name: event.target.value })}
+                    placeholder={labels.ingredientPlaceholder}
                     autoComplete="off"
                   />
                 </ToolField>
@@ -185,7 +197,8 @@ export default function RestaurantFoodCostCalculator() {
                     id={`rfc-quantity-${row.id}`}
                     className={selectClassName}
                     value={row.quantity}
-                    onChange={(event) => updateRow(row.id, { quantity: event.target.value })}
+                    onChange={(event) => updateRow(row.id, { quantity: numericInput(event.target.value) })}
+                    placeholder={labels.quantityPlaceholder}
                     inputMode="decimal"
                     autoComplete="off"
                     dir="ltr"
@@ -197,7 +210,8 @@ export default function RestaurantFoodCostCalculator() {
                     id={`rfc-cost-${row.id}`}
                     className={selectClassName}
                     value={row.unitCost}
-                    onChange={(event) => updateRow(row.id, { unitCost: event.target.value })}
+                    onChange={(event) => updateRow(row.id, { unitCost: numericInput(event.target.value) })}
+                    placeholder={labels.unitCostPlaceholder}
                     inputMode="decimal"
                     autoComplete="off"
                     dir="ltr"
@@ -223,13 +237,15 @@ export default function RestaurantFoodCostCalculator() {
             </button>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[140px_repeat(3,minmax(0,1fr))]">
+            <CurrencySelect id="rfc-currency" label={labels.currency} value={currency} onChange={setCurrency} className={selectClassName} />
             <ToolField label={labels.portions} htmlFor="rfc-portions">
               <input
                 id="rfc-portions"
                 className={selectClassName}
                 value={portions}
-                onChange={(event) => setPortions(event.target.value)}
+                onChange={(event) => setPortions(numericInput(event.target.value))}
+                placeholder={labels.portionsPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -241,7 +257,8 @@ export default function RestaurantFoodCostCalculator() {
                 id="rfc-price"
                 className={selectClassName}
                 value={menuPrice}
-                onChange={(event) => setMenuPrice(event.target.value)}
+                onChange={(event) => setMenuPrice(numericInput(event.target.value))}
+                placeholder={labels.menuPricePlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -253,7 +270,8 @@ export default function RestaurantFoodCostCalculator() {
                 id="rfc-target"
                 className={selectClassName}
                 value={target}
-                onChange={(event) => setTarget(event.target.value)}
+                onChange={(event) => setTarget(numericInput(event.target.value))}
+                placeholder={labels.targetPlaceholder}
                 inputMode="decimal"
                 autoComplete="off"
                 dir="ltr"
@@ -273,7 +291,11 @@ export default function RestaurantFoodCostCalculator() {
             <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} hint={errorText || undefined} />
           ) : (
             <div className="flex flex-col gap-4">
-              <HeroValue label={labels.result} value={amount.format(calculation.costPerPortion)} />
+              <HeroValue
+                label={`${labels.result} · ${currency}`}
+                value={amount.format(calculation.costPerPortion)}
+                note={`${labels.portions}: ${quantityFormat.format(Number(portions))}`}
+              />
               <StackBar
                 label={labels.costSplitLabel}
                 segments={[
