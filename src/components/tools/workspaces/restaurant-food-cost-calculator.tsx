@@ -8,7 +8,6 @@ import {
   DownloadButton,
   HeroValue,
   Stat,
-  ToolBadge,
   ToolEmpty,
   ToolField,
   ToolPane,
@@ -46,7 +45,6 @@ export default function RestaurantFoodCostCalculator() {
     download: ui.read("downloadLabel", "Download"),
     empty: ui.read("emptyHint", "Add ingredients, portions and a menu price to see the food cost."),
     error: ui.read("errorHint", "Add a quantity and unit cost to every ingredient, then enter portions, a menu price and a target below 100 percent."),
-    ready: ui.read("statusReady", "Ready"),
     result: ui.read("resultLabel", "Cost per portion"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     ingredient: ui.read("ingredientLabel", "Ingredient"),
@@ -270,13 +268,6 @@ export default function RestaurantFoodCostCalculator() {
           id="rfc-result-title"
           title={labels.output}
           result
-          actions={ready ? <ToolBadge tone="success">{labels.ready}</ToolBadge> : undefined}
-          footer={ready ? (
-            <div className="flex flex-wrap gap-2">
-              <CopyButton text={reportText} label={labels.copy} copiedLabel={labels.copied} />
-              <DownloadButton content={reportText} fileName={`${SLUG}-report.txt`} label={labels.download} />
-            </div>
-          ) : undefined}
         >
           {!ready || !calculation ? (
             <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} />
@@ -295,6 +286,15 @@ export default function RestaurantFoodCostCalculator() {
                 <p className="tp-tool-hint">{`${labels.priceGap}: ${amount.format(calculation.priceGap)}`}</p>
               </div>
               <p className="tp-tool-hint">{labels.formula}</p>
+              <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 4 }}>
+                <CopyButton text={reportText} label={labels.copy} copiedLabel={labels.copied} />
+                <DownloadButton
+                  content={reportText}
+                  fileName={`${SLUG}-report.txt`}
+                  label={labels.download}
+                  variant="primary"
+                />
+              </div>
             </div>
           )}
         </ToolPane>

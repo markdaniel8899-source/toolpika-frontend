@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { Palette, Upload } from "lucide-react";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Palette } from "lucide-react";
+import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { createSampleIccJpeg, inspectIcc, profileFileName, type IccReport } from "./icc-profile-checker.logic";
 
@@ -15,7 +15,6 @@ export default function IccProfileChecker() {
   const [report, setReport] = useState<IccReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -58,16 +57,6 @@ export default function IccProfileChecker() {
     event.target.value = "";
   };
 
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
-  };
-
   const text = report ? JSON.stringify({
     file: file?.name ?? "",
     container: report.kind,
@@ -103,18 +92,14 @@ export default function IccProfileChecker() {
       input={
         <ToolPane id="icc-input" title={ui.read("inputLabel", "Image file")}>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.webp,.avif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
-            <button
-              type="button"
-              className="tp-image-stage-drop tp-image-stage-drop--actions"
-              data-dragging={dragging ? "true" : undefined}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload aria-hidden="true" />
-              <strong>{file ? file.name : ui.read("inputLabel", "Image file")}</strong>
-              <small>{ui.read("emptyHint", "Drop an image here or choose one to read its embedded colour profile.")}</small>
-              <span className="tp-image-stage-badge">PNG - JPEG - WebP - AVIF</span>
-            </button>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
+            <ImageDrop
+              inputRef={fileRef}
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              title={ui.read("dropTitle", "Drop image here")}
+              hint={ui.read("dropHint", "PNG, JPEG, WebP or AVIF")}
+              onFile={(candidate) => void handleFile(candidate)}
+            />
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },
@@ -128,11 +113,6 @@ export default function IccProfileChecker() {
         <ToolPane
           id="icc-output"
           title={ui.read("outputLabel", "ICC report")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : report?.found ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Reading") : report?.found ? ui.read("statusReady", "Profile found") : report ? ui.read("resultLabel", "No profile") : ui.read("resultLabel", "Waiting")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!report ? (
@@ -145,7 +125,7 @@ export default function IccProfileChecker() {
               <>
                 <p className="tp-tool-hint">{report.note}</p>
                 {report.fields.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.fields.map((field) => (
                       <div className="tp-studio-meta-row" key={field.label}>
                         <span>{field.label}</span>
@@ -155,26 +135,28 @@ export default function IccProfileChecker() {
                   </div>
                 ) : null}
                 {report.checks.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.checks.map((check) => (
                       <div className="tp-studio-meta-row" key={check.label}>
                         <span>{check.label}</span>
-                        <b>{check.ok ? ui.read("statusReady", "Pass") : check.detail}</b>
+                        <b>{check.ok ? ui.read("passLabel", "Pass") : check.detail}</b>
                       </div>
                     ))}
                   </div>
                 ) : null}
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button type="button" className="tp-tool-drop-btn" disabled={!text} onClick={() => void copy()}>
-                {copied ? ui.read("copyLabel", "Copied") : ui.read("copyLabel", "Copy report")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </button>
               <DownloadButton
                 content={text}
                 fileName={`${stem}-icc-report.json`}
                 mimeType="application/json"
                 label={ui.read("downloadLabel", "Download report")}
+                variant="primary"
+                className="tp-full-button"
                 disabled={!text}
               />
             </div>
@@ -182,8 +164,8 @@ export default function IccProfileChecker() {
               content={report?.profile ? new Blob([new Uint8Array(report.profile)]) : null}
               fileName={profileFileName(stem)}
               mimeType="application/vnd.iccprofile"
-              label={ui.read("downloadLabel", "Download ICC profile")}
-              variant="default"
+              label={ui.read("downloadProfileLabel", "Download ICC profile")}
+              variant="primary"
               className="tp-full-button"
               disabled={!report?.profile}
             />

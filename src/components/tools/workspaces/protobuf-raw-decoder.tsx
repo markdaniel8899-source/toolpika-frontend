@@ -134,11 +134,11 @@ export default function ProtobufRawDecoder() {
       input={
         <ToolPane
           id="protobuf-input-title"
-          title={label("inputLabel", "Input")}
+          title={label("inputLabel", "Protobuf bytes")}
           hint={label("emptyHint", "Paste hex or Base64 protobuf bytes. No schema file is needed.")}
         >
           <SegmentedControl
-            label={label("inputLabel", "Input")}
+            label={label("inputLabel", "Protobuf bytes")}
             value={mode}
             options={modeOptions}
             onChange={setMode}
@@ -147,11 +147,11 @@ export default function ProtobufRawDecoder() {
             ref={inputRef}
             value={raw}
             onChange={(event) => setRaw(event.target.value)}
-            aria-label={label("inputLabel", "Input")}
+            aria-label={label("inputLabel", "Protobuf bytes")}
             placeholder={mode === "hex" ? "08 96 01 12 05 68 65 6c 6c 6f" : "CJIB..."}
             spellCheck={false}
             dir="ltr"
-            className="tp-tool-editor"
+            className="tp-tool-editor scrollbar-thin"
             style={{ marginTop: 12, minHeight: 180 }}
           />
           {decoded && !decoded.ok ? (
@@ -164,13 +164,8 @@ export default function ProtobufRawDecoder() {
       result={
         <ToolPane
           id="protobuf-result-title"
-          title={label("outputLabel", "Output")}
+          title={label("outputLabel", "Decoded fields")}
           result
-          actions={
-            decoded?.ok ? (
-              <ToolBadge tone="success">{label("statusReady", "Ready")}</ToolBadge>
-            ) : null
-          }
         >
           {!decoded ? (
             <ToolEmpty
@@ -190,14 +185,21 @@ export default function ProtobufRawDecoder() {
                 <ToolBadge tone="neutral">{fields.length} fields</ToolBadge>
                 <ToolBadge tone="neutral">{decoded.value.byteLength} bytes</ToolBadge>
               </div>
-              <FieldTree fields={fields} />
+              <div
+                className="scrollbar-thin"
+                style={{ maxHeight: 280, overflow: "auto", paddingRight: 4 }}
+              >
+                <FieldTree fields={fields} />
+              </div>
               <div style={{ marginTop: 16 }}>
                 <CodeOutput
                   code={json}
                   language="json"
-                  label={label("resultLabel", "Decoded fields as JSON")}
+                  label={label("jsonLabel", "Decoded fields as JSON")}
                   fileName="decoded-protobuf.json"
                   mimeType="application/json;charset=utf-8"
+                  downloadTone="primary"
+                  bodyClassName="scrollbar-thin"
                   wrap
                 />
               </div>

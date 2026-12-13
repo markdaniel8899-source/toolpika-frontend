@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { Ruler, Upload } from "lucide-react";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Ruler } from "lucide-react";
+import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes, loadImage } from "./image-studio-utils";
 import {
   createSampleDpiPng,
@@ -26,7 +26,6 @@ export default function PrintDpiValidator() {
   const [customHeight, setCustomHeight] = useState(10);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
@@ -76,21 +75,10 @@ export default function PrintDpiValidator() {
     event.target.value = "";
   };
 
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
-  };
-
   const selected = PAPER_SIZES.find((entry) => entry.key === paper);
   const printWidth = selected?.width ?? customWidth;
   const printHeight = selected?.height ?? customHeight;
   const rows = info ? reportRows(info, targetDpi, printWidth, printHeight) : [];
-  const passes = rows.find((row) => row.label.startsWith("Meets"))?.ok === true;
 
   const text = info ? JSON.stringify({
     file: file?.name ?? "",
@@ -98,7 +86,6 @@ export default function PrintDpiValidator() {
     taggedDpi: info.dpi,
     targetDpi,
     printSize: `${printWidth} x ${printHeight} in`,
-    rows,
   }, null, 2) : "";
 
   const copy = async () => {
@@ -125,18 +112,14 @@ export default function PrintDpiValidator() {
       input={
         <ToolPane id="print-dpi-input" title={ui.read("inputLabel", "Image to check")}>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.webp,.avif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[300px] w-full flex items-center justify-center overflow-hidden" {...drop}>
-            <button
-              type="button"
-              className="tp-image-stage-drop tp-image-stage-drop--actions"
-              data-dragging={dragging ? "true" : undefined}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload aria-hidden="true" />
-              <strong>{file ? file.name : ui.read("inputLabel", "Image to check")}</strong>
-              <small>{ui.read("emptyHint", "Drop an image here or choose one to check its print resolution.")}</small>
-              <span className="tp-image-stage-badge">DPI and PPI</span>
-            </button>
+          <div className="tp-image-stage h-[300px] w-full flex items-center justify-center overflow-hidden">
+            <ImageDrop
+              inputRef={fileRef}
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              title={ui.read("dropTitle", "Drop image here")}
+              hint={ui.read("dropHint", "PNG, JPEG, WebP or AVIF")}
+              onFile={(candidate) => void handleFile(candidate)}
+            />
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },
@@ -150,11 +133,6 @@ export default function PrintDpiValidator() {
         <ToolPane
           id="print-dpi-output"
           title={ui.read("outputLabel", "Print check")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : !info ? "neutral" : passes ? "success" : "warning"}>
-              {busy ? ui.read("busyLabel", "Checking") : !info ? ui.read("resultLabel", "Waiting") : passes ? ui.read("statusReady", "Pass") : ui.read("resultLabel", "Below target")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             <label className="tp-studio-field" htmlFor="print-target-dpi">
@@ -215,7 +193,7 @@ export default function PrintDpiValidator() {
             ) : (
               <>
                 <p className="tp-tool-hint">{info.note}</p>
-                <div className="tp-studio-table">
+                <div className="tp-studio-table scrollbar-thin">
                   {rows.map((row) => (
                     <div className="tp-studio-meta-row" key={row.label}>
                       <span>{row.label}</span>
@@ -225,16 +203,16 @@ export default function PrintDpiValidator() {
                 </div>
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button type="button" className="tp-tool-drop-btn" disabled={!text} onClick={() => void copy()}>
-                {copied ? ui.read("copyLabel", "Copied") : ui.read("copyLabel", "Copy report")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </button>
               <DownloadButton
                 content={text}
                 fileName={`${(file?.name ?? "image").replace(/\.[^.]+$/u, "")}-print-check.json`}
                 mimeType="application/json"
                 label={ui.read("downloadLabel", "Download report")}
-                variant="default"
+                variant="primary"
                 className="tp-full-button"
                 disabled={!text}
               />

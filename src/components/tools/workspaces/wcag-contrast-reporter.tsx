@@ -142,7 +142,7 @@ export default function WcagContrastReporter() {
       input={
         <ToolPane
           id="wcag-input-title"
-          title={label("inputLabel", "Input")}
+          title={label("inputLabel", "Colours and HTML")}
           hint={label("emptyHint", "Pick a foreground and background pair, then paste HTML to scan for common issues.")}
         >
           <div className="grid grid-cols-2 gap-3">
@@ -175,7 +175,7 @@ export default function WcagContrastReporter() {
             aria-label={label("htmlLabel", "HTML source")}
             placeholder={'<img src="photo.png">'}
             spellCheck={false}
-            className="tp-tool-editor"
+            className="tp-tool-editor scrollbar-thin"
             style={{ minHeight: 180, marginTop: 8 }}
           />
         </ToolPane>
@@ -183,11 +183,8 @@ export default function WcagContrastReporter() {
       result={
         <ToolPane
           id="wcag-result-title"
-          title={label("outputLabel", "Output")}
+          title={label("outputLabel", "Accessibility report")}
           result
-          actions={
-            verdict ? <ToolBadge tone="success">{label("statusReady", "Ready")}</ToolBadge> : null
-          }
         >
           {!anyInput ? (
             <ToolEmpty
@@ -205,7 +202,7 @@ export default function WcagContrastReporter() {
               {verdict && foreground && background ? (
                 <>
                   <HeroValue
-                    label={label("resultLabel", "Contrast ratio")}
+                    label={label("ratioLabel", "Contrast ratio")}
                     value={`${verdict.ratio.toFixed(2)}:1`}
                     note={`${foreground.hex} on ${background.hex}`}
                   />
@@ -222,9 +219,9 @@ export default function WcagContrastReporter() {
                   >
                     Sample text Aa
                   </div>
-                  <div className="flex flex-wrap gap-2" style={{ marginTop: 12 }}>
+                  <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 12 }}>
                     {verdictItems.map((item) => (
-                      <ToolBadge key={item.caption} tone={item.pass ? "success" : "danger"}>
+                      <ToolBadge key={item.caption} tone={item.pass ? "accent" : "danger"}>
                         {item.caption}: {item.pass ? "pass" : "fail"} ({item.target})
                       </ToolBadge>
                     ))}
@@ -234,11 +231,11 @@ export default function WcagContrastReporter() {
               {html.trim() ? (
                 <>
                   <p className="tp-tool-label" style={{ marginTop: 16 }}>
-                    {label("resultLabel", "HTML findings")}: {issues.length}
+                    {label("htmlFindingsLabel", "HTML findings")}: {issues.length}
                   </p>
                   {issues.length === 0 ? (
                     <p className="tp-field-hint" style={{ marginTop: 6 }}>
-                      {label("errorHint", "No issues found in the pasted HTML.")}
+                      {label("noIssuesLabel", "No issues found in the pasted HTML.")}
                     </p>
                   ) : (
                     <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
@@ -254,8 +251,10 @@ export default function WcagContrastReporter() {
                   <CodeOutput
                     code={reportText}
                     language="text"
-                    label={label("resultLabel", "Contrast report")}
+                    label={label("reportLabel", "Contrast report")}
                     fileName="wcag-report.txt"
+                    downloadTone="primary"
+                    bodyClassName="scrollbar-thin"
                     wrap
                   />
                 </div>

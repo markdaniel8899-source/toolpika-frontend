@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { Globe, MapPin, Upload } from "lucide-react";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Globe, MapPin } from "lucide-react";
+import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { createSampleGpsJpeg, inspectGps, type GpsReport } from "./exif-gps-viewer.logic";
 
@@ -45,7 +45,6 @@ export default function ExifGpsViewer() {
   const [report, setReport] = useState<GpsReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -89,16 +88,6 @@ export default function ExifGpsViewer() {
   const onInput = (event: ChangeEvent<HTMLInputElement>) => {
     void handleFile(event.target.files?.[0]);
     event.target.value = "";
-  };
-
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
   };
 
   const gps = report?.gps ?? null;
@@ -163,18 +152,14 @@ export default function ExifGpsViewer() {
       input={
         <ToolPane id="gps-input" title={ui.read("inputLabel", "Photo file")}>
           <input ref={fileRef} type="file" accept="image/jpeg,image/tiff,image/png,image/webp,.jpg,.jpeg,.tif,.tiff,.png,.webp" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
-            <button
-              type="button"
-              className="tp-image-stage-drop tp-image-stage-drop--actions"
-              data-dragging={dragging ? "true" : undefined}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload aria-hidden="true" />
-              <strong>{file ? file.name : ui.read("inputLabel", "Photo file")}</strong>
-              <small>{ui.read("emptyHint", "Drop a photo here or choose one to read its GPS metadata.")}</small>
-              <span className="tp-image-stage-badge">JPEG - TIFF - PNG - WebP</span>
-            </button>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
+            <ImageDrop
+              inputRef={fileRef}
+              accept="image/jpeg,image/tiff,image/png,image/webp"
+              title={ui.read("dropTitle", "Drop image here")}
+              hint={ui.read("dropHint", "JPEG, TIFF, PNG or WebP")}
+              onFile={(candidate) => void handleFile(candidate)}
+            />
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },
@@ -189,11 +174,6 @@ export default function ExifGpsViewer() {
         <ToolPane
           id="gps-output"
           title={ui.read("outputLabel", "GPS location")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : coordinates ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Reading") : coordinates ? ui.read("statusReady", "Location found") : ui.read("resultLabel", "No location")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!report ? (
@@ -223,7 +203,7 @@ export default function ExifGpsViewer() {
                   </div>
                 ) : null}
                 {report.rows.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.rows.map((row) => (
                       <div className="tp-studio-meta-row" key={row.label}>
                         <span>{row.label}</span>
@@ -233,7 +213,7 @@ export default function ExifGpsViewer() {
                   </div>
                 ) : null}
                 {mapLinks.length ? (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap justify-center gap-2">
                     {mapLinks.map((link) => (
                       <a
                         key={link.label}
@@ -250,15 +230,17 @@ export default function ExifGpsViewer() {
                 ) : null}
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button type="button" className="tp-tool-drop-btn" disabled={!coordinates} onClick={() => void copy()}>
-                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyCoordinatesLabel", "Copy coordinates")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </button>
               <DownloadButton
                 content={text}
                 fileName={`${stem}-gps-report.json`}
                 mimeType="application/json"
                 label={ui.read("downloadLabel", "Download report")}
+                variant="primary"
+                className="tp-full-button"
                 disabled={!text}
               />
             </div>

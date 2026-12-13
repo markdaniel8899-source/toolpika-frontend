@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { FileSearch, Upload } from "lucide-react";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { FileSearch } from "lucide-react";
+import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { inspectAvif, sampleAvifFile, type AvifMeta } from "./avif-metadata-inspector.logic";
 
@@ -15,7 +15,6 @@ export default function AvifMetadataInspector() {
   const [meta, setMeta] = useState<AvifMeta | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -56,16 +55,6 @@ export default function AvifMetadataInspector() {
     event.target.value = "";
   };
 
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
-  };
-
   const json = meta ? JSON.stringify({
     file: file?.name ?? "",
     sizeBytes: file?.size ?? 0,
@@ -100,25 +89,21 @@ export default function AvifMetadataInspector() {
       icon="Info"
       sampleLabel={ui.read("sampleLabel", "Try sample")}
       resetLabel={ui.read("clearLabel", "Clear")}
-      onSample={() => void handleFile(sampleAvifFile())}
+      onSample={() => void sampleAvifFile().then((sample) => handleFile(sample))}
       onReset={reset}
       bodyClassName="tp-image-body--6-6"
       ribbonNote={ui.read("ribbonNote", "Processed 100% locally in your browser.")}
       input={
         <ToolPane id="avif-metadata-input" title={ui.read("inputLabel", "AVIF file")}>
           <input ref={fileRef} type="file" accept="image/avif,.avif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
-            <button
-              type="button"
-              className="tp-image-stage-drop tp-image-stage-drop--actions"
-              data-dragging={dragging ? "true" : undefined}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload aria-hidden="true" />
-              <strong>{file ? file.name : ui.read("inputLabel", "AVIF file")}</strong>
-              <small>{ui.read("emptyHint", "Drop an AVIF file here or choose one to read its boxes.")}</small>
-              <span className="tp-image-stage-badge">ISO BMFF</span>
-            </button>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
+            <ImageDrop
+              inputRef={fileRef}
+              accept="image/avif,.avif"
+              title={ui.read("dropTitle", "Drop image here")}
+              hint={ui.read("dropHint", "AVIF only")}
+              onFile={(candidate) => void handleFile(candidate)}
+            />
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },
@@ -132,11 +117,6 @@ export default function AvifMetadataInspector() {
         <ToolPane
           id="avif-metadata-output"
           title={ui.read("outputLabel", "Container report")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : meta ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Reading") : meta ? ui.read("statusReady", "Ready") : ui.read("resultLabel", "Waiting")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!meta ? (
@@ -146,7 +126,7 @@ export default function AvifMetadataInspector() {
                 hint={ui.read("emptyHint", "Load an AVIF file to inspect its brands, colour box and item layout.")}
               />
             ) : (
-              <div className="tp-studio-table" style={{ maxHeight: 330 }}>
+              <div className="tp-studio-table scrollbar-thin" style={{ maxHeight: 330 }}>
                 {meta.rows.map((row) => (
                   <div className="tp-studio-meta-row" key={row.label}>
                     <span>{row.label}</span>
@@ -155,9 +135,9 @@ export default function AvifMetadataInspector() {
                 ))}
               </div>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button type="button" className="tp-tool-drop-btn" disabled={!json} onClick={() => void copy()}>
-                {copied ? ui.read("copyLabel", "Copied") : ui.read("copyLabel", "Copy JSON")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </button>
             </div>
             <DownloadButton
@@ -165,7 +145,7 @@ export default function AvifMetadataInspector() {
               fileName={`${(file?.name ?? "image").replace(/\.[^.]+$/u, "")}-avif-meta.json`}
               mimeType="application/json"
               label={ui.read("downloadLabel", "Download JSON")}
-              variant="default"
+              variant="primary"
               className="tp-full-button"
               disabled={!json}
             />

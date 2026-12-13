@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AppWindow, Upload } from "lucide-react";
-import { CopyButton, ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { AppWindow } from "lucide-react";
+import { CopyButton, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import {
   ICNS_SIZES,
@@ -37,7 +37,6 @@ export default function IcoIcnsGenerator() {
   const [icns, setIcns] = useState<Uint8Array | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
 
   const clearUrls = () => {
     urls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -113,16 +112,6 @@ export default function IcoIcnsGenerator() {
     event.target.value = "";
   };
 
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
-  };
-
   const stem = (file?.name ?? "icon").replace(/\.[^.]+$/u, "") || "icon";
 
   const summary = rendered.length
@@ -152,22 +141,18 @@ export default function IcoIcnsGenerator() {
       input={
         <ToolPane id="icon-input" title={ui.read("inputLabel", "Source image")}>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
             {source ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={source.src} alt={ui.read("inputLabel", "Source image")} className="max-w-full max-h-full object-contain" />
             ) : (
-              <button
-                type="button"
-                className="tp-image-stage-drop tp-image-stage-drop--actions"
-                data-dragging={dragging ? "true" : undefined}
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload aria-hidden="true" />
-                <strong>{ui.read("inputLabel", "Source image")}</strong>
-                <small>{ui.read("emptyHint", "Drop a square logo here or choose one to build icon bundles.")}</small>
-                <span className="tp-image-stage-badge">PNG - SVG - JPEG - WebP</span>
-              </button>
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "PNG, SVG, JPEG or WebP · a square logo works best")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
             )}
           </div>
           <ImageMeta parts={file ? [
@@ -182,11 +167,6 @@ export default function IcoIcnsGenerator() {
         <ToolPane
           id="icon-output"
           title={ui.read("outputLabel", "Icon bundles")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : ico && icns ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Rendering") : ico && icns ? ui.read("statusReady", "Ready") : ui.read("resultLabel", "Waiting")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!rendered.length ? (
@@ -214,7 +194,7 @@ export default function IcoIcnsGenerator() {
                     </figure>
                   ))}
                 </div>
-                <div className="tp-studio-table">
+                <div className="tp-studio-table scrollbar-thin">
                   {rendered.map((icon) => (
                     <div className="tp-studio-meta-row" key={`row-${icon.size}`}>
                       <span>{icon.size} px</span>
@@ -224,14 +204,14 @@ export default function IcoIcnsGenerator() {
                 </div>
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <DownloadButton
                 content={ico ? new Blob([ico.slice()], { type: "image/x-icon" }) : null}
                 fileName={`${stem}.ico`}
                 mimeType="image/x-icon"
                 label={ui.read("downloadIcoLabel", "Download ICO")}
                 disabled={!ico}
-                variant="default"
+                variant="primary"
               />
               <DownloadButton
                 content={icns ? new Blob([icns.slice()], { type: "image/icns" }) : null}
@@ -239,11 +219,11 @@ export default function IcoIcnsGenerator() {
                 mimeType="image/icns"
                 label={ui.read("downloadIcnsLabel", "Download ICNS")}
                 disabled={!icns}
-                variant="default"
+                variant="primary"
               />
               <CopyButton
                 text={sizeReport}
-                label={ui.read("copyLabel", "Copy report")}
+                label={ui.read("copyLabel", "Copy")}
                 copiedLabel={tUi("copied")}
               />
             </div>

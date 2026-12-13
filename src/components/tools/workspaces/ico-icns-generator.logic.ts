@@ -5,6 +5,8 @@
  * for modern icon sets, so no native tool or upload is needed.
  */
 
+import { canvasToBlob, createSampleCanvas } from "./sample-graphic";
+
 export const ICO_SIZES = [16, 32, 48, 64, 128, 256];
 export const ICNS_SIZES = [16, 32, 64, 128, 256, 512, 1024];
 
@@ -107,27 +109,8 @@ export async function pngBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> {
 }
 
 export async function sampleIconFile(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no_context");
-  const gradient = ctx.createLinearGradient(0, 0, 512, 512);
-  gradient.addColorStop(0, "#5b4bff");
-  gradient.addColorStop(1, "#0f7a5a");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.fillStyle = "rgba(255,255,255,0.94)";
-  ctx.beginPath();
-  ctx.roundRect?.(96, 96, 320, 320, 64);
-  if (!ctx.roundRect) ctx.rect(96, 96, 320, 320);
-  ctx.fill();
-  ctx.fillStyle = "#151727";
-  ctx.font = "800 230px Arial, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("T", 256, 262);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  const canvas = createSampleCanvas(512, 512);
+  const blob = await canvasToBlob(canvas, "image/png");
   if (!blob) throw new Error("encode_failed");
   return new File([blob], "toolpika-icon-sample.png", { type: "image/png" });
 }

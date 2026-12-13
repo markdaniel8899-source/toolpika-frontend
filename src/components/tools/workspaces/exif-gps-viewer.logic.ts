@@ -4,6 +4,13 @@
  * values in the browser. No geocoding service is contacted.
  */
 
+import {
+  buildExifTiff,
+  createSampleJpegBytes,
+  exifJpegPayload,
+  injectJpegSegment,
+} from "./sample-graphic";
+
 export interface GpsResult {
   latitude: number | null;
   longitude: number | null;
@@ -157,7 +164,7 @@ export function parseGps(tiff: Uint8Array): GpsResult | null {
   const lonValues = get(0x0004).numbers;
   const altitude = get(0x0006).numbers[0];
   const altRef = get(0x0005).numbers[0];
-  const timeValues = get(0x0008).numbers;
+  const timeValues = get(0x0007).numbers;
 
   const rows: { label: string; value: string }[] = [];
   const GPS_LABELS: Record<number, string> = {
@@ -168,14 +175,17 @@ export function parseGps(tiff: Uint8Array): GpsResult | null {
     0x0004: "Longitude",
     0x0005: "Altitude reference",
     0x0006: "Altitude",
-    0x0007: "GPS date",
-    0x0008: "GPS time",
-    0x000b: "Satellites",
-    0x000d: "Speed reference",
-    0x000e: "Speed",
-    0x0010: "Track reference",
-    0x0011: "Track",
-    0x001d: "GPS date stamp",
+    0x0007: "GPS time",
+    0x0008: "Satellites",
+    0x0009: "GPS status",
+    0x000b: "GPS DOP",
+    0x000c: "Speed reference",
+    0x000d: "Speed",
+    0x000e: "Track reference",
+    0x000f: "Track",
+    0x0010: "Image direction reference",
+    0x0011: "Image direction",
+    0x001d: "GPS date",
   };
   for (const [tag, value] of tags) {
     const formatted = value.text || value.numbers.map((number) => number.toFixed(3)).join(", ");
@@ -189,11 +199,11 @@ export function parseGps(tiff: Uint8Array): GpsResult | null {
     longitudeDms: lonValues.length ? `${dms(lonValues)} ${lonRef || "-"}` : "-",
     altitude: altitude === undefined ? null : altRef === 1 ? -altitude : altitude,
     altitudeRef: altRef === 1 ? "Below sea level" : altRef === 0 ? "Above sea level" : "-",
-    date: get(0x0007).text || get(0x001d).text || "-",
+    date: get(0x001d).text || "-",
     time: timeValues.length ? timeValues.map((value) => String(Math.round(value)).padStart(2, "0")).join(":") : "-",
-    satellites: String(get(0x000b).numbers[0] ?? "-"),
-    speed: get(0x000e).numbers.length ? `${get(0x000e).numbers[0].toFixed(1)} ${get(0x000d).text || ""}`.trim() : "-",
-    track: get(0x0011).numbers.length ? `${get(0x0011).numbers[0].toFixed(1)} ${get(0x0010).text || ""}`.trim() : "-",
+    satellites: get(0x0008).text || "-",
+    speed: get(0x000d).numbers.length ? `${get(0x000d).numbers[0].toFixed(1)} ${get(0x000c).text || ""}`.trim() : "-",
+    track: get(0x000f).numbers.length ? `${get(0x000f).numbers[0].toFixed(1)} ${get(0x000e).text || ""}`.trim() : "-",
     tags: rows,
   };
 }
@@ -280,93 +290,9 @@ export function inspectGps(bytes: Uint8Array): GpsReport {
   };
 }
 
-function sampleTiff(): Uint8Array {
-  const tiff = new Uint8Array(224);
-  const view = new DataView(tiff.buffer);
-  tiff[0] = 0x49;
-  tiff[1] = 0x49;
-  view.setUint16(2, 42, true);
-  view.setUint32(4, 8, true);
-  view.setUint16(8, 1, true);
-  view.setUint16(10, 0x8825, true);
-  view.setUint16(12, 4, true);
-  view.setUint32(14, 1, true);
-  view.setUint32(18, 26, true);
-
-  view.setUint16(26, 8, true);
-  const entry = (index: number, tag: number, type: number, count: number) => {
-    const at = 28 + index * 12;
-    view.setUint16(at, tag, true);
-    view.setUint16(at + 2, type, true);
-    view.setUint32(at + 4, count, true);
-    return at + 8;
-  };
-  let at = entry(0, 0x0000, 1, 4);
-  tiff.set([2, 3, 0, 0], at);
-  at = entry(1, 0x0001, 2, 2);
-  tiff.set([0x4e, 0, 0, 0], at); // N
-  view.setUint32(entry(2, 0x0002, 5, 3), 128, true);
-  at = entry(3, 0x0003, 2, 2);
-  tiff.set([0x57, 0, 0, 0], at); // W
-  view.setUint32(entry(4, 0x0004, 5, 3), 152, true);
-  view.setUint32(entry(5, 0x0006, 5, 1), 176, true);
-  view.setUint32(entry(6, 0x0007, 2, 11), 184, true);
-  view.setUint32(entry(7, 0x0008, 5, 3), 196, true);
-
-  const rational = (offset: number, numerator: number, denominator: number) => {
-    view.setUint32(offset, numerator, true);
-    view.setUint32(offset + 4, denominator, true);
-  };
-  rational(128, 51, 1);
-  rational(136, 30, 1);
-  rational(144, 264, 10);
-  rational(152, 73, 1);
-  rational(160, 59, 1);
-  rational(168, 246, 10);
-  rational(176, 45, 1);
-  tiff.set([0x32, 0x30, 0x32, 0x36, 0x3a, 0x30, 0x36, 0x3a, 0x31, 0x35, 0], 184);
-  rational(196, 14, 1);
-  rational(204, 35, 1);
-  rational(212, 200, 10);
-  return tiff;
-}
-
 export async function createSampleGpsJpeg(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 360;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no_context");
-  const gradient = ctx.createLinearGradient(0, 0, 640, 360);
-  gradient.addColorStop(0, "#151727");
-  gradient.addColorStop(1, "#5b4bff");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 640, 360);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 34px Arial, sans-serif";
-  ctx.fillText("GPS sample", 28, 180);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-  if (!blob) throw new Error("encode_failed");
-  const jpeg = new Uint8Array(await blob.arrayBuffer());
-  const tiff = sampleTiff();
-  const payload = new Uint8Array(6 + tiff.length);
-  payload[0] = 0x45; // E
-  payload[1] = 0x78; // x
-  payload[2] = 0x69; // i
-  payload[3] = 0x66; // f
-  payload[4] = 0;
-  payload[5] = 0;
-  payload.set(tiff, 6);
-
-  const segment = new Uint8Array(4 + payload.length);
-  const view = new DataView(segment.buffer);
-  segment[0] = 0xff;
-  segment[1] = 0xe1;
-  view.setUint16(2, payload.length + 2, false);
-  segment.set(payload, 4);
-  const out = new Uint8Array(jpeg.length + segment.length);
-  out.set(jpeg.subarray(0, 2), 0);
-  out.set(segment, 2);
-  out.set(jpeg.subarray(2), 2 + segment.length);
+  const jpeg = await createSampleJpegBytes();
+  const tiff = buildExifTiff();
+  const out = injectJpegSegment(jpeg, 0xe1, exifJpegPayload(tiff));
   return new File([out], "toolpika-gps-sample.jpg", { type: "image/jpeg" });
 }

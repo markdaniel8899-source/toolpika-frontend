@@ -6,6 +6,8 @@
  * and decodes the TIFF tags. XMP items are reported but not executed.
  */
 
+import { buildExifTiff, SAMPLE_GRAPHIC_HEIGHT, SAMPLE_GRAPHIC_WIDTH } from "./sample-graphic";
+
 export interface HeicExifReport {
   brands: string[];
   items: { id: number; type: string; name: string }[];
@@ -379,99 +381,6 @@ function asciiPayload(value: string): Uint8Array {
   return new TextEncoder().encode(`${value}\0`);
 }
 
-function longPayload(value: number): Uint8Array {
-  const out = new Uint8Array(4);
-  new DataView(out.buffer).setUint32(0, value, true);
-  return out;
-}
-
-function shortPayload(value: number): Uint8Array {
-  const out = new Uint8Array(4);
-  new DataView(out.buffer).setUint16(0, value, true);
-  return out;
-}
-
-function rationalPayload(numerator: number, denominator: number): Uint8Array {
-  const out = new Uint8Array(8);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, numerator, true);
-  view.setUint32(4, denominator, true);
-  return out;
-}
-
-interface TEntry {
-  tag: number;
-  type: number;
-  count: number;
-  payload: Uint8Array;
-}
-
-function writeIfd(view: DataView, tiff: Uint8Array, offset: number, entries: TEntry[], cursor: number): number {
-  view.setUint16(offset, entries.length, true);
-  let dataCursor = cursor;
-  entries.forEach((entry, index) => {
-    const at = offset + 2 + index * 12;
-    view.setUint16(at, entry.tag, true);
-    view.setUint16(at + 2, entry.type, true);
-    view.setUint32(at + 4, entry.count, true);
-    if (entry.payload.length <= 4) {
-      tiff.set(entry.payload, at + 8);
-    } else {
-      while (dataCursor % 4 !== 0) dataCursor += 1;
-      view.setUint32(at + 8, dataCursor, true);
-      tiff.set(entry.payload, dataCursor);
-      dataCursor += entry.payload.length;
-    }
-  });
-  return dataCursor;
-}
-
-function sampleTiff(): Uint8Array {
-  const make = asciiPayload("Toolpika");
-  const model = asciiPayload("HEIC Sample");
-  const date = asciiPayload("2026:06:15 12:35:00");
-  const ifd0: TEntry[] = [
-    { tag: 0x010f, type: 2, count: make.length, payload: make },
-    { tag: 0x0110, type: 2, count: model.length, payload: model },
-    { tag: 0x0132, type: 2, count: date.length, payload: date },
-    { tag: 0x8769, type: 4, count: 1, payload: longPayload(0) },
-    { tag: 0x8825, type: 4, count: 1, payload: longPayload(0) },
-  ];
-  const exif: TEntry[] = [
-    { tag: 0x9003, type: 2, count: date.length, payload: date },
-    { tag: 0x829a, type: 5, count: 1, payload: rationalPayload(1, 125) },
-    { tag: 0x829d, type: 5, count: 1, payload: rationalPayload(28, 10) },
-    { tag: 0x8827, type: 3, count: 1, payload: shortPayload(200) },
-    { tag: 0xa002, type: 4, count: 1, payload: longPayload(4032) },
-    { tag: 0xa003, type: 4, count: 1, payload: longPayload(3024) },
-  ];
-  const lat = concat([rationalPayload(51, 1), rationalPayload(30, 1), rationalPayload(264, 10)]);
-  const lon = concat([rationalPayload(73, 1), rationalPayload(59, 1), rationalPayload(246, 10)]);
-  const gps: TEntry[] = [
-    { tag: 0x0001, type: 2, count: 2, payload: asciiPayload("N") },
-    { tag: 0x0002, type: 5, count: 3, payload: lat },
-    { tag: 0x0003, type: 2, count: 2, payload: asciiPayload("W") },
-    { tag: 0x0004, type: 5, count: 3, payload: lon },
-  ];
-
-  const exifOffset = 8 + 2 + ifd0.length * 12 + 4;
-  const gpsOffset = exifOffset + 2 + exif.length * 12 + 4;
-  ifd0[3].payload = longPayload(exifOffset);
-  ifd0[4].payload = longPayload(gpsOffset);
-
-  const scratch = new Uint8Array(640);
-  const view = new DataView(scratch.buffer);
-  scratch[0] = 0x49;
-  scratch[1] = 0x49;
-  view.setUint16(2, 42, true);
-  view.setUint32(4, 8, true);
-  let cursor = gpsOffset + 2 + gps.length * 12 + 4;
-  cursor = writeIfd(view, scratch, 8, ifd0, cursor);
-  cursor = writeIfd(view, scratch, exifOffset, exif, cursor);
-  cursor = writeIfd(view, scratch, gpsOffset, gps, cursor);
-  return scratch.subarray(0, cursor);
-}
-
 function infe(id: number, type: string, name: string): Uint8Array {
   const payload = concat([new Uint8Array([id >> 8, id & 255, 0, 0]), new TextEncoder().encode(type), asciiPayload(name)]);
   return fullBox("infe", 0, 0, payload);
@@ -504,8 +413,8 @@ function makeMeta(primaryOffset: number, primaryLength: number, exifOffset: numb
   const iinfPayload = concat([new Uint8Array([0, 2]), infe(1, "hvc1", "Primary"), infe(2, "Exif", "Exif")]);
   const ispePayload = new Uint8Array(8);
   const ispeView = new DataView(ispePayload.buffer);
-  ispeView.setUint32(0, 4032, false);
-  ispeView.setUint32(4, 3024, false);
+  ispeView.setUint32(0, SAMPLE_GRAPHIC_WIDTH, false);
+  ispeView.setUint32(4, SAMPLE_GRAPHIC_HEIGHT, false);
   const children = concat([
     fullBox("hdlr", 0, 0, hdlrPayload),
     fullBox("pitm", 0, 0, pitmPayload),
@@ -523,7 +432,11 @@ export function createSampleHeic(): File {
     new TextEncoder().encode("heicmif1mini"),
   ]);
   const ftyp = box("ftyp", ftypPayload);
-  const tiff = sampleTiff();
+  const tiff = buildExifTiff({
+    width: SAMPLE_GRAPHIC_WIDTH,
+    height: SAMPLE_GRAPHIC_HEIGHT,
+    model: "Toolpika HEIC Sample",
+  });
   const placeholderMeta = makeMeta(0, 16, 0, tiff.length);
   const mdatStart = ftyp.length + placeholderMeta.length + 8;
   const primaryOffset = mdatStart;

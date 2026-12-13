@@ -3,6 +3,8 @@
  * image can fill a chosen print size at a chosen DPI. All parsing is local.
  */
 
+import { createSamplePngFile } from "./sample-graphic";
+
 export interface PrintInfo {
   kind: "png" | "jpeg" | "webp" | "avif" | "unknown";
   width: number;
@@ -207,64 +209,11 @@ export function reportRows(info: PrintInfo, targetDpi: number, printWidth: numbe
   ];
 }
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let index = 0; index < 256; index += 1) {
-    let value = index;
-    for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-    table[index] = value >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let index = 0; index < bytes.length; index += 1) crc = CRC_TABLE[(crc ^ bytes[index]) & 255] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-function pngChunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, data.length, false);
-  for (let index = 0; index < 4; index += 1) out[4 + index] = type.charCodeAt(index);
-  out.set(data, 8);
-  const crcInput = out.subarray(4, 8 + data.length);
-  view.setUint32(8 + data.length, crc32(crcInput), false);
-  return out;
-}
+/** A4 at 300 DPI, so the sample passes the default print check. */
+export const SAMPLE_PRINT_PIXELS = { width: 2481, height: 3507 };
 
 export async function createSampleDpiPng(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1500;
-  canvas.height = 1000;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no_context");
-  const gradient = ctx.createLinearGradient(0, 0, 1500, 1000);
-  gradient.addColorStop(0, "#151727");
-  gradient.addColorStop(1, "#6d5cf0");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1500, 1000);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 70px Arial, sans-serif";
-  ctx.fillText("300 DPI sample", 90, 470);
-  ctx.fillStyle = "#c9c4f6";
-  ctx.font = "30px Arial, sans-serif";
-  ctx.fillText("1500 x 1000 px", 90, 520);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("encode_failed");
-  const png = new Uint8Array(await blob.arrayBuffer());
-  const data = new Uint8Array(9);
-  const view = new DataView(data.buffer);
-  view.setUint32(0, 11811, false);
-  view.setUint32(4, 11811, false);
-  data[8] = 1;
-  const phys = pngChunk("pHYs", data);
-  const out = new Uint8Array(png.length + phys.length);
-  out.set(png.subarray(0, 33), 0);
-  out.set(phys, 33);
-  out.set(png.subarray(33), 33 + phys.length);
-  return new File([out], "toolpika-300dpi-sample.png", { type: "image/png" });
+  return createSamplePngFile(300, "toolpika-300dpi-sample.png", SAMPLE_PRINT_PIXELS.width, SAMPLE_PRINT_PIXELS.height);
 }
 
 export const PAPER_SIZES = [

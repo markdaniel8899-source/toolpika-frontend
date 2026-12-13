@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { Scan, Upload } from "lucide-react";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Scan } from "lucide-react";
+import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { createSampleHeic, inspectHeicExif, type HeicExifReport } from "./heic-exif-inspector.logic";
 
@@ -15,7 +15,6 @@ export default function HeicExifInspector() {
   const [report, setReport] = useState<HeicExifReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -59,16 +58,6 @@ export default function HeicExifInspector() {
   const onInput = (event: ChangeEvent<HTMLInputElement>) => {
     void handleFile(event.target.files?.[0]);
     event.target.value = "";
-  };
-
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
   };
 
   const text = report
@@ -118,18 +107,14 @@ export default function HeicExifInspector() {
       input={
         <ToolPane id="heic-input" title={ui.read("inputLabel", "HEIC file")}>
           <input ref={fileRef} type="file" accept="image/heic,image/heif,.heic,.heif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
-            <button
-              type="button"
-              className="tp-image-stage-drop tp-image-stage-drop--actions"
-              data-dragging={dragging ? "true" : undefined}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload aria-hidden="true" />
-              <strong>{file ? file.name : ui.read("inputLabel", "HEIC file")}</strong>
-              <small>{ui.read("emptyHint", "Drop a HEIC photo here or choose one to read its metadata boxes.")}</small>
-              <span className="tp-image-stage-badge">HEIC - HEIF</span>
-            </button>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
+            <ImageDrop
+              inputRef={fileRef}
+              accept="image/heic,image/heif,.heic,.heif"
+              title={ui.read("dropTitle", "Drop image here")}
+              hint={ui.read("dropHint", "HEIC or HEIF")}
+              onFile={(candidate) => void handleFile(candidate)}
+            />
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },
@@ -143,11 +128,6 @@ export default function HeicExifInspector() {
         <ToolPane
           id="heic-output"
           title={ui.read("outputLabel", "HEIC metadata")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : report?.exifPresent ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Reading") : report?.exifPresent ? ui.read("statusReady", "EXIF found") : report ? ui.read("resultLabel", "No EXIF") : ui.read("resultLabel", "Waiting")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!report ? (
@@ -160,7 +140,7 @@ export default function HeicExifInspector() {
               <>
                 <p className="tp-tool-hint">{report.note}</p>
                 {report.fields.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.fields.map((field) => (
                       <div className="tp-studio-meta-row" key={field.label}>
                         <span>{field.label}</span>
@@ -170,7 +150,7 @@ export default function HeicExifInspector() {
                   </div>
                 ) : null}
                 {report.tags.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.tags.map((tag) => (
                       <div className="tp-studio-meta-row" key={`${tag.label}-${tag.value}`}>
                         <span>{tag.label}</span>
@@ -180,7 +160,7 @@ export default function HeicExifInspector() {
                   </div>
                 ) : null}
                 {report.items.length ? (
-                  <div className="tp-studio-table">
+                  <div className="tp-studio-table scrollbar-thin">
                     {report.items.map((item) => (
                       <div className="tp-studio-meta-row" key={item.id}>
                         <span>{item.name || item.type || `Item ${item.id}`}</span>
@@ -191,15 +171,17 @@ export default function HeicExifInspector() {
                 ) : null}
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button type="button" className="tp-tool-drop-btn" disabled={!text} onClick={() => void copy()}>
-                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy report")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </button>
               <DownloadButton
                 content={text}
                 fileName={`${stem}-heic-report.json`}
                 mimeType="application/json"
                 label={ui.read("downloadLabel", "Download report")}
+                variant="primary"
+                className="tp-full-button"
                 disabled={!text}
               />
             </div>

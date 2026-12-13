@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { Copy, Download, Image as ImageIcon, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Copy, Download, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToolBadge, ToolEmpty, ToolPane, ToolShell } from "../workspace-ui";
+import { ToolEmpty, ToolPane, ToolShell } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta } from "../image-workspace-ui";
 import {
   decodeImage,
   encodePng,
@@ -28,7 +28,6 @@ export default function AvifToPng() {
   const [pngUrl, setPngUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
@@ -91,16 +90,6 @@ export default function AvifToPng() {
     event.target.value = "";
   };
 
-  const drop = {
-    onDragOver: (event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setDragging(true); },
-    onDragLeave: () => setDragging(false),
-    onDrop: (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      setDragging(false);
-      void handleFile(event.dataTransfer.files?.[0]);
-    },
-  };
-
   const summary = png
     ? `${stem(file?.name ?? "image")}: ${dimensions} px, ${bitDepth || "unknown depth"}, ${formatBytes(file?.size ?? 0)} AVIF to ${formatBytes(png.size)} PNG`
     : "";
@@ -129,19 +118,15 @@ export default function AvifToPng() {
       input={
         <ToolPane id="avif-to-png-input" title={ui.read("inputLabel", "Source AVIF")}>
           <input ref={fileRef} type="file" accept="image/avif,.avif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden" {...drop}>
+          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
             {!pngUrl ? (
-              <button
-                type="button"
-                className="tp-image-stage-drop tp-image-stage-drop--actions"
-                data-dragging={dragging ? "true" : undefined}
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload aria-hidden="true" />
-                <strong>{ui.read("inputLabel", "Source AVIF")}</strong>
-                <small>{ui.read("emptyHint", "Drop an AVIF file here or choose one to convert it to PNG.")}</small>
-                <span className="tp-image-stage-badge">AVIF to PNG</span>
-              </button>
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/avif,.avif"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "AVIF only")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={pngUrl} alt={ui.read("outputLabel", "PNG output")} className="max-w-full max-h-full object-contain" />
@@ -162,11 +147,6 @@ export default function AvifToPng() {
         <ToolPane
           id="avif-to-png-output"
           title={ui.read("outputLabel", "PNG output")}
-          actions={
-            <ToolBadge tone={busy ? "accent" : png ? "success" : "neutral"}>
-              {busy ? ui.read("busyLabel", "Converting") : png ? ui.read("statusReady", "Ready") : ui.read("resultLabel", "Waiting")}
-            </ToolBadge>
-          }
         >
           <div className="flex flex-col gap-3">
             {!png ? (
@@ -178,16 +158,16 @@ export default function AvifToPng() {
             ) : (
               <p className="tp-tool-hint">{summary}</p>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <Button type="button" variant="secondary" size="sm" disabled={!summary} onClick={() => void copy()}>
                 <Copy aria-hidden="true" />
-                {copied ? ui.read("copyLabel", "Copied") : ui.read("copyLabel", "Copy")}
+                {copied ? ui.read("copiedLabel", "Copied") : ui.read("copyLabel", "Copy")}
               </Button>
             </div>
             <Button
               type="button"
-              variant={png ? "default" : "secondary"}
-              className={`tp-full-button${png ? "" : " tp-image-muted"}`}
+              variant="default"
+              className="tp-full-button tp-download-primary bg-indigo-600 hover:bg-indigo-700 text-white"
               disabled={!png}
               onClick={() => {
                 if (!png || !file) return;

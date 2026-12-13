@@ -2,12 +2,15 @@
  * Browser-only helpers for AVIF to PNG.
  *
  * Decoding is done by the browser's own image decoder; encoding is always
- * lossless PNG through a canvas. The embedded sample is a real 288 byte AVIF
- * container, so "Try sample" exercises the same decode path as a user file.
+ * lossless PNG through a canvas. The sample is the shared Toolpika artwork
+ * encoded as AVIF when the browser can do it, with a tiny embedded AVIF as
+ * the fallback, so "Try sample" exercises the same decode path as a user file.
  */
 
-const SAMPLE_BASE64 =
-  "AAAAHGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZgAAAOptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAAA5waXRtAAAAAAABAAAAImlsb2MAAAAAREAAAQABAAAAAAEOAAEAAAAAAAAAEgAAACNpaW5mAAAAAAABAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAamlwcnAAAABLaXBjbwAAABNjb2xybmNseAABAA0ABoAAAAAMYXYxQ4EgAgAAAAAUaXNwZQAAAAAAAAABAAAAAQAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEAYIDBAAAABptZGF0EgAKBzgABhAQ0GkyBRAAAAtA";
+import {
+  createFallbackAvifBytes,
+  createSampleAvifBytes,
+} from "./sample-graphic";
 
 const BRANDS = ["avif", "avis", "mif1", "msf1"];
 
@@ -20,50 +23,18 @@ export function isAvif(bytes: Uint8Array): boolean {
 }
 
 export function sampleAvifFile(): File {
-  const binary = atob(SAMPLE_BASE64);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return new File([bytes], "toolpika-sample.avif", { type: "image/avif" });
+  return new File([createFallbackAvifBytes()], "toolpika-sample.avif", { type: "image/avif" });
 }
 
 /** Prefer a generated AVIF when the browser can encode it; otherwise use the embedded file. */
 export async function sampleAvif(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 480;
-  canvas.height = 270;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return sampleAvifFile();
-  const gradient = ctx.createLinearGradient(0, 0, 480, 270);
-  gradient.addColorStop(0, "#151727");
-  gradient.addColorStop(0.55, "#37317f");
-  gradient.addColorStop(1, "#6d5cf0");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 480, 270);
-  ctx.fillStyle = "#b6adff";
-  ctx.beginPath();
-  ctx.arc(110, 90, 58, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#5ee0b0";
-  ctx.beginPath();
-  ctx.arc(390, 205, 78, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 34px Arial, sans-serif";
-  ctx.fillText("TOOLPIKA", 30, 160);
-  ctx.fillStyle = "#c9c4f6";
-  ctx.font = "14px Arial, sans-serif";
-  ctx.fillText("AVIF sample", 30, 186);
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    try {
-      canvas.toBlob(resolve, "image/avif", 0.85);
-    } catch {
-      resolve(null);
+  try {
+    const bytes = await createSampleAvifBytes();
+    if (bytes && isAvif(bytes)) {
+      return new File([bytes], "toolpika-sample.avif", { type: "image/avif" });
     }
-  });
-  if (blob && blob.type === "image/avif") {
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    if (isAvif(bytes)) return new File([blob], "toolpika-sample.avif", { type: "image/avif" });
+  } catch {
+    // Fall through to the embedded sample.
   }
   return sampleAvifFile();
 }

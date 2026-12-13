@@ -92,36 +92,35 @@ export default function CspAnalyzer() {
         <ToolPane
           id="tp-csp-input-title"
           title={read("inputLabel", "Content Security Policy")}
+          hint={read("emptyHint", "Paste a Content Security Policy header to check its directives.")}
         >
-          <label htmlFor="tp-csp-source" className="text-sm text-[var(--text)]">
-            {read("inputLabel", "Content Security Policy")}
-          </label>
           <textarea
             id="tp-csp-source"
             ref={sourceRef}
             value={source}
             onChange={(event) => setSource(event.target.value)}
+            aria-label={read("inputLabel", "Content Security Policy")}
             placeholder={INPUT_PLACEHOLDER}
             spellCheck={false}
             dir="ltr"
             rows={10}
-            className="tp-tool-editor !mt-2 !min-h-[210px]"
+            className="tp-tool-editor scrollbar-thin !mt-2 !min-h-[210px]"
           />
         </ToolPane>
       }
       result={
         <ToolPane
           id="tp-csp-result-title"
-          title={read("outputLabel", "Policy analysis")}
+          title={read("outputLabel", "Policy report")}
           result
           actions={
             <>
-              {analysis ? <ToolBadge tone="success">{read("statusReady", "Ready")}</ToolBadge> : null}
-              <CopyButton text={report} label={read("copyLabel", "Copy report")} copiedLabel={tUi("copied")} />
+              <CopyButton text={report} label={read("copyLabel", "Copy")} copiedLabel={tUi("copied")} />
               <DownloadButton
                 content={report || null}
                 fileName="csp-analysis-report.txt"
                 label={read("downloadLabel", "Download report")}
+                variant="primary"
               />
             </>
           }
@@ -129,13 +128,13 @@ export default function CspAnalyzer() {
           {tooLarge ? (
             <ToolEmpty
               icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Policy analysis")}
+              title={read("tooLargeTitle", "Policy too long")}
               hint={read("errorHint", "This policy is too long. Review up to 100,000 characters at a time.")}
             />
           ) : !trimmed ? (
             <ToolEmpty
               icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Policy analysis")}
+              title={read("emptyTitle", "Nothing analysed yet")}
               hint={read("emptyHint", "Paste a Content Security Policy string to review it locally.")}
             />
           ) : analysis ? (
@@ -155,7 +154,7 @@ export default function CspAnalyzer() {
               ) : (
                 <ToolEmpty
                   icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-                  title={read("resultLabel", "Findings")}
+                  title={read("noFindingsTitle", "No findings")}
                   hint={NO_FINDINGS_HINT}
                 />
               )}

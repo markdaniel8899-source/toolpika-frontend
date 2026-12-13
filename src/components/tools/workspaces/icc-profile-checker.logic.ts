@@ -3,6 +3,13 @@
  * The header fields are decoded from the profile itself. Nothing is uploaded.
  */
 
+import {
+  buildIccProfile,
+  createSampleJpegBytes,
+  iccJpegPayload,
+  injectJpegSegment,
+} from "./sample-graphic";
+
 export interface CheckRow {
   label: string;
   ok: boolean;
@@ -27,6 +34,15 @@ function ascii(bytes: Uint8Array, start: number, end: number): string {
     out += String.fromCharCode(code);
   }
   return out.trim();
+}
+
+/** Reads a fixed four byte ICC signature without trimming the padding spaces. */
+function signature(bytes: Uint8Array, start: number): string {
+  let out = "";
+  for (let index = start; index < start + 4; index += 1) {
+    out += String.fromCharCode(bytes[index] ?? 0);
+  }
+  return out;
 }
 
 function u16(bytes: Uint8Array, at: number): number {
@@ -244,8 +260,8 @@ function parseProfile(profile: Uint8Array): IccReport {
   const checks: CheckRow[] = [
     { label: "acsp signature", ok: ascii(profile, 36, 40) === "acsp", detail: ascii(profile, 36, 40) || "missing" },
     { label: "Declared size", ok: declared === profile.length, detail: `${declared} B declared, ${profile.length} B read` },
-    { label: "Colour space", ok: ["RGB ", "GRAY", "CMYK", "Lab ", "XYZ "].includes(ascii(profile, 16, 20)), detail: ascii(profile, 16, 20) || "-" },
-    { label: "PCS", ok: ["XYZ ", "Lab "].includes(ascii(profile, 20, 24)), detail: ascii(profile, 20, 24) || "-" },
+    { label: "Colour space", ok: ["RGB ", "GRAY", "CMYK", "Lab ", "XYZ "].includes(signature(profile, 16)), detail: ascii(profile, 16, 20) || "-" },
+    { label: "PCS", ok: ["XYZ ", "Lab "].includes(signature(profile, 20)), detail: ascii(profile, 20, 24) || "-" },
   ];
 
   return { kind: "unknown", found: true, profile, fields, checks, note: "Header fields are read directly from the embedded profile." };
@@ -259,79 +275,10 @@ export async function inspectIcc(bytes: Uint8Array): Promise<IccReport> {
   return emptyReport("unknown", "Recognise PNG, JPEG, WebP or AVIF files to inspect an ICC profile.");
 }
 
-function writeAscii(target: Uint8Array, at: number, value: string): void {
-  for (let index = 0; index < value.length; index += 1) target[at + index] = value.charCodeAt(index);
-}
-
-function sampleProfile(): Uint8Array {
-  const profile = new Uint8Array(128);
-  const view = new DataView(profile.buffer);
-  view.setUint32(0, 128, false);
-  writeAscii(profile, 4, "none");
-  profile[8] = 0x02;
-  profile[9] = 0x10;
-  writeAscii(profile, 12, "MNTR");
-  writeAscii(profile, 16, "RGB ");
-  writeAscii(profile, 20, "XYZ ");
-  view.setUint16(24, 2026, false);
-  view.setUint16(26, 6, false);
-  view.setUint16(28, 15, false);
-  view.setUint16(30, 12, false);
-  writeAscii(profile, 36, "acsp");
-  writeAscii(profile, 40, "MSFT");
-  writeAscii(profile, 48, "TPKA");
-  writeAscii(profile, 52, "SAMP");
-  view.setUint32(64, 1, false);
-  view.setInt32(68, 0x0000f6d6, false);
-  view.setInt32(72, 0x00010000, false);
-  view.setInt32(76, 0x0000d32d, false);
-  writeAscii(profile, 80, "TPKA");
-  for (let index = 0; index < 16; index += 1) profile[84 + index] = index + 1;
-  return profile;
-}
-
-function insertJpegSegment(bytes: Uint8Array, payload: Uint8Array): Uint8Array {
-  const segment = new Uint8Array(4 + payload.length);
-  const view = new DataView(segment.buffer);
-  segment[0] = 0xff;
-  segment[1] = 0xe2;
-  view.setUint16(2, payload.length + 2, false);
-  segment.set(payload, 4);
-  const out = new Uint8Array(bytes.length + segment.length);
-  out.set(bytes.subarray(0, 2), 0);
-  out.set(segment, 2);
-  out.set(bytes.subarray(2), 2 + segment.length);
-  return out;
-}
-
 export async function createSampleIccJpeg(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 480;
-  canvas.height = 320;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no_context");
-  const gradient = ctx.createLinearGradient(0, 0, 480, 320);
-  gradient.addColorStop(0, "#151727");
-  gradient.addColorStop(1, "#6d5cf0");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 480, 320);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 30px Arial, sans-serif";
-  ctx.fillText("ICC sample", 28, 150);
-  ctx.fillStyle = "#c9c4f6";
-  ctx.font = "14px Arial, sans-serif";
-  ctx.fillText("sRGB IEC61966-2.1 style profile", 28, 178);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-  if (!blob) throw new Error("encode_failed");
-  const jpeg = new Uint8Array(await blob.arrayBuffer());
-  const profile = sampleProfile();
-  const payload = new Uint8Array(14 + profile.length);
-  writeAscii(payload, 0, "ICC_PROFILE");
-  payload[11] = 0;
-  payload[12] = 1;
-  payload[13] = 1;
-  payload.set(profile, 14);
-  const result = insertJpegSegment(jpeg, payload);
+  const jpeg = await createSampleJpegBytes();
+  const profile = buildIccProfile();
+  const result = injectJpegSegment(jpeg, 0xe2, iccJpegPayload(profile));
   return new File([result.slice()], "toolpika-icc-sample.jpg", { type: "image/jpeg" });
 }
 

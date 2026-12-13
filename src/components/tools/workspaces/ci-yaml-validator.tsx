@@ -81,18 +81,18 @@ export default function CiYamlValidator() {
       input={
         <ToolPane
           id="ci-yaml-input-title"
-          title={label("inputLabel", "Input")}
+          title={label("inputLabel", "CI YAML")}
           hint={label("emptyHint", "Paste a GitHub Actions or GitLab CI file. Tab indentation and duplicate keys are reported.")}
         >
           <textarea
             ref={inputRef}
             value={source}
             onChange={(event) => setSource(event.target.value)}
-            aria-label={label("inputLabel", "Input")}
+            aria-label={label("inputLabel", "CI YAML")}
             placeholder={"name: CI\non:\n  push:\njobs:\n  build:\n    runs-on: ubuntu-latest"}
             spellCheck={false}
             dir="ltr"
-            className="tp-tool-editor"
+            className="tp-tool-editor scrollbar-thin"
             style={{ minHeight: 340 }}
           />
         </ToolPane>
@@ -100,17 +100,8 @@ export default function CiYamlValidator() {
       result={
         <ToolPane
           id="ci-yaml-result-title"
-          title={label("outputLabel", "Output")}
+          title={label("outputLabel", "Validation report")}
           result
-          actions={
-            report ? (
-              errors === 0 && warnings === 0 ? (
-                <ToolBadge tone="success">{label("statusReady", "Ready")}</ToolBadge>
-              ) : (
-                <ToolBadge tone="danger">{errors} errors</ToolBadge>
-              )
-            ) : null
-          }
         >
           {!report ? (
             <ToolEmpty
@@ -124,11 +115,12 @@ export default function CiYamlValidator() {
                 <ToolBadge tone="neutral">{platform}</ToolBadge>
                 <ToolBadge tone="neutral">{report.lineCount} lines</ToolBadge>
                 <ToolBadge tone="neutral">{report.jobCount} jobs</ToolBadge>
-                <ToolBadge tone="warning">{warnings} warnings</ToolBadge>
+                {errors > 0 ? <ToolBadge tone="danger">{errors} errors</ToolBadge> : null}
+                {warnings > 0 ? <ToolBadge tone="warning">{warnings} warnings</ToolBadge> : null}
               </div>
               {report.issues.length === 0 ? (
                 <p className="tp-field-hint" style={{ marginBottom: 12 }}>
-                  {label("errorHint", "No problems found in this file.")}
+                  {label("noIssuesLabel", "No problems found in this file.")}
                 </p>
               ) : (
                 <ul style={{ listStyle: "none", margin: "0 0 14px", padding: 0 }}>
@@ -140,8 +132,10 @@ export default function CiYamlValidator() {
               <CodeOutput
                 code={reportText}
                 language="text"
-                label={label("resultLabel", "Validation report")}
+                label={label("reportLabel", "Validation report")}
                 fileName="ci-yaml-report.txt"
+                downloadTone="primary"
+                bodyClassName="scrollbar-thin"
                 wrap
               />
             </>

@@ -85,6 +85,12 @@ export default function ApiSchemaInspector() {
     { value: "summary", label: label("summaryTabLabel", "Summary") },
   ];
 
+  const outputLabel = tab === "schema"
+    ? label("schemaTabLabel", "JSON Schema")
+    : tab === "typescript"
+      ? label("typescriptTabLabel", "TypeScript")
+      : label("summaryTabLabel", "Summary");
+
   return (
     <ToolShell
       slug="api-schema-inspector"
@@ -99,18 +105,18 @@ export default function ApiSchemaInspector() {
       input={
         <ToolPane
           id="api-schema-input-title"
-          title={label("inputLabel", "Input")}
+          title={label("inputLabel", "JSON payload")}
           hint={label("emptyHint", "Paste one JSON example. Types, nullable fields and required keys are inferred locally.")}
         >
           <textarea
             ref={inputRef}
             value={source}
             onChange={(event) => setSource(event.target.value)}
-            aria-label={label("inputLabel", "Input")}
+            aria-label={label("inputLabel", "JSON payload")}
             placeholder={'{ "id": 1, "name": "Ada" }'}
             spellCheck={false}
             dir="ltr"
-            className="tp-tool-editor"
+            className="tp-tool-editor scrollbar-thin"
             style={{ minHeight: 360 }}
           />
           {inferred && !inferred.ok ? (
@@ -123,11 +129,8 @@ export default function ApiSchemaInspector() {
       result={
         <ToolPane
           id="api-schema-result-title"
-          title={label("outputLabel", "Output")}
+          title={label("outputLabel", "Inferred schema")}
           result
-          actions={
-            value ? <ToolBadge tone="success">{label("statusReady", "Ready")}</ToolBadge> : null
-          }
         >
           {!inferred || !value ? (
             <ToolEmpty
@@ -157,7 +160,7 @@ export default function ApiSchemaInspector() {
               <CodeOutput
                 code={code}
                 language={tab === "schema" ? "json" : tab === "typescript" ? "js" : "text"}
-                label={label("resultLabel", "Inferred result")}
+                label={outputLabel}
                 fileName={
                   tab === "schema"
                     ? "schema.json"
@@ -170,6 +173,8 @@ export default function ApiSchemaInspector() {
                     ? "application/json;charset=utf-8"
                     : "text/plain;charset=utf-8"
                 }
+                downloadTone="primary"
+                bodyClassName="scrollbar-thin"
                 wrap
               />
             </>

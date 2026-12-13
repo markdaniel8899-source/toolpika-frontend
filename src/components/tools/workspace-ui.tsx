@@ -701,7 +701,7 @@ export function DownloadButton({
   label: string;
   className?: string;
   disabled?: boolean;
-  variant?: "default" | "secondary" | "ghost";
+  variant?: "default" | "secondary" | "ghost" | "primary";
 }) {
   const urlRef = useRef<string | null>(null);
 
@@ -726,7 +726,17 @@ export function DownloadButton({
   };
 
   return (
-    <Button type="button" variant={variant} size="sm" onClick={download} disabled={disabled || !content} className={className}>
+    <Button
+      type="button"
+      variant={variant === "primary" ? "default" : variant}
+      size="sm"
+      onClick={download}
+      disabled={disabled || !content}
+      className={cn(
+        variant === "primary" && "tp-download-primary bg-indigo-600 hover:bg-indigo-700 text-white justify-center text-center",
+        className,
+      )}
+    >
       <Download className="h-3.5 w-3.5" aria-hidden="true" />
       {label}
     </Button>
@@ -834,7 +844,9 @@ export function CodeOutput({
   fileName,
   mimeType,
   className,
+  bodyClassName,
   wrap = false,
+  downloadTone = "secondary",
 }: {
   code: string;
   language: CodeLanguage;
@@ -844,8 +856,12 @@ export function CodeOutput({
   fileName: string;
   mimeType?: string;
   className?: string;
+  /** Extra classes for the scrollable body, e.g. "scrollbar-thin". */
+  bodyClassName?: string;
   /** Wrap long lines instead of horizontal scrolling. Useful for minified output. */
   wrap?: boolean;
+  /** "primary" paints the download button in indigo for export-first tools. */
+  downloadTone?: "secondary" | "primary";
 }) {
   const t = useTranslations("toolUi");
   const [copied, setCopied] = useState(false);
@@ -897,14 +913,23 @@ export function CodeOutput({
             {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
             {copied ? t("copied") : t("copy")}
           </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={handleDownload} disabled={!code}>
+          <Button
+            type="button"
+            variant={downloadTone === "primary" ? "default" : "secondary"}
+            size="sm"
+            onClick={handleDownload}
+            disabled={!code}
+            className={cn(
+              downloadTone === "primary" && "tp-download-primary bg-indigo-600 hover:bg-indigo-700 text-white justify-center text-center",
+            )}
+          >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {t("download")}
           </Button>
         </div>
       </div>
       <div
-        className={cn("tp-code-editor-body", wrap && "tp-code-editor-body--wrap")}
+        className={cn("tp-code-editor-body", wrap && "tp-code-editor-body--wrap", bodyClassName)}
         role="region"
         aria-label={label}
         dir="ltr"

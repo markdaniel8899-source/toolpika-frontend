@@ -94,20 +94,19 @@ export default function NginxSecurityLinter() {
         <ToolPane
           id="tp-nginx-input-title"
           title={read("inputLabel", "nginx configuration")}
+          hint={read("emptyHint", "Paste an nginx server block to audit its security settings.")}
         >
-          <label htmlFor="tp-nginx-source" className="text-sm text-[var(--text)]">
-            {read("inputLabel", "nginx configuration")}
-          </label>
           <textarea
             id="tp-nginx-source"
             ref={sourceRef}
             value={source}
             onChange={(event) => setSource(event.target.value)}
+            aria-label={read("inputLabel", "nginx configuration")}
             placeholder={INPUT_PLACEHOLDER}
             spellCheck={false}
             dir="ltr"
             rows={12}
-            className="tp-tool-editor !mt-2 !min-h-[240px]"
+            className="tp-tool-editor scrollbar-thin !mt-2 !min-h-[240px]"
           />
         </ToolPane>
       }
@@ -118,12 +117,12 @@ export default function NginxSecurityLinter() {
           result
           actions={
             <>
-              {result ? <ToolBadge tone="success">{read("statusReady", "Ready")}</ToolBadge> : null}
-              <CopyButton text={report} label={read("copyLabel", "Copy report")} copiedLabel={tUi("copied")} />
+              <CopyButton text={report} label={read("copyLabel", "Copy")} copiedLabel={tUi("copied")} />
               <DownloadButton
                 content={report || null}
                 fileName="nginx-lint-report.txt"
                 label={read("downloadLabel", "Download report")}
+                variant="primary"
               />
             </>
           }
@@ -131,13 +130,13 @@ export default function NginxSecurityLinter() {
           {tooLarge ? (
             <ToolEmpty
               icon={<Server className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Lint report")}
+              title={read("tooLargeTitle", "Configuration too long")}
               hint={read("errorHint", "This configuration is too long. Review up to 100,000 characters at a time.")}
             />
           ) : !trimmed ? (
             <ToolEmpty
               icon={<Server className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Lint report")}
+              title={read("emptyTitle", "Nothing linted yet")}
               hint={read("emptyHint", "Paste an nginx server block to check its security settings locally.")}
             />
           ) : result ? (
@@ -157,7 +156,7 @@ export default function NginxSecurityLinter() {
               ) : (
                 <ToolEmpty
                   icon={<Server className="h-5 w-5" aria-hidden="true" />}
-                  title={read("resultLabel", "Findings")}
+                  title={read("noFindingsTitle", "No findings")}
                   hint={NO_FINDINGS_HINT}
                 />
               )}

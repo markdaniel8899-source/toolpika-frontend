@@ -93,20 +93,19 @@ export default function HtmlSecretScanner() {
         <ToolPane
           id="tp-secret-input-title"
           title={read("inputLabel", "Source to scan")}
+          hint={read("emptyHint", "Paste HTML, a JavaScript bundle or an environment file to scan it for leaked secrets.")}
         >
-          <label htmlFor="tp-secret-source" className="text-sm text-[var(--text)]">
-            {read("inputLabel", "Source to scan")}
-          </label>
           <textarea
             id="tp-secret-source"
             ref={sourceRef}
             value={source}
             onChange={(event) => setSource(event.target.value)}
+            aria-label={read("inputLabel", "Source to scan")}
             placeholder={INPUT_PLACEHOLDER}
             spellCheck={false}
             dir="ltr"
             rows={12}
-            className="tp-tool-editor !mt-2 !min-h-[240px]"
+            className="tp-tool-editor scrollbar-thin !mt-2 !min-h-[240px]"
           />
         </ToolPane>
       }
@@ -117,12 +116,12 @@ export default function HtmlSecretScanner() {
           result
           actions={
             <>
-              {result ? <ToolBadge tone="success">{read("statusReady", "Ready")}</ToolBadge> : null}
-              <CopyButton text={report} label={read("copyLabel", "Copy report")} copiedLabel={tUi("copied")} />
+              <CopyButton text={report} label={read("copyLabel", "Copy")} copiedLabel={tUi("copied")} />
               <DownloadButton
                 content={report || null}
                 fileName="secret-scan-report.txt"
                 label={read("downloadLabel", "Download report")}
+                variant="primary"
               />
             </>
           }
@@ -130,13 +129,13 @@ export default function HtmlSecretScanner() {
           {tooLarge ? (
             <ToolEmpty
               icon={<Shield className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Scan report")}
+              title={read("tooLargeTitle", "Input too large")}
               hint={read("errorHint", "This input is too large. Scan up to 200,000 characters at a time.")}
             />
           ) : !trimmed ? (
             <ToolEmpty
               icon={<Shield className="h-5 w-5" aria-hidden="true" />}
-              title={read("outputLabel", "Scan report")}
+              title={read("emptyTitle", "Nothing scanned yet")}
               hint={read("emptyHint", "Paste HTML or configuration text to scan it locally.")}
             />
           ) : result && result.findings.length > 0 ? (
@@ -155,7 +154,7 @@ export default function HtmlSecretScanner() {
           ) : (
             <ToolEmpty
               icon={<Shield className="h-5 w-5" aria-hidden="true" />}
-              title={read("resultLabel", "Findings")}
+              title={read("noFindingsTitle", "No findings")}
               hint={NO_FINDINGS_HINT}
             />
           )}

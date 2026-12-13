@@ -6,8 +6,7 @@
  * report instead of an error.
  */
 
-const SAMPLE_BASE64 =
-  "AAAAHGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZgAAAOptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAAA5waXRtAAAAAAABAAAAImlsb2MAAAAAREAAAQABAAAAAAEOAAEAAAAAAAAAEgAAACNpaW5mAAAAAAABAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAamlwcnAAAABLaXBjbwAAABNjb2xybmNseAABAA0ABoAAAAAMYXYxQ4EgAgAAAAAUaXNwZQAAAAAAAAABAAAAAQAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEAYIDBAAAABptZGF0EgAKBzgABhAQ0GkyBRAAAAtA";
+import { createFallbackAvifBytes, createSampleAvifBytes } from "./sample-graphic";
 
 interface Box {
   type: string;
@@ -93,6 +92,20 @@ function fullBody(bytes: Uint8Array, box: Box | null): number | null {
   return box.body + 4;
 }
 
+/**
+ * AVIF writes `colr` as a plain Box whose payload starts with the four byte
+ * colour type; HEIF files sometimes carry the FullBox version and flags first.
+ * Accept both so the report works on either container.
+ */
+function colourBody(bytes: Uint8Array, box: Box): number | null {
+  const types = ["nclx", "rICC", "prof"];
+  const direct = ascii(bytes, box.body, box.body + 4);
+  if (types.includes(direct)) return box.body;
+  const body = fullBody(bytes, box);
+  if (body === null) return null;
+  return types.includes(ascii(bytes, body, body + 4)) ? body : null;
+}
+
 const PRIMARIES: Record<number, string> = {
   1: "BT.709",
   4: "BT.470M",
@@ -172,12 +185,19 @@ export function inspectAvif(bytes: Uint8Array): AvifMeta {
   const iinf = findBox(bytes, children, "iinf");
   const iinfBody = fullBody(bytes, iinf);
   if (iinf && iinfBody !== null) {
-    const entries = listBoxes(bytes, iinfBody, iinf.end).filter((box) => box.type === "infe");
+    // iinf is a FullBox: version and flags, then the entry count, then the
+    // infe boxes. The count is 16 bit in version 0 and 32 bit afterwards.
+    const version = bytes[iinf.body] ?? 0;
+    const countSize = version === 0 ? 2 : 4;
+    const entries = listBoxes(bytes, iinfBody + countSize, iinf.end).filter((box) => box.type === "infe");
     for (const entry of entries) {
       const start = fullBody(bytes, entry);
       if (start === null) continue;
-      const version = bytes[entry.body] ?? 0;
-      const itemStart = start + (version === 0 || version === 1 ? 2 : 4) + 2;
+      const infeVersion = bytes[entry.body] ?? 0;
+      // item_ID is 16 bit up to version 2 and 32 bit in version 3; the
+      // protection index is always 16 bit and sits right after it.
+      const idSize = infeVersion === 3 ? 4 : 2;
+      const itemStart = start + idSize + 2;
       const type = ascii(bytes, itemStart, itemStart + 4);
       const name = ascii(bytes, itemStart + 4, entry.end);
       items.push(name ? `${type} (${name})` : type);
@@ -195,13 +215,15 @@ export function inspectAvif(bytes: Uint8Array): AvifMeta {
       const depths: number[] = [];
       for (let index = 0; index < Math.min(channels, 8); index += 1) depths.push(bytes[body + 1 + index] ?? 0);
       bitDepth = depths.length ? depths.join(" / ") : "-";
-    } else if (box.type === "colr" && body + 4 <= box.end) {
-      colorType = ascii(bytes, body, body + 4) || "Unknown";
-      if (colorType === "nclx" && body + 11 <= box.end) {
-        primaries = named(PRIMARIES, u16(bytes, body + 4));
-        transfer = named(TRANSFER, u16(bytes, body + 6));
-        matrix = named(MATRIX, u16(bytes, body + 8));
-        fullRange = (bytes[body + 10] ?? 0) & 0x80 ? "Full" : "Limited";
+    } else if (box.type === "colr") {
+      const colour = colourBody(bytes, box);
+      if (colour === null) continue;
+      colorType = ascii(bytes, colour, colour + 4) || "Unknown";
+      if (colorType === "nclx" && colour + 11 <= box.end) {
+        primaries = named(PRIMARIES, u16(bytes, colour + 4));
+        transfer = named(TRANSFER, u16(bytes, colour + 6));
+        matrix = named(MATRIX, u16(bytes, colour + 8));
+        fullRange = (bytes[colour + 10] ?? 0) & 0x80 ? "Full" : "Limited";
       }
     } else if (box.type === "hdlr" && body + 8 <= box.end) {
       if (ascii(bytes, body + 4, body + 8) === "auxl") alpha = true;
@@ -227,13 +249,15 @@ export function inspectAvif(bytes: Uint8Array): AvifMeta {
         } else if (box.type === "pixi" && body < box.end) {
           const channels = bytes[body] ?? 0;
           bitDepth = Array.from({ length: Math.min(channels, 8) }, (_, index) => bytes[body + 1 + index] ?? 0).join(" / ");
-        } else if (box.type === "colr" && body + 11 <= box.end) {
-          colorType = ascii(bytes, body, body + 4) || colorType;
-          if (colorType === "nclx") {
-            primaries = named(PRIMARIES, u16(bytes, body + 4));
-            transfer = named(TRANSFER, u16(bytes, body + 6));
-            matrix = named(MATRIX, u16(bytes, body + 8));
-            fullRange = (bytes[body + 10] ?? 0) & 0x80 ? "Full" : "Limited";
+        } else if (box.type === "colr") {
+          const colour = colourBody(bytes, box);
+          if (colour === null) continue;
+          colorType = ascii(bytes, colour, colour + 4) || colorType;
+          if (colorType === "nclx" && colour + 11 <= box.end) {
+            primaries = named(PRIMARIES, u16(bytes, colour + 4));
+            transfer = named(TRANSFER, u16(bytes, colour + 6));
+            matrix = named(MATRIX, u16(bytes, colour + 8));
+            fullRange = (bytes[colour + 10] ?? 0) & 0x80 ? "Full" : "Limited";
           }
         }
       }
@@ -245,21 +269,26 @@ export function inspectAvif(bytes: Uint8Array): AvifMeta {
   const ilocBody = fullBody(bytes, iloc);
   if (iloc && ilocBody !== null) {
     const version = bytes[iloc.body] ?? 0;
-    const flags = ((bytes[iloc.body + 1] ?? 0) << 16) | ((bytes[iloc.body + 2] ?? 0) << 8) | (bytes[iloc.body + 3] ?? 0);
-    const offsetSize = version >= 2 ? 4 + ((flags >> 4) & 15) : (flags >> 4) & 15;
-    const lengthSize = version >= 2 ? 4 + (flags & 15) : flags & 15;
-    const baseSize = (flags >> 8) & 15;
-    const indexSize = version >= 1 ? (flags >> 12) & 15 : 0;
-    const countAt = ilocBody;
-    const count = version >= 2 ? u32(bytes, countAt) : u16(bytes, countAt);
-    let position = countAt + (version >= 2 ? 4 : 2);
+    // The four size fields are packed as 4 bit values into two bytes:
+    // offset_size | length_size, then base_offset_size | index_size.
+    const offsetSize = (bytes[ilocBody] ?? 0) >> 4;
+    const lengthSize = (bytes[ilocBody] ?? 0) & 15;
+    const baseOffsetSize = (bytes[ilocBody + 1] ?? 0) >> 4;
+    const indexSize = version >= 1 ? (bytes[ilocBody + 1] ?? 0) & 15 : 0;
+    let position = ilocBody + 2;
+    const count = version >= 2 ? u32(bytes, position) : u16(bytes, position);
+    position += version >= 2 ? 4 : 2;
     for (let index = 0; index < Math.min(count, 64); index += 1) {
-      position += 2 + 2 + baseSize;
+      position += version >= 2 ? 4 : 2;
+      if (version === 1 || version === 2) position += 2;
+      position += 2;
+      position += baseOffsetSize;
       if (position + 2 > iloc.end) break;
       const extentCount = u16(bytes, position);
       position += 2;
       for (let extent = 0; extent < Math.min(extentCount, 32); extent += 1) {
-        position += indexSize + offsetSize + lengthSize;
+        if (indexSize > 0) position += indexSize;
+        position += offsetSize + lengthSize;
         if (position > iloc.end) break;
         extents += 1;
       }
@@ -308,9 +337,15 @@ export function inspectAvif(bytes: Uint8Array): AvifMeta {
   };
 }
 
-export function sampleAvifFile(): File {
-  const binary = atob(SAMPLE_BASE64);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return new File([bytes], "toolpika-sample.avif", { type: "image/avif" });
+/** Encodes the shared artwork as AVIF when the browser can, else returns the tiny fallback. */
+export async function sampleAvifFile(): Promise<File> {
+  try {
+    const bytes = await createSampleAvifBytes();
+    if (bytes && bytes.length > 12) {
+      return new File([bytes], "toolpika-sample.avif", { type: "image/avif" });
+    }
+  } catch {
+    // Fall through to the embedded sample.
+  }
+  return new File([createFallbackAvifBytes()], "toolpika-sample.avif", { type: "image/avif" });
 }

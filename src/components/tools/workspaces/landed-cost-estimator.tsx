@@ -8,7 +8,6 @@ import {
   DownloadButton,
   HeroValue,
   Stat,
-  ToolBadge,
   ToolEmpty,
   ToolField,
   ToolPane,
@@ -40,7 +39,6 @@ export default function LandedCostEstimator() {
     download: ui.read("downloadLabel", "Download"),
     empty: ui.read("emptyHint", "Enter the shipment figures to see the landed unit cost and margin."),
     error: ui.read("errorHint", "Enter every figure as a number, with more than zero units, a selling price and duty and tax rates below 100 percent."),
-    ready: ui.read("statusReady", "Ready"),
     result: ui.read("resultLabel", "Landed unit cost"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     units: ui.read("unitsLabel", "Units in shipment"),
@@ -256,13 +254,6 @@ export default function LandedCostEstimator() {
           id="lc-result-title"
           title={labels.output}
           result
-          actions={ready ? <ToolBadge tone="success">{labels.ready}</ToolBadge> : undefined}
-          footer={ready ? (
-            <div className="flex flex-wrap gap-2">
-              <CopyButton text={reportText} label={labels.copy} copiedLabel={labels.copied} />
-              <DownloadButton content={reportText} fileName={`${SLUG}-report.txt`} label={labels.download} />
-            </div>
-          ) : undefined}
         >
           {!ready || !calculation ? (
             <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} />
@@ -284,6 +275,15 @@ export default function LandedCostEstimator() {
                 <Stat label={labels.totalLanded} value={amount.format(calculation.totalLandedCost)} />
                 <Stat label={labels.revenue} value={amount.format(calculation.totalRevenue)} />
               </dl>
+              <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 4 }}>
+                <CopyButton text={reportText} label={labels.copy} copiedLabel={labels.copied} />
+                <DownloadButton
+                  content={reportText}
+                  fileName={`${SLUG}-report.txt`}
+                  label={labels.download}
+                  variant="primary"
+                />
+              </div>
             </div>
           )}
         </ToolPane>
