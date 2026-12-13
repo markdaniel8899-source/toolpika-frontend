@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Globe, MapPin } from "lucide-react";
 import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePreview } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { createSampleGpsJpeg, inspectGps, type GpsReport } from "./exif-gps-viewer.logic";
 
@@ -153,13 +153,17 @@ export default function ExifGpsViewer() {
         <ToolPane id="gps-input" title={ui.read("inputLabel", "Photo file")}>
           <input ref={fileRef} type="file" accept="image/jpeg,image/tiff,image/png,image/webp,.jpg,.jpeg,.tif,.tiff,.png,.webp" className="sr-only" onChange={onInput} />
           <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
-            <ImageDrop
-              inputRef={fileRef}
-              accept="image/jpeg,image/tiff,image/png,image/webp"
-              title={ui.read("dropTitle", "Drop image here")}
-              hint={ui.read("dropHint", "JPEG, TIFF, PNG or WebP")}
-              onFile={(candidate) => void handleFile(candidate)}
-            />
+            {file ? (
+              <ImagePreview file={file} alt={ui.read("inputLabel", "Photo file")} />
+            ) : (
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/jpeg,image/tiff,image/png,image/webp"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "JPEG, TIFF, PNG or WebP")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
+            )}
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },

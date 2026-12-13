@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Ruler } from "lucide-react";
 import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePreview } from "../image-workspace-ui";
 import { formatBytes, loadImage } from "./image-studio-utils";
 import {
   createSampleDpiPng,
@@ -113,13 +113,17 @@ export default function PrintDpiValidator() {
         <ToolPane id="print-dpi-input" title={ui.read("inputLabel", "Image to check")}>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.webp,.avif" className="sr-only" onChange={onInput} />
           <div className="tp-image-stage h-[300px] w-full flex items-center justify-center overflow-hidden">
-            <ImageDrop
-              inputRef={fileRef}
-              accept="image/png,image/jpeg,image/webp,image/avif"
-              title={ui.read("dropTitle", "Drop image here")}
-              hint={ui.read("dropHint", "PNG, JPEG, WebP or AVIF")}
-              onFile={(candidate) => void handleFile(candidate)}
-            />
+            {file ? (
+              <ImagePreview file={file} alt={ui.read("inputLabel", "Image to check")} />
+            ) : (
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/png,image/jpeg,image/webp,image/avif"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "PNG, JPEG, WebP or AVIF")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
+            )}
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },

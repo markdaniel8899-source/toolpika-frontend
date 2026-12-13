@@ -418,6 +418,43 @@ export function HeroValue({
   );
 }
 
+/**
+ * Compact proportional bar with a legend. Used by cost and margin tools so a
+ * breakdown reads as a picture instead of a stack of numbers.
+ */
+export function StackBar({
+  label,
+  segments,
+}: {
+  label: string;
+  segments: { label: string; value: number; color: string }[];
+}) {
+  const total = segments.reduce((sum, item) => sum + Math.max(0, item.value), 0);
+  if (total <= 0) return null;
+  return (
+    <div className="tp-stack">
+      <span className="tp-tool-label">{label}</span>
+      <div className="tp-stack-bar" role="img" aria-label={`${label}: ${segments.map((item) => `${item.label} ${Math.round((Math.max(0, item.value) / total) * 100)} percent`).join(", ")}`}>
+        {segments.map((item) => (
+          <span
+            key={item.label}
+            style={{ flexGrow: Math.max(0, item.value), background: item.color }}
+            title={`${item.label}: ${Math.round((Math.max(0, item.value) / total) * 100)}%`}
+          />
+        ))}
+      </div>
+      <div className="tp-stack-legend">
+        {segments.map((item) => (
+          <span key={item.label}>
+            <i style={{ background: item.color }} aria-hidden="true" />
+            {item.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function isoParts(value: string): { year: number; month: number; day: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value.trim());
   if (!match) return null;

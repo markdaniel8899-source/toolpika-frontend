@@ -7,6 +7,7 @@ import {
   CopyButton,
   DownloadButton,
   HeroValue,
+  StackBar,
   Stat,
   ToolEmpty,
   ToolField,
@@ -40,6 +41,7 @@ export default function LandedCostEstimator() {
     empty: ui.read("emptyHint", "Enter the shipment figures to see the landed unit cost and margin."),
     error: ui.read("errorHint", "Enter every figure as a number, with more than zero units, a selling price and duty and tax rates below 100 percent."),
     result: ui.read("resultLabel", "Landed unit cost"),
+    costStackLabel: ui.read("costStackLabel", "Where the unit cost goes"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     units: ui.read("unitsLabel", "Units in shipment"),
     productValue: ui.read("productValueLabel", "Product value"),
@@ -154,8 +156,6 @@ export default function LandedCostEstimator() {
       resetLabel={labels.clear}
       onSample={handleSample}
       onReset={handleReset}
-      notice={errorText}
-      noticeTone="warning"
       ribbonNote={labels.privacy}
       bodyClassName="tp-image-body--6-6"
       input={
@@ -256,10 +256,24 @@ export default function LandedCostEstimator() {
           result
         >
           {!ready || !calculation ? (
-            <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} />
+            <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} hint={errorText || undefined} />
           ) : (
             <div className="flex flex-col gap-4">
               <HeroValue label={labels.result} value={amount.format(calculation.landedUnitCost)} />
+              <StackBar
+                label={labels.costStackLabel}
+                segments={[
+                  {
+                    label: labels.productValue,
+                    value: Math.max(0, calculation.landedUnitCost - calculation.customsDuty - calculation.importTax - calculation.freightPerUnit - calculation.insurancePerUnit),
+                    color: "#4f46e5",
+                  },
+                  { label: labels.freightPerUnit, value: Math.max(0, calculation.freightPerUnit), color: "#0d9488" },
+                  { label: labels.insurancePerUnit, value: Math.max(0, calculation.insurancePerUnit), color: "#d97706" },
+                  { label: labels.customsDuty, value: Math.max(0, calculation.customsDuty), color: "#0284c7" },
+                  { label: labels.importTax, value: Math.max(0, calculation.importTax), color: "#7c3aed" },
+                ]}
+              />
               <dl className="grid grid-cols-2 gap-3">
                 <Stat label={labels.customsDuty} value={amount.format(calculation.customsDuty)} />
                 <Stat label={labels.importTax} value={amount.format(calculation.importTax)} />

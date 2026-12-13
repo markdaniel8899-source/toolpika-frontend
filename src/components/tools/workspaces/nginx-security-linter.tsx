@@ -6,6 +6,7 @@ import { Server } from "lucide-react";
 import {
   CopyButton,
   DownloadButton,
+  HeroValue,
   Stat,
   ToolBadge,
   ToolEmpty,
@@ -87,8 +88,6 @@ export default function NginxSecurityLinter() {
       resetLabel={read("clearLabel", "Clear")}
       onSample={handleSample}
       onReset={handleClear}
-      notice={tooLarge ? read("errorHint", "This configuration is too long. Review up to 100,000 characters at a time.") : undefined}
-      noticeTone="danger"
       ribbonNote={ribbonNote}
       input={
         <ToolPane
@@ -141,6 +140,11 @@ export default function NginxSecurityLinter() {
             />
           ) : result ? (
             <div className="tp-tool-result !gap-2" aria-live="polite">
+              <HeroValue
+                label={read("resultLabel", "Findings")}
+                value={result.findings.length === 0 ? "No findings" : `${result.findings.length} findings`}
+                note={`${result.lines} lines · ${result.serverBlocks} server blocks`}
+              />
               <dl className="tp-tool-stats !mb-0">
                 <Stat label={LINES_LABEL} value={result.lines} />
                 <Stat label={SERVERS_LABEL} value={result.serverBlocks} />

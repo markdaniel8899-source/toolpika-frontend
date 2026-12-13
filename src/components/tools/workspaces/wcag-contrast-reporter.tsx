@@ -24,6 +24,7 @@ import {
   scanHtml,
   type A11yIssue,
 } from "./wcag-contrast-reporter.logic";
+import ColorPicker from "./color-picker";
 
 function ColorField({
   id,
@@ -38,27 +39,23 @@ function ColorField({
 }) {
   const parsed = parseColor(value);
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="tp-tool-label">{caption}</label>
-      <div className="flex items-center gap-2">
-        <input
-          type="color"
-          value={parsed?.hex ?? "#ffffff"}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={`${caption} picker`}
-          style={{ width: 38, height: 38, padding: 2, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}
-        />
-        <input
-          id={id}
-          className={selectClassName}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="#4a5568"
-          spellCheck={false}
-          dir="ltr"
-          aria-invalid={Boolean(value.trim()) && !parsed}
-        />
-      </div>
+    <div className="flex flex-col gap-2">
+      <ColorPicker
+        label={caption}
+        value={parsed?.hex ?? "#ffffff"}
+        onChange={onChange}
+      />
+      <input
+        id={id}
+        className={selectClassName}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="#4a5568 or a colour name"
+        aria-label={`${caption} value`}
+        spellCheck={false}
+        dir="ltr"
+        aria-invalid={Boolean(value.trim()) && !parsed}
+      />
     </div>
   );
 }

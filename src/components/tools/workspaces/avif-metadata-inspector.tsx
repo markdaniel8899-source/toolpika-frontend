@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FileSearch } from "lucide-react";
 import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePreview } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { inspectAvif, sampleAvifFile, type AvifMeta } from "./avif-metadata-inspector.logic";
 
@@ -97,13 +97,17 @@ export default function AvifMetadataInspector() {
         <ToolPane id="avif-metadata-input" title={ui.read("inputLabel", "AVIF file")}>
           <input ref={fileRef} type="file" accept="image/avif,.avif" className="sr-only" onChange={onInput} />
           <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
-            <ImageDrop
-              inputRef={fileRef}
-              accept="image/avif,.avif"
-              title={ui.read("dropTitle", "Drop image here")}
-              hint={ui.read("dropHint", "AVIF only")}
-              onFile={(candidate) => void handleFile(candidate)}
-            />
+            {file ? (
+              <ImagePreview file={file} alt={ui.read("inputLabel", "Source AVIF")} />
+            ) : (
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/avif,.avif"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "AVIF only")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
+            )}
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },

@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import {
   CopyButton,
   DownloadButton,
+  HeroValue,
   Stat,
   ToolBadge,
   ToolEmpty,
@@ -85,8 +86,6 @@ export default function CspAnalyzer() {
       resetLabel={read("clearLabel", "Clear")}
       onSample={handleSample}
       onReset={handleClear}
-      notice={tooLarge ? read("errorHint", "This policy is too long. Review up to 100,000 characters at a time.") : undefined}
-      noticeTone="danger"
       ribbonNote={ribbonNote}
       input={
         <ToolPane
@@ -139,6 +138,11 @@ export default function CspAnalyzer() {
             />
           ) : analysis ? (
             <div className="tp-tool-result !gap-2" aria-live="polite">
+              <HeroValue
+                label={read("resultLabel", "Findings")}
+                value={analysis.findings.length === 0 ? "No findings" : `${analysis.findings.length} findings`}
+                note={`${analysis.directives} directives · ${analysis.sources} sources`}
+              />
               <dl className="tp-tool-stats !mb-0">
                 <Stat label={DIRECTIVES_LABEL} value={analysis.directives} />
                 <Stat label={SOURCES_LABEL} value={analysis.sources} />

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Scan } from "lucide-react";
 import { ToolEmpty, ToolPane, ToolShell, DownloadButton } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
-import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import { ImageDrop, ImageMeta, ImagePreview } from "../image-workspace-ui";
 import { formatBytes } from "./image-studio-utils";
 import { createSampleHeic, inspectHeicExif, type HeicExifReport } from "./heic-exif-inspector.logic";
 
@@ -108,13 +108,17 @@ export default function HeicExifInspector() {
         <ToolPane id="heic-input" title={ui.read("inputLabel", "HEIC file")}>
           <input ref={fileRef} type="file" accept="image/heic,image/heif,.heic,.heif" className="sr-only" onChange={onInput} />
           <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
-            <ImageDrop
-              inputRef={fileRef}
-              accept="image/heic,image/heif,.heic,.heif"
-              title={ui.read("dropTitle", "Drop image here")}
-              hint={ui.read("dropHint", "HEIC or HEIF")}
-              onFile={(candidate) => void handleFile(candidate)}
-            />
+            {file ? (
+              <ImagePreview file={file} alt={ui.read("inputLabel", "HEIC file")} />
+            ) : (
+              <ImageDrop
+                inputRef={fileRef}
+                accept="image/heic,image/heif,.heic,.heif"
+                title={ui.read("dropTitle", "Drop image here")}
+                hint={ui.read("dropHint", "HEIC or HEIF")}
+                onFile={(candidate) => void handleFile(candidate)}
+              />
+            )}
           </div>
           <ImageMeta parts={file ? [
             { name: file.name },

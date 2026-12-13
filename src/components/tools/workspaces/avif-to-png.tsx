@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ToolEmpty, ToolPane, ToolShell } from "../workspace-ui";
 import { useToolUi } from "./pdf-i18n";
 import { ImageDrop, ImageMeta } from "../image-workspace-ui";
+import { StudioCompareStage, type StudioCompareMode } from "./image-studio-ui";
 import {
   decodeImage,
   encodePng,
@@ -26,6 +27,8 @@ export default function AvifToPng() {
   const [bitDepth, setBitDepth] = useState("");
   const [png, setPng] = useState<Blob | null>(null);
   const [pngUrl, setPngUrl] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [compareMode, setCompareMode] = useState<StudioCompareMode>("split");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -43,6 +46,8 @@ export default function AvifToPng() {
     setError("");
     setPng(null);
     setPngUrl("");
+    setSourceUrl("");
+    setCompareMode("split");
     setCopied(false);
     try {
       const bytes = new Uint8Array(await candidate.arrayBuffer());
@@ -50,6 +55,7 @@ export default function AvifToPng() {
       setBitDepth(readAvifBitDepth(bytes));
       const url = URL.createObjectURL(candidate);
       urls.current.push(url);
+      setSourceUrl(url);
       const image = await decodeImage(url);
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth;
@@ -80,6 +86,8 @@ export default function AvifToPng() {
     setBitDepth("");
     setPng(null);
     setPngUrl("");
+    setSourceUrl("");
+    setCompareMode("split");
     setBusy(false);
     setError("");
     setCopied(false);
@@ -118,8 +126,8 @@ export default function AvifToPng() {
       input={
         <ToolPane id="avif-to-png-input" title={ui.read("inputLabel", "Source AVIF")}>
           <input ref={fileRef} type="file" accept="image/avif,.avif" className="sr-only" onChange={onInput} />
-          <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
-            {!pngUrl ? (
+          {!pngUrl ? (
+            <div className="tp-image-stage h-[320px] w-full flex items-center justify-center overflow-hidden">
               <ImageDrop
                 inputRef={fileRef}
                 accept="image/avif,.avif"
@@ -127,11 +135,19 @@ export default function AvifToPng() {
                 hint={ui.read("dropHint", "AVIF only")}
                 onFile={(candidate) => void handleFile(candidate)}
               />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
+            </div>
+          ) : (
+            <StudioCompareStage
+              originalSrc={sourceUrl}
+              mode={compareMode}
+              onModeChange={setCompareMode}
+              originalLabel="AVIF"
+              editedLabel="PNG"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pngUrl} alt={ui.read("outputLabel", "PNG output")} className="max-w-full max-h-full object-contain" />
-            )}
-          </div>
+            </StudioCompareStage>
+          )}
           <ImageMeta parts={file ? [
             { name: file.name },
             dimensions,

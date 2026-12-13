@@ -1,5 +1,5 @@
 import type { Translate } from "@/lib/tools/translate";
-import { REFERENCE_CONTENT } from "@/lib/tools/reference-content";
+import { NEW_TOOL_QUICK_ANSWERS, REFERENCE_CONTENT } from "@/lib/tools/reference-content";
 
 /**
  * Flexible, module-based content model.
@@ -625,7 +625,7 @@ export function getToolPageContent(t: Translate, slug: string): ToolPageContent 
   const base: Omit<ToolPageContent, "sections"> = {
     byline: t(k("byline")),
     directAnswer,
-    quickAnswer: REFERENCE_CONTENT[slug]?.quickAnswer ?? quickAnswerFrom(directAnswer),
+    quickAnswer: NEW_TOOL_QUICK_ANSWERS[slug] ?? REFERENCE_CONTENT[slug]?.quickAnswer ?? quickAnswerFrom(directAnswer),
     aboutTitle: t(k("aboutTitle")),
     // Keep a stable token instead of ICU braces: the string is split around
     // the link later, and formatting `{tool}` without a value throws.

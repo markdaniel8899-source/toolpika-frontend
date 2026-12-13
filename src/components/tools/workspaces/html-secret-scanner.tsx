@@ -6,6 +6,7 @@ import { Shield } from "lucide-react";
 import {
   CopyButton,
   DownloadButton,
+  HeroValue,
   Stat,
   ToolBadge,
   ToolEmpty,
@@ -86,8 +87,6 @@ export default function HtmlSecretScanner() {
       resetLabel={read("clearLabel", "Clear")}
       onSample={handleSample}
       onReset={handleClear}
-      notice={tooLarge ? read("errorHint", "This input is too large. Scan up to 200,000 characters at a time.") : undefined}
-      noticeTone="danger"
       ribbonNote={ribbonNote}
       input={
         <ToolPane
@@ -140,6 +139,11 @@ export default function HtmlSecretScanner() {
             />
           ) : result && result.findings.length > 0 ? (
             <div className="tp-tool-result !gap-2" aria-live="polite">
+              <HeroValue
+                label={read("resultLabel", "Findings")}
+                value={result.findings.length === 0 ? "Clean" : `${result.findings.length} findings`}
+                note={`${result.lines} lines scanned · ${result.high} high severity`}
+              />
               <dl className="tp-tool-stats !mb-0">
                 <Stat label={LINES_SCANNED_LABEL} value={result.lines} />
                 <Stat label={read("resultLabel", "Findings")} value={result.findings.length} />

@@ -9287,7 +9287,8 @@
         "addIngredientLabel": "Add ingredient",
         "removeIngredientLabel": "Remove ingredient",
         "reportTitle": "Food cost report",
-        "formulaLabel": "Food cost % = cost per portion / menu price x 100. Recommended price = cost per portion / (target / 100)."
+        "formulaLabel": "Food cost % = cost per portion / menu price x 100. Recommended price = cost per portion / (target / 100).",
+        "costSplitLabel": "Cost versus margin per portion"
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 12 December 2026",
@@ -9358,7 +9359,8 @@
         "netProfitLabel": "Net profit",
         "netMarginLabel": "Net selling margin",
         "reportTitle": "Landed cost report",
-        "formulaLabel": "Duty = product value x duty rate. Import tax = (product value + duty + freight + insurance) x tax rate. Landed unit cost = total landed cost / units."
+        "formulaLabel": "Duty = product value x duty rate. Import tax = (product value + duty + freight + insurance) x tax rate. Landed unit cost = total landed cost / units.",
+        "costStackLabel": "Where the unit cost goes"
       },
       "page": {
         "byline": "By the Toolpika team · Last updated 12 December 2026",

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Braces } from "lucide-react";
 import {
   CodeOutput,
+  HeroValue,
   SegmentedControl,
   ToolBadge,
   ToolEmpty,
@@ -181,7 +182,12 @@ export default function ProtobufRawDecoder() {
             />
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12 }}>
+              <HeroValue
+                label={label("resultLabel", "Decoded fields")}
+                value={String(fields.length)}
+                note={`${decoded.value.byteLength} bytes read locally`}
+              />
+              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12, marginTop: 12 }}>
                 <ToolBadge tone="neutral">{fields.length} fields</ToolBadge>
                 <ToolBadge tone="neutral">{decoded.value.byteLength} bytes</ToolBadge>
               </div>

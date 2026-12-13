@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Code } from "lucide-react";
 import {
   CodeOutput,
+  HeroValue,
   SegmentedControl,
   ToolBadge,
   ToolEmpty,
@@ -152,7 +153,20 @@ export default function ApiSchemaInspector() {
                   onChange={setTab}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12 }}>
+              <HeroValue
+                label={label("resultLabel", "Inferred result")}
+                value={String(value.summary.length)}
+                note={`${value.rootType} · ${value.valueCount} sample values`}
+              />
+              <div className="tp-studio-table scrollbar-thin" style={{ maxHeight: 220 }}>
+                {value.summary.slice(0, 20).map((field) => (
+                  <div className="tp-studio-meta-row" key={field.path}>
+                    <span>{field.path}</span>
+                    <b>{field.type}{field.optional ? " · optional" : ""}{field.nullable ? " · nullable" : ""}</b>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12, marginTop: 12 }}>
                 <ToolBadge tone="neutral">Draft-07</ToolBadge>
                 <ToolBadge tone="neutral">{value.summary.length} fields</ToolBadge>
                 <ToolBadge tone="neutral">{value.rootType}</ToolBadge>

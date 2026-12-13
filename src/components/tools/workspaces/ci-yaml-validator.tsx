@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { FileText } from "lucide-react";
 import {
   CodeOutput,
+  HeroValue,
   ToolBadge,
   ToolEmpty,
   ToolPane,
@@ -111,7 +112,12 @@ export default function CiYamlValidator() {
             />
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12 }}>
+              <HeroValue
+                label={label("resultLabel", "Validation report")}
+                value={report.issues.length === 0 ? "Valid" : `${report.issues.length} issue${report.issues.length === 1 ? "" : "s"}`}
+                note={`${report.lineCount} lines · ${report.jobCount} jobs`}
+              />
+              <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 12, marginTop: 12 }}>
                 <ToolBadge tone="neutral">{platform}</ToolBadge>
                 <ToolBadge tone="neutral">{report.lineCount} lines</ToolBadge>
                 <ToolBadge tone="neutral">{report.jobCount} jobs</ToolBadge>

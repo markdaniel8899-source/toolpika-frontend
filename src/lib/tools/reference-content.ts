@@ -814,3 +814,31 @@ export const REFERENCE_CONTENT: Record<string, ToolReference> = {
   },
 
 };
+
+/**
+ * Answer-first, quotable quick answers for the newer tool workspaces.
+ *
+ * These pages keep their editorial copy in messages/en.json and have no full
+ * REFERENCE_CONTENT entry, so without this map the Quick answer block falls
+ * back to a clipped 88-character slice of the hero sentence. A dedicated map
+ * keeps the answer self-contained, specific and quotable for answer engines
+ * without changing the facts or FAQ sections of any other tool.
+ */
+export const NEW_TOOL_QUICK_ANSWERS: Record<string, string> = {
+  "avif-to-png": "Convert AVIF to PNG locally by decoding the AV1-compressed image in your browser and drawing it to a canvas, then exporting lossless PNG. PNG keeps every pixel exactly and supports alpha, so it is the right target when you need editing, screenshots or print. Toolpika reads the file on your device and never uploads it.",
+  "avif-metadata-inspector": "An AVIF file is an ISO BMFF container, so its boxes reveal the brands, image dimensions, bit depth, colour primaries, transfer function, matrix, alpha item and item extents. Toolpika parses those boxes locally and lists each value without uploading the photo.",
+  "icc-profile-checker": "An ICC profile is a binary colour description embedded in PNG iCCP, JPEG APP2, WebP ICC or AVIF colr data. Toolpika reads the 128-byte header locally, reports the device class, colour space, PCS, rendering intent and version, checks the acsp signature and declared size, and downloads the raw profile.",
+  "print-dpi-validator": "At 300 DPI an A4 page needs 2481 × 3507 pixels and US Letter needs 2550 × 3300. Toolpika reads a PNG pHYs chunk or JPEG EXIF resolution tag, compares your image with the paper size you choose, and reports the maximum print size, effective DPI and whether the file meets the target. Nothing is uploaded.",
+  "ico-icns-generator": "Windows ICO stores 16×16 and 32×32 PNG-compressed entries while macOS ICNS uses typed chunks such as ic07 through ic10 for 128 through 1024 pixels. Toolpika renders both bundles from one square source image in your browser, so you get a favicon and an app icon without uploading artwork.",
+  "exif-gps-viewer": "EXIF stores GPS latitude and longitude as three rational values each — degrees, minutes and seconds — plus a north/south or east/west reference. Toolpika converts those values to decimal degrees, plots the point on a local coordinate grid and lists altitude, satellite count, speed, track and date without contacting a map service.",
+  "heic-exif-inspector": "HEIC stores EXIF inside an ISO BMFF item, not a JPEG APP1 segment. Toolpika walks the meta box, locates the Exif item through iloc, and decodes camera make and model, lens, exposure time, F-number, ISO, GPS and image dimensions locally, so private photos never leave your browser.",
+  "html-secret-scanner": "Scan HTML, JavaScript bundles or configuration text locally for leaked API keys, tokens, private keys, connection strings and cloud credentials. Toolpika masks every match, shows the line number and severity, and exports a plain-text report. Nothing is uploaded, so you can check code before a commit.",
+  "csp-analyzer": "A Content Security Policy limits where scripts, styles and images may load from. Toolpika parses the header locally, counts directives and sources, and flags risky choices such as unsafe-inline, unsafe-eval, wildcard sources and a missing default-src. You get a quotable report without sending the policy anywhere.",
+  "nginx-security-linter": "Check an nginx server block locally for server_tokens exposure, missing HTTPS redirects, weak TLS protocols, absent security headers and permissive CORS. Toolpika reports each finding with its line number, severity and a short fix note, so you can harden a config before deployment without uploading it.",
+  "protobuf-raw-decoder": "Decode protobuf wire bytes without a .proto schema by reading varints, fixed32, fixed64, length-delimited strings and nested messages directly from the tag bytes. Toolpika shows field numbers, wire types, offsets, raw hex and a JSON tree locally, which makes unknown payloads readable in seconds.",
+  "ci-yaml-validator": "Paste a GitHub Actions or GitLab CI file and Toolpika checks indentation, tabs, duplicate keys, unclosed quotes, job structure and platform hints locally. You get the platform, line count, job count and each issue with a line number before you push. The file stays on your device.",
+  "api-schema-inspector": "Paste one JSON example and Toolpika infers a Draft-07 JSON Schema, TypeScript interfaces and a plain field summary with required, optional and nullable flags. Each inferred type comes from the sample values you provide, and the whole inspection runs locally with no upload.",
+  "wcag-contrast-reporter": "WCAG 2.1 AA requires 4.5:1 for normal text and 3:1 for large text; AAA raises those to 7:1 and 4.5:1. Toolpika computes the contrast ratio from your foreground and background colours, checks all four targets, previews sample text and scans HTML for missing alt text and labels — all locally.",
+  "restaurant-food-cost-calculator": "Food cost percentage is cost per portion divided by menu price, multiplied by 100. Toolpika totals ingredient lines, divides by portions, compares the result with your target food cost, and recommends a menu price using cost per portion divided by target percentage. All figures stay in your browser.",
+  "landed-cost-estimator": "Landed unit cost adds customs duty, import VAT or GST, freight and insurance to the product cost, then divides by the number of units. Toolpika shows each added fee, total landed cost, selling margin and net profit per shipment locally, so you can price imported goods before committing to an order.",
+};

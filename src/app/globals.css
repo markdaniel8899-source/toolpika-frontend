@@ -7581,18 +7581,19 @@ html:lang(hi) .tp-tool-hero-accent {
 }
 
 .tp-doc-quick {
-  margin-block-start: 18px;
-  padding: 14px 16px;
-  border-inline-start: 3px solid var(--accent);
-  border-radius: 0 10px 10px 0;
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  margin-block-start: 20px;
+  padding: 18px 20px;
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 12%, transparent) inset;
 }
 
 .tp-doc-quick-label {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 750;
   letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
@@ -7601,9 +7602,9 @@ html:lang(hi) .tp-tool-hero-accent {
 .tp-doc-quick-answer {
   margin: 0;
   color: var(--text);
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.6;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.65;
   text-wrap: pretty;
 }
 
@@ -7629,7 +7630,7 @@ html:lang(hi) .tp-tool-hero-accent {
   }
 
   .tp-doc-quick-answer {
-    font-size: 14.5px;
+    font-size: 16px;
   }
 }
 
@@ -11384,6 +11385,20 @@ button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
 .tp-image-stage-drop svg { width: 26px; height: 26px; color: var(--accent); }
 .tp-image-stage-drop b { color: var(--text); font-size: 12px; font-weight: 700; }
 .tp-image-stage-drop small { font-size: 11px; }
+
+/* Shown when a loaded file cannot be rasterised by this browser (HEIC, etc). */
+.tp-image-file-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;max-width:min(360px,86%);padding:20px 22px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:center}
+.tp-image-file-card svg{width:28px;height:28px;color:var(--accent)}
+.tp-image-file-card strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:13px;font-weight:700}
+.tp-image-file-card small{color:var(--muted);font-size:11px;line-height:1.5}
+
+/* Proportional cost/margin bar shared by the two calculator workspaces. */
+.tp-stack{display:flex;flex-direction:column;gap:8px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.tp-stack-bar{display:flex;width:100%;height:12px;overflow:hidden;border-radius:99px;background:var(--surface-2)}
+.tp-stack-bar>span{min-width:2px;flex-basis:0;transition:flex-grow 240ms ease}
+.tp-stack-legend{display:flex;flex-wrap:wrap;gap:6px 14px}
+.tp-stack-legend>span{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:600}
+.tp-stack-legend i{width:9px;height:9px;flex:none;border-radius:3px}
 
 .tp-image-stage-badge {
   position: absolute;

@@ -7,6 +7,7 @@ import {
   CopyButton,
   DownloadButton,
   HeroValue,
+  StackBar,
   Stat,
   ToolEmpty,
   ToolField,
@@ -46,6 +47,7 @@ export default function RestaurantFoodCostCalculator() {
     empty: ui.read("emptyHint", "Add ingredients, portions and a menu price to see the food cost."),
     error: ui.read("errorHint", "Add a quantity and unit cost to every ingredient, then enter portions, a menu price and a target below 100 percent."),
     result: ui.read("resultLabel", "Cost per portion"),
+    costSplitLabel: ui.read("costSplitLabel", "Cost versus margin per portion"),
     privacy: ui.read("privacyRibbon", "Processed 100% locally in your browser."),
     ingredient: ui.read("ingredientLabel", "Ingredient"),
     ingredients: ui.read("ingredientsLabel", "Ingredients"),
@@ -162,8 +164,6 @@ export default function RestaurantFoodCostCalculator() {
       resetLabel={labels.clear}
       onSample={handleSample}
       onReset={handleReset}
-      notice={errorText}
-      noticeTone="warning"
       ribbonNote={labels.privacy}
       bodyClassName="tp-image-body--6-6"
       input={
@@ -270,10 +270,17 @@ export default function RestaurantFoodCostCalculator() {
           result
         >
           {!ready || !calculation ? (
-            <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} />
+            <ToolEmpty icon={<Calculator className="h-5 w-5" aria-hidden="true" />} title={labels.empty} hint={errorText || undefined} />
           ) : (
             <div className="flex flex-col gap-4">
               <HeroValue label={labels.result} value={amount.format(calculation.costPerPortion)} />
+              <StackBar
+                label={labels.costSplitLabel}
+                segments={[
+                  { label: labels.foodCostPercent, value: Math.max(0, calculation.costPerPortion), color: "#4f46e5" },
+                  { label: labels.grossMargin, value: Math.max(0, calculation.grossMargin), color: "#0d9488" },
+                ]}
+              />
               <dl className="grid grid-cols-2 gap-3">
                 <Stat label={labels.recipeCost} value={amount.format(calculation.recipeCost)} />
                 <Stat label={labels.foodCostPercent} value={`${percent.format(calculation.foodCostPercent)}%`} />

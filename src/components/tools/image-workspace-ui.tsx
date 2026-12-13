@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type RefObject } from "react";
-import { Clipboard, Link2, Upload, UploadCloud } from "lucide-react";
+import { useEffect, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type RefObject } from "react";
+import { Clipboard, FileImage, Link2, Upload, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Inline `name • value • value` meta line used under every image stage. */
@@ -19,6 +19,52 @@ export function ImageMeta({ parts }: { parts: (string | { name: string })[] }) {
         </span>
       ))}
     </p>
+  );
+}
+
+/**
+ * Shows the file the user actually loaded inside the input stage, so an
+ * inspector never becomes a black box. Browsers that cannot render a format
+ * (HEIC on most desktops, for example) get a tidy file card instead of a
+ * broken image icon; metadata and outputs still work as usual.
+ */
+export function ImagePreview({
+  file,
+  alt,
+  className = "",
+}: {
+  file: File;
+  alt: string;
+  className?: string;
+}) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!url || failed) {
+    return (
+      <div className="tp-image-file-card" aria-label={alt}>
+        <FileImage aria-hidden="true" />
+        <strong>{file.name}</strong>
+        <small>{new Intl.NumberFormat("en", { notation: "compact" }).format(file.size)} B · preview unavailable in this browser</small>
+      </div>
+    );
+  }
+
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={url}
+      alt={alt}
+      className={`max-w-full max-h-full object-contain ${className}`.trim()}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
