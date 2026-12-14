@@ -47,7 +47,7 @@ export default function AsciiHexConverter() {
           : encodings.unicode;
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="ascii-hex-converter"
       title={tw("ascii-hex-converter.title")}
       icon="Binary"
@@ -56,12 +56,10 @@ export default function AsciiHexConverter() {
       onSample={() => setSource(TEXT_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("ascii-hex-converter.inputLabel")}
-      inputHint={tw("ascii-hex-converter.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("ascii-hex-converter.inputPlaceholder")}
       outputLabel={tw("ascii-hex-converter.outputLabel")}
-      outputHint={tw("ascii-hex-converter.outputHint")}
       outputCode={activeOutput}
       outputLanguage="text"
       outputFileName={`ascii-${view}.txt`}
@@ -93,16 +91,9 @@ export default function AsciiHexConverter() {
               {tw("ascii-hex-converter.charsLabel")}: {encodings.charLength}
             </ToolBadge>
             {decoded.text ? (
-              <ToolBadge tone="success">{tw("ascii-hex-converter.decodedLabel")}</ToolBadge>
+              <ToolBadge tone="neutral">{tw("ascii-hex-converter.decodedLabel")}</ToolBadge>
             ) : null}
           </div>
-        ) : null
-      }
-      outputChildren={
-        decoded.text ? (
-          <p className="tp-tool-hint" style={{ marginBottom: 10 }} aria-live="polite">
-            {tw("ascii-hex-converter.decodedPrefix")} {decoded.text}
-          </p>
         ) : null
       }
     />

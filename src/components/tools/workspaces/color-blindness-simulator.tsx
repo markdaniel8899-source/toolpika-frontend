@@ -125,7 +125,7 @@ export default function ColorBlindnessSimulator() {
   }, [vision]);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="color-blindness-simulator"
       title={tw("color-blindness-simulator.title")}
       icon="ScanEye"
@@ -208,13 +208,6 @@ export default function ColorBlindnessSimulator() {
               options={VISION_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
               onChange={(next) => setVision(next as VisionType)}
             />
-            <p className="tp-tool-hint">{describeVision(vision)}</p>
-            <p className="tp-tool-hint">
-              {tw("color-blindness-simulator.prevalenceLabel")}:{" "}
-              {VISION_PRESETS.find((preset) => preset.id === vision)?.prevalence}
-            </p>
-            {busy ? <p className="tp-tool-hint">{tw("color-blindness-simulator.working")}</p> : null}
-            <p className="tp-tool-hint">{tw("color-blindness-simulator.methodNote")}</p>
           </StudioControlRail>
         </ToolPane>
       }

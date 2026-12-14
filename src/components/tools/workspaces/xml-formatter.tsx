@@ -29,7 +29,7 @@ export default function XmlFormatter() {
   const issue = validation?.issues[0];
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="xml-formatter"
       title={tw("xml-formatter.title")}
       icon="FileText"
@@ -38,12 +38,10 @@ export default function XmlFormatter() {
       onSample={() => setSource(XML_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("xml-formatter.inputLabel")}
-      inputHint={tw("xml-formatter.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("xml-formatter.inputPlaceholder")}
       outputLabel={tw("xml-formatter.outputLabel")}
-      outputHint={tw("xml-formatter.outputHint")}
       outputCode={formatted?.xml ?? ""}
       outputLanguage="text"
       outputFileName="formatted.xml"
@@ -56,7 +54,7 @@ export default function XmlFormatter() {
       outputFooter={
         formatted?.xml ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ToolBadge tone="success">{tw("xml-formatter.validLabel")}</ToolBadge>
+            <ToolBadge tone="neutral">{tw("xml-formatter.validLabel")}</ToolBadge>
             <ToolBadge tone="neutral">
               {tw("xml-formatter.elementsLabel")}: {formatted.elementCount}
             </ToolBadge>
@@ -81,7 +79,6 @@ export default function XmlFormatter() {
               <option value="2">2 {tw("xml-formatter.spacesLabel")}</option>
               <option value="4">4 {tw("xml-formatter.spacesLabel")}</option>
             </select>
-            <p className="tp-tool-hint">{tw("xml-formatter.indentHint")}</p>
           </div>
           <div className="tp-tool-group">
             <label className="tp-tool-label" htmlFor="xml-formatter-xpath">
@@ -97,7 +94,6 @@ export default function XmlFormatter() {
               spellCheck={false}
               dir="ltr"
             />
-            <p className="tp-tool-hint">{tw("xml-formatter.xpathHint")}</p>
           </div>
           {xpathResult ? (
             <div className="tp-tool-group tp-tool-group--flush" style={{ gridColumn: "1 / -1" }}>
@@ -108,9 +104,6 @@ export default function XmlFormatter() {
                     : tw("xml-formatter.xpathErrorLabel")}
                 </ToolBadge>
               </div>
-              {xpathResult.error ? (
-                <p className="tp-tool-hint" role="alert">{xpathResult.error}</p>
-              ) : null}
               {xpathResult.values.length > 0 ? (
                 <pre
                   className="tp-code-editor-body scrollbar-thin"

@@ -24,7 +24,7 @@ export default function HtmlMinifier() {
   );
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="html-minifier"
       title={tw("html-minifier.title")}
       icon="Code"
@@ -33,12 +33,10 @@ export default function HtmlMinifier() {
       onSample={() => setSource(HTML_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("html-minifier.inputLabel")}
-      inputHint={tw("html-minifier.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("html-minifier.inputPlaceholder")}
       outputLabel={tw("html-minifier.outputLabel")}
-      outputHint={tw("html-minifier.outputHint")}
       outputCode={result?.html ?? ""}
       outputLanguage="html"
       outputFileName="minified.html"
@@ -75,7 +73,6 @@ export default function HtmlMinifier() {
               />
               <span className="tp-check-label">{tw("html-minifier.commentsLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("html-minifier.commentsHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <label className="tp-check-row" htmlFor="html-minifier-whitespace">
@@ -88,7 +85,6 @@ export default function HtmlMinifier() {
               />
               <span className="tp-check-label">{tw("html-minifier.whitespaceLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("html-minifier.whitespaceHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <label className="tp-check-row" htmlFor="html-minifier-css">
@@ -101,7 +97,6 @@ export default function HtmlMinifier() {
               />
               <span className="tp-check-label">{tw("html-minifier.cssLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("html-minifier.cssHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <label className="tp-check-row" htmlFor="html-minifier-js">
@@ -114,7 +109,6 @@ export default function HtmlMinifier() {
               />
               <span className="tp-check-label">{tw("html-minifier.jsLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("html-minifier.jsHint")}</p>
           </div>
         </div>
       }

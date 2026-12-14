@@ -32,7 +32,7 @@ export default function CsvToJson() {
   const error = result?.error === "empty" ? tw("csv-to-json.errorEmpty") : undefined;
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="csv-to-json"
       title={tw("csv-to-json.title")}
       icon="Braces"
@@ -41,12 +41,10 @@ export default function CsvToJson() {
       onSample={() => setSource(CSV_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("csv-to-json.inputLabel")}
-      inputHint={tw("csv-to-json.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("csv-to-json.inputPlaceholder")}
       outputLabel={tw("csv-to-json.outputLabel")}
-      outputHint={tw("csv-to-json.outputHint")}
       outputCode={result?.json ?? ""}
       outputLanguage="json"
       outputFileName="data.json"
@@ -105,7 +103,6 @@ export default function CsvToJson() {
               checked={castTypes}
               onChange={() => setCastTypes((value) => !value)}
             />
-            <p className="tp-tool-hint">{tw("csv-to-json.castHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <ToggleSwitch
@@ -114,7 +111,6 @@ export default function CsvToJson() {
               checked={unflatten}
               onChange={() => setUnflatten((value) => !value)}
             />
-            <p className="tp-tool-hint">{tw("csv-to-json.unflattenHint")}</p>
           </div>
         </div>
       }

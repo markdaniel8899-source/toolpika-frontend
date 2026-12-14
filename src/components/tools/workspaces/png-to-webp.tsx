@@ -123,7 +123,7 @@ export default function PngToWebp() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="png-to-webp"
       title={tw("png-to-webp.title")}
       icon="FileImage"
@@ -205,8 +205,6 @@ export default function PngToWebp() {
               onChange={setQuality}
               disabled={mode === "lossless"}
             />
-            <p className="tp-tool-hint">{describeMode(mode, quality)}</p>
-            <p className="tp-tool-hint">{tw("png-to-webp.alphaHint")}</p>
           </StudioControlRail>
         </ToolPane>
       }

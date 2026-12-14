@@ -120,7 +120,7 @@ export default function WebpToJpg() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="webp-to-jpg"
       title={tw("webp-to-jpg.title")}
       icon="FileImage"
@@ -195,9 +195,6 @@ export default function WebpToJpg() {
               unit="%"
               onChange={setQuality}
             />
-            <p className="tp-tool-hint">
-              {tw("webp-to-jpg.qualityHint")} {tw(`webp-to-jpg.band.${qualityBand(quality)}`)}
-            </p>
 
             <ColorPopover
               label={tw("webp-to-jpg.backgroundLabel")}
@@ -205,7 +202,6 @@ export default function WebpToJpg() {
               onChange={setBackground}
               swatches={["#ffffff", "#f5f5f4", "#111827", "#4f46e5", "#e11d48", "#0f766e"]}
             />
-            <p className="tp-tool-hint">{tw("webp-to-jpg.backgroundHint")}</p>
           </StudioControlRail>
         </ToolPane>
       }

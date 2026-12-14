@@ -75,7 +75,7 @@ export default function MortgageCalculator() {
   );
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug={SLUG}
       title={tw(`${SLUG}.title`)}
       icon="House"
@@ -194,7 +194,6 @@ export default function MortgageCalculator() {
               className={selectClassName}
             />
           </div>
-          <p className="tp-tool-hint !mt-3">{tw(`${SLUG}.formula`)}</p>
         </ToolPane>
       }
       result={
@@ -243,7 +242,6 @@ export default function MortgageCalculator() {
                 <Stat label={tw(`${SLUG}.interestSavedLabel`)} value={money.format(result.interestSaved)} />
               </dl>
 
-              <p className="tp-tool-hint">{describeExtra(result)}</p>
 
               <div className="flex flex-col gap-1.5">
                 <span className="tp-tool-group-title">{tw(`${SLUG}.tableTitle`)}</span>

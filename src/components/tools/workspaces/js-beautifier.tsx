@@ -20,7 +20,7 @@ export default function JsBeautifier() {
   );
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="js-beautifier"
       title={tw("js-beautifier.title")}
       icon="Code"
@@ -29,12 +29,10 @@ export default function JsBeautifier() {
       onSample={() => setSource(JS_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("js-beautifier.inputLabel")}
-      inputHint={tw("js-beautifier.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("js-beautifier.inputPlaceholder")}
       outputLabel={tw("js-beautifier.outputLabel")}
-      outputHint={tw("js-beautifier.outputHint")}
       outputCode={result?.code ?? ""}
       outputLanguage="js"
       outputFileName="beautified.js"
@@ -95,7 +93,6 @@ export default function JsBeautifier() {
               />
               <span className="tp-check-label">{tw("js-beautifier.unpackLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("js-beautifier.unpackHint")}</p>
           </div>
         </div>
       }

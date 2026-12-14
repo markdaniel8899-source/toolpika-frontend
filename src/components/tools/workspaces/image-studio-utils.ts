@@ -78,37 +78,12 @@ export function sampleFile(kind: "photo" | "vector" | "icon"): File {
   return new File([SAMPLE_SVG], "toolpika-sample.svg", { type: "image/svg+xml" });
 }
 
-/** A raster sample for tools that must draw pixels (canvas-only effects). */
+/** A real photograph used as the sample for photo and raster workspaces. */
 export async function sampleRasterFile(): Promise<File> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 960;
-  canvas.height = 540;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no_context");
-  const gradient = ctx.createLinearGradient(0, 0, 960, 540);
-  gradient.addColorStop(0, "#151727");
-  gradient.addColorStop(0.55, "#37317f");
-  gradient.addColorStop(1, "#6d5cf0");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 960, 540);
-  ctx.globalAlpha = 0.85;
-  ctx.fillStyle = "#5b4bff";
-  ctx.beginPath();
-  ctx.arc(220, 150, 110, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#0f7a5a";
-  ctx.beginPath();
-  ctx.arc(810, 430, 165, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "#f7f6f2";
-  ctx.font = "800 74px Inter, Arial, sans-serif";
-  ctx.fillText("TOOLPIKA", 330, 280);
-  ctx.font = "600 28px Inter, Arial, sans-serif";
-  ctx.fillText("Sample image · 960 × 540", 330, 325);
-  const blob = await toBlob(canvas, "image/png");
-  if (!blob) throw new Error("encode_failed");
-  return new File([blob], "toolpika-sample.png", { type: "image/png" });
+  const response = await fetch("/sample-photo.jpg");
+  if (!response.ok) throw new Error("sample_fetch_failed");
+  const blob = await response.blob();
+  return new File([blob], "toolpika-sample.jpg", { type: "image/jpeg" });
 }
 
 export function svgDataUrl(markup: string) {

@@ -80,7 +80,7 @@ export default function CssUnitConverter() {
   );
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug={SLUG}
       title={tw(`${SLUG}.title`)}
       icon="Maximize2"
@@ -187,8 +187,6 @@ export default function CssUnitConverter() {
                 />
               </ToolField>
             </div>
-            <p className="tp-tool-hint !mt-2">{describeUnit(from, context)}</p>
-            <p className="tp-tool-hint !mt-1">{describeUnit(to, context)}</p>
           </div>
         </ToolPane>
       }
@@ -306,9 +304,7 @@ export default function CssUnitConverter() {
                   </ToolBadge>
                 </div>
               </>
-            ) : (
-              <p className="tp-tool-hint">{fluid.error || tw(`${SLUG}.clampHint`)}</p>
-            )}
+            ) : null}
           </div>
         </div>
       }

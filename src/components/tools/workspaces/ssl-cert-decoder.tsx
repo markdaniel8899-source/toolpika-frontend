@@ -78,7 +78,7 @@ export default function SslCertDecoder() {
   const report = useMemo(() => (info ? certificateReport(info) : ""), [info]);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="ssl-cert-decoder"
       title={tw("ssl-cert-decoder.title")}
       icon="ShieldCheck"
@@ -99,7 +99,6 @@ export default function SslCertDecoder() {
         <ToolPane
           id="ssl-cert-decoder-input-title"
           title={tw("ssl-cert-decoder.inputLabel")}
-          hint={tw("ssl-cert-decoder.inputHint")}
           footer={
             source ? (
               <div className="flex flex-wrap items-center gap-2">

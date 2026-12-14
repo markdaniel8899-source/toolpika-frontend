@@ -45,7 +45,7 @@ export default function JsonToYaml() {
   const issue = parsed.validation?.issues[0];
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="json-to-yaml"
       title={tw("json-to-yaml.title")}
       icon="FileText"
@@ -54,12 +54,10 @@ export default function JsonToYaml() {
       onSample={() => setSource(JSON_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("json-to-yaml.inputLabel")}
-      inputHint={tw("json-to-yaml.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("json-to-yaml.inputPlaceholder")}
       outputLabel={tw("json-to-yaml.outputLabel")}
-      outputHint={tw("json-to-yaml.outputHint")}
       outputCode={yaml}
       outputLanguage="yaml"
       outputFileName="data.yaml"
@@ -72,7 +70,7 @@ export default function JsonToYaml() {
       outputFooter={
         yaml ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ToolBadge tone="success">{tw("json-to-yaml.validLabel")}</ToolBadge>
+            <ToolBadge tone="neutral">{tw("json-to-yaml.validLabel")}</ToolBadge>
             <ToolBadge tone="neutral">
               {tw("json-to-yaml.keysLabel")}: {parsed.keyCount}
             </ToolBadge>
@@ -106,7 +104,6 @@ export default function JsonToYaml() {
               />
               <span className="tp-check-label">{tw("json-to-yaml.sortLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("json-to-yaml.sortHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <label className="tp-check-row" htmlFor="json-to-yaml-block">
@@ -119,7 +116,6 @@ export default function JsonToYaml() {
               />
               <span className="tp-check-label">{tw("json-to-yaml.blockLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("json-to-yaml.blockHint")}</p>
           </div>
         </div>
       }

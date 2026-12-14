@@ -66,7 +66,7 @@ export default function ListRandomizer() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="list-randomizer"
       title={tw("list-randomizer.title")}
       icon="Shuffle"
@@ -87,7 +87,6 @@ export default function ListRandomizer() {
         <ToolPane
           id="list-randomizer-input-title"
           title={tw("list-randomizer.inputLabel")}
-          hint={tw("list-randomizer.inputHint")}
           footer={
             source ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +137,7 @@ export default function ListRandomizer() {
           footer={
             draw ? (
               <div className="flex flex-wrap items-center gap-2">
-                <ToolBadge tone="success">{tw("list-randomizer.drawnLabel")}</ToolBadge>
+                <ToolBadge tone="neutral">{tw("list-randomizer.drawnLabel")}</ToolBadge>
                 {draw.kind === "teams"
                   ? draw.teams.map((team, index) => (
                       <ToolBadge key={index} tone="neutral">
@@ -206,7 +205,6 @@ export default function ListRandomizer() {
                 onChange={(event) => setTeamCount(event.target.value)}
                 className="tp-tool-field"
               />
-              <p className="tp-tool-hint !mt-1.5">{tw("list-randomizer.teamCountHint")}</p>
             </div>
           ) : null}
 
@@ -224,7 +222,6 @@ export default function ListRandomizer() {
                 onChange={(event) => setWinnerCount(event.target.value)}
                 className="tp-tool-field"
               />
-              <p className="tp-tool-hint !mt-1.5">{tw("list-randomizer.winnerCountHint")}</p>
             </div>
           ) : null}
 
@@ -238,7 +235,6 @@ export default function ListRandomizer() {
               />
               <span>{tw("list-randomizer.ignoreBlanksLabel")}</span>
             </label>
-            <p className="tp-tool-hint !mt-1">{tw("list-randomizer.ignoreBlanksHint")}</p>
           </div>
 
           <div className="tp-tool-group tp-tool-group--flush">
@@ -254,7 +250,6 @@ export default function ListRandomizer() {
                   ? tw("list-randomizer.runTeamsLabel")
                   : tw("list-randomizer.runWinnersLabel")}
             </button>
-            <p className="tp-tool-hint !mt-1.5">{tw("list-randomizer.runHint")}</p>
           </div>
         </div>
       }

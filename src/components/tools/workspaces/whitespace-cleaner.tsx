@@ -50,7 +50,7 @@ export default function WhitespaceCleaner() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="whitespace-cleaner"
       title={tw("whitespace-cleaner.title")}
       icon="Wand2"
@@ -69,7 +69,6 @@ export default function WhitespaceCleaner() {
         <ToolPane
           id="whitespace-cleaner-input-title"
           title={tw("whitespace-cleaner.inputLabel")}
-          hint={tw("whitespace-cleaner.inputHint")}
           footer={
             source ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +76,7 @@ export default function WhitespaceCleaner() {
                   {tw("whitespace-cleaner.charsLabel")}: {source.length}
                 </ToolBadge>
                 {result.removed > 0 ? (
-                  <ToolBadge tone="success">
+                  <ToolBadge tone="neutral">
                     {tw("whitespace-cleaner.removedLabel")}: {result.removed}
                   </ToolBadge>
                 ) : null}
@@ -203,7 +202,6 @@ export default function WhitespaceCleaner() {
                 />
                 <span>{tw(`whitespace-cleaner.${row.label}`)}</span>
               </label>
-              <p className="tp-tool-hint !mt-1">{tw(`whitespace-cleaner.${row.hint}`)}</p>
             </div>
           ))}
         </div>

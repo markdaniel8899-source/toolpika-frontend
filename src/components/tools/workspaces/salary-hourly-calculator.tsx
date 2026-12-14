@@ -68,7 +68,7 @@ export default function SalaryHourlyCalculator() {
   );
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug={SLUG}
       title={tw(`${SLUG}.title`)}
       icon="PiggyBank"
@@ -148,7 +148,6 @@ export default function SalaryHourlyCalculator() {
               className={selectClassName}
             />
           </div>
-          <p className="tp-tool-hint !mt-3">{tw(`${SLUG}.formula`)}</p>
         </ToolPane>
       }
       result={
@@ -210,7 +209,6 @@ export default function SalaryHourlyCalculator() {
                   <span>{whole.format(result.leaveDays)}</span>
                 </div>
               </div>
-              <p className="tp-tool-hint">{tw(`${SLUG}.note`)}</p>
             </div>
           )}
         </ToolPane>

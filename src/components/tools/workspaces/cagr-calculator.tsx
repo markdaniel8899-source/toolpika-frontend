@@ -70,7 +70,7 @@ export default function CagrCalculator() {
   );
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug={SLUG}
       title={tw(`${SLUG}.title`)}
       icon="TrendingUp"
@@ -161,7 +161,6 @@ export default function CagrCalculator() {
               <span>{tw(`${SLUG}.showRealLabel`)}</span>
             </label>
           </div>
-          <p className="tp-tool-hint !mt-3">{tw(`${SLUG}.formula`)}</p>
         </ToolPane>
       }
       result={
@@ -241,7 +240,6 @@ export default function CagrCalculator() {
                 ))}
               </div>
 
-              {showReal ? <p className="tp-tool-hint">{describeReal(result, input.inflation)}</p> : null}
             </div>
           )}
         </ToolPane>

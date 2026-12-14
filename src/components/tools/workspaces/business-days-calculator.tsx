@@ -63,7 +63,7 @@ export default function BusinessDaysCalculator() {
   );
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug={SLUG}
       title={tw(`${SLUG}.title`)}
       icon="CalendarDays"
@@ -156,7 +156,6 @@ export default function BusinessDaysCalculator() {
               rows={6}
               className="tp-tool-editor scrollbar-thin !mt-1 !min-h-[130px]"
             />
-            <p className="tp-tool-hint !mt-1.5">{tw(`${SLUG}.holidaysHint`)}</p>
           </div>
         </ToolPane>
       }
@@ -206,7 +205,6 @@ export default function BusinessDaysCalculator() {
                   {dayName(start)} to {dayName(end)}
                 </ToolBadge>
               </div>
-              <p className="tp-tool-hint">{tw(`${SLUG}.note`)}</p>
             </div>
           )}
         </ToolPane>

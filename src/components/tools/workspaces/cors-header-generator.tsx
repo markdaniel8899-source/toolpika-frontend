@@ -66,7 +66,7 @@ export default function CorsHeaderGenerator() {
   const summary = useMemo(() => corsSummary(options), [options]);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="cors-header-generator"
       title={tw("cors-header-generator.title")}
       icon="Globe"
@@ -98,7 +98,6 @@ export default function CorsHeaderGenerator() {
         <ToolPane
           id="cors-header-generator-input-title"
           title={tw("cors-header-generator.inputLabel")}
-          hint={tw("cors-header-generator.inputHint")}
         >
           <div className="tp-tool-options-grid tp-tool-options-grid--two !mt-2">
             <div className="tp-tool-group tp-tool-group--flush">
@@ -125,7 +124,6 @@ export default function CorsHeaderGenerator() {
                 dir="ltr"
                 className="tp-tool-field"
               />
-              <p className="tp-tool-hint !mt-1.5">{tw("cors-header-generator.originHint")}</p>
             </div>
 
             <div className="tp-tool-group tp-tool-group--flush">
@@ -201,7 +199,6 @@ export default function CorsHeaderGenerator() {
                 />
                 <span>{tw("cors-header-generator.credentialsLabel")}</span>
               </label>
-              <p className="tp-tool-hint !mt-1">{tw("cors-header-generator.credentialsHint")}</p>
             </div>
 
             <div className="tp-tool-group tp-tool-group--flush">
@@ -214,7 +211,6 @@ export default function CorsHeaderGenerator() {
                 />
                 <span>{tw("cors-header-generator.preflightLabel")}</span>
               </label>
-              <p className="tp-tool-hint !mt-1">{tw("cors-header-generator.preflightHint")}</p>
             </div>
           </div>
         </ToolPane>
@@ -248,7 +244,7 @@ export default function CorsHeaderGenerator() {
                     {warnings.length} {tw("cors-header-generator.warningLabel")}
                   </ToolBadge>
                 ) : (
-                  <ToolBadge tone="success">{tw("cors-header-generator.noWarningsLabel")}</ToolBadge>
+                  <ToolBadge tone="neutral">{tw("cors-header-generator.noWarningsLabel")}</ToolBadge>
                 )}
               </div>
             ) : null
@@ -269,7 +265,6 @@ export default function CorsHeaderGenerator() {
                         </span>
                         <ToolBadge tone={SEVERITY_TONES[warning.severity]}>{warning.severity}</ToolBadge>
                       </div>
-                      <p className="tp-tool-hint !mt-1.5">{warning.message}</p>
                     </li>
                   ))}
                 </ul>

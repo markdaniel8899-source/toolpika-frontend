@@ -188,7 +188,7 @@ export default function ImageBorderAdder() {
   const parsed = parseHexColor(colorA);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="image-border-adder"
       title={tw("image-border-adder.title")}
       icon="Frame"
@@ -250,7 +250,6 @@ export default function ImageBorderAdder() {
               options={STYLE_OPTIONS}
               onChange={setStyle}
             />
-            <p className="tp-tool-hint">{describeStyle(style)}</p>
 
             <StudioPills
               label={tw("image-border-adder.presetLabel")}
@@ -339,11 +338,6 @@ export default function ImageBorderAdder() {
                 onChange={(value) => setPadding(clampPadding(value))}
               />
             </div>
-            {parsed ? (
-              <p className="tp-tool-hint">
-                {tw("image-border-adder.outputHint")} {canvasSize.width} × {canvasSize.height} px
-              </p>
-            ) : null}
           </StudioControlRail>
         </ToolPane>
       }

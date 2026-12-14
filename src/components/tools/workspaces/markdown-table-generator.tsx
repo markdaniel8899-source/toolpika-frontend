@@ -99,7 +99,7 @@ export default function MarkdownTableGenerator() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="markdown-table-generator"
       title={tw("markdown-table-generator.title")}
       icon="Grid3X3"
@@ -127,7 +127,6 @@ export default function MarkdownTableGenerator() {
         <ToolPane
           id="markdown-table-generator-input-title"
           title={tw("markdown-table-generator.inputLabel")}
-          hint={tw("markdown-table-generator.inputHint")}
           footer={
             <div className="flex flex-wrap items-center gap-2">
               <ToolBadge tone="neutral">

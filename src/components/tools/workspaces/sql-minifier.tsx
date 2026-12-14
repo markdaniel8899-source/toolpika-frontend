@@ -19,7 +19,7 @@ export default function SqlMinifier() {
   );
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="sql-minifier"
       title={tw("sql-minifier.title")}
       icon="Database"
@@ -28,12 +28,10 @@ export default function SqlMinifier() {
       onSample={() => setSource(SQL_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("sql-minifier.inputLabel")}
-      inputHint={tw("sql-minifier.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("sql-minifier.inputPlaceholder")}
       outputLabel={tw("sql-minifier.outputLabel")}
-      outputHint={tw("sql-minifier.outputHint")}
       outputCode={result?.sql ?? ""}
       outputLanguage="sql"
       outputFileName="query.sql"
@@ -70,7 +68,6 @@ export default function SqlMinifier() {
               />
               <span className="tp-check-label">{tw("sql-minifier.commentsLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("sql-minifier.commentsHint")}</p>
           </div>
           <div className="tp-tool-group tp-tool-group--flush">
             <label className="tp-check-row" htmlFor="sql-minifier-single">
@@ -83,7 +80,6 @@ export default function SqlMinifier() {
               />
               <span className="tp-check-label">{tw("sql-minifier.singleLineLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("sql-minifier.singleLineHint")}</p>
           </div>
         </div>
       }

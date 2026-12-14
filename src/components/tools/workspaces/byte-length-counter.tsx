@@ -26,7 +26,7 @@ export default function ByteLengthCounter() {
   const limits = useMemo(() => checkLimits(source), [source]);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="byte-length-counter"
       title={tw("byte-length-counter.title")}
       icon="Ruler"
@@ -47,7 +47,6 @@ export default function ByteLengthCounter() {
         <ToolPane
           id="byte-length-counter-input-title"
           title={tw("byte-length-counter.inputLabel")}
-          hint={tw("byte-length-counter.inputHint")}
           footer={
             source ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -134,9 +133,6 @@ export default function ByteLengthCounter() {
                 })}
               </div>
 
-              <p className="tp-tool-hint">
-                {LENGTH_LIMITS.length} {tw("byte-length-counter.limitsLabel")}
-              </p>
             </div>
           )}
         </ToolPane>

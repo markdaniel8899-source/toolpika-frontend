@@ -99,7 +99,7 @@ export default function SriHashGenerator() {
   };
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="sri-hash-generator"
       title={tw("sri-hash-generator.title")}
       icon="Lock"
@@ -128,7 +128,6 @@ export default function SriHashGenerator() {
         <ToolPane
           id="sri-hash-generator-input-title"
           title={tw("sri-hash-generator.inputLabel")}
-          hint={tw("sri-hash-generator.inputHint")}
         >
           <textarea
             id="sri-hash-generator-html"
@@ -145,9 +144,7 @@ export default function SriHashGenerator() {
 
           <div className="mt-3">
             <span className="tp-tool-group-title">{tw("sri-hash-generator.detectedLabel")}</span>
-            {resources.length === 0 ? (
-              <p className="tp-tool-hint !mt-1.5">{tw("sri-hash-generator.noResourcesHint")}</p>
-            ) : (
+            {resources.length === 0 ? null : (
               <ul className="tp-tool-list !mt-2">
                 {resources.map((resource) => (
                   <li key={`${resource.line}-${resource.url}`}>
@@ -176,9 +173,6 @@ export default function SriHashGenerator() {
               className="tp-tool-field mt-1 w-full"
               onChange={(event) => void handleFile(event.target.files?.[0])}
             />
-            {fileName ? (
-              <p className="tp-tool-hint !mt-1.5">{fileName}</p>
-            ) : null}
           </div>
 
           <div className="mt-3">
@@ -222,7 +216,7 @@ export default function SriHashGenerator() {
           footer={
             hashes ? (
               <div className="flex flex-wrap items-center gap-2">
-                <ToolBadge tone="success">{tw("sri-hash-generator.hashedLabel")}</ToolBadge>
+                <ToolBadge tone="neutral">{tw("sri-hash-generator.hashedLabel")}</ToolBadge>
                 {SRI_ALGORITHMS.map((name) => (
                   <ToolBadge key={name} tone={name === algorithm ? "accent" : "neutral"}>
                     {name}
@@ -258,7 +252,6 @@ export default function SriHashGenerator() {
                   <span className="truncate">{hashes[name]}</span>
                 </div>
               ))}
-              <p className="tp-tool-hint">{describeAlgorithm(algorithm)}</p>
             </div>
           ) : null}
         </ToolPane>
@@ -273,7 +266,6 @@ export default function SriHashGenerator() {
               options={SRI_ALGORITHMS.map((name) => ({ value: name, label: name }))}
               onChange={setAlgorithm}
             />
-            <p className="tp-tool-hint !mt-1.5">{describeAlgorithm(algorithm)}</p>
           </div>
 
           <div className="tp-tool-group">
@@ -303,7 +295,6 @@ export default function SriHashGenerator() {
               dir="ltr"
               className="tp-tool-field"
             />
-            <p className="tp-tool-hint !mt-1.5">{tw("sri-hash-generator.urlHint")}</p>
           </div>
         </div>
       }

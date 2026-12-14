@@ -32,7 +32,7 @@ export default function JsonToXml() {
   const tagValid = isValidTagName(rootTag);
 
   return (
-    <PairWorkspace
+    <PairWorkspace optionsAbove
       slug="json-to-xml"
       title={tw("json-to-xml.title")}
       icon="Code"
@@ -41,12 +41,10 @@ export default function JsonToXml() {
       onSample={() => setSource(JSON_SAMPLE)}
       onReset={() => setSource("")}
       inputLabel={tw("json-to-xml.inputLabel")}
-      inputHint={tw("json-to-xml.inputHint")}
       inputValue={source}
       onInputChange={setSource}
       inputPlaceholder={tw("json-to-xml.inputPlaceholder")}
       outputLabel={tw("json-to-xml.outputLabel")}
-      outputHint={tw("json-to-xml.outputHint")}
       outputCode={result.xml}
       outputLanguage="text"
       outputFileName="data.xml"
@@ -59,7 +57,7 @@ export default function JsonToXml() {
       outputFooter={
         result.xml ? (
           <div className="flex flex-wrap items-center gap-2">
-            <ToolBadge tone="success">{tw("json-to-xml.validLabel")}</ToolBadge>
+            <ToolBadge tone="neutral">{tw("json-to-xml.validLabel")}</ToolBadge>
             <ToolBadge tone="neutral">
               {tw("json-to-xml.elementsLabel")}: {result.elementCount}
             </ToolBadge>
@@ -81,7 +79,6 @@ export default function JsonToXml() {
               onChange={(event) => setRootTag(event.target.value)}
               aria-invalid={!tagValid}
             />
-            <p className="tp-tool-hint">{tw("json-to-xml.rootHint")}</p>
           </div>
           <div className="tp-tool-group">
             <span className="tp-tool-group-title">{tw("json-to-xml.formatLabel")}</span>
@@ -106,7 +103,6 @@ export default function JsonToXml() {
               />
               <span className="tp-check-label">{tw("json-to-xml.cdataLabel")}</span>
             </label>
-            <p className="tp-tool-hint">{tw("json-to-xml.cdataHint")}</p>
           </div>
         </div>
       }

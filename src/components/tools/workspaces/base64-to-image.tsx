@@ -142,7 +142,7 @@ export default function Base64ToImage() {
   const fileName = decoded ? `decoded-image.${extensionForMime(decoded.mime)}` : "decoded-image.png";
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="base64-to-image"
       title={tw("base64-to-image.title")}
       icon="FileImage"
@@ -158,7 +158,6 @@ export default function Base64ToImage() {
         <ToolPane
           id="base64-to-image-input-title"
           title={tw("base64-to-image.inputLabel")}
-          hint={tw("base64-to-image.inputHint")}
           actions={
             <Button
               type="button"
@@ -241,7 +240,7 @@ export default function Base64ToImage() {
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2" style={{ marginTop: 12 }}>
-                <ToolBadge tone="success">{decoded.mime}</ToolBadge>
+                <ToolBadge tone="neutral">{decoded.mime}</ToolBadge>
                 <ToolBadge tone="neutral">{formatBytes(decoded.byteLength)}</ToolBadge>
                 {size ? (
                   <ToolBadge tone="neutral">

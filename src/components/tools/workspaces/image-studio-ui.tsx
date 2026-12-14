@@ -98,7 +98,9 @@ export function useStudioSource({
     setBusy(true);
     setError("");
     try {
-      const file = sample === "raster" ? await sampleRasterFile() : sampleFile(sample);
+      const file = sample === "vector" || sample === "icon"
+        ? sampleFile(sample)
+        : await sampleRasterFile();
       const decoded = await readSource(file);
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       urlRef.current = decoded.url;

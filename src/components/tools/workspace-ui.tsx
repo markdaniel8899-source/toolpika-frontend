@@ -256,6 +256,7 @@ export function ToolShell({
   input,
   result,
   options,
+  optionsAbove = false,
   tabs,
   bodyClassName,
   ribbonNote,
@@ -273,6 +274,8 @@ export function ToolShell({
   input: React.ReactNode;
   result: React.ReactNode;
   options?: React.ReactNode;
+  /** Render the controls above the input/output panes instead of below them. */
+  optionsAbove?: boolean;
   tabs?: React.ReactNode;
   bodyClassName?: string;
   ribbonNote?: string;
@@ -310,6 +313,7 @@ export function ToolShell({
       ) : null}
 
       {tabs ? <div className="tp-tool-options tp-tool-options--top">{tabs}</div> : null}
+      {optionsAbove && options ? <div className="tp-tool-options tp-tool-options--top">{options}</div> : null}
 
       <div className={cn("tp-tool-body", bodyClassName)}>{input}{result}</div>
       {facts?.kind === "formula" ? (
@@ -319,7 +323,7 @@ export function ToolShell({
           source={FORMULA_SOURCES[slug]}
         />
       ) : null}
-      {options ? <div className="tp-tool-options">{options}</div> : null}
+      {!optionsAbove && options ? <div className="tp-tool-options">{options}</div> : null}
 
       <div className="tp-tool-ribbon">
         <span className="tp-calc-ribbon">

@@ -42,6 +42,7 @@ export function PairWorkspace({
   outputFooter,
   inputFooter,
   options,
+  optionsAbove = false,
   tabs,
   ribbonNote,
   notice,
@@ -76,6 +77,8 @@ export function PairWorkspace({
   outputFooter?: ReactNode;
   inputFooter?: ReactNode;
   options?: ReactNode;
+  /** Keep the controls above the panes so the output stays visible. */
+  optionsAbove?: boolean;
   tabs?: ReactNode;
   ribbonNote?: string;
   notice?: string;
@@ -168,6 +171,7 @@ export function PairWorkspace({
         </ToolPane>
       }
       options={options}
+      optionsAbove={optionsAbove}
     />
   );
 }

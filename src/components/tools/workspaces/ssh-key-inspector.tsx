@@ -69,7 +69,7 @@ export default function SshKeyInspector() {
   }, [info]);
 
   return (
-    <ToolShell
+    <ToolShell optionsAbove
       slug="ssh-key-inspector"
       title={tw("ssh-key-inspector.title")}
       icon="KeyRound"
@@ -90,7 +90,6 @@ export default function SshKeyInspector() {
         <ToolPane
           id="ssh-key-inspector-input-title"
           title={tw("ssh-key-inspector.inputLabel")}
-          hint={tw("ssh-key-inspector.inputHint")}
           footer={
             source ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -173,7 +172,6 @@ export default function SshKeyInspector() {
                 </div>
               </div>
 
-              <p className="tp-tool-hint">{describeStrength(info.bits, info.algorithmName)}</p>
             </div>
           )}
         </ToolPane>
