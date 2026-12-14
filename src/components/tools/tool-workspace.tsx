@@ -136,6 +136,41 @@ const PdfUnlock = dynamic(() => import("./workspaces/pdf-unlock"), { loading });
 const PdfMetadataEditor = dynamic(() => import("./workspaces/pdf-metadata-editor"), { loading });
 const PdfTextExtractor = dynamic(() => import("./workspaces/pdf-text-extractor"), { loading });
 
+const CsvToJson = dynamic(() => import("./workspaces/csv-to-json"), { loading });
+const JsonToYaml = dynamic(() => import("./workspaces/json-to-yaml"), { loading });
+const JsonToXml = dynamic(() => import("./workspaces/json-to-xml"), { loading });
+const AsciiHexConverter = dynamic(() => import("./workspaces/ascii-hex-converter"), { loading });
+const Base64ToImage = dynamic(() => import("./workspaces/base64-to-image"), { loading });
+const JsBeautifier = dynamic(() => import("./workspaces/js-beautifier"), { loading });
+const HtmlMinifier = dynamic(() => import("./workspaces/html-minifier"), { loading });
+const SqlMinifier = dynamic(() => import("./workspaces/sql-minifier"), { loading });
+const XmlFormatter = dynamic(() => import("./workspaces/xml-formatter"), { loading });
+
+const WebpToJpg = dynamic(() => import("./workspaces/webp-to-jpg"), { loading });
+const PngToWebp = dynamic(() => import("./workspaces/png-to-webp"), { loading });
+const ImageBorderAdder = dynamic(() => import("./workspaces/image-border-adder"), { loading });
+const ColorBlindnessSimulator = dynamic(() => import("./workspaces/color-blindness-simulator"), { loading });
+const PdfSignature = dynamic(() => import("./workspaces/pdf-signature"), { loading });
+const PdfCropper = dynamic(() => import("./workspaces/pdf-cropper"), { loading });
+const PdfGrayscale = dynamic(() => import("./workspaces/pdf-grayscale"), { loading });
+const PdfToMarkdown = dynamic(() => import("./workspaces/pdf-to-markdown"), { loading });
+const PdfDiffChecker = dynamic(() => import("./workspaces/pdf-diff-checker"), { loading });
+
+const SslCertDecoder = dynamic(() => import("./workspaces/ssl-cert-decoder"), { loading });
+const SriHashGenerator = dynamic(() => import("./workspaces/sri-hash-generator"), { loading });
+const SshKeyInspector = dynamic(() => import("./workspaces/ssh-key-inspector"), { loading });
+const CorsHeaderGenerator = dynamic(() => import("./workspaces/cors-header-generator"), { loading });
+const MarkdownTableGenerator = dynamic(() => import("./workspaces/markdown-table-generator"), { loading });
+const WhitespaceCleaner = dynamic(() => import("./workspaces/whitespace-cleaner"), { loading });
+const ListRandomizer = dynamic(() => import("./workspaces/list-randomizer"), { loading });
+const ByteLengthCounter = dynamic(() => import("./workspaces/byte-length-counter"), { loading });
+
+const CssUnitConverter = dynamic(() => import("./workspaces/css-unit-converter"), { loading });
+const SalaryHourlyCalculator = dynamic(() => import("./workspaces/salary-hourly-calculator"), { loading });
+const CagrCalculator = dynamic(() => import("./workspaces/cagr-calculator"), { loading });
+const MortgageCalculator = dynamic(() => import("./workspaces/mortgage-calculator"), { loading });
+const BusinessDaysCalculator = dynamic(() => import("./workspaces/business-days-calculator"), { loading });
+
 const AvifToPng = dynamic(() => import("./workspaces/avif-to-png"), { loading });
 const AvifMetadataInspector = dynamic(() => import("./workspaces/avif-metadata-inspector"), { loading });
 const IccProfileChecker = dynamic(() => import("./workspaces/icc-profile-checker"), { loading });
@@ -251,6 +286,37 @@ const WORKSPACES = {
   "pdf-unlock": PdfUnlock,
   "pdf-metadata-editor": PdfMetadataEditor,
   "pdf-text-extractor": PdfTextExtractor,
+  "csv-to-json": CsvToJson,
+  "json-to-yaml": JsonToYaml,
+  "json-to-xml": JsonToXml,
+  "ascii-hex-converter": AsciiHexConverter,
+  "base64-to-image": Base64ToImage,
+  "js-beautifier": JsBeautifier,
+  "html-minifier": HtmlMinifier,
+  "sql-minifier": SqlMinifier,
+  "xml-formatter": XmlFormatter,
+  "webp-to-jpg": WebpToJpg,
+  "png-to-webp": PngToWebp,
+  "image-border-adder": ImageBorderAdder,
+  "color-blindness-simulator": ColorBlindnessSimulator,
+  "pdf-signature": PdfSignature,
+  "pdf-cropper": PdfCropper,
+  "pdf-grayscale": PdfGrayscale,
+  "pdf-to-markdown": PdfToMarkdown,
+  "pdf-diff-checker": PdfDiffChecker,
+  "ssl-cert-decoder": SslCertDecoder,
+  "sri-hash-generator": SriHashGenerator,
+  "ssh-key-inspector": SshKeyInspector,
+  "cors-header-generator": CorsHeaderGenerator,
+  "markdown-table-generator": MarkdownTableGenerator,
+  "whitespace-cleaner": WhitespaceCleaner,
+  "list-randomizer": ListRandomizer,
+  "byte-length-counter": ByteLengthCounter,
+  "css-unit-converter": CssUnitConverter,
+  "salary-hourly-calculator": SalaryHourlyCalculator,
+  "cagr-calculator": CagrCalculator,
+  "mortgage-calculator": MortgageCalculator,
+  "business-days-calculator": BusinessDaysCalculator,
   "avif-to-png": AvifToPng,
   "avif-metadata-inspector": AvifMetadataInspector,
   "icc-profile-checker": IccProfileChecker,
