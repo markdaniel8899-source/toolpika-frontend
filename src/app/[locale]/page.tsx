@@ -32,6 +32,8 @@ const CATEGORY_ICON_NAMES: Record<string, string> = {
   converter: "LayoutGrid",
   security: "Shield",
   calculator: "Calculator",
+  audio: "AudioLines",
+  video: "Video",
 };
 
 export default async function HomePage({ params }: LocalePageProps) {

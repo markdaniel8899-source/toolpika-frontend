@@ -12725,3 +12725,28 @@ select.tp-field-input option {
 .tp-diff-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 8px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
 .tp-diff-added { color: var(--success); }
 .tp-diff-removed { color: var(--danger); }
+
+/* Media workspace: 7/5 stage and controls, indigo determinate progress. */
+.tp-media-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 1023px) { .tp-media-body { grid-template-columns: minmax(0, 1fr); } }
+.tp-media-progress { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding: 9px 11px; border: 1px solid color-mix(in srgb, #4f46e5 25%, var(--border)); border-radius: 10px; background: color-mix(in srgb, #4f46e5 5%, var(--surface)); }
+.tp-media-progress-head { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
+.tp-media-progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: var(--surface-raised); }
+.tp-media-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f46e5, #818cf8); transition: width 160ms ease; }
+.tp-media-info { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tp-media-info span { padding: 3px 9px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.tp-media-download { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin-top: 12px; padding: 9px 16px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background 160ms ease; }
+.tp-media-download:hover { background: #4338ca; }
+.tp-media-download:disabled { opacity: .5; cursor: not-allowed; }
+.tp-media-canvas { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, #4f46e5 4%, var(--surface)); touch-action: none; }
+.tp-media-video { width: 100%; max-height: 420px; border-radius: 10px; background: #0b0b14; }
+.tp-media-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.tp-media-label { color: var(--text-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.tp-media-field { width: 100%; min-height: 38px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 12.5px; }
+.tp-media-metric { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 11.5px; }
+.tp-media-metric strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Webcam framing grid and safe zone overlay. */
+.tp-camera-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, transparent 33.2%, rgba(255,255,255,.35) 33.3%, rgba(255,255,255,.35) 33.5%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,.35) 66.5%, rgba(255,255,255,.35) 66.7%, transparent 66.8%), linear-gradient(to bottom, transparent 33.2%, rgba(255,255,255,.35) 33.3%, rgba(255,255,255,.35) 33.5%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,.35) 66.5%, rgba(255,255,255,.35) 66.7%, transparent 66.8%); }
+.tp-safe-overlay { position: absolute; pointer-events: none; border: 2px dashed rgba(129, 140, 248, .9); border-radius: 6px; background: rgba(79,70,229,.08); }
+.tp-safe-overlay span { position: absolute; top: 6px; left: 8px; padding: 2px 7px; border-radius: 5px; background: rgba(79,70,229,.85); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .06em; }

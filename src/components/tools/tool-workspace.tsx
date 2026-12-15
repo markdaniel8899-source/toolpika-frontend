@@ -171,6 +171,28 @@ const CagrCalculator = dynamic(() => import("./workspaces/cagr-calculator"), { l
 const MortgageCalculator = dynamic(() => import("./workspaces/mortgage-calculator"), { loading });
 const BusinessDaysCalculator = dynamic(() => import("./workspaces/business-days-calculator"), { loading });
 
+const AudioTrimmer = dynamic(() => import("./workspaces/audio-trimmer"), { loading });
+const AudioMerger = dynamic(() => import("./workspaces/audio-merger"), { loading });
+const AudioVolumeBooster = dynamic(() => import("./workspaces/audio-volume-booster"), { loading });
+const AudioSpeedChanger = dynamic(() => import("./workspaces/audio-speed-changer"), { loading });
+const VoiceRecorder = dynamic(() => import("./workspaces/voice-recorder"), { loading });
+const AudioConverter = dynamic(() => import("./workspaces/audio-converter"), { loading });
+const AudioFadeEditor = dynamic(() => import("./workspaces/audio-fade-editor"), { loading });
+const AudioChannelSplitter = dynamic(() => import("./workspaces/audio-channel-splitter"), { loading });
+const AudioSilenceRemover = dynamic(() => import("./workspaces/audio-silence-remover"), { loading });
+const ToneGenerator = dynamic(() => import("./workspaces/tone-generator"), { loading });
+
+const VideoToAudio = dynamic(() => import("./workspaces/video-to-audio"), { loading });
+const VideoFrameExtractor = dynamic(() => import("./workspaces/video-frame-extractor"), { loading });
+const VideoTrimmer = dynamic(() => import("./workspaces/video-trimmer"), { loading });
+const VideoMute = dynamic(() => import("./workspaces/video-mute"), { loading });
+const VideoSpeedChanger = dynamic(() => import("./workspaces/video-speed-changer"), { loading });
+const VideoMetadataInspector = dynamic(() => import("./workspaces/video-metadata-inspector"), { loading });
+const WebcamTester = dynamic(() => import("./workspaces/webcam-tester"), { loading });
+const ScreenRecorder = dynamic(() => import("./workspaces/screen-recorder"), { loading });
+const SubtitleConverter = dynamic(() => import("./workspaces/subtitle-converter"), { loading });
+const VideoSafeZoneChecker = dynamic(() => import("./workspaces/video-safe-zone-checker"), { loading });
+
 const AvifToPng = dynamic(() => import("./workspaces/avif-to-png"), { loading });
 const AvifMetadataInspector = dynamic(() => import("./workspaces/avif-metadata-inspector"), { loading });
 const IccProfileChecker = dynamic(() => import("./workspaces/icc-profile-checker"), { loading });
@@ -317,6 +339,26 @@ const WORKSPACES = {
   "cagr-calculator": CagrCalculator,
   "mortgage-calculator": MortgageCalculator,
   "business-days-calculator": BusinessDaysCalculator,
+  "audio-trimmer": AudioTrimmer,
+  "audio-merger": AudioMerger,
+  "audio-volume-booster": AudioVolumeBooster,
+  "audio-speed-changer": AudioSpeedChanger,
+  "voice-recorder": VoiceRecorder,
+  "audio-converter": AudioConverter,
+  "audio-fade-editor": AudioFadeEditor,
+  "audio-channel-splitter": AudioChannelSplitter,
+  "audio-silence-remover": AudioSilenceRemover,
+  "tone-generator": ToneGenerator,
+  "video-to-audio": VideoToAudio,
+  "video-frame-extractor": VideoFrameExtractor,
+  "video-trimmer": VideoTrimmer,
+  "video-mute": VideoMute,
+  "video-speed-changer": VideoSpeedChanger,
+  "video-metadata-inspector": VideoMetadataInspector,
+  "webcam-tester": WebcamTester,
+  "screen-recorder": ScreenRecorder,
+  "subtitle-converter": SubtitleConverter,
+  "video-safe-zone-checker": VideoSafeZoneChecker,
   "avif-to-png": AvifToPng,
   "avif-metadata-inspector": AvifMetadataInspector,
   "icc-profile-checker": IccProfileChecker,
