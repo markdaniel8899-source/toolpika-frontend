@@ -10156,7 +10156,8 @@
         "errorNotPng": "That file is not a PNG. Upload a PNG picture with a transparent background.",
         "errorNoAlpha": "That PNG has no transparent channel, so it would arrive as a white box. Export it with a transparent background first.",
         "errorEmpty": "There is no signature yet. Draw one, type a name or upload a PNG."
-      }
+      },
+      "chooseFileLabel": "Choose PNG"
     },
     "pdf-cropper": {
       "title": "PDF Cropper",
@@ -10211,7 +10212,12 @@
         "action": "Apply crop",
         "trimDone": "The white space was trimmed and the crop box was updated.",
         "success": "Crop applied. Your download has started.",
-        "errorBlank": "That page looks completely blank, so there is nothing to trim."
+        "errorBlank": "That page looks completely blank, so there is nothing to trim.",
+        "applyAllLabel": "Apply this crop to every page",
+        "applyAllAction": "Crop all pages",
+        "beforeLabel": "Before",
+        "afterLabel": "After",
+        "loadingLabel": "Reading pages and building previews"
       }
     },
     "pdf-grayscale": {
@@ -10332,7 +10338,9 @@
         "progress": "Read page {done} of {total}",
         "success": "Converted {blocks} blocks. Your text is ready to copy.",
         "errorEmpty": "No text could be read from that document. It is probably a scan, which needs OCR first.",
-        "errorCopy": "The text could not be copied. Select it and copy it by hand instead."
+        "errorCopy": "The text could not be copied. Select it and copy it by hand instead.",
+        "convertingLabel": "Converting pages to text",
+        "previewLabel": "Preview converted text"
       }
     },
     "pdf-diff-checker": {
@@ -10525,7 +10533,8 @@
       "tagLink": "Stylesheet",
       "urlLabel": "Resource URL",
       "urlPlaceholder": "https://cdn.example.com/app.js",
-      "urlHint": "Use the exact URL the tag will load."
+      "urlHint": "Use the exact URL the tag will load.",
+      "chooseFileLabel": "Choose file"
     },
     "ssh-key-inspector": {
       "title": "SSH Key Inspector",

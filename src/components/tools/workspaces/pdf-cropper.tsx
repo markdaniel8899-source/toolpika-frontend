@@ -11,6 +11,7 @@ import {
   PdfDropzone,
   PdfField,
   PdfInput,
+  PdfLoadingBar,
   PdfMeta,
   PdfPills,
   PdfStatus,
@@ -51,10 +52,12 @@ export default function PdfCropper() {
   const [pageCount, setPageCount] = useState(0);
   const [sizes, setSizes] = useState<PageSize[]>([]);
   const [thumbs, setThumbs] = useState<string[]>([]);
+  const [thumbsLoading, setThumbsLoading] = useState(false);
   const [selectedPage, setSelectedPage] = useState(1);
   const [previewUrl, setPreviewUrl] = useState("");
   const [box, setBox] = useState<Box>({ x: 0, y: 0, width: 0, height: 0 });
   const [presetId, setPresetId] = useState("none");
+  const [applyToAll, setApplyToAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -82,6 +85,7 @@ export default function PdfCropper() {
       setPreviewUrl("");
       return;
     }
+    setThumbsLoading(true);
     void (async () => {
       try {
         const bytes = await readFileBytes(file);
@@ -99,6 +103,8 @@ export default function PdfCropper() {
         setSelectedPage(1);
       } catch {
         if (!cancelled) setThumbs([]);
+      } finally {
+        if (!cancelled) setThumbsLoading(false);
       }
     })();
     return () => {
@@ -255,26 +261,41 @@ export default function PdfCropper() {
       const crop = boxToPdfPoints(box, pageSize.width, pageSize.height);
 
       for (let index = 0; index < source.getPageCount(); index += 1) {
-        if (index !== targetIndex) {
+        if (!applyToAll && index !== targetIndex) {
           const [copied] = await output.copyPages(source, [index]);
           output.addPage(copied);
           continue;
         }
         const original = source.getPage(index);
-        const targetWidth = preset.width > 0 ? preset.width : crop.width;
-        const targetHeight = preset.height > 0 ? preset.height : crop.height;
+        const size = original.getSize();
+        const scaleX = size.width / (pageSize.width || 1);
+        const scaleY = size.height / (pageSize.height || 1);
+        const pageCrop = index === targetIndex
+          ? crop
+          : boxToPdfPoints(
+              {
+                x: box.x * scaleX,
+                y: box.y * scaleY,
+                width: box.width * scaleX,
+                height: box.height * scaleY,
+              },
+              size.width,
+              size.height,
+            );
+        const targetWidth = preset.width > 0 ? preset.width : pageCrop.width;
+        const targetHeight = preset.height > 0 ? preset.height : pageCrop.height;
         const page = output.addPage([targetWidth, targetHeight]);
         // The bounding box selects the part of the original page to keep, and
         // pdf-lib shifts that region to the origin of the embedded page.
         const embedded = await output.embedPage(original, {
-          left: crop.x,
-          bottom: crop.y,
-          right: crop.x + crop.width,
-          top: crop.y + crop.height,
+          left: pageCrop.x,
+          bottom: pageCrop.y,
+          right: pageCrop.x + pageCrop.width,
+          top: pageCrop.y + pageCrop.height,
         });
-        const scale = Math.min(targetWidth / embedded.width, targetHeight / embedded.height);
-        const drawWidth = embedded.width * scale;
-        const drawHeight = embedded.height * scale;
+        const fit = Math.min(targetWidth / embedded.width, targetHeight / embedded.height);
+        const drawWidth = embedded.width * fit;
+        const drawHeight = embedded.height * fit;
         page.drawPage(embedded, {
           x: (targetWidth - drawWidth) / 2,
           y: (targetHeight - drawHeight) / 2,
@@ -338,6 +359,9 @@ export default function PdfCropper() {
               <PdfMeta
                 parts={[ui.t("pagesLabel", { count: pageCount }), `${Math.round(pageSize.width)} × ${Math.round(pageSize.height)} pt`]}
               />
+              {thumbsLoading ? (
+                <PdfLoadingBar progress={72} label={ui.t("loadingLabel")} />
+              ) : null}
               {thumbs.length > 0 ? (
                 <div className="tp-pdf-thumb-grid" style={{ marginTop: 12 }}>
                   {thumbs.map((src, index) => (
@@ -356,6 +380,62 @@ export default function PdfCropper() {
                       <span>{ui.t("pageLabel", { page: index + 1 })}</span>
                     </button>
                   ))}
+                </div>
+              ) : null}
+
+              {previewUrl ? (
+                <div className="tp-crop-quick">
+                  <div className="tp-crop-quick-row">
+                    <span className="tp-tool-group-title">{ui.t("presetLabel")}</span>
+                    <PdfPills
+                      label={ui.t("presetLabel")}
+                      value={presetId}
+                      options={CROP_PRESETS.map((entry) => ({ value: entry.id, label: entry.label }))}
+                      onChange={setPresetId}
+                    />
+                  </div>
+                  <div className="tp-crop-quick-row">
+                    <label className="tp-tool-check" htmlFor="pdf-cropper-all">
+                      <input
+                        id="pdf-cropper-all"
+                        type="checkbox"
+                        checked={applyToAll}
+                        onChange={(event) => setApplyToAll(event.target.checked)}
+                      />
+                      <span>{ui.t("applyAllLabel")}</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="tp-pdf-secondary"
+                      onClick={() => void apply()}
+                      disabled={busy}
+                    >
+                      <Scissors style={{ width: 13, height: 13 }} />
+                      {applyToAll ? ui.t("applyAllAction") : ui.t("action")}
+                    </button>
+                  </div>
+                  <div className="tp-crop-compare">
+                    <figure>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={previewUrl} alt={ui.t("beforeLabel")} />
+                      <figcaption>{ui.t("beforeLabel")}</figcaption>
+                    </figure>
+                    <figure>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewUrl}
+                        alt={ui.t("afterLabel")}
+                        style={{
+                          objectFit: "cover",
+                          objectPosition: "center",
+                          clipPath: pageSize.width > 0
+                            ? `inset(${(box.y / pageSize.height) * 100}% ${100 - ((box.x + box.width) / pageSize.width) * 100}% ${100 - ((box.y + box.height) / pageSize.height) * 100}% ${(box.x / pageSize.width) * 100}%)`
+                            : undefined,
+                        }}
+                      />
+                      <figcaption>{ui.t("afterLabel")}</figcaption>
+                    </figure>
+                  </div>
                 </div>
               ) : null}
 

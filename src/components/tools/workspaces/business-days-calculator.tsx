@@ -35,7 +35,7 @@ export default function BusinessDaysCalculator() {
   const [end, setEnd] = useState("");
   const [weekend, setWeekend] = useState<WeekendMode>("sat-sun");
   const [holidays, setHolidays] = useState("");
-  const [hoursPerDay, setHoursPerDay] = useState("8");
+  const [hoursPerDay, setHoursPerDay] = useState("");
 
   const holidayList = useMemo(
     () =>
@@ -81,16 +81,16 @@ export default function BusinessDaysCalculator() {
         setEnd("");
         setWeekend("sat-sun");
         setHolidays("");
-        setHoursPerDay("8");
+        setHoursPerDay("");
       }}
       ribbonNote={tw(`${SLUG}.privacyRibbon`)}
       input={
         <ToolPane
           id="business-days-input-title"
           title={tw(`${SLUG}.inputLabel`)}
-          hint={tw(`${SLUG}.inputHint`)}
+
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ToolField label={tw(`${SLUG}.startLabel`)} htmlFor="business-start">
               <input
                 id="business-start"
@@ -111,7 +111,7 @@ export default function BusinessDaysCalculator() {
             </ToolField>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-2">
             <span className="tp-tool-group-title">{tw(`${SLUG}.weekendLabel`)}</span>
             <SegmentedControl<WeekendMode>
               label={tw(`${SLUG}.weekendLabel`)}
@@ -124,7 +124,7 @@ export default function BusinessDaysCalculator() {
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ToolField label={tw(`${SLUG}.hoursLabel`)} htmlFor="business-hours">
               <input
                 id="business-hours"
@@ -141,7 +141,7 @@ export default function BusinessDaysCalculator() {
             </ToolField>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-2">
             <label className="tp-tool-label" htmlFor="business-holidays">
               {tw(`${SLUG}.holidaysLabel`)}
             </label>
@@ -187,7 +187,7 @@ export default function BusinessDaysCalculator() {
               hint={result.error || tw(`${SLUG}.emptyHint`)}
             />
           ) : (
-            <div className="tp-tool-result !gap-3">
+            <div className="tp-tool-result !gap-2">
               <HeroValue
                 label={tw(`${SLUG}.workingDaysLabel`)}
                 value={String(result.workingDays)}

@@ -33,8 +33,8 @@ export default function CagrCalculator() {
   const locale = useLocale();
   const [initial, setInitial] = useState("");
   const [finalValue, setFinalValue] = useState("");
-  const [years, setYears] = useState("6");
-  const [inflation, setInflation] = useState("2.5");
+  const [years, setYears] = useState("");
+  const [inflation, setInflation] = useState("");
   const [showReal, setShowReal] = useState(true);
   const [currency, setCurrency] = useState<CalculatorCurrency>("USD");
 
@@ -86,8 +86,8 @@ export default function CagrCalculator() {
       onReset={() => {
         setInitial("");
         setFinalValue("");
-        setYears("6");
-        setInflation("2.5");
+        setYears("");
+        setInflation("");
         setShowReal(false);
       }}
       ribbonNote={tw(`${SLUG}.privacyRibbon`)}
@@ -95,9 +95,9 @@ export default function CagrCalculator() {
         <ToolPane
           id="cagr-input-title"
           title={tw(`${SLUG}.inputLabel`)}
-          hint={tw(`${SLUG}.inputHint`)}
+
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ToolField label={tw(`${SLUG}.initialLabel`)} htmlFor="cagr-initial">
               <input
                 id="cagr-initial"
@@ -143,7 +143,7 @@ export default function CagrCalculator() {
               />
             </ToolField>
           </div>
-          <div className="mt-4 flex flex-wrap items-end gap-4">
+          <div className="mt-3 flex flex-wrap items-end gap-4">
             <CurrencySelect
               id="cagr-currency"
               label={tw(`${SLUG}.currencyLabel`)}
@@ -191,7 +191,7 @@ export default function CagrCalculator() {
               hint={result.error || tw(`${SLUG}.emptyHint`)}
             />
           ) : (
-            <div className="tp-tool-result !gap-3">
+            <div className="tp-tool-result !gap-2">
               <HeroValue
                 label={tw(`${SLUG}.cagrLabel`)}
                 value={`${ratio.format(result.cagr)}%`}

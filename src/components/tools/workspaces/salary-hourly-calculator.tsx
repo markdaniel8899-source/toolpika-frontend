@@ -31,9 +31,9 @@ export default function SalaryHourlyCalculator() {
   const tw = useTranslations("tools");
   const locale = useLocale();
   const [annual, setAnnual] = useState("");
-  const [hours, setHours] = useState("40");
-  const [pto, setPto] = useState("20");
-  const [holidays, setHolidays] = useState("8");
+  const [hours, setHours] = useState("");
+  const [pto, setPto] = useState("");
+  const [holidays, setHolidays] = useState("");
   const [currency, setCurrency] = useState<CalculatorCurrency>("USD");
 
   const input = useMemo<SalaryInput>(
@@ -82,18 +82,18 @@ export default function SalaryHourlyCalculator() {
       }}
       onReset={() => {
         setAnnual("");
-        setHours("40");
-        setPto("20");
-        setHolidays("8");
+        setHours("");
+        setPto("");
+        setHolidays("");
       }}
       ribbonNote={tw(`${SLUG}.privacyRibbon`)}
       input={
         <ToolPane
           id="salary-hourly-input-title"
           title={tw(`${SLUG}.inputLabel`)}
-          hint={tw(`${SLUG}.inputHint`)}
+
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ToolField label={tw(`${SLUG}.annualLabel`)} htmlFor="salary-annual">
               <input
                 id="salary-annual"
@@ -139,7 +139,7 @@ export default function SalaryHourlyCalculator() {
               />
             </ToolField>
           </div>
-          <div className="mt-4">
+          <div className="mt-2">
             <CurrencySelect
               id="salary-currency"
               label={tw(`${SLUG}.currencyLabel`)}
@@ -178,7 +178,7 @@ export default function SalaryHourlyCalculator() {
               hint={result.error || tw(`${SLUG}.emptyHint`)}
             />
           ) : (
-            <div className="tp-tool-result !gap-3">
+            <div className="tp-tool-result !gap-2">
               <HeroValue
                 label={tw(`${SLUG}.paidHourlyLabel`)}
                 value={money.format(result.paidHourly)}

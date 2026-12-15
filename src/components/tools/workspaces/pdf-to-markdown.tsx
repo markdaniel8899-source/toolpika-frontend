@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Copy, Download } from "lucide-react";
+import { Copy, Download, Eye, FileText } from "lucide-react";
 import { ToolPane } from "../workspace-ui";
 import { usePdfErrorMessage, useToolUi } from "./pdf-i18n";
 import {
@@ -11,6 +11,7 @@ import {
   PdfDocumentPreview,
   PdfDropzone,
   PdfInput,
+  PdfLoadingBar,
   PdfMeta,
   PdfSegments,
   PdfStatus,
@@ -77,8 +78,10 @@ export default function PdfToMarkdown() {
   const [pageCount, setPageCount] = useState(0);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<Status | null>(null);
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState(false);
 
   const output = useMemo(
     () => (format === "markdown" ? blocksToMarkdown(blocks) : blocksToHtml(blocks)),
@@ -91,10 +94,13 @@ export default function PdfToMarkdown() {
     const file = controller.file;
     if (!file) return;
     setBusy(true);
+    setProgress(4);
     setStatus(null);
     try {
       const bytes = await readFileBytes(file);
+      setProgress(14);
       const pdfjs = await getPdfjs();
+      setProgress(24);
       const task = pdfjs.getDocument({ data: bytes.slice(), disableFontFace: true });
       const doc = await task.promise;
       const collected: TextItem[] = [];
@@ -103,12 +109,16 @@ export default function PdfToMarkdown() {
         const items = await readPageItems(page);
         collected.push(...items);
         page.cleanup();
+        const percent = 24 + Math.round((pageNumber / doc.numPages) * 62);
+        setProgress(percent);
         setStatus({ tone: "info", message: ui.t("progress", { done: pageNumber, total: doc.numPages }) });
       }
       await task.destroy();
+      setProgress(92);
       setPageCount(doc.numPages);
       const built = buildBlocks(collected);
       setBlocks(built);
+      setProgress(100);
       setStatus(
         built.length === 0
           ? { tone: "error", message: ui.t("errorEmpty") }
@@ -118,6 +128,7 @@ export default function PdfToMarkdown() {
       setStatus({ tone: "error", message: pdfError(error) });
     } finally {
       setBusy(false);
+      window.setTimeout(() => setProgress(0), 600);
     }
   }, [controller.file, ui]);
 
@@ -198,6 +209,41 @@ export default function PdfToMarkdown() {
               <PdfDocumentPreview file={controller.file} pageCount={pageCount} max={6} />
             </>
           )}
+          {busy ? (
+            <PdfLoadingBar progress={progress} label={ui.t("convertingLabel")} />
+          ) : null}
+          {!busy && output ? (
+            <div className="tp-pdf-result-file">
+              <div className="tp-pdf-result-file-head">
+                <span className="tp-pdf-result-file-icon"><FileText style={{ width: 18, height: 18 }} /></span>
+                <div>
+                  <strong>{format === "markdown" ? "document.md" : "document.html"}</strong>
+                  <span>{ui.t("wordsLabel", { count: words })} · {ui.t("blocksLabel", { count: blocks.length })}</span>
+                </div>
+                <button
+                  type="button"
+                  className="tp-pdf-secondary"
+                  onClick={() => setPreview((value) => !value)}
+                  aria-label={ui.t("previewLabel")}
+                >
+                  <Eye style={{ width: 14, height: 14 }} />
+                </button>
+              </div>
+              {preview ? (
+                <pre className="tp-pdf-result-file-preview">{output}</pre>
+              ) : null}
+              <div className="tp-pdf-result-file-actions">
+                <button type="button" className="tp-pdf-secondary" onClick={() => void copy()}>
+                  <Copy style={{ width: 13, height: 13 }} />
+                  {copied ? ui.t("copied") : ui.t("copy")}
+                </button>
+                <button type="button" className="tp-pdf-download" onClick={download}>
+                  <Download style={{ width: 14, height: 14 }} />
+                  {ui.t("downloadText")}
+                </button>
+              </div>
+            </div>
+          ) : null}
           <PdfStatus message={status?.message ?? ""} tone={status?.tone} />
         </ToolPane>
       }
@@ -219,27 +265,6 @@ export default function PdfToMarkdown() {
             onChange={setFormat}
           />
           <p className="tp-pdf-hint">{ui.t("formatHint")}</p>
-          {output ? (
-            <>
-              <div className="tp-pdf-result-strip">
-                <span>{ui.t("wordsLabel", { count: words })}</span>
-                <span>{ui.t("blocksLabel", { count: blocks.length })}</span>
-              </div>
-              <div className="tp-pdf-text-output" style={{ maxHeight: 280 }}>
-                {output}
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" className="tp-pdf-secondary" onClick={() => void copy()}>
-                  <Copy style={{ width: 13, height: 13 }} />
-                  {copied ? ui.t("copied") : ui.t("copy")}
-                </button>
-                <button type="button" className="tp-pdf-secondary" onClick={download}>
-                  <Download style={{ width: 13, height: 13 }} />
-                  {ui.t("downloadText")}
-                </button>
-              </div>
-            </>
-          ) : null}
           <p className="tp-pdf-hint">{ui.t("methodNote")}</p>
         </PdfControlRail>
       }

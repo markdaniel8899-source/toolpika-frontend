@@ -33,16 +33,16 @@ const SLUG = "css-unit-converter";
 
 export default function CssUnitConverter() {
   const tw = useTranslations("tools");
-  const [value, setValue] = useState("16");
+  const [value, setValue] = useState("");
   const [from, setFrom] = useState<CssUnit>("px");
   const [to, setTo] = useState<CssUnit>("rem");
-  const [rootPx, setRootPx] = useState("16");
-  const [viewportWidthPx, setViewportWidthPx] = useState("1440");
-  const [viewportHeightPx, setViewportHeightPx] = useState("900");
-  const [minPx, setMinPx] = useState("16");
+  const [rootPx, setRootPx] = useState("");
+  const [viewportWidthPx, setViewportWidthPx] = useState("");
+  const [viewportHeightPx, setViewportHeightPx] = useState("");
+  const [minPx, setMinPx] = useState("");
   const [maxPx, setMaxPx] = useState("32");
-  const [minViewportPx, setMinViewportPx] = useState("360");
-  const [maxViewportPx, setMaxViewportPx] = useState("1200");
+  const [minViewportPx, setMinViewportPx] = useState("");
+  const [maxViewportPx, setMaxViewportPx] = useState("");
 
   const context = useMemo<UnitContext>(
     () => ({
@@ -90,19 +90,19 @@ export default function CssUnitConverter() {
         setValue("24");
         setFrom("px");
         setTo("rem");
-        setRootPx("16");
-        setViewportWidthPx("1440");
-        setViewportHeightPx("900");
-        setMinPx("16");
-        setMaxPx("32");
-        setMinViewportPx("360");
-        setMaxViewportPx("1200");
+        setRootPx("");
+        setViewportWidthPx("");
+        setViewportHeightPx("");
+        setMinPx("");
+        setMaxPx("");
+        setMinViewportPx("");
+        setMaxViewportPx("");
       }}
       onReset={() => {
         setValue("");
-        setRootPx("16");
-        setViewportWidthPx("1440");
-        setViewportHeightPx("900");
+        setRootPx("");
+        setViewportWidthPx("");
+        setViewportHeightPx("");
         setMinPx("");
         setMaxPx("");
         setMinViewportPx("");
@@ -113,9 +113,9 @@ export default function CssUnitConverter() {
         <ToolPane
           id="css-unit-converter-input-title"
           title={tw(`${SLUG}.inputLabel`)}
-          hint={tw(`${SLUG}.inputHint`)}
+
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <ToolField label={tw(`${SLUG}.valueLabel`)} htmlFor="css-unit-value">
               <input
                 id="css-unit-value"
@@ -153,12 +153,13 @@ export default function CssUnitConverter() {
             </ToolField>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-2">
             <span className="tp-tool-group-title">{tw(`${SLUG}.contextTitle`)}</span>
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <ToolField label={tw(`${SLUG}.rootLabel`)} htmlFor="css-unit-root">
                 <input
                   id="css-unit-root"
+                placeholder="16"
                   className={selectClassName}
                   value={rootPx}
                   onChange={(event) => setRootPx(numericInput(event.target.value))}
@@ -169,6 +170,7 @@ export default function CssUnitConverter() {
               <ToolField label={tw(`${SLUG}.viewportWidthLabel`)} htmlFor="css-unit-vw">
                 <input
                   id="css-unit-vw"
+                placeholder="1440"
                   className={selectClassName}
                   value={viewportWidthPx}
                   onChange={(event) => setViewportWidthPx(numericInput(event.target.value))}
@@ -179,6 +181,7 @@ export default function CssUnitConverter() {
               <ToolField label={tw(`${SLUG}.viewportHeightLabel`)} htmlFor="css-unit-vh">
                 <input
                   id="css-unit-vh"
+                placeholder="900"
                   className={selectClassName}
                   value={viewportHeightPx}
                   onChange={(event) => setViewportHeightPx(numericInput(event.target.value))}
@@ -218,7 +221,7 @@ export default function CssUnitConverter() {
               hint={tw(`${SLUG}.emptyHint`)}
             />
           ) : (
-            <div className="tp-tool-result !gap-3">
+            <div className="tp-tool-result !gap-2">
               <HeroValue
                 label={`${numeric} ${from} ${tw(`${SLUG}.equalsLabel`)} ${to}`}
                 value={format(result, to)}
@@ -245,10 +248,11 @@ export default function CssUnitConverter() {
         <div className="tp-tool-options-grid tp-tool-options-grid--two">
           <div className="tp-tool-group">
             <span className="tp-tool-group-title">{tw(`${SLUG}.fluidTitle`)}</span>
-            <div className="mt-2 grid grid-cols-2 gap-3">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               <ToolField label={tw(`${SLUG}.minSizeLabel`)} htmlFor="css-unit-min">
                 <input
                   id="css-unit-min"
+                placeholder="16"
                   className={selectClassName}
                   value={minPx}
                   onChange={(event) => setMinPx(numericInput(event.target.value))}
@@ -259,6 +263,7 @@ export default function CssUnitConverter() {
               <ToolField label={tw(`${SLUG}.maxSizeLabel`)} htmlFor="css-unit-max">
                 <input
                   id="css-unit-max"
+                placeholder="32"
                   className={selectClassName}
                   value={maxPx}
                   onChange={(event) => setMaxPx(numericInput(event.target.value))}
@@ -269,6 +274,7 @@ export default function CssUnitConverter() {
               <ToolField label={tw(`${SLUG}.minViewportLabel`)} htmlFor="css-unit-min-vp">
                 <input
                   id="css-unit-min-vp"
+                placeholder="360"
                   className={selectClassName}
                   value={minViewportPx}
                   onChange={(event) => setMinViewportPx(numericInput(event.target.value))}
@@ -279,6 +285,7 @@ export default function CssUnitConverter() {
               <ToolField label={tw(`${SLUG}.maxViewportLabel`)} htmlFor="css-unit-max-vp">
                 <input
                   id="css-unit-max-vp"
+                placeholder="1200"
                   className={selectClassName}
                   value={maxViewportPx}
                   onChange={(event) => setMaxViewportPx(numericInput(event.target.value))}

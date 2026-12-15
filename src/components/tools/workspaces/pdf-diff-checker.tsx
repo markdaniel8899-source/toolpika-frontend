@@ -111,7 +111,12 @@ export default function PdfDiffChecker() {
       onReset={reset}
       input={
         <ToolPane id="pdf-diff-checker-input-title" title={ui.t("paneTitle")}>
-          <div style={{ display: "grid", gap: 14 }}>
+          <div
+            className={
+              !hasBoth && (original.file || revised.file) ? "tp-diff-waiting" : undefined
+            }
+            style={{ display: "grid", gap: 14 }}
+          >
             <div>
               <span className="tp-tool-label">{ui.t("originalLabel")}</span>
               <PdfInput controller={original} />
@@ -142,6 +147,12 @@ export default function PdfDiffChecker() {
             ) : null}
 
             {diff.length > 0 ? (
+              <>
+              <div className="tp-diff-legend">
+                <span className="tp-diff-added">+ {ui.t("addedLabel")}</span>
+                <span className="tp-diff-removed">- {ui.t("removedLabel")}</span>
+                <span>{ui.t("sameLabel")}</span>
+              </div>
               <div
                 style={{
                   maxHeight: 420,
@@ -179,6 +190,7 @@ export default function PdfDiffChecker() {
                   </div>
                 ))}
               </div>
+              </>
             ) : null}
 
             <PdfStatus message={status?.message ?? ""} tone={status?.tone} />

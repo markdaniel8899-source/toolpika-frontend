@@ -270,7 +270,7 @@ export default function CorsHeaderGenerator() {
                 </ul>
               ) : null}
 
-              <CodeOutput
+              <CodeOutput showActions={false}
                 code={config}
                 language="text"
                 label={tw("cors-header-generator.outputLabel")}

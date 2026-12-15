@@ -162,7 +162,7 @@ export default function ListRandomizer() {
               hint={tw("list-randomizer.readyHint")}
             />
           ) : (
-            <CodeOutput
+            <CodeOutput showActions={false}
               code={output}
               language="text"
               label={tw("list-randomizer.outputLabel")}

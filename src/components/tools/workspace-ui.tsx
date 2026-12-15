@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ChevronUp, Copy, Download, ShieldCheck, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { useToolChrome } from "@/components/tools/tool-chrome-context";
@@ -241,6 +241,42 @@ export function OutputEmpty({
 /* --------------------------------------------------------------------------
  * Shared tool-box kit. Labels are passed in so every string stays in messages.
  * -------------------------------------------------------------------------- */
+
+/**
+ * A clean file picker that hides the native "Choose File / No file chosen"
+ * chrome behind an indigo outlined button.
+ */
+export function FileUploadButton({
+  id,
+  label,
+  accept,
+  fileName,
+  onChange,
+  className,
+}: {
+  id: string;
+  label: string;
+  accept?: string;
+  fileName?: string;
+  onChange: (file: File | undefined) => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("tp-file-upload", className)}>
+      <input
+        id={id}
+        type="file"
+        accept={accept}
+        className="tp-file-upload-input"
+        onChange={(event) => onChange(event.target.files?.[0])}
+      />
+      <label htmlFor={id} className="tp-file-upload-label">
+        <UploadCloud className="h-4 w-4" aria-hidden="true" />
+        <span className="truncate">{fileName || label}</span>
+      </label>
+    </div>
+  );
+}
 
 /** Single elevated card: header, two panes, optional options tray, ribbon. */
 export function ToolShell({
@@ -933,6 +969,7 @@ export function CodeOutput({
   bodyClassName,
   wrap = false,
   downloadTone = "secondary",
+  showActions = true,
 }: {
   code: string;
   language: CodeLanguage;
@@ -948,6 +985,8 @@ export function CodeOutput({
   wrap?: boolean;
   /** "primary" paints the download button in indigo for export-first tools. */
   downloadTone?: "secondary" | "primary";
+  /** Hide the built in actions when the surrounding pane already has them. */
+  showActions?: boolean;
 }) {
   const t = useTranslations("toolUi");
   const [copied, setCopied] = useState(false);
@@ -994,7 +1033,7 @@ export function CodeOutput({
     <div className={cn("tp-code-editor", className)}>
       <div className="tp-code-editor-bar">
         <span className="tp-tool-group-title tp-code-editor-label">{label}</span>
-        <div className="tp-code-editor-actions">
+        {showActions ? <div className="tp-code-editor-actions">
           <Button type="button" variant="secondary" size="sm" onClick={() => void handleCopy()} disabled={!code}>
             {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
             {copied ? t("copied") : t("copy")}
@@ -1012,7 +1051,7 @@ export function CodeOutput({
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {t("download")}
           </Button>
-        </div>
+        </div> : null}
       </div>
       <div
         className={cn("tp-code-editor-body", wrap && "tp-code-editor-body--wrap", bodyClassName)}

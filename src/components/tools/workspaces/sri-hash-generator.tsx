@@ -7,6 +7,7 @@ import {
   CodeOutput,
   CopyButton,
   DownloadButton,
+  FileUploadButton,
   ToolBadge,
   ToolEmpty,
   ToolPane,
@@ -35,7 +36,6 @@ const SAMPLE_FILE_CONTENTS = `export function greet(name) {
 export default function SriHashGenerator() {
   const tw = useTranslations("tools");
   const htmlRef = useRef<HTMLTextAreaElement | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [html, setHtml] = useState("");
   const [url, setUrl] = useState("");
@@ -166,12 +166,12 @@ export default function SriHashGenerator() {
             <label className="tp-tool-label" htmlFor="sri-hash-generator-file">
               {tw("sri-hash-generator.fileLabel")}
             </label>
-            <input
+            <FileUploadButton
               id="sri-hash-generator-file"
-              ref={fileRef}
-              type="file"
-              className="tp-tool-field mt-1 w-full"
-              onChange={(event) => void handleFile(event.target.files?.[0])}
+              label={tw("sri-hash-generator.chooseFileLabel")}
+              fileName={fileName || undefined}
+              onChange={(file) => void handleFile(file)}
+              className="mt-1"
             />
           </div>
 
@@ -227,7 +227,7 @@ export default function SriHashGenerator() {
           }
         >
           {output ? (
-            <CodeOutput
+            <CodeOutput showActions={false}
               code={output}
               language="html"
               label={tw("sri-hash-generator.outputLabel")}

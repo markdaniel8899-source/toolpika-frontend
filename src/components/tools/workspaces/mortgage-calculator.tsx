@@ -32,12 +32,12 @@ export default function MortgageCalculator() {
   const tw = useTranslations("tools");
   const locale = useLocale();
   const [principal, setPrincipal] = useState("");
-  const [rate, setRate] = useState("5.5");
-  const [years, setYears] = useState("30");
-  const [tax, setTax] = useState("350");
-  const [insurance, setInsurance] = useState("120");
-  const [hoa, setHoa] = useState("0");
-  const [extra, setExtra] = useState("200");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
+  const [tax, setTax] = useState("");
+  const [insurance, setInsurance] = useState("");
+  const [hoa, setHoa] = useState("");
+  const [extra, setExtra] = useState("");
   const [currency, setCurrency] = useState<CalculatorCurrency>("USD");
 
   const input = useMemo<MortgageInput>(
@@ -92,21 +92,21 @@ export default function MortgageCalculator() {
       }}
       onReset={() => {
         setPrincipal("");
-        setRate("5.5");
-        setYears("30");
-        setTax("0");
-        setInsurance("0");
-        setHoa("0");
-        setExtra("0");
+        setRate("");
+        setYears("");
+        setTax("");
+        setInsurance("");
+        setHoa("");
+        setExtra("");
       }}
       ribbonNote={tw(`${SLUG}.privacyRibbon`)}
       input={
         <ToolPane
           id="mortgage-input-title"
           title={tw(`${SLUG}.inputLabel`)}
-          hint={tw(`${SLUG}.inputHint`)}
+
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ToolField label={tw(`${SLUG}.principalLabel`)} htmlFor="mortgage-principal">
               <input
                 id="mortgage-principal"
@@ -185,7 +185,7 @@ export default function MortgageCalculator() {
               />
             </ToolField>
           </div>
-          <div className="mt-4">
+          <div className="mt-2">
             <CurrencySelect
               id="mortgage-currency"
               label={tw(`${SLUG}.currencyLabel`)}
@@ -224,7 +224,7 @@ export default function MortgageCalculator() {
               hint={result.error || tw(`${SLUG}.emptyHint`)}
             />
           ) : (
-            <div className="tp-tool-result !gap-3">
+            <div className="tp-tool-result !gap-2">
               <HeroValue
                 label={tw(`${SLUG}.monthlyTotalLabel`)}
                 value={money.format(result.monthlyTotal)}

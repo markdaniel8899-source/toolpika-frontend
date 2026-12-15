@@ -276,6 +276,31 @@ export function usePdfSource({
 
 export type PdfSourceController = ReturnType<typeof usePdfSource>;
 
+/**
+ * A calm 0–100 progress strip shown while pages are being read or rendered.
+ * It replaces the abrupt jump from an empty pane to a finished preview.
+ */
+export function PdfLoadingBar({
+  progress,
+  label,
+}: {
+  progress: number;
+  label?: string;
+}) {
+  const value = Math.max(0, Math.min(100, Math.round(progress)));
+  return (
+    <div className="tp-pdf-loading" role="status" aria-live="polite">
+      <div className="tp-pdf-loading-head">
+        <span>{label ?? "Preparing pages"}</span>
+        <span>{value}%</span>
+      </div>
+      <div className="tp-pdf-loading-track">
+        <span style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Layout primitives                                                           */
 /* -------------------------------------------------------------------------- */

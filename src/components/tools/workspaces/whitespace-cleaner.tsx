@@ -165,7 +165,7 @@ export default function WhitespaceCleaner() {
                 </div>
               ) : null}
 
-              <CodeOutput
+              <CodeOutput showActions={false}
                 code={output}
                 language="text"
                 label={tw("whitespace-cleaner.outputLabel")}

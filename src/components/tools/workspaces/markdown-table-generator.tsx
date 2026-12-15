@@ -266,7 +266,7 @@ export default function MarkdownTableGenerator() {
           }
         >
           {output ? (
-            <CodeOutput
+            <CodeOutput showActions={false}
               code={output}
               language={format === "html" ? "html" : "text"}
               label={tw("markdown-table-generator.outputLabel")}

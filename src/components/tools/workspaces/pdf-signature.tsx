@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
-import { ToolPane } from "../workspace-ui";
+import { FileUploadButton, ToolPane } from "../workspace-ui";
 import { usePdfErrorMessage, useToolUi } from "./pdf-i18n";
 import {
   PdfControlRail,
@@ -27,7 +27,6 @@ import {
   clampPlacement,
   clampSignatureWidth,
   DEFAULT_SIGNATURE_WIDTH,
-  describeMode,
   hasAlphaChannel,
   isPng,
   placementToBox,
@@ -52,7 +51,7 @@ export default function PdfSignature() {
 
   const controller = usePdfSource();
   const [mode, setMode] = useState<SignatureMode>("draw");
-  const [typed, setTyped] = useState("Ada Lovelace");
+  const [typed, setTyped] = useState("");
   const [placement, setPlacement] = useState<Placement>({ x: 0.72, y: 0.86 });
   const [signatureWidth, setSignatureWidth] = useState(DEFAULT_SIGNATURE_WIDTH);
   const [selectedPage, setSelectedPage] = useState(1);
@@ -65,7 +64,6 @@ export default function PdfSignature() {
   const padRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
-  const uploadRef = useRef<HTMLInputElement | null>(null);
 
   /* --- Page thumbnails ---------------------------------------------------- */
 
@@ -307,7 +305,7 @@ export default function PdfSignature() {
   const reset = () => {
     controller.clear();
     setMode("draw");
-    setTyped("Ada Lovelace");
+    setTyped("");
     setPlacement({ x: 0.72, y: 0.86 });
     setSignatureWidth(DEFAULT_SIGNATURE_WIDTH);
     setSelectedPage(1);
@@ -425,8 +423,6 @@ export default function PdfSignature() {
             options={modeOptions}
             onChange={setMode}
           />
-          <p className="tp-pdf-hint">{describeMode(mode)}</p>
-
           {mode === "draw" ? (
             <div className="tp-pdf-field">
               <span className="tp-tool-label">{ui.t("padLabel")}</span>
@@ -477,12 +473,11 @@ export default function PdfSignature() {
           {mode === "upload" ? (
             <div className="tp-pdf-field">
               <span className="tp-tool-label">{ui.t("uploadLabel")}</span>
-              <input
-                ref={uploadRef}
-                type="file"
+              <FileUploadButton
+                id="pdf-signature-png"
+                label={ui.read("chooseFileLabel", "Choose PNG")}
                 accept="image/png"
-                className="tp-pdf-file-input"
-                onChange={(event) => void loadUpload(event.target.files?.[0])}
+                onChange={(file) => void loadUpload(file)}
               />
               {signature ? (
                 // eslint-disable-next-line @next/next/no-img-element
