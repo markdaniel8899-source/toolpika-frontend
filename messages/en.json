@@ -11304,7 +11304,7 @@
       "note": "Both dates are included. Weekends and listed holidays are removed.",
       "startHint": "Choose the first day of the period.",
       "endHint": "Choose the last day of the period.",
-      "weekendHint": "Pick the two days your team does not work.",
+      "weekendHint": "Pick the non working days. Both dates are counted.",
       "hoursHint": "Billable hours in one working day.",
       "inclusiveValue": "Both dates are counted."
     },

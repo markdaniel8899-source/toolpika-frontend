@@ -11253,7 +11253,11 @@ button.tp-pc-select.is-open{border-color:var(--accent)}
 .tp-pc-select-arrow{width:14px;height:14px;flex:0 0 auto;color:var(--muted);opacity:.65;transition:transform .18s ease,opacity .18s ease}
 button.tp-pc-select:hover .tp-pc-select-arrow{opacity:1}
 button.tp-pc-select.is-open .tp-pc-select-arrow{transform:rotate(180deg)}
-.tp-pc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;max-height:232px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 30px color-mix(in srgb,var(--text) 14%,transparent);padding:5px}
+.tp-pc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;max-height:232px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 30px color-mix(in srgb,var(--text) 14%,transparent);padding:5px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 38%,var(--border)) transparent}
+.tp-pc-menu::-webkit-scrollbar{width:6px}
+.tp-pc-menu::-webkit-scrollbar-track{background:transparent}
+.tp-pc-menu::-webkit-scrollbar-thumb{border-radius:99px;background:color-mix(in srgb,var(--accent) 38%,var(--border))}
+.tp-pc-menu::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 .tp-pc-option{display:block;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer}
 .tp-pc-option:hover{background:var(--soft,color-mix(in srgb,var(--accent) 10%,var(--surface)));color:var(--accent)}
 .tp-pc-option.is-selected{background:var(--accent-soft,color-mix(in srgb,var(--accent) 12%,var(--surface)));color:var(--accent);font-weight:700}

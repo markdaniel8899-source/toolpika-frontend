@@ -88,13 +88,13 @@ export default function BusinessDaysCalculator() {
       input={
         <ToolPane id="business-days-input-title" title={tw(`${SLUG}.inputLabel`)}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="tp-tool-group tp-tool-group--flush">
-              <span className="tp-tool-label">{tw(`${SLUG}.startLabel`)}</span>
+            <div className="tp-pc-field">
+              <label htmlFor="business-start">{tw(`${SLUG}.startLabel`)}</label>
               <ProtoDateInput id="business-start" value={start} onChange={setStart} />
               <p className="tp-field-hint text-xs leading-[1.5] text-[var(--muted)]">{tw(`${SLUG}.startHint`)}</p>
             </div>
-            <div className="tp-tool-group tp-tool-group--flush">
-              <span className="tp-tool-label">{tw(`${SLUG}.endLabel`)}</span>
+            <div className="tp-pc-field">
+              <label htmlFor="business-end">{tw(`${SLUG}.endLabel`)}</label>
               <ProtoDateInput id="business-end" value={end} onChange={setEnd} />
               <p className="tp-field-hint text-xs leading-[1.5] text-[var(--muted)]">{tw(`${SLUG}.endHint`)}</p>
             </div>
@@ -125,9 +125,6 @@ export default function BusinessDaysCalculator() {
                 inputMode="decimal"
                 dir="ltr"
               />
-            </ToolField>
-            <ToolField label={tw(`${SLUG}.inclusiveLabel`)} hint={tw(`${SLUG}.inclusiveHint`)}>
-              <div className="tp-tool-highlight">{tw(`${SLUG}.inclusiveValue`)}</div>
             </ToolField>
           </div>
 
