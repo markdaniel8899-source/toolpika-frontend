@@ -12750,3 +12750,7 @@ select.tp-field-input option {
 .tp-camera-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, transparent 33.2%, rgba(255,255,255,.35) 33.3%, rgba(255,255,255,.35) 33.5%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,.35) 66.5%, rgba(255,255,255,.35) 66.7%, transparent 66.8%), linear-gradient(to bottom, transparent 33.2%, rgba(255,255,255,.35) 33.3%, rgba(255,255,255,.35) 33.5%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,.35) 66.5%, rgba(255,255,255,.35) 66.7%, transparent 66.8%); }
 .tp-safe-overlay { position: absolute; pointer-events: none; border: 2px dashed rgba(129, 140, 248, .9); border-radius: 6px; background: rgba(79,70,229,.08); }
 .tp-safe-overlay span { position: absolute; top: 6px; left: 8px; padding: 2px 7px; border-radius: 5px; background: rgba(79,70,229,.85); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .06em; }
+
+/* Export actions below a calculator result. */
+.tp-tool-export-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 4px; }
+@media (max-width: 640px) { .tp-tool-export-actions { justify-content: flex-start; } }

@@ -11079,7 +11079,11 @@
       "semiMonthlyLabel": "Semi-monthly",
       "hoursWorkedLabel": "Hours worked per year",
       "leaveDaysLabel": "Paid days off",
-      "note": "Figures are gross amounts before tax and deductions."
+      "note": "Figures are gross amounts before tax and deductions.",
+      "annualHint": "Gross pay before tax and deductions.",
+      "hoursHint": "Hours you work in a normal week.",
+      "ptoHint": "Paid days you take off each year.",
+      "holidaysHint": "Paid public holidays each year."
     },
     "cagr-calculator": {
       "title": "CAGR Calculator",
@@ -11147,7 +11151,11 @@
       "realTotalLabel": "Real total return",
       "cumulativeInflationLabel": "Cumulative inflation",
       "tableTitle": "Year by year",
-      "yearLabel": "Year"
+      "yearLabel": "Year",
+      "initialHint": "The balance you started with before any growth.",
+      "finalHint": "The balance at the end of the period.",
+      "yearsHint": "How long the money was invested, in years.",
+      "inflationHint": "Annual price rise used for the real return."
     },
     "mortgage-calculator": {
       "title": "Mortgage Calculator",
@@ -11219,7 +11227,14 @@
       "payoffLabel": "Paid off in",
       "interestSavedLabel": "Interest saved",
       "tableTitle": "Yearly amortization",
-      "yearLabel": "Year"
+      "yearLabel": "Year",
+      "principalHint": "The amount you are borrowing.",
+      "rateHint": "The quoted yearly interest rate.",
+      "yearsHint": "The length of the loan in years.",
+      "extraHint": "Additional principal paid every month.",
+      "taxHint": "Yearly property tax divided by twelve.",
+      "insuranceHint": "Monthly insurance premium.",
+      "hoaHint": "Monthly association fee, if any."
     },
     "business-days-calculator": {
       "title": "Business Days Calculator",
@@ -11274,7 +11289,7 @@
       "inclusiveHint": "Both the start and end date are counted.",
       "holidaysLabel": "Holidays (one per line)",
       "holidaysPlaceholder": "2026-12-25",
-      "holidaysHint": "Use YYYY-MM-DD. Holidays on weekends are not counted twice.",
+      "holidaysHint": "One date per line in YYYY-MM-DD form.",
       "outputLabel": "Working day report",
       "copyLabel": "Copy",
       "copiedLabel": "Copied",
@@ -11286,7 +11301,12 @@
       "weekendDaysLabel": "Weekend days",
       "holidayDaysLabel": "Holidays removed",
       "billableHoursLabel": "Billable hours",
-      "note": "Both dates are included. Weekends and listed holidays are removed."
+      "note": "Both dates are included. Weekends and listed holidays are removed.",
+      "startHint": "Choose the first day of the period.",
+      "endHint": "Choose the last day of the period.",
+      "weekendHint": "Pick the two days your team does not work.",
+      "hoursHint": "Billable hours in one working day.",
+      "inclusiveValue": "Both dates are counted."
     },
     "audio-trimmer": {
       "title": "Audio Trimmer and Cutter",

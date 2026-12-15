@@ -150,7 +150,7 @@ export function ProtoSelect({
 }
 
 /** Editable date field with a themed calendar that picks year, month then day. */
-function ProtoDateInput({
+export function ProtoDateInput({
   id,
   value,
   onChange,

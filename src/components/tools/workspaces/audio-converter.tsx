@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Repeat2 } from "lucide-react";
@@ -81,15 +82,9 @@ export default function AudioConverter() {
           <div className="tp-media-metric"><span>{tw(`${k}.sourceLabel`)}</span><strong>{source.buffer ? `${(source.buffer.sampleRate / 1000).toFixed(1)}kHz` : "-"}</strong></div>
           <div className="tp-media-metric"><span>{tw(`${k}.targetLabel`)}</span><strong>{(Number(rate) / 1000).toFixed(1)}kHz</strong></div>
           <label className="tp-tool-label" htmlFor="audio-converter-rate">{tw(`${k}.rateLabel`)}</label>
-          <select id="audio-converter-rate" className="tp-media-field" value={rate} onChange={(e) => setRate(e.target.value)}>
-            <option value="44100">44.1 kHz</option>
-            <option value="48000">48 kHz</option>
-          </select>
+          <ProtoSelect id="audio-converter-rate" value={rate} options={[{ value: "44100", label: "44.1 kHz" }, { value: "48000", label: "48 kHz" }]} onChange={setRate} />
           <label className="tp-tool-label" htmlFor="audio-converter-depth">{tw(`${k}.depthLabel`)}</label>
-          <select id="audio-converter-depth" className="tp-media-field" value={depth} onChange={(e) => setDepth(e.target.value)}>
-            <option value="16">16-bit PCM</option>
-            <option value="24">24-bit PCM</option>
-          </select>
+          <ProtoSelect id="audio-converter-depth" value={depth} options={[{ value: "16", label: "16-bit PCM" }, { value: "24", label: "24-bit PCM" }]} onChange={setDepth} />
           <label className="tp-tool-check" htmlFor="audio-converter-mono"><input id="audio-converter-mono" type="checkbox" checked={mono} onChange={(e) => setMono(e.target.checked)} /><span>{tw(`${k}.monoLabel`)}</span></label>
           {busy ? <MediaProgress progress={progress} label={tw(`${k}.progressLabel`)} /> : null}
           <MediaDownload label={tw(`${k}.downloadLabel`)} onClick={() => void run()} disabled={!source.buffer} busy={busy} />

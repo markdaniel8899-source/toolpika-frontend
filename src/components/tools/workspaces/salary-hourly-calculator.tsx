@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Calculator } from "lucide-react";
 import {
   CopyButton,
-  CurrencySelect,
   DownloadButton,
   HeroValue,
   Stat,
@@ -14,9 +13,11 @@ import {
   ToolPane,
   ToolShell,
   numericInput,
+  CALCULATOR_CURRENCIES,
   selectClassName,
   type CalculatorCurrency,
 } from "@/components/tools/workspace-ui";
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import {
   DEFAULT_SALARY,
   calculateSalary,
@@ -140,13 +141,15 @@ export default function SalaryHourlyCalculator() {
             </ToolField>
           </div>
           <div className="mt-2">
-            <CurrencySelect
-              id="salary-currency"
-              label={tw(`${SLUG}.currencyLabel`)}
-              value={currency}
-              onChange={setCurrency}
-              className={selectClassName}
-            />
+            <div>
+              <span className="tp-tool-label">{tw(`${SLUG}.currencyLabel`)}</span>
+              <ProtoSelect
+                id="salary-currency"
+                value={currency}
+                options={CALCULATOR_CURRENCIES.map((code) => ({ value: code, label: code }))}
+                onChange={(value) => setCurrency(value as CalculatorCurrency)}
+              />
+            </div>
           </div>
         </ToolPane>
       }

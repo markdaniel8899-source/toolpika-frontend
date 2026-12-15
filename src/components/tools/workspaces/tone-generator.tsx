@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AudioLines } from "lucide-react";
@@ -66,12 +67,7 @@ export default function ToneGenerator() {
       controls={
         <>
           <label className="tp-tool-label" htmlFor="tone-wave">{tw(`${k}.waveLabel`)}</label>
-          <select id="tone-wave" className="tp-media-field" value={wave} onChange={(e) => setWave(e.target.value as typeof wave)}>
-            <option value="sine">{tw(`${k}.sineLabel`)}</option>
-            <option value="square">{tw(`${k}.squareLabel`)}</option>
-            <option value="triangle">{tw(`${k}.triangleLabel`)}</option>
-            <option value="sawtooth">{tw(`${k}.sawtoothLabel`)}</option>
-          </select>
+          <ProtoSelect id="tone-wave" value={wave} options={[{ value: "sine", label: tw(`${k}.sineLabel`) }, { value: "square", label: tw(`${k}.squareLabel`) }, { value: "triangle", label: tw(`${k}.triangleLabel`) }, { value: "sawtooth", label: tw(`${k}.sawtoothLabel`) }]} onChange={(value) => setWave(value as typeof wave)} />
           <label className="tp-tool-label" htmlFor="tone-frequency">{tw(`${k}.frequencyLabel`)}</label>
           <input id="tone-frequency" className="tp-media-field" type="number" min={20} max={20000} value={frequency} onChange={(e) => setFrequency(e.target.value)} />
           <label className="tp-tool-label" htmlFor="tone-sweep">{tw(`${k}.sweepLabel`)}</label>

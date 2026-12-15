@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import JSZip from "jszip";
@@ -75,10 +76,7 @@ export default function VideoFrameExtractor() {
         <>
           <div className="tp-media-metric"><span>{tw(`${k}.positionLabel`)}</span><strong>{formatTime(time, true)}</strong></div>
           <label className="tp-tool-label" htmlFor="video-frame-format">{tw(`${k}.formatLabel`)}</label>
-          <select id="video-frame-format" className="tp-media-field" value={format} onChange={(e) => setFormat(e.target.value as "png" | "jpeg")}>
-            <option value="png">PNG</option>
-            <option value="jpeg">JPG</option>
-          </select>
+          <ProtoSelect id="video-frame-format" value={format} options={[{ value: "png", label: "PNG" }, { value: "jpeg", label: "JPG" }]} onChange={(value) => setFormat(value as "png" | "jpeg")} />
           <label className="tp-tool-label" htmlFor="video-frame-interval">{tw(`${k}.intervalLabel`)}</label>
           <input id="video-frame-interval" className="tp-media-field" type="number" min={0.1} step={0.1} value={interval} onChange={(e) => setIntervalSeconds(e.target.value)} />
           <button type="button" className="tp-pdf-secondary" onClick={() => void grab()} disabled={!video.info || busy}>

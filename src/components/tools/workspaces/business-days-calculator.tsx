@@ -17,6 +17,7 @@ import {
   selectClassName,
 } from "@/components/tools/workspace-ui";
 import { SegmentedControl } from "@/components/tools/workspace-ui";
+import { ProtoDateInput } from "@/components/tools/proto-calculator-card";
 import {
   DEFAULT_BUSINESS_DAYS,
   businessDaysReport,
@@ -85,33 +86,21 @@ export default function BusinessDaysCalculator() {
       }}
       ribbonNote={tw(`${SLUG}.privacyRibbon`)}
       input={
-        <ToolPane
-          id="business-days-input-title"
-          title={tw(`${SLUG}.inputLabel`)}
-
-        >
+        <ToolPane id="business-days-input-title" title={tw(`${SLUG}.inputLabel`)}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ToolField label={tw(`${SLUG}.startLabel`)} htmlFor="business-start">
-              <input
-                id="business-start"
-                type="date"
-                className={selectClassName}
-                value={start}
-                onChange={(event) => setStart(event.target.value)}
-              />
-            </ToolField>
-            <ToolField label={tw(`${SLUG}.endLabel`)} htmlFor="business-end">
-              <input
-                id="business-end"
-                type="date"
-                className={selectClassName}
-                value={end}
-                onChange={(event) => setEnd(event.target.value)}
-              />
-            </ToolField>
+            <div className="tp-tool-group tp-tool-group--flush">
+              <span className="tp-tool-label">{tw(`${SLUG}.startLabel`)}</span>
+              <ProtoDateInput id="business-start" value={start} onChange={setStart} />
+              <p className="tp-field-hint text-xs leading-[1.5] text-[var(--muted)]">{tw(`${SLUG}.startHint`)}</p>
+            </div>
+            <div className="tp-tool-group tp-tool-group--flush">
+              <span className="tp-tool-label">{tw(`${SLUG}.endLabel`)}</span>
+              <ProtoDateInput id="business-end" value={end} onChange={setEnd} />
+              <p className="tp-field-hint text-xs leading-[1.5] text-[var(--muted)]">{tw(`${SLUG}.endHint`)}</p>
+            </div>
           </div>
 
-          <div className="mt-2">
+          <div className="mt-3">
             <span className="tp-tool-group-title">{tw(`${SLUG}.weekendLabel`)}</span>
             <SegmentedControl<WeekendMode>
               label={tw(`${SLUG}.weekendLabel`)}
@@ -122,10 +111,11 @@ export default function BusinessDaysCalculator() {
               ]}
               onChange={setWeekend}
             />
+            <p className="tp-tool-hint !mt-1">{tw(`${SLUG}.weekendHint`)}</p>
           </div>
 
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ToolField label={tw(`${SLUG}.hoursLabel`)} htmlFor="business-hours">
+            <ToolField label={tw(`${SLUG}.hoursLabel`)} htmlFor="business-hours" hint={tw(`${SLUG}.hoursHint`)}>
               <input
                 id="business-hours"
                 className={selectClassName}
@@ -136,50 +126,30 @@ export default function BusinessDaysCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.inclusiveLabel`)}>
-              <div className="tp-tool-highlight">{tw(`${SLUG}.inclusiveHint`)}</div>
+            <ToolField label={tw(`${SLUG}.inclusiveLabel`)} hint={tw(`${SLUG}.inclusiveHint`)}>
+              <div className="tp-tool-highlight">{tw(`${SLUG}.inclusiveValue`)}</div>
             </ToolField>
           </div>
 
-          <div className="mt-2">
-            <label className="tp-tool-label" htmlFor="business-holidays">
-              {tw(`${SLUG}.holidaysLabel`)}
-            </label>
-            <textarea
-              id="business-holidays"
-              value={holidays}
-              onChange={(event) => setHolidays(event.target.value)}
-              aria-label={tw(`${SLUG}.holidaysLabel`)}
-              placeholder={tw(`${SLUG}.holidaysPlaceholder`)}
-              spellCheck={false}
-              dir="ltr"
-              rows={6}
-              className="tp-tool-editor scrollbar-thin !mt-1 !min-h-[130px]"
-            />
+          <div className="mt-3">
+            <ToolField label={tw(`${SLUG}.holidaysLabel`)} htmlFor="business-holidays" hint={tw(`${SLUG}.holidaysHint`)}>
+              <textarea
+                id="business-holidays"
+                value={holidays}
+                onChange={(event) => setHolidays(event.target.value)}
+                aria-label={tw(`${SLUG}.holidaysLabel`)}
+                placeholder={tw(`${SLUG}.holidaysPlaceholder`)}
+                spellCheck={false}
+                dir="ltr"
+                rows={5}
+                className="tp-tool-editor scrollbar-thin !mt-0 !min-h-[110px]"
+              />
+            </ToolField>
           </div>
         </ToolPane>
       }
       result={
-        <ToolPane
-          id="business-days-result-title"
-          title={tw(`${SLUG}.outputLabel`)}
-          result
-          actions={
-            <>
-              <CopyButton
-                text={report}
-                label={tw(`${SLUG}.copyLabel`)}
-                copiedLabel={tw(`${SLUG}.copiedLabel`)}
-              />
-              <DownloadButton
-                content={report || null}
-                fileName="business-days-report.txt"
-                label={tw(`${SLUG}.downloadLabel`)}
-                variant="primary"
-              />
-            </>
-          }
-        >
+        <ToolPane id="business-days-result-title" title={tw(`${SLUG}.outputLabel`)} result>
           {!ready ? (
             <ToolEmpty
               icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
@@ -204,6 +174,19 @@ export default function BusinessDaysCalculator() {
                 <ToolBadge tone="neutral">
                   {dayName(start)} to {dayName(end)}
                 </ToolBadge>
+              </div>
+              <div className="tp-tool-export-actions">
+                <CopyButton
+                  text={report}
+                  label={tw(`${SLUG}.copyLabel`)}
+                  copiedLabel={tw(`${SLUG}.copiedLabel`)}
+                />
+                <DownloadButton
+                  content={report || null}
+                  fileName="business-days-report.txt"
+                  label={tw(`${SLUG}.downloadLabel`)}
+                  variant="primary"
+                />
               </div>
             </div>
           )}

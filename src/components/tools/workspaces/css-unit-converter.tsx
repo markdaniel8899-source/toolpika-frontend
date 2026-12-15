@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Maximize2 } from "lucide-react";
@@ -128,28 +129,10 @@ export default function CssUnitConverter() {
               />
             </ToolField>
             <ToolField label={tw(`${SLUG}.fromLabel`)} htmlFor="css-unit-from">
-              <select
-                id="css-unit-from"
-                className={selectClassName}
-                value={from}
-                onChange={(event) => setFrom(event.target.value as CssUnit)}
-              >
-                {CSS_UNITS.map((unit) => (
-                  <option key={unit} value={unit}>{unit}</option>
-                ))}
-              </select>
+              <ProtoSelect id="css-unit-from" value={from} options={CSS_UNITS.map((unit) => ({ value: unit, label: unit }))} onChange={(value) => setFrom(value as CssUnit)} />
             </ToolField>
             <ToolField label={tw(`${SLUG}.toLabel`)} htmlFor="css-unit-to">
-              <select
-                id="css-unit-to"
-                className={selectClassName}
-                value={to}
-                onChange={(event) => setTo(event.target.value as CssUnit)}
-              >
-                {CSS_UNITS.map((unit) => (
-                  <option key={unit} value={unit}>{unit}</option>
-                ))}
-              </select>
+              <ProtoSelect id="css-unit-to" value={to} options={CSS_UNITS.map((unit) => ({ value: unit, label: unit }))} onChange={(value) => setTo(value as CssUnit)} />
             </ToolField>
           </div>
 

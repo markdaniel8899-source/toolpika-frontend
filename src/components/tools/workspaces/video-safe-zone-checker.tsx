@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Maximize } from "lucide-react";
@@ -56,11 +57,7 @@ export default function VideoSafeZoneChecker() {
       controls={
         <>
           <label className="tp-tool-label" htmlFor="safe-platform">{tw(`${k}.platformLabel`)}</label>
-          <select id="safe-platform" className="tp-media-field" value={platform} onChange={(e) => setPlatform(e.target.value as Platform)}>
-            <option value="tiktok">{tw(`${k}.tiktokLabel`)}</option>
-            <option value="reels">{tw(`${k}.reelsLabel`)}</option>
-            <option value="shorts">{tw(`${k}.shortsLabel`)}</option>
-          </select>
+          <ProtoSelect id="safe-platform" value={platform} options={[{ value: "tiktok", label: tw(`${k}.tiktokLabel`) }, { value: "reels", label: tw(`${k}.reelsLabel`) }, { value: "shorts", label: tw(`${k}.shortsLabel`) }]} onChange={(value) => setPlatform(value as Platform)} />
           <div className="tp-media-metric"><span>{tw(`${k}.topLabel`)}</span><strong>{zone.top}</strong></div>
           <div className="tp-media-metric"><span>{tw(`${k}.bottomLabel`)}</span><strong>{zone.bottom}</strong></div>
           <div className="tp-media-metric"><span>{tw(`${k}.sideLabel`)}</span><strong>{zone.side}</strong></div>

@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
 import {
   CopyButton,
-  CurrencySelect,
   DownloadButton,
   HeroValue,
   Stat,
@@ -14,10 +13,12 @@ import {
   ToolField,
   ToolPane,
   ToolShell,
+  CALCULATOR_CURRENCIES,
   numericInput,
   selectClassName,
   type CalculatorCurrency,
 } from "@/components/tools/workspace-ui";
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import {
   DEFAULT_CAGR,
   calculateCagr,
@@ -98,7 +99,7 @@ export default function CagrCalculator() {
 
         >
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ToolField label={tw(`${SLUG}.initialLabel`)} htmlFor="cagr-initial">
+            <ToolField label={tw(`${SLUG}.initialLabel`)} htmlFor="cagr-initial" hint={tw(`${SLUG}.initialHint`)}>
               <input
                 id="cagr-initial"
                 className={selectClassName}
@@ -109,7 +110,7 @@ export default function CagrCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.finalLabel`)} htmlFor="cagr-final">
+            <ToolField label={tw(`${SLUG}.finalLabel`)} htmlFor="cagr-final" hint={tw(`${SLUG}.finalHint`)}>
               <input
                 id="cagr-final"
                 className={selectClassName}
@@ -120,7 +121,7 @@ export default function CagrCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.yearsLabel`)} htmlFor="cagr-years">
+            <ToolField label={tw(`${SLUG}.yearsLabel`)} htmlFor="cagr-years" hint={tw(`${SLUG}.yearsHint`)}>
               <input
                 id="cagr-years"
                 className={selectClassName}
@@ -131,7 +132,7 @@ export default function CagrCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.inflationLabel`)} htmlFor="cagr-inflation">
+            <ToolField label={tw(`${SLUG}.inflationLabel`)} htmlFor="cagr-inflation" hint={tw(`${SLUG}.inflationHint`)}>
               <input
                 id="cagr-inflation"
                 className={selectClassName}
@@ -143,14 +144,16 @@ export default function CagrCalculator() {
               />
             </ToolField>
           </div>
-          <div className="mt-3 flex flex-wrap items-end gap-4">
-            <CurrencySelect
-              id="cagr-currency"
-              label={tw(`${SLUG}.currencyLabel`)}
-              value={currency}
-              onChange={setCurrency}
-              className={selectClassName}
-            />
+          <div className="mt-3 grid grid-cols-1 items-end gap-2 sm:grid-cols-2">
+            <div>
+              <span className="tp-tool-label">{tw(`${SLUG}.currencyLabel`)}</span>
+              <ProtoSelect
+                id="cagr-currency"
+                value={currency}
+                options={CALCULATOR_CURRENCIES.map((code) => ({ value: code, label: code }))}
+                onChange={(value) => setCurrency(value as CalculatorCurrency)}
+              />
+            </div>
             <label className="tp-tool-check" htmlFor="cagr-real">
               <input
                 id="cagr-real"
@@ -168,21 +171,6 @@ export default function CagrCalculator() {
           id="cagr-result-title"
           title={tw(`${SLUG}.outputLabel`)}
           result
-          actions={
-            <>
-              <CopyButton
-                text={report}
-                label={tw(`${SLUG}.copyLabel`)}
-                copiedLabel={tw(`${SLUG}.copiedLabel`)}
-              />
-              <DownloadButton
-                content={report || null}
-                fileName="cagr-report.txt"
-                label={tw(`${SLUG}.downloadLabel`)}
-                variant="primary"
-              />
-            </>
-          }
         >
           {!ready ? (
             <ToolEmpty
@@ -240,6 +228,19 @@ export default function CagrCalculator() {
                 ))}
               </div>
 
+              <div className="tp-tool-export-actions">
+                <CopyButton
+                  text={report}
+                  label={tw(`${SLUG}.copyLabel`)}
+                  copiedLabel={tw(`${SLUG}.copiedLabel`)}
+                />
+                <DownloadButton
+                  content={report || null}
+                  fileName="cagr-report.txt"
+                  label={tw(`${SLUG}.downloadLabel`)}
+                  variant="primary"
+                />
+              </div>
             </div>
           )}
         </ToolPane>

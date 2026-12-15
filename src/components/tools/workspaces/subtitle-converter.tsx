@@ -1,5 +1,6 @@
 "use client";
 
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Subtitles } from "lucide-react";
@@ -57,10 +58,7 @@ export default function SubtitleConverter() {
       controls={
         <>
           <label className="tp-tool-label" htmlFor="subtitle-target">{tw(`${k}.targetLabel`)}</label>
-          <select id="subtitle-target" className="tp-media-field" value={target} onChange={(e) => setTarget(e.target.value as "srt" | "vtt")}>
-            <option value="vtt">WebVTT (.vtt)</option>
-            <option value="srt">SubRip (.srt)</option>
-          </select>
+          <ProtoSelect id="subtitle-target" value={target} options={[{ value: "vtt", label: "WebVTT" }, { value: "srt", label: "SubRip" }]} onChange={(value) => setTarget(value as "srt" | "vtt")} />
           <label className="tp-tool-label" htmlFor="subtitle-shift">{tw(`${k}.shiftLabel`)}</label>
           <input id="subtitle-shift" className="tp-media-field" type="number" step="10" value={shift} onChange={(e) => setShift(e.target.value)} />
           <label className="tp-tool-check" htmlFor="subtitle-tags"><input id="subtitle-tags" type="checkbox" checked={stripTags} onChange={(e) => setStripTags(e.target.checked)} /><span>{tw(`${k}.stripLabel`)}</span></label>

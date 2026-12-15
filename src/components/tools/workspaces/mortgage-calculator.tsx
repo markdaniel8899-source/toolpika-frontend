@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { House } from "lucide-react";
 import {
   CopyButton,
-  CurrencySelect,
   DownloadButton,
   HeroValue,
   Stat,
@@ -13,10 +12,12 @@ import {
   ToolField,
   ToolPane,
   ToolShell,
+  CALCULATOR_CURRENCIES,
   numericInput,
   selectClassName,
   type CalculatorCurrency,
 } from "@/components/tools/workspace-ui";
+import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import {
   DEFAULT_MORTGAGE,
   calculateMortgage,
@@ -107,7 +108,7 @@ export default function MortgageCalculator() {
 
         >
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ToolField label={tw(`${SLUG}.principalLabel`)} htmlFor="mortgage-principal">
+            <ToolField label={tw(`${SLUG}.principalLabel`)} htmlFor="mortgage-principal" hint={tw(`${SLUG}.principalHint`)}>
               <input
                 id="mortgage-principal"
                 className={selectClassName}
@@ -118,7 +119,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.rateLabel`)} htmlFor="mortgage-rate">
+            <ToolField label={tw(`${SLUG}.rateLabel`)} htmlFor="mortgage-rate" hint={tw(`${SLUG}.rateHint`)}>
               <input
                 id="mortgage-rate"
                 className={selectClassName}
@@ -129,7 +130,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.yearsLabel`)} htmlFor="mortgage-years">
+            <ToolField label={tw(`${SLUG}.yearsLabel`)} htmlFor="mortgage-years" hint={tw(`${SLUG}.yearsHint`)}>
               <input
                 id="mortgage-years"
                 className={selectClassName}
@@ -140,7 +141,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.extraLabel`)} htmlFor="mortgage-extra">
+            <ToolField label={tw(`${SLUG}.extraLabel`)} htmlFor="mortgage-extra" hint={tw(`${SLUG}.extraHint`)}>
               <input
                 id="mortgage-extra"
                 className={selectClassName}
@@ -151,7 +152,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.taxLabel`)} htmlFor="mortgage-tax">
+            <ToolField label={tw(`${SLUG}.taxLabel`)} htmlFor="mortgage-tax" hint={tw(`${SLUG}.taxHint`)}>
               <input
                 id="mortgage-tax"
                 className={selectClassName}
@@ -162,7 +163,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.insuranceLabel`)} htmlFor="mortgage-insurance">
+            <ToolField label={tw(`${SLUG}.insuranceLabel`)} htmlFor="mortgage-insurance" hint={tw(`${SLUG}.insuranceHint`)}>
               <input
                 id="mortgage-insurance"
                 className={selectClassName}
@@ -173,7 +174,7 @@ export default function MortgageCalculator() {
                 dir="ltr"
               />
             </ToolField>
-            <ToolField label={tw(`${SLUG}.hoaLabel`)} htmlFor="mortgage-hoa">
+            <ToolField label={tw(`${SLUG}.hoaLabel`)} htmlFor="mortgage-hoa" hint={tw(`${SLUG}.hoaHint`)}>
               <input
                 id="mortgage-hoa"
                 className={selectClassName}
@@ -185,13 +186,13 @@ export default function MortgageCalculator() {
               />
             </ToolField>
           </div>
-          <div className="mt-2">
-            <CurrencySelect
+          <div className="mt-3">
+            <span className="tp-tool-label">{tw(`${SLUG}.currencyLabel`)}</span>
+            <ProtoSelect
               id="mortgage-currency"
-              label={tw(`${SLUG}.currencyLabel`)}
               value={currency}
-              onChange={setCurrency}
-              className={selectClassName}
+              options={CALCULATOR_CURRENCIES.map((code) => ({ value: code, label: code }))}
+              onChange={(value) => setCurrency(value as CalculatorCurrency)}
             />
           </div>
         </ToolPane>
@@ -201,21 +202,6 @@ export default function MortgageCalculator() {
           id="mortgage-result-title"
           title={tw(`${SLUG}.outputLabel`)}
           result
-          actions={
-            <>
-              <CopyButton
-                text={report}
-                label={tw(`${SLUG}.copyLabel`)}
-                copiedLabel={tw(`${SLUG}.copiedLabel`)}
-              />
-              <DownloadButton
-                content={report || null}
-                fileName="mortgage-report.txt"
-                label={tw(`${SLUG}.downloadLabel`)}
-                variant="primary"
-              />
-            </>
-          }
         >
           {!ready ? (
             <ToolEmpty
@@ -255,6 +241,20 @@ export default function MortgageCalculator() {
                     </span>
                   </div>
                 ))}
+              </div>
+
+              <div className="tp-tool-export-actions">
+                <CopyButton
+                  text={report}
+                  label={tw(`${SLUG}.copyLabel`)}
+                  copiedLabel={tw(`${SLUG}.copiedLabel`)}
+                />
+                <DownloadButton
+                  content={report || null}
+                  fileName="mortgage-report.txt"
+                  label={tw(`${SLUG}.downloadLabel`)}
+                  variant="primary"
+                />
               </div>
             </div>
           )}
