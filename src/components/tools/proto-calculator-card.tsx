@@ -103,11 +103,14 @@ export function ProtoSelect({
   value,
   options,
   onChange,
+  placement = "down",
 }: {
   id?: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  /** Open above the control when the card would clip a downward menu. */
+  placement?: "down" | "up";
 }) {
   const [open, setOpen] = useState(false);
   const ref = useOutsideClose(open, () => setOpen(false));
@@ -127,7 +130,7 @@ export function ProtoSelect({
         <ChevronDown className="tp-pc-select-arrow" aria-hidden="true" />
       </button>
       {open ? (
-        <div className="tp-pc-menu" role="listbox" aria-label={selected?.label}>
+        <div className={`tp-pc-menu${placement === "up" ? " tp-pc-menu--up" : ""}`} role="listbox" aria-label={selected?.label}>
           {options.map((option) => (
             <button
               key={option.value}

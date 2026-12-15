@@ -148,6 +148,7 @@ export default function CagrCalculator() {
             <div>
               <span className="tp-tool-label">{tw(`${SLUG}.currencyLabel`)}</span>
               <ProtoSelect
+                placement="up"
                 id="cagr-currency"
                 value={currency}
                 options={CALCULATOR_CURRENCIES.map((code) => ({ value: code, label: code }))}

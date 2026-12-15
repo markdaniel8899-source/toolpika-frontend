@@ -189,6 +189,7 @@ export default function MortgageCalculator() {
           <div className="mt-3">
             <span className="tp-tool-label">{tw(`${SLUG}.currencyLabel`)}</span>
             <ProtoSelect
+              placement="up"
               id="mortgage-currency"
               value={currency}
               options={CALCULATOR_CURRENCIES.map((code) => ({ value: code, label: code }))}
