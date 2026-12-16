@@ -1,5 +1,6 @@
-import { MediaDropzone } from "./media-dropzone-ui";
 "use client";
+
+import { MediaDropzone } from "./media-dropzone-ui";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
