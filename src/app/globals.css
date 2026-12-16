@@ -12831,3 +12831,12 @@ select.tp-field-input option {
 .tp-timeline-times { display: flex; justify-content: space-between; color: var(--text-muted); font-family: ui-monospace, monospace; font-size: 10px; }
 .tp-timeline-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .tp-timeline ~ .tp-media-canvas { max-width: 100%; }
+
+/* White icon inside the primary indigo choose-file button. */
+.tp-pdf-drop-actions button:first-child svg { color: #fff !important; }
+.tp-file-upload-label svg { color: inherit; }
+.tp-pc-menu svg { color: inherit; }
+/* Active page label stays readable on the indigo thumbnail. */
+.tp-pdf-thumb[aria-pressed="true"] span,
+.tp-crop-page[aria-pressed="true"] span,
+.tp-md-page[data-active="true"] span { color: #fff; }

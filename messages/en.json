@@ -10350,7 +10350,9 @@
         "convertingLabel": "Converting pages to text",
         "previewLabel": "Preview converted text",
         "pageLabel": "Page {page}",
-        "morePages": "{count} more pages"
+        "morePages": "{count} more pages",
+        "loadingLabel": "Reading document pages",
+        "uploadHint": "Upload a PDF to choose the output format."
       }
     },
     "pdf-diff-checker": {

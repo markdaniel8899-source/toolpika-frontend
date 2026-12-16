@@ -229,12 +229,17 @@ export default function PdfToMarkdown() {
             <PdfDropzone controller={controller} title={ui.t("dropTitle")} hint={ui.t("dropHint")} />
           ) : (
             <>
-              <PdfMeta
-                parts={[ui.t("pagesLabel", { count: pageCount }), ui.t("blocksLabel", { count: blocks.length })]}
-              />
+              {pageCount > 0 ? (
+                <PdfMeta
+                  parts={[ui.t("pagesLabel", { count: pageCount }), ui.t("blocksLabel", { count: blocks.length })]}
+                />
+              ) : null}
+              {thumbsLoading || pageCount === 0 ? (
+                <PdfLoadingBar progress={thumbsLoading ? 55 : 15} label={ui.t("loadingLabel")} />
+              ) : null}
               <div className="tp-md-strip scrollbar-thin" aria-label={ui.t("paneTitle")}>
                 {thumbsLoading || !thumbs.length ? (
-                  <PdfThumbnailSkeleton count={Math.min(8, Math.max(1, pageCount))} />
+                  <PdfThumbnailSkeleton count={6} />
                 ) : (
                   <>
                     {thumbs.map((src, index) => (
@@ -303,14 +308,20 @@ export default function PdfToMarkdown() {
             />
           }
         >
-          <PdfSegments<OutputFormat>
-            label={ui.t("formatLabel")}
-            value={format}
-            options={formatOptions}
-            onChange={setFormat}
-          />
-          <p className="tp-pdf-hint">{ui.t("formatHint")}</p>
-          <p className="tp-pdf-hint">{ui.t("methodNote")}</p>
+          {hasFile ? (
+            <>
+              <PdfSegments<OutputFormat>
+                label={ui.t("formatLabel")}
+                value={format}
+                options={formatOptions}
+                onChange={setFormat}
+              />
+              <p className="tp-pdf-hint">{ui.t("formatHint")}</p>
+              <p className="tp-pdf-hint">{ui.t("methodNote")}</p>
+            </>
+          ) : (
+            <p className="tp-pdf-hint">{ui.t("uploadHint")}</p>
+          )}
         </PdfControlRail>
       }
     />
