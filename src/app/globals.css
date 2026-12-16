@@ -12759,3 +12759,51 @@ select.tp-field-input option {
 /* Export actions below a calculator result. */
 .tp-tool-export-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 4px; }
 @media (max-width: 640px) { .tp-tool-export-actions { justify-content: flex-start; } }
+
+/* PDF diff workspace: 7/5 columns and a clean line numbered viewer. */
+.tp-diff-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 1023px) { .tp-diff-body { grid-template-columns: minmax(0, 1fr); } }
+.tp-diff-slot { display: flex; flex-direction: column; gap: 6px; }
+.tp-diff-file-card { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, #6366f1 25%, transparent); border-radius: 12px; background: color-mix(in srgb, #6366f1 6%, var(--surface)); }
+.tp-diff-file-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: color-mix(in srgb, #6366f1 14%, var(--surface)); color: #4f46e5; }
+.tp-diff-file-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.tp-diff-file-copy strong { overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.tp-diff-file-copy span { color: var(--text-muted); font-size: 10.5px; }
+.tp-diff-replace { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-muted); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+.tp-diff-replace:hover { border-color: #4f46e5; color: #4f46e5; }
+.tp-diff-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 11px; }
+.tp-diff-score strong { color: #4f46e5; font-size: 13px; }
+.tp-diff-add { padding: 3px 8px; border-radius: 99px; background: color-mix(in srgb, #10b981 14%, transparent); color: #059669; font-weight: 700; }
+.tp-diff-remove { padding: 3px 8px; border-radius: 99px; background: color-mix(in srgb, #f43f5e 14%, transparent); color: #e11d48; font-weight: 700; }
+.tp-diff-filter { display: inline-flex; margin-left: auto; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.tp-diff-filter button { padding: 4px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+.tp-diff-filter button[aria-selected="true"] { background: #4f46e5; color: #fff; }
+.tp-diff-viewer { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.7; }
+.tp-diff-viewer::-webkit-scrollbar { width: 7px; height: 7px; }
+.tp-diff-viewer::-webkit-scrollbar-thumb { border-radius: 99px; background: color-mix(in srgb, #4f46e5 35%, var(--border)); }
+.tp-diff-line { display: flex; align-items: flex-start; gap: 8px; padding: 1px 9px; white-space: pre-wrap; }
+.tp-diff-line--added { background: color-mix(in srgb, #10b981 12%, transparent); color: #047857; }
+.tp-diff-line--removed { background: color-mix(in srgb, #f43f5e 12%, transparent); color: #be123c; }
+.tp-diff-line--same { color: var(--text-muted); }
+.tp-diff-line-no { min-width: 30px; color: var(--muted-2); text-align: right; user-select: none; }
+.tp-diff-line-sign { min-width: 10px; font-weight: 700; }
+
+/* PDF cropper: horizontal page strip and 7/5 layout. */
+.tp-crop-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 1023px) { .tp-crop-body { grid-template-columns: minmax(0, 1fr); } }
+.tp-crop-strip { display: flex; gap: 8px; margin-top: 10px; padding-bottom: 6px; overflow-x: auto; }
+.tp-crop-page { flex: 0 0 76px; display: flex; flex-direction: column; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; }
+.tp-crop-page[aria-pressed="true"] { border-color: #4f46e5; box-shadow: 0 0 0 1px #4f46e5; }
+.tp-crop-page img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 5px; background: #fff; }
+.tp-crop-page span { color: var(--text-muted); font-size: 9px; font-weight: 700; text-align: center; }
+.tp-crop-more { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px dashed var(--border); border-radius: 9px; color: var(--text-muted); text-align: center; }
+.tp-crop-more strong { color: #4f46e5; font-size: 16px; }
+.tp-crop-more span { font-size: 9px; }
+
+/* PDF to Markdown compact thumbnail strip. */
+.tp-md-strip { display: flex; gap: 7px; margin-top: 10px; padding-bottom: 6px; overflow-x: auto; }
+.tp-md-page { flex: 0 0 68px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.tp-md-page img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 5px; background: #fff; }
+.tp-md-more { flex: 0 0 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-muted); text-align: center; }
+.tp-md-more strong { color: #4f46e5; font-size: 15px; }
+.tp-md-more span { font-size: 9px; }

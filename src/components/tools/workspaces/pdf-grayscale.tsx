@@ -10,6 +10,7 @@ import {
   PdfDocumentPreview,
   PdfDropzone,
   PdfInput,
+  PdfLoadingBar,
   PdfMeta,
   PdfSegments,
   PdfSlider,
@@ -54,6 +55,7 @@ export default function PdfGrayscale() {
   const [contrast, setContrast] = useState<ContrastMode>("none");
   const [quality, setQuality] = useState(92);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<Status | null>(null);
   const [outputBytes, setOutputBytes] = useState(0);
 
@@ -114,6 +116,7 @@ export default function PdfGrayscale() {
     const file = controller.file;
     if (!file) return;
     setBusy(true);
+    setProgress(4);
     setStatus(null);
     try {
       const bytes = await readFileBytes(file);
@@ -124,11 +127,13 @@ export default function PdfGrayscale() {
       for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
         const page = await doc.getPage(pageNumber);
         rendered.push(await renderPage(page));
+        setProgress(10 + Math.round((pageNumber / doc.numPages) * 80));
         setStatus({ tone: "info", message: ui.t("progress", { done: pageNumber, total: doc.numPages }) });
       }
       await task.destroy();
 
       const output = await createRasterPdf(rendered, RENDER_SCALE);
+      setProgress(98);
       setOutputBytes(output.length);
       downloadBlob(new Blob([output.slice()], { type: "application/pdf" }), "grayscale.pdf");
       setStatus({ tone: "success", message: ui.t("success") });
@@ -136,6 +141,7 @@ export default function PdfGrayscale() {
       setStatus({ tone: "error", message: pdfError(error) });
     } finally {
       setBusy(false);
+      window.setTimeout(() => setProgress(0), 600);
     }
   };
 
@@ -207,6 +213,7 @@ export default function PdfGrayscale() {
               </b>
             </div>
           ) : null}
+          {busy ? <PdfLoadingBar progress={progress} label={ui.t("progressLabel")} /> : null}
           <PdfStatus message={status?.message ?? ""} tone={status?.tone} />
         </ToolPane>
       }

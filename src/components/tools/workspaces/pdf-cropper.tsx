@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Crop, Scissors } from "lucide-react";
+import { Crop } from "lucide-react";
 import { ToolPane } from "../workspace-ui";
 import { usePdfErrorMessage, useToolUi } from "./pdf-i18n";
 import {
@@ -13,6 +13,7 @@ import {
   PdfInput,
   PdfLoadingBar,
   PdfMeta,
+  PdfThumbnailSkeleton,
   PdfPills,
   PdfStatus,
   PdfStudioShell,
@@ -59,6 +60,7 @@ export default function PdfCropper() {
   const [presetId, setPresetId] = useState("none");
   const [applyToAll, setApplyToAll] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<Status | null>(null);
 
   const dragRef = useRef<"move" | "resize" | null>(null);
@@ -251,6 +253,7 @@ export default function PdfCropper() {
     const file = controller.file;
     if (!file || pageSize.width < 1) return;
     setBusy(true);
+    setProgress(5);
     setStatus(null);
     try {
       const { PDFDocument } = await import("pdf-lib");
@@ -261,6 +264,7 @@ export default function PdfCropper() {
       const crop = boxToPdfPoints(box, pageSize.width, pageSize.height);
 
       for (let index = 0; index < source.getPageCount(); index += 1) {
+        setProgress(10 + Math.round(((index + 1) / source.getPageCount()) * 82));
         if (!applyToAll && index !== targetIndex) {
           const [copied] = await output.copyPages(source, [index]);
           output.addPage(copied);
@@ -304,13 +308,16 @@ export default function PdfCropper() {
         });
       }
 
+      setProgress(94);
       const saved = await output.save({ useObjectStreams: true });
       downloadBlob(new Blob([saved.slice()], { type: "application/pdf" }), "cropped.pdf");
+      setProgress(100);
       setStatus({ tone: "success", message: ui.t("success") });
     } catch (error) {
       setStatus({ tone: "error", message: pdfError(error) });
     } finally {
       setBusy(false);
+      window.setTimeout(() => setProgress(0), 600);
     }
   };
 
@@ -347,6 +354,7 @@ export default function PdfCropper() {
       slug="pdf-cropper"
       title={t("pdf-cropper.title")}
       icon="Crop"
+      bodyClassName="tp-crop-body"
       onSample={() => void controller.loadSample()}
       onReset={reset}
       input={
@@ -362,82 +370,33 @@ export default function PdfCropper() {
               {thumbsLoading ? (
                 <PdfLoadingBar progress={72} label={ui.t("loadingLabel")} />
               ) : null}
-              {thumbs.length > 0 ? (
-                <div className="tp-pdf-thumb-grid" style={{ marginTop: 12 }}>
-                  {thumbs.map((src, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      className="tp-pdf-thumb"
-                      aria-pressed={selectedPage === index + 1}
-                      onClick={() => setSelectedPage(index + 1)}
-                      style={{
-                        borderColor: selectedPage === index + 1 ? "var(--accent-fill)" : undefined,
-                      }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt={ui.t("pageLabel", { page: index + 1 })} />
-                      <span>{ui.t("pageLabel", { page: index + 1 })}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
-              {previewUrl ? (
-                <div className="tp-crop-quick">
-                  <div className="tp-crop-quick-row">
-                    <span className="tp-tool-group-title">{ui.t("presetLabel")}</span>
-                    <PdfPills
-                      label={ui.t("presetLabel")}
-                      value={presetId}
-                      options={CROP_PRESETS.map((entry) => ({ value: entry.id, label: entry.label }))}
-                      onChange={setPresetId}
-                    />
-                  </div>
-                  <div className="tp-crop-quick-row">
-                    <label className="tp-tool-check" htmlFor="pdf-cropper-all">
-                      <input
-                        id="pdf-cropper-all"
-                        type="checkbox"
-                        checked={applyToAll}
-                        onChange={(event) => setApplyToAll(event.target.checked)}
-                      />
-                      <span>{ui.t("applyAllLabel")}</span>
-                    </label>
-                    <button
-                      type="button"
-                      className="tp-pdf-secondary"
-                      onClick={() => void apply()}
-                      disabled={busy}
-                    >
-                      <Scissors style={{ width: 13, height: 13 }} />
-                      {applyToAll ? ui.t("applyAllAction") : ui.t("action")}
-                    </button>
-                  </div>
-                  <div className="tp-crop-compare">
-                    <figure>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={previewUrl} alt={ui.t("beforeLabel")} />
-                      <figcaption>{ui.t("beforeLabel")}</figcaption>
-                    </figure>
-                    <figure>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={previewUrl}
-                        alt={ui.t("afterLabel")}
-                        style={{
-                          objectFit: "cover",
-                          objectPosition: "center",
-                          clipPath: pageSize.width > 0
-                            ? `inset(${(box.y / pageSize.height) * 100}% ${100 - ((box.x + box.width) / pageSize.width) * 100}% ${100 - ((box.y + box.height) / pageSize.height) * 100}% ${(box.x / pageSize.width) * 100}%)`
-                            : undefined,
-                        }}
-                      />
-                      <figcaption>{ui.t("afterLabel")}</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              ) : null}
+              <div className="tp-crop-strip scrollbar-thin" aria-label={ui.t("paneTitle")}>
+                {!thumbs.length ? (
+                  <PdfThumbnailSkeleton count={Math.min(6, Math.max(1, pageCount))} />
+                ) : (
+                  <>
+                    {thumbs.map((src, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        className="tp-crop-page"
+                        aria-pressed={selectedPage === index + 1}
+                        onClick={() => setSelectedPage(index + 1)}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={ui.t("pageLabel", { page: index + 1 })} />
+                        <span>{ui.t("pageLabel", { page: index + 1 })}</span>
+                      </button>
+                    ))}
+                    {pageCount > thumbs.length ? (
+                      <div className="tp-crop-more">
+                        <strong>+{pageCount - thumbs.length}</strong>
+                        <span>{ui.t("morePages", { count: pageCount - thumbs.length })}</span>
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </div>
 
               {previewUrl ? (
                 <div
@@ -501,7 +460,14 @@ export default function PdfCropper() {
             label={ui.t("presetLabel")}
             value={presetId}
             options={CROP_PRESETS.map((entry) => ({ value: entry.id, label: entry.label }))}
-            onChange={setPresetId}
+            onChange={(value) => {
+              if (value === "trim") {
+                setPresetId("none");
+                void autoTrim();
+              } else {
+                setPresetId(value);
+              }
+            }}
           />
           <p className="tp-pdf-hint">{describePreset(preset)}</p>
 
@@ -537,16 +503,16 @@ export default function PdfCropper() {
             </div>
           </PdfField>
 
-          <button
-            type="button"
-            className="tp-pdf-secondary"
-            onClick={() => void autoTrim()}
-            disabled={!hasFile || busy}
-          >
-            <Scissors style={{ width: 13, height: 13 }} />
-            {ui.t("trimLabel")}
-          </button>
-          <p className="tp-pdf-hint">{ui.t("trimHint")}</p>
+          <label className="tp-tool-check" htmlFor="pdf-cropper-all">
+            <input
+              id="pdf-cropper-all"
+              type="checkbox"
+              checked={applyToAll}
+              onChange={(event) => setApplyToAll(event.target.checked)}
+            />
+            <span>{ui.t("applyAllLabel")}</span>
+          </label>
+          {busy ? <PdfLoadingBar progress={progress} label={ui.t("progressLabel")} /> : null}
         </PdfControlRail>
       }
     />

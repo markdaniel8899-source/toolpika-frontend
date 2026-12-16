@@ -24,11 +24,11 @@ export interface CropPreset {
 }
 
 export const CROP_PRESETS: readonly CropPreset[] = [
-  { id: "none", label: "No preset", width: 0, height: 0, unit: "pt" },
+  { id: "none", label: "Freeform", width: 0, height: 0, unit: "pt" },
+  { id: "trim", label: "Auto-Trim White Space", width: 0, height: 0, unit: "pt" },
   { id: "a4", label: "A4", width: 595, height: 842, unit: "pt" },
   { id: "letter", label: "US Letter", width: 612, height: 792, unit: "pt" },
   { id: "kindle", label: "Kindle", width: 560, height: 800, unit: "pt" },
-  { id: "square", label: "Square", width: 600, height: 600, unit: "pt" },
 ];
 
 export const MIN_BOX_SIZE = 10;

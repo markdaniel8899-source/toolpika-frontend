@@ -10221,7 +10221,10 @@
         "applyAllAction": "Crop all pages",
         "beforeLabel": "Before",
         "afterLabel": "After",
-        "loadingLabel": "Reading pages and building previews"
+        "loadingLabel": "Reading pages and building previews",
+        "progressLabel": "Cropping pages",
+        "freeformLabel": "Freeform",
+        "morePages": "{count} more pages"
       }
     },
     "pdf-grayscale": {
@@ -10283,7 +10286,8 @@
         "qualityHint": "Lower quality makes the file smaller, which matters because rasterising usually grows the file.",
         "action": "Convert to greyscale",
         "progress": "Converted page {done} of {total}",
-        "success": "Conversion finished. Your download has started."
+        "success": "Conversion finished. Your download has started.",
+        "progressLabel": "Converting pages to grayscale"
       }
     },
     "pdf-to-markdown": {
@@ -10344,7 +10348,9 @@
         "errorEmpty": "No text could be read from that document. It is probably a scan, which needs OCR first.",
         "errorCopy": "The text could not be copied. Select it and copy it by hand instead.",
         "convertingLabel": "Converting pages to text",
-        "previewLabel": "Preview converted text"
+        "previewLabel": "Preview converted text",
+        "pageLabel": "Page {page}",
+        "morePages": "{count} more pages"
       }
     },
     "pdf-diff-checker": {
@@ -10401,7 +10407,18 @@
         "exportLabel": "Export the report",
         "methodNote": "Only the text of each page is compared. A change to the layout, an image or a table position will not appear in the list.",
         "action": "Compare documents",
-        "success": "Comparison finished. The changed lines are listed on the left."
+        "success": "Comparison finished. The changed lines are listed on the left.",
+        "replaceLabel": "Replace",
+        "filterLabel": "Filter diff lines",
+        "allLinesLabel": "All lines",
+        "changesOnlyLabel": "Changes only",
+        "settingsLabel": "Comparison settings",
+        "ignoreWhitespaceLabel": "Ignore whitespace",
+        "caseInsensitiveLabel": "Case insensitive",
+        "compareLabel": "Compare documents",
+        "noChangesLabel": "No changed lines match this filter.",
+        "resultLabel": "Comparison result",
+        "progress": "Reading page {done} of {total}"
       }
     },
     "ssl-cert-decoder": {

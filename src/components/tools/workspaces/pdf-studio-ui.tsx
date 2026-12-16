@@ -313,6 +313,7 @@ export function PdfStudioShell({
   onReset,
   input,
   controls,
+  bodyClassName = "tp-pdf-body",
   ribbonNote,
   notice,
   noticeTone = "warning",
@@ -324,6 +325,7 @@ export function PdfStudioShell({
   onReset: () => void;
   input: ReactNode;
   controls: ReactNode;
+  bodyClassName?: string;
   ribbonNote?: string;
   notice?: string;
   noticeTone?: "warning" | "danger";
@@ -338,7 +340,7 @@ export function PdfStudioShell({
       resetLabel={ui.clear}
       onSample={onSample}
       onReset={onReset}
-      bodyClassName="tp-pdf-body"
+      bodyClassName={bodyClassName}
       ribbonNote={ribbonNote ?? ui.privacyRibbon}
       notice={notice}
       noticeTone={noticeTone}
@@ -431,7 +433,11 @@ export function PdfDropzone({
         <small>{hint ?? ui.dropHint}</small>
 
         <div className="tp-pdf-drop-actions">
-          <button type="button" onClick={() => controller.inputRef.current?.click()}>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2"
+            onClick={() => controller.inputRef.current?.click()}
+          >
             <Upload aria-hidden="true" />
             {resolvedChoose}
           </button>
@@ -711,6 +717,21 @@ export function PdfMeta({ parts }: { parts: (string | null | undefined)[] }) {
  * (protect, metadata, watermark, page numbers, unlock). Renders locally and
  * stays empty until a document is loaded.
  */
+/** Animated page placeholders shown while thumbnails are rendered. */
+export function PdfThumbnailSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <>
+      {Array.from({ length: count }, (_, index) => (
+        <div
+          key={index}
+          className="aspect-[3/4] animate-pulse rounded-lg bg-neutral-200/70 dark:bg-neutral-700/60"
+          aria-hidden="true"
+        />
+      ))}
+    </>
+  );
+}
+
 export function PdfFirstPagePreview({ file }: { file: File | Blob | null }) {
   const [state, setState] = useState<{ file: File | Blob | null; thumb: string | null }>({
     file: null,
@@ -733,7 +754,14 @@ export function PdfFirstPagePreview({ file }: { file: File | Blob | null }) {
   }, [file]);
 
   const thumb = state.file === file ? state.thumb : null;
-  if (!file || !thumb) return null;
+  if (!file) return null;
+  if (!thumb) {
+    return (
+      <div className="tp-pdf-first-preview" aria-busy="true">
+        <div className="aspect-[3/4] w-32 animate-pulse rounded-lg bg-neutral-200/70 dark:bg-neutral-700/60" />
+      </div>
+    );
+  }
   return (
     <div className="tp-pdf-first-preview">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -806,6 +834,12 @@ export function PdfDocumentPreview({
           </button>
         ) : null}
       </div>
+
+      {!current ? (
+        <div className="tp-pdf-thumb-grid" aria-busy="true">
+          <PdfThumbnailSkeleton count={Math.min(6, Math.max(1, pageCount ?? 4))} />
+        </div>
+      ) : null}
 
       {thumbs.length > 0 ? (
         <div className="tp-pdf-thumb-grid">

@@ -8,7 +8,7 @@ import { usePdfErrorMessage, useToolUi } from "./pdf-i18n";
 import {
   PdfControlRail,
   PdfDownload,
-  PdfDocumentPreview,
+  PdfThumbnailSkeleton,
   PdfDropzone,
   PdfInput,
   PdfLoadingBar,
@@ -23,6 +23,7 @@ import {
   getPdfPageCount,
   getPdfjs,
   readFileBytes,
+  renderPdfThumbnails,
 } from "./pdf-studio-utils";
 import {
   blocksToHtml,
@@ -82,6 +83,8 @@ export default function PdfToMarkdown() {
   const [status, setStatus] = useState<Status | null>(null);
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [thumbs, setThumbs] = useState<string[]>([]);
+  const [thumbsLoading, setThumbsLoading] = useState(false);
 
   const output = useMemo(
     () => (format === "markdown" ? blocksToMarkdown(blocks) : blocksToHtml(blocks)),
@@ -154,6 +157,29 @@ export default function PdfToMarkdown() {
     };
   }, [controller.file]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const file = controller.file;
+    if (!file) {
+      setThumbs([]);
+      setThumbsLoading(false);
+      return;
+    }
+    setThumbsLoading(true);
+    void (async () => {
+      try {
+        const bytes = await readFileBytes(file);
+        const rendered = await renderPdfThumbnails(bytes, 8, 120);
+        if (!cancelled) setThumbs(rendered);
+      } catch {
+        if (!cancelled) setThumbs([]);
+      } finally {
+        if (!cancelled) setThumbsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [controller.file]);
+
   const copy = async () => {
     if (!output) return;
     try {
@@ -206,7 +232,26 @@ export default function PdfToMarkdown() {
               <PdfMeta
                 parts={[ui.t("pagesLabel", { count: pageCount }), ui.t("blocksLabel", { count: blocks.length })]}
               />
-              <PdfDocumentPreview file={controller.file} pageCount={pageCount} max={6} />
+              <div className="tp-md-strip scrollbar-thin" aria-label={ui.t("paneTitle")}>
+                {thumbsLoading || !thumbs.length ? (
+                  <PdfThumbnailSkeleton count={Math.min(8, Math.max(1, pageCount))} />
+                ) : (
+                  <>
+                    {thumbs.map((src, index) => (
+                      <div className="tp-md-page" key={index}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={ui.t("pageLabel", { page: index + 1 })} />
+                      </div>
+                    ))}
+                    {pageCount > thumbs.length ? (
+                      <div className="tp-md-more">
+                        <strong>+{pageCount - thumbs.length}</strong>
+                        <span>{ui.t("morePages", { count: pageCount - thumbs.length })}</span>
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </div>
             </>
           )}
           {busy ? (
