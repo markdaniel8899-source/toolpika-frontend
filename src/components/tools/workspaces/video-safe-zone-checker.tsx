@@ -1,11 +1,12 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Maximize } from "lucide-react";
 import { MediaInfoPill, MediaShell, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 
 type Platform = "tiktok" | "reels" | "shorts";
 
@@ -38,7 +39,7 @@ export default function VideoSafeZoneChecker() {
       notice={video.error || undefined}
       stage={
         <>
-          <VideoFileInput id="video-safe-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void video.load(f)} />
+          <MediaDropzone id="video-safe-file" kind="video" fileName={video.file?.name} onChange={(f) => void video.load(f)} />
           <VideoStage
             info={video.info}
             time={time}

@@ -1,12 +1,13 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import JSZip from "jszip";
 import { Image as ImageIcon } from "lucide-react";
 import { MediaDownload, MediaInfoPill, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { captureFrame, seekVideo } from "./video-utils.logic";
 
 export default function VideoFrameExtractor() {
@@ -67,7 +68,7 @@ export default function VideoFrameExtractor() {
       notice={video.error || message || undefined}
       stage={
         <>
-          <VideoFileInput id="video-frame-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void video.load(f)} />
+          <MediaDropzone id="video-frame-file" kind="video" fileName={video.file?.name} onChange={(f) => void video.load(f)} />
           <VideoStage info={video.info} time={time} onSeek={setTime} />
           {video.info ? <MediaInfoPill parts={[`${video.info.width}x${video.info.height}`, formatTime(video.info.duration, true)]} /> : null}
         </>

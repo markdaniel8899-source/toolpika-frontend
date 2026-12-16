@@ -1,11 +1,12 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
 import { analyzeLevels, applyGain, createSampleAudioFile, dbToGain, encodeWav } from "./audio-utils.logic";
 import { MediaInfoPill, MediaDownload, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { MediaFileInput, WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
+import { WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
 
 export default function AudioVolumeBooster() {
   const tw = useTranslations("tools");
@@ -58,7 +59,7 @@ export default function AudioVolumeBooster() {
       notice={source.error || message || undefined}
       stage={
         <>
-          <MediaFileInput id="audio-volume-file" label={tw(`${k}.chooseLabel`)} accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
+          <MediaDropzone id="audio-volume-file" kind="audio" accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
           {source.buffer ? (
             <>
               <MediaInfoPill parts={[`${(source.buffer.sampleRate / 1000).toFixed(1)}kHz`, `${source.buffer.numberOfChannels}ch`, formatTime(source.buffer.duration, true)]} />

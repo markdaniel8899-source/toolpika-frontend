@@ -1,10 +1,11 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 import { MediaInfoPill, MediaShell, formatMediaBytes, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { aspectLabel, containerBrand, estimateBitrate } from "./video-utils.logic";
 
 export default function VideoMetadataInspector() {
@@ -47,7 +48,7 @@ export default function VideoMetadataInspector() {
       notice={video.error || undefined}
       stage={
         <>
-          <VideoFileInput id="video-metadata-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void load(f)} />
+          <MediaDropzone id="video-metadata-file" kind="video" fileName={video.file?.name} onChange={(f) => void load(f)} />
           <VideoStage info={video.info} time={0} />
           {info ? <MediaInfoPill parts={[brand || "VIDEO", info.resolution, info.duration, formatMediaBytes(video.file?.size ?? 0)]} /> : <p className="tp-tool-hint">{tw(`${k}.emptyHint`)}</p>}
         </>

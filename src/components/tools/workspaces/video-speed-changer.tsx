@@ -1,10 +1,11 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Gauge } from "lucide-react";
 import { MediaDownload, MediaInfoPill, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { recordVideoRange } from "./video-utils.logic";
 
 export default function VideoSpeedChanger() {
@@ -44,7 +45,7 @@ export default function VideoSpeedChanger() {
       notice={video.error || message || undefined}
       stage={
         <>
-          <VideoFileInput id="video-speed-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void video.load(f)} />
+          <MediaDropzone id="video-speed-file" kind="video" fileName={video.file?.name} onChange={(f) => void video.load(f)} />
           <VideoStage info={video.info} time={0} />
           {video.info ? <MediaInfoPill parts={[`${video.info.width}x${video.info.height}`, `${speed}x`]} /> : null}
         </>

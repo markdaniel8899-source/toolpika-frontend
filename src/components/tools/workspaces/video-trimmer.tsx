@@ -1,10 +1,11 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Scissors } from "lucide-react";
 import { MediaDownload, MediaInfoPill, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { recordVideoRange } from "./video-utils.logic";
 
 export default function VideoTrimmer() {
@@ -53,7 +54,7 @@ export default function VideoTrimmer() {
       notice={video.error || message || undefined}
       stage={
         <>
-          <VideoFileInput id="video-trim-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void load(f)} />
+          <MediaDropzone id="video-trim-file" kind="video" fileName={video.file?.name} onChange={(f) => void load(f)} />
           <VideoStage info={video.info} time={start} onSeek={setStart} />
           {video.info ? <MediaInfoPill parts={[`${video.info.width}x${video.info.height}`, formatTime(video.info.duration, true)]} /> : null}
         </>

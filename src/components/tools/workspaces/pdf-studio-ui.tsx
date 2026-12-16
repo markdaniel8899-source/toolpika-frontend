@@ -438,7 +438,7 @@ export function PdfDropzone({
             className="inline-flex items-center justify-center gap-2"
             onClick={() => controller.inputRef.current?.click()}
           >
-            <Upload aria-hidden="true" />
+            <Upload className="text-white" aria-hidden="true" />
             {resolvedChoose}
           </button>
           <button type="button" disabled={controller.busy} onClick={() => void controller.pasteFromClipboard()}>

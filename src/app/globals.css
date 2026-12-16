@@ -12807,3 +12807,27 @@ select.tp-field-input option {
 .tp-md-more { flex: 0 0 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-muted); text-align: center; }
 .tp-md-more strong { color: #4f46e5; font-size: 15px; }
 .tp-md-more span { font-size: 9px; }
+
+/* Full-card audio and video dropzone. */
+.tp-media-drop { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 20px 16px; border: 1px dashed color-mix(in srgb, #4f46e5 40%, var(--border)); border-radius: 14px; background: color-mix(in srgb, #4f46e5 4%, var(--surface)); text-align: center; }
+.tp-media-drop[data-dragging="true"] { border-color: #4f46e5; background: color-mix(in srgb, #4f46e5 10%, var(--surface)); }
+.tp-media-drop-badge { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: color-mix(in srgb, #4f46e5 12%, var(--surface)); color: #4f46e5; }
+.tp-media-drop strong { max-width: 100%; overflow: hidden; color: var(--text); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.tp-media-drop small { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.tp-media-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.tp-media-pills span { padding: 2px 7px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text-muted); font-size: 9px; font-weight: 700; letter-spacing: .03em; }
+.tp-media-drop > button { min-height: 34px; padding: 7px 14px; border: 0; border-radius: 9px; background: #4f46e5; color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.tp-media-drop > button:hover { background: #4338ca; }
+.tp-media-url { display: flex; width: 100%; gap: 6px; margin-top: 2px; }
+.tp-media-url input { flex: 1; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 11px; }
+.tp-media-url button { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* CapCut style timeline. */
+.tp-timeline { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.tp-timeline-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-timeline-zoom { display: inline-flex; align-items: center; gap: 4px; }
+.tp-timeline-zoom button { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
+.tp-timeline-zoom span { min-width: 34px; color: var(--text-muted); font-size: 10px; font-weight: 700; text-align: center; }
+.tp-timeline-times { display: flex; justify-content: space-between; color: var(--text-muted); font-family: ui-monospace, monospace; font-size: 10px; }
+.tp-timeline-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp-timeline ~ .tp-media-canvas { max-width: 100%; }

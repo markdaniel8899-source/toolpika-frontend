@@ -1,11 +1,12 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
 import { applyFade, createSampleAudioFile, encodeWav } from "./audio-utils.logic";
 import { MediaInfoPill, MediaDownload, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { MediaFileInput, WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
+import { WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
 
 export default function AudioFadeEditor() {
   const tw = useTranslations("tools");
@@ -46,7 +47,7 @@ export default function AudioFadeEditor() {
       notice={source.error || message || undefined}
       stage={
         <>
-          <MediaFileInput id="audio-fade-file" label={tw(`${k}.chooseLabel`)} accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
+          <MediaDropzone id="audio-fade-file" kind="audio" accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
           {source.buffer ? (
             <>
               <MediaInfoPill parts={[`${(source.buffer.sampleRate / 1000).toFixed(1)}kHz`, formatTime(source.buffer.duration, true)]} />

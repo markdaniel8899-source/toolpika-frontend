@@ -1,3 +1,4 @@
+import { MediaDropzone } from "./media-dropzone-ui";
 "use client";
 
 import { useState } from "react";
@@ -76,10 +77,15 @@ export default function AudioMerger() {
       notice={message || undefined}
       stage={
         <>
-          <div className="tp-file-upload">
-            <input id="audio-merger-files" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a" multiple className="tp-file-upload-input" onChange={(e) => void add(e.target.files ?? undefined)} />
-            <label htmlFor="audio-merger-files" className="tp-file-upload-label">{tw(`${k}.chooseLabel`)}</label>
-          </div>
+          <MediaDropzone
+            id="audio-merger-files"
+            kind="audio"
+            accept="audio/*,.wav,.mp3,.ogg,.m4a"
+            multiple
+            onFiles={(files) => void add(files)}
+            fileName={entries.length ? `${entries.length} tracks queued` : undefined}
+            onChange={() => {}}
+          />
           {entries.length ? (
             <>
               <MediaInfoPill parts={[`${entries.length} tracks`, formatTime(total, true)]} />

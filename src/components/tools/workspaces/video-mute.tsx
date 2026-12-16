@@ -1,10 +1,11 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
 import { MediaDownload, MediaInfoPill, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { VideoFileInput, VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { VideoStage, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { recordVideoRange } from "./video-utils.logic";
 
 export default function VideoMute() {
@@ -41,7 +42,7 @@ export default function VideoMute() {
       notice={video.error || message || undefined}
       stage={
         <>
-          <VideoFileInput id="video-mute-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void video.load(f)} />
+          <MediaDropzone id="video-mute-file" kind="video" fileName={video.file?.name} onChange={(f) => void video.load(f)} />
           <VideoStage info={video.info} time={0} />
           {video.info ? (
             <>

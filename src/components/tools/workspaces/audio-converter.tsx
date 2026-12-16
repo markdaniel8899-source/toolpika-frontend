@@ -1,12 +1,13 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { ProtoSelect } from "@/components/tools/proto-calculator-card";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Repeat2 } from "lucide-react";
 import { createSampleAudioFile, encodeWav, toMono, yieldToUI } from "./audio-utils.logic";
 import { MediaInfoPill, MediaDownload, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { MediaFileInput, WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
+import { WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
 
 async function resample(buffer: AudioBuffer, rate: number, onProgress?: (n: number) => void): Promise<AudioBuffer> {
   if (buffer.sampleRate === rate) return buffer;
@@ -71,7 +72,7 @@ export default function AudioConverter() {
       notice={source.error || message || undefined}
       stage={
         <>
-          <MediaFileInput id="audio-converter-file" label={tw(`${k}.chooseLabel`)} accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
+          <MediaDropzone id="audio-converter-file" kind="audio" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
           {source.buffer ? (
             <><MediaInfoPill parts={[source.file?.name.split(".").pop()?.toUpperCase() ?? "AUDIO", `${(source.buffer.sampleRate / 1000).toFixed(1)}kHz`, `${source.buffer.numberOfChannels}ch`, formatTime(source.buffer.duration, true)]} /><WaveformCanvas peaks={source.peaks} /></>
           ) : <p className="tp-tool-hint">{tw(`${k}.emptyHint`)}</p>}

@@ -11377,7 +11377,11 @@
       "downloadLabel": "Download trimmed WAV",
       "clear": "Clear",
       "stageTitle": "Waveform and selection",
-      "controlTitle": "Trim controls"
+      "controlTitle": "Trim controls",
+      "splitLabel": "Split",
+      "cutLeftLabel": "Cut left",
+      "cutRightLabel": "Cut right",
+      "trimLabel": "Trim selection"
     },
     "audio-merger": {
       "title": "Audio Merger and Joiner",

@@ -1,11 +1,13 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Scissors } from "lucide-react";
 import { createSampleAudioFile, encodeWav, findSilence, removeRanges } from "./audio-utils.logic";
 import { MediaInfoPill, MediaDownload, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
-import { MediaFileInput, WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
+import { useAudioSource } from "./audio-workspace-ui";
+import { AudioTimeline } from "./audio-timeline-ui";
 
 export default function AudioSilenceRemover() {
   const tw = useTranslations("tools");
@@ -14,6 +16,9 @@ export default function AudioSilenceRemover() {
   const [threshold, setThreshold] = useState("-40");
   const [minimum, setMinimum] = useState("0.5");
   const [ranges, setRanges] = useState<{ start: number; end: number }[]>([]);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const [playhead, setPlayhead] = useState(0);
+  const [zoom, setZoom] = useState(1);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -60,11 +65,21 @@ export default function AudioSilenceRemover() {
       notice={source.error || message || undefined}
       stage={
         <>
-          <MediaFileInput id="audio-silence-file" label={tw(`${k}.chooseLabel`)} accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => { void source.load(f); setRanges([]); }} />
+          <MediaDropzone id="audio-silence-file" kind="audio" accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => { void source.load(f); setRanges([]); setSelection({ start: 0, end: 0 }); }} />
           {source.buffer ? (
             <>
               <MediaInfoPill parts={[formatTime(duration, true), `${ranges.length} gaps`]} />
-              <WaveformCanvas peaks={source.peaks} ranges={ranges} duration={duration} />
+              <AudioTimeline
+                peaks={source.peaks}
+                duration={duration}
+                selection={selection}
+                onSelectionChange={setSelection}
+                playhead={playhead}
+                onPlayheadChange={setPlayhead}
+                zoom={zoom}
+                onZoomChange={setZoom}
+                highlight={ranges}
+              />
             </>
           ) : <p className="tp-tool-hint">{tw(`${k}.emptyHint`)}</p>}
         </>

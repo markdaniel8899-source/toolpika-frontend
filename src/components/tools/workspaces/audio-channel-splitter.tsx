@@ -1,11 +1,12 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Split } from "lucide-react";
 import { analyzeLevels, createSampleAudioFile, encodeWav, toMono } from "./audio-utils.logic";
 import { MediaInfoPill, MediaDownload, MediaProgress, MediaShell, downloadMedia } from "./media-workspace-ui";
-import { MediaFileInput, WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
+import { WaveformCanvas, useAudioSource } from "./audio-workspace-ui";
 
 export default function AudioChannelSplitter() {
   const tw = useTranslations("tools");
@@ -82,7 +83,7 @@ export default function AudioChannelSplitter() {
       notice={source.error || message || undefined}
       stage={
         <>
-          <MediaFileInput id="audio-split-file" label={tw(`${k}.chooseLabel`)} accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
+          <MediaDropzone id="audio-split-file" kind="audio" accept="audio/*,.wav,.mp3,.ogg,.m4a" fileName={source.file?.name} onChange={(f) => void source.load(f)} />
           {source.buffer ? (
             <><MediaInfoPill parts={[`${channels}ch`, `${(source.buffer.sampleRate / 1000).toFixed(1)}kHz`]} /><WaveformCanvas peaks={source.peaks} /></>
           ) : <p className="tp-tool-hint">{tw(`${k}.emptyHint`)}</p>}

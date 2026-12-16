@@ -122,11 +122,11 @@ export default function PdfToMarkdown() {
       const built = buildBlocks(collected);
       setBlocks(built);
       setProgress(100);
-      setStatus(
-        built.length === 0
-          ? { tone: "error", message: ui.t("errorEmpty") }
-          : { tone: "success", message: ui.t("success", { blocks: built.length }) },
-      );
+      if (built.length === 0) {
+        setStatus({ tone: "error", message: ui.t("errorEmpty") });
+      } else {
+        setStatus(null);
+      }
     } catch (error) {
       setStatus({ tone: "error", message: pdfError(error) });
     } finally {

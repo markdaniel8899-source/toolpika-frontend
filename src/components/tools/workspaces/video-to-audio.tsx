@@ -1,12 +1,13 @@
 "use client";
 
+import { MediaDropzone } from "./media-dropzone-ui";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
 import { decodeAudioFile, encodeWav } from "./audio-utils.logic";
 import { MediaDownload, MediaInfoPill, MediaProgress, MediaShell, downloadMedia, formatTime } from "./media-workspace-ui";
 import { WaveformCanvas } from "./audio-workspace-ui";
-import { VideoFileInput, createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
+import { createSampleVideoFile, useVideoSource } from "./video-workspace-ui";
 import { formatMediaBytes } from "./media-workspace-ui";
 
 export default function VideoToAudio() {
@@ -73,7 +74,7 @@ export default function VideoToAudio() {
       notice={video.error || message || undefined}
       stage={
         <>
-          <VideoFileInput id="video-to-audio-file" label={tw(`${k}.chooseLabel`)} fileName={video.file?.name} onChange={(f) => void load(f)} />
+          <MediaDropzone id="video-to-audio-file" kind="video" fileName={video.file?.name} onChange={(f) => void load(f)} />
           {video.info ? <MediaInfoPill parts={[video.file?.name.split(".").pop()?.toUpperCase() ?? "VIDEO", `${video.info.width}x${video.info.height}`, formatTime(video.info.duration, true), formatMediaBytes(video.file?.size ?? 0)]} /> : null}
           {peaks.length ? <WaveformCanvas peaks={peaks} /> : <p className="tp-tool-hint">{tw(`${k}.emptyHint`)}</p>}
         </>
